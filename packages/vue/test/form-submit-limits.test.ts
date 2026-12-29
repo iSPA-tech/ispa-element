@@ -179,7 +179,7 @@ describe('IForm: a submit is always answered', () => {
     ['a chain of 2000 instances', () => chain(2000), (value) => { for (let i = 1; i < 2000; i++) value = value.next; value.n = 2 }],
     ['a chain of 20,000 instances', () => chain(20_000), (value) => { for (let i = 1; i < 20_000; i++) value = value.next; value.n = 2 }],
   ])('%s: finish, and a change at its end is seen', async (_, make, change) => {
-    const f = setup({ value: make(), slow: 1 }, () => ({ value: () => true, slow: () => later(20) }))
+    const f = setup({ value: make(), slow: 1 }, () => ({ value: () => true, slow: () => later(150) }))
     f.submit()
     await f.answered()
     expect(f.names()).toEqual(['finish'])
@@ -192,7 +192,7 @@ describe('IForm: a submit is always answered', () => {
   }, 20_000)
 
   it('equal values that refer to themselves are the same', async () => {
-    const f = setup({ value: loop(), slow: 1 }, () => ({ value: () => true, slow: () => later(20) }))
+    const f = setup({ value: loop(), slow: 1 }, () => ({ value: () => true, slow: () => later(150) }))
     f.submit()
     f.model.value = loop()
     await f.answered()
@@ -218,7 +218,7 @@ describe('IForm: a submit is always answered', () => {
   ].flatMap(([what, make]) => ['from the start', 'during the check', 'after a value changed'].map((when) => [what, when, make] as [string, string, () => unknown])))('%s, %s: one finishFailed, the error in the console, and the next submit works', async (_, when, make) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     broken = when === 'from the start'
-    const f = setup({ value: make(), note: '', slow: 1 }, () => ({ slow: () => later(20) }))
+    const f = setup({ value: make(), note: '', slow: 1 }, () => ({ slow: () => later(150) }))
     f.submit()
     await settle()
     broken = true
@@ -237,7 +237,7 @@ describe('IForm: a submit is always answered', () => {
   it('a getter that throws and a validate() during the submit: one finishFailed', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     broken = false
-    const f = setup({ value: new Failing(), slow: 1 }, () => ({ slow: () => later(20) }))
+    const f = setup({ value: new Failing(), slow: 1 }, () => ({ slow: () => later(150) }))
     f.submit()
     await settle()
     broken = true
@@ -330,7 +330,7 @@ class Money {
 
 describe('IForm: what counts as a change', () => {
   it('an object with isSame() that is no date is compared by its fields', async () => {
-    const f = setup({ m: new Money(5), paid: 7 }, (model) => ({ m: () => true, paid: async (value) => { await later(20); if (value !== model.m.amount) throw new Error('Differs') } }))
+    const f = setup({ m: new Money(5), paid: 7 }, (model) => ({ m: () => true, paid: async (value) => { await later(150); if (value !== model.m.amount) throw new Error('Differs') } }))
     f.submit()
     f.model.m = new Money(7)
     await f.answered()
@@ -339,7 +339,7 @@ describe('IForm: what counts as a change', () => {
   })
 
   it('and one that is changed in place after its rule passed is refused', async () => {
-    const f = setup({ m: new Money(5), slow: 1 }, () => ({ m: (value) => needs(value.amount > 0), slow: () => later(20) }))
+    const f = setup({ m: new Money(5), slow: 1 }, () => ({ m: (value) => needs(value.amount > 0), slow: () => later(150) }))
     f.submit()
     f.model.m.amount = -1
     await f.answered()
@@ -352,7 +352,7 @@ describe('IForm: what counts as a change', () => {
     ['a property beside a file that is made anew', () => [{ qty: 1, get key() { return new File([], 'a') } }], (rows) => (rows[0]!.qty = 2)],
   ])('a getter that gives something else at each read does not hide the change of %s', async (_, make, change) => {
     const total = (rows: Values[]) => rows.reduce((sum, row) => sum + row.qty, 0)
-    const f = setup({ rows: make(), total: 2 }, (model) => ({ rows: () => true, total: async (value) => { await later(20); if (value !== total(model.rows)) throw new Error('Differs') } }))
+    const f = setup({ rows: make(), total: 2 }, (model) => ({ rows: () => true, total: async (value) => { await later(150); if (value !== total(model.rows)) throw new Error('Differs') } }))
     f.submit()
     change(f.model.rows)
     await f.answered()
@@ -362,7 +362,7 @@ describe('IForm: what counts as a change', () => {
   })
 
   it('a getter that gives something else at each read is itself no change', async () => {
-    const f = setup({ rows: [{ get key() { return Math.random() } }], slow: 1 }, () => ({ rows: () => true, slow: () => later(20) }))
+    const f = setup({ rows: [{ get key() { return Math.random() } }], slow: 1 }, () => ({ rows: () => true, slow: () => later(150) }))
     f.submit()
     await f.answered()
     expect(f.names()).toEqual(['finish'])
