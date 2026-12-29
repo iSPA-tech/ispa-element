@@ -1,0 +1,75 @@
+{
+  "component": "alert",
+  "rows": [
+    {
+      "concept": "Shown or not", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: Shown or not. Left out, the alert hides by itself when it is dismissed."], "note": "With `open` the page hides it in `onDismiss`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["source: Shown or not. The dismiss button sets it to false."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: open"], "note": "The page leaves the alert out."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: With `modelValue` false the alert is not rendered.","usage: the state binds with `x-model` on the tag"], "note": "False leaves it out of the page; `x-model` on the tag binds the current state."}
+      }
+    },
+    {
+      "concept": "A button that takes it away", "kind": "prop", "contract": "dismissible",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a button that takes the alert away."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a button that takes the alert away."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a button that takes the alert away."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["usage: With `dismissible`, Alpine hides the alert"]}
+      }
+    },
+    {
+      "concept": "It was dismissed", "kind": "event", "contract": "close",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onDismiss", "evidence": ["source: onDismiss?.(event)"], "note": "With the click event. `preventDefault()` does not keep the alert."},
+        "svelte": {"status": "different", "kind": "event", "name": "ondismiss", "evidence": ["source: ondismiss?: () => void"], "note": "Without the event, so it cannot be prevented."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["readme: An alert, a tag or a badge whose close button was pressed | `preventDefault()` keeps it on the page"], "note": "Before the alert leaves the page."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["source: It sends `ispa:dismiss`, which the page can prevent."], "note": "Before the alert leaves the page."},
+        "blade": {"status": "different", "kind": "event", "name": "close", "evidence": ["packages/alpine/src/alert.ts: this.visible = false this.$dispatch('close')"], "note": "Without the click event."}
+      }
+    },
+    {
+      "concept": "The variant", "kind": "prop", "contract": "variant",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/alert.html: <div role=\"status\" class=\"ispa-alert ispa-alert--info"], "note": "The page writes the role too: `alert` for a warning or a danger."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["usage: props modelValue, variant, title"]}
+      }
+    },
+    {
+      "concept": "The message as a text", "kind": "prop", "contract": "message",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["source: <div className={parts.message} data-part=\"message\"> {children}"], "note": "The children are the message."},
+        "svelte": {"status": "unsupported", "evidence": ["source: <div class={parts.message}>{@render children?.()}</div>"], "note": "The children are the message."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["source: <div class={parts.message}><slot /></div>"], "note": "The default slot is the message."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "message", "evidence": ["usage: accent, message, description, showIcon"]}
+      }
+    },
+    {
+      "concept": "A heading with markup", "kind": "slot", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: title?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: The slot `title` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["usage: slots default, title, action"]}
+      }
+    },
+    {
+      "concept": "Content at the end", "kind": "slot", "contract": "action",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: Content at the end, such as a button."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: Content at the end, such as a button."], "note": "A prop: a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: Astro.slots.has('action')"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["usage: slots default, title, action"]}
+      }
+    }
+  ]
+}

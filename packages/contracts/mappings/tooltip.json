@@ -1,0 +1,65 @@
+{
+  "component": "tooltip",
+  "rows": [
+    {
+      "concept": "The hint", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The hint. Empty, there is no tooltip."], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "renamed", "kind": "attribute", "name": "text", "evidence": ["readme: `text`, `placement` (`top`), `delay` in milliseconds (100)."]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The hint. The slot `title` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["usage: props title, placement, open, mouseEnterDelay"]}
+      }
+    },
+    {
+      "concept": "A hint with markup", "kind": "slot", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: title?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "popover", "evidence": ["readme: For a hint with markup, leave out `text` and add `<div class=\"ispa-tooltip\" role=\"tooltip\" popover=\"manual\">`."], "note": "An element of the page inside the tag."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: The slot `title` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["usage: slots default (the trigger), title (`<x-slot:title>`)"]}
+      }
+    },
+    {
+      "concept": "Open or not, from the page", "kind": "prop", "contract": "open",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "open", "evidence": ["source: Open or not. Left out, the tooltip opens and closes by itself."], "note": "The page changes it in `onOpenChange`."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "open", "evidence": ["source: Show or hide from the page. Left out, the pointer and the focus decide."], "note": "One way: it cannot be bound, and the page does not hear that the tooltip opened or closed."},
+        "html": {"status": "unsupported", "evidence": ["readme: Methods `show()` and `hide()`."], "note": "A script calls `show()` and `hide()` of the tag."},
+        "astro": {"status": "unsupported", "evidence": ["absent: open","packages/html/README.md: Methods `show()` and `hide()`."], "note": "A script calls `show()` and `hide()` of the tag."},
+        "blade": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: 'x-modelable' => 'open'"], "note": "The first state only; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "It opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onopenchange"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["usage: `open-change` carries the state."], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The wait before it opens", "kind": "prop", "contract": "mouseEnterDelay",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "mouseEnterDelay", "evidence": ["source: Seconds the pointer rests on the trigger before the tooltip opens."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "mouseEnterDelay", "evidence": ["source: Seconds the pointer rests on the trigger before the tooltip opens."]},
+        "html": {"status": "different", "kind": "attribute", "name": "delay", "evidence": ["readme: `delay` in milliseconds (100)"], "note": "Milliseconds, not seconds."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "mouseEnterDelay", "evidence": ["source: Seconds the pointer rests on the trigger before the tooltip opens."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "mouseEnterDelay", "evidence": ["source: 'mouseEnterDelay' => 0.1"]}
+      }
+    },
+    {
+      "concept": "The side", "kind": "prop", "contract": "placement",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: placement = 'top'"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: placement?: Placement"]},
+        "html": {"status": "equivalent", "kind": "attribute", "name": "placement", "evidence": ["readme: `placement` (`top`)"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: placement?: Placement"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: 'placement' => 'top'"]}
+      }
+    }
+  ]
+}

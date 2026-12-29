@@ -1,0 +1,56 @@
+{
+  "component": "tag",
+  "rows": [
+    {
+      "concept": "A close button", "kind": "prop", "contract": "closable",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "closable", "evidence": ["source: End with a close button."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "closable", "evidence": ["source: End with a close button."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/tag.html: <button type=\"button\" class=\"ispa-tag__close\" aria-label=\"Close\">"], "note": "The page writes the button."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "closable", "evidence": ["source: End with a close button. It sends `ispa:dismiss`"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "closable", "evidence": ["usage: props color, closable, bordered"]}
+      }
+    },
+    {
+      "concept": "The close button was pressed; preventing it keeps the tag", "kind": "event", "contract": "close",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onClose", "evidence": ["source: The tag hides itself unless this calls `preventDefault`."]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onclose", "evidence": ["source: The close button was pressed. The tag hides itself unless this calls `preventDefault`."]},
+        "html": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["readme: An alert, a tag or a badge whose close button was pressed | `preventDefault()` keeps it on the page"], "note": "The tag leaves the page and does not come back by itself."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["readme: The close button takes the element away and sends `ispa:dismiss`, which a script can prevent."], "note": "The tag leaves the page and does not come back by itself."},
+        "blade": {"status": "equivalent", "kind": "event", "name": "close", "evidence": ["usage: The close button fires a cancelable `close` event on the tag"]}
+      }
+    },
+    {
+      "concept": "Shown or not, from the page", "kind": "prop", "contract": null,
+      "adapters": {
+        "vue": {"status": "unsupported", "evidence": ["contract: With `closable`, the close button emits `close` and the tag disappears.","absent: modelValue"], "note": "The page leaves the tag out with `v-if`."},
+        "react": {"status": "unsupported", "evidence": ["absent: open"], "note": "The page leaves the tag out."},
+        "svelte": {"status": "different", "kind": "binding", "name": "open", "evidence": ["source: Shown or not. The close button sets it to false."], "note": "Only this adapter has it."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: open"], "note": "The page leaves the tag out."},
+        "blade": {"status": "unsupported", "evidence": ["absent: modelable"], "note": "The page leaves the tag out."}
+      }
+    },
+    {
+      "concept": "The colour", "kind": "prop", "contract": "color",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "color", "evidence": ["source: A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "color", "evidence": ["source: A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."]},
+        "html": {"status": "partial", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/tag.html: <span class=\"ispa-tag ispa-tag--success\">Published</span>"], "note": "A class for a state or a palette name; another colour is a `style` of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "color", "evidence": ["source: A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "color", "evidence": ["usage: in a preset or a custom colour"]}
+      }
+    },
+    {
+      "concept": "An icon before the text", "kind": "slot", "contract": "icon",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: icon?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: icon?: Snippet"], "note": "A prop: a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: The slot `icon` stands before the text."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["usage: slots default, icon."]}
+      }
+    }
+  ]
+}
