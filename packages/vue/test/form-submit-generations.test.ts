@@ -322,13 +322,13 @@ describe('IForm: what a validator receives', () => {
     expect(f.model.tags).toEqual(['a'])
   })
 
-  it('a submit: a copy, which is what finish hands over', async () => {
+  it('a submit: a copy; finish hands over the value of the model, which all rules judged', async () => {
     const f = tags()
     document.querySelector('form')!.requestSubmit()
     await settle()
     expect(f.same).toEqual([false])
     expect(f.model.tags).toEqual(['a', ''])
-    expect(f.events).toEqual([{ tags: ['a'] }])
+    expect(f.events).toEqual([{ tags: ['a', ''] }])
   })
 })
 

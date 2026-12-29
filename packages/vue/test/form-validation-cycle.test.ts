@@ -342,17 +342,17 @@ describe('IForm: how far a chain goes before it is stopped', () => {
   const named = (count: number) => Array.from({ length: count }, (_, i) => `f${i}`)
   const ones = (names: string[]) => Object.fromEntries(names.map((name) => [name, 1]))
 
-  it('the calls of a round that has ended do not count in the next one: 40 rounds of 30 calls end in finish', async () => {
+  it('the calls of a round that has ended do not count in the next one: 10 rounds of 120 calls end in finish', async () => {
     const f = setup({ a: 1, b: 0 }, ({ form, model }) => ({
       a: async () => {
-        for (let i = 0; i < 30; i++) await form().validate(['b']).catch(() => {})
-        if (model.b < 40) model.b++
+        for (let i = 0; i < 120; i++) await form().validate(['b']).catch(() => {})
+        if (model.b < 10) model.b++
       },
       b: () => true,
     }))
     f.submit()
     await until(() => f.events.length > 0)
-    expect(f.events).toEqual([['finish', { a: 1, b: 40 }]])
+    expect(f.events).toEqual([['finish', { a: 1, b: 10 }]])
   }, 30_000)
 
   it('a call that brings a new value checks the whole submit again, so 1000 of them are the end also in a form of 40 fields', async () => {

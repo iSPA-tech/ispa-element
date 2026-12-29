@@ -668,7 +668,7 @@ describe('IForm: other findings of the review', () => {
     await f.answered()
     clearImmediate(timer)
     expect(f.causes).toEqual(['validation_limit'])
-    expect(f.runs.other).toBe(101)
+    expect(f.runs.other).toBe(11)
     expect(most).toBeLessThanOrEqual(4)
   }, 10_000)
 

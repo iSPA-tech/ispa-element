@@ -145,8 +145,8 @@ describe('IForm: a value that differs from the checked one when every check has 
     await f.answered()
     expect(f.events).toMatchObject([['finishFailed', { errorFields: [], outOfDate: true }]])
     expect(f.causes).toEqual(['validation_limit'])
-    // The first round and the 100 that new values may cause.
-    expect(f.runs.slow).toBe(101)
+    // The first round and the 10 that new values may cause.
+    expect(f.runs.slow).toBe(11)
   })
 
   it('the time of the submit runs out after a value changed: the refusals so far are marked as out of date', async () => {
