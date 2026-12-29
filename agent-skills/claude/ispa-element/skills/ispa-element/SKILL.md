@@ -24,7 +24,9 @@ In the rest of this skill, `lookup <command>` means `node "$LOOKUP" <command>`. 
 4. **Check the API before writing code.** `lookup show <component>` for each component you will use, and only for those. It prints the adapter's own API; `--compact`, `--only props,events` or `--prop <name>` print less. Then:
    - allowed values and keys: add `--contract`; events, async work or validation: add `--notes`. Both come from the contract, which describes the Vue-style API: never take a prop or event name from them for another adapter;
    - payload or callback types, or a component without a registry entry: `lookup types <component>`;
-   - a working sample: `lookup show <component> --example`.
+   - a working sample: `lookup show <component> --example`;
+   - the same job in another adapter: `lookup map <component> <name> --from vue --to react`. It answers from the registry's mapping only; "unknown" stays unknown;
+   - a function such as `confirm`, `message` or `useToast`: `lookup show <name>` prints its signature.
    Use only the names these commands print. A name under "NO <adapter> NAME" must not be written; the same job may have another name (React and Svelte use `open` for `modelValue`), so read `types` before you call it unsupported.
    For React, Svelte and Astro trust the registry entry and the package types, not the sentence in the Svelte and Astro READMEs that says their props are named as in React: that is not true for tables, form items and modals. A name you know from Ant Design, Element Plus or another library is a guess until a command prints it.
 5. **Reuse before custom markup.** Search the project for its own wrappers, blocks and layouts first and follow their pattern. Then use a library component (`list --grep`). Write custom markup only when both have nothing, and keep it to layout.
@@ -50,7 +52,8 @@ In the rest of this skill, `lookup <command>` means `node "$LOOKUP" <command>`. 
 - no mark, or **verified**: use it. **extracted**: use it, then build or type-check;
 - **partial** or **unknown**: read the file that `show` names before you use that group;
 - **UNSUPPORTED**: do not use it, and tell the user. **not applicable**: the adapter has no such concept;
-- **not compared / unknown**: nothing is listed, which is not the same as "has none". Read the installed package.
+- **not compared / unknown**: nothing is listed, which is not the same as "has none". Read the installed package;
+- **NOT ESTABLISHED** events: test one before you use it. **Native handlers** are the framework's, not component events: they may not fire for what the component does.
 
 Also: **MISSING** (the adapter does not have the component: do not write it), **UNVERIFIED** or **UNKNOWN (not read)** (read `lookup types <component>`, do not guess), and a version warning (the installed adapter is the evidence, not the contracts). Function APIs such as `message` or `useToast` may have no entry: `lookup show <name>` names the file to read.
 

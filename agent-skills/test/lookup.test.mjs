@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
-import { contractsCopy, current, lookup, project, published, put, version } from './helpers.mjs'
+import { contractsCopy, current, lookup, project, published, put, version, withoutStates } from './helpers.mjs'
 
 const ok = (root, ...args) => {
   const result = lookup(root, ...args)
@@ -94,38 +94,37 @@ const withStates = (path, states) => contractsCopy((dir) => {
 })
 
 test('states: partial and unknown say what to read first, unsupported and not_applicable are said', () => {
-  const contracts = withStates('react/modal.json', { props: 'partial', events: { state: 'extracted' }, slots: 'unsupported', methods: 'not_applicable', models: 'unknown', examples: 'extracted' })
+  const contracts = withStates('react/modal.json', { props: { state: 'partial' }, events: { state: 'extracted' }, slots: { state: 'unsupported' }, methods: { state: 'not_applicable' }, models: { state: 'unknown', reason: 'not looked at' }, example: { state: 'extracted' } })
   const out = ok(project({ adapters: { react: version }, contracts }), 'show', 'modal')
-  assert.match(out, /READ FIRST \(props partial\): \S+element-react\/dist\/components\/i-modal\.d\.ts before you use/)
-  assert.match(out, /^events \(extracted, not independently confirmed: build or type-check\): /m)
+  assert.match(out, /^READ FIRST \(props partial, two-way unknown\): node_modules\/@ispa-tech\/element-react\/dist\/components\/i-modal\.d\.ts before/m)
+  assert.match(out, /^events \(extracted\): /m)
   assert.match(out, /^slots: UNSUPPORTED on react: do not use it; tell the user\./m)
   assert.match(out, /^methods: not applicable/m)
   assert.match(out, /^two-way: not compared \/ unknown/m)
-  assert.match(out, /READ FIRST \(models unknown\)/)
-  assert.match(out, /tested example\) \[extracted/)
+  assert.match(out, /tested example.*\) \[extracted/)
 })
 
 test('an empty list without a state is never shown as none', () => {
-  const out = ok(project({ blade: version }), 'show', 'table')
+  const out = ok(project({ blade: version, contracts: withoutStates('blade/table.json') }), 'show', 'table')
   assert.match(out, /^events: not compared \/ unknown \(not listed is not the same as none\)/m)
   assert.ok(!/: none( listed)?$/m.test(out.replace(/^example: none$/m, '')), out)
 })
 
 test('a function that the package exports without an entry is named with the file to read', () => {
   const root = project({ adapters: { vue: version } })
-  put(root, 'node_modules/@ispa-tech/element-vue/dist/index.d.ts', "export { IModal, useToast } from './x';\n")
-  assert.match(ok(root, 'show', 'useToast'), /useToast \(vue\): exported by .*not compared \/ unknown\.\nREAD FIRST: .*index\.d\.ts/)
+  put(root, 'node_modules/@ispa-tech/element-vue/dist/index.d.ts', "export { IModal, useSomething } from './x';\n")
+  assert.match(ok(root, 'show', 'useSomething'), /useSomething \(vue\): exported by .*not compared \/ unknown\.\nREAD FIRST: .*index\.d\.ts/)
 })
 
 test('check: an event or a Blade name is an error only when the registry confirms the list', () => {
   const source = '<x-ispa::modal id="a" ok-fom="f" x-on:ispa-saved="go()" />\n'
-  const plain = project({ blade: version })
+  const plain = project({ blade: version, contracts: withoutStates('blade/modal.json') })
   put(plain, 'a.blade.php', source)
   const before = lookup(plain, 'check', 'a.blade.php')
   assert.equal(before.code, 0, before.out)
   assert.match(before.out, / UNKNOWN <x-ispa::modal> has no prop "ok-fom"/)
   assert.match(before.out, / UNKNOWN <x-ispa::modal> lists no "ispa-saved" event/)
-  const confirmed = project({ blade: version, contracts: withStates('blade/modal.json', { props: 'verified', events: 'extracted' }) })
+  const confirmed = project({ blade: version })
   put(confirmed, 'a.blade.php', source)
   const after = lookup(confirmed, 'check', 'a.blade.php')
   assert.equal(after.code, 1, after.out)
@@ -140,7 +139,7 @@ test('a package without the component: status missing', () => {
 })
 
 test('an API that was not read: not_read and unverified say unknown and name the declarations', () => {
-  assert.match(ok(vue, 'show', 'table'), /UNKNOWN \(the registry could not read it; do not guess, read `types table`\): .*slot bodyCell/)
+  assert.match(ok(vue, 'show', 'code-block'), /UNKNOWN \(the registry could not read it; do not guess, read `types code-block`\): the slots/)
   const html = project({ adapters: { html: version } })
   assert.match(ok(html, 'show', 'drawer'), /UNVERIFIED: names come from demo markup/)
 })
@@ -154,6 +153,61 @@ test('show is much smaller than the detail file and the contract', () => {
   const shown = ok(vue, 'show', 'modal').length
   assert.ok(shown < size('registry/vue/modal.json') / 2, String(shown))
   assert.ok(shown < size('components/modal.md') / 3, String(shown))
+})
+
+// --- The final data of the registry ---
+
+test('contract events that are not established are shown apart and checked as unknown', () => {
+  assert.match(ok(react, 'show', 'select'), /^NOT ESTABLISHED for react .*: select focus$/m)
+  const root = project({ adapters: { vue: version }, blade: version })
+  put(root, 'a.blade.php', '<x-ispa::button x-on:click="go()" />\n')
+  assert.match(ok(root, 'check', 'a.blade.php'), / UNKNOWN <x-ispa::button> "x-on:click": the registry does not establish this event/)
+})
+
+test('a native handler is never listed as a component event, and check does not call it wrong', () => {
+  const out = ok(react, 'show', 'select')
+  assert.match(out, /^native handlers .*NOT component events.*: onFocus onSelect$/m)
+  assert.ok(!/^events.*onSelect/m.test(out), out)
+  const root = project({ adapters: { react: version, svelte: version } })
+  put(root, 'a.tsx', "import { ISelect } from '@ispa-tech/element-react'\nexport const A = () => <ISelect onSelect={pick} />\n")
+  assert.match(ok(root, 'check', 'a.tsx'), / UNKNOWN <ISelect> "onSelect" is a native handler of the framework/)
+  // The mapping names the press of a Svelte button as the native `onclick`: that one is right.
+  put(root, 'B.svelte', "<script>import { IButton } from '@ispa-tech/element-svelte'</script>\n<IButton onclick={go} />\n")
+  assert.match(ok(root, 'check', 'B.svelte'), /0 errors, 0 warnings, 0 unknown/)
+})
+
+test('the programmatic API is printed, and its names are found through lookup.json', () => {
+  const out = ok(vue, 'show', 'useToast')
+  assert.match(out, /^useToast: function of toast in vue$/m)
+  assert.match(out, /^  useToast: \(\) => MessageApi$/m)
+  assert.match(ok(vue, 'show', 'confirm'), /^  confirm: \(config: ConfirmConfig\) => ConfirmHandle$/m)
+})
+
+test('map answers from the mapping of the registry and never from a similar name', () => {
+  assert.match(ok(vue, 'map', 'modal', 'modelValue', '--from', 'vue', '--to', 'react'), /^modelValue \[Open or closed\] -> open \(prop\), different/m)
+  assert.match(ok(vue, 'map', 'select', 'onChange', '--from', 'react', '--to', 'blade'), /-> change \(event\), different/)
+  assert.match(ok(vue, 'map', 'modal', 'modelVal', '--from', 'vue', '--to', 'react'), /^unknown: the mapping of vue has no row for "modelVal"/m)
+  assert.match(ok(vue, 'map', 'avatar', 'src', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of avatar/m)
+  assert.match(ok(vue, 'map', 'modal', '--from', 'react', '--to', 'vue'), /onOk \[OK was pressed\] -> ok/)
+  assert.equal(lookup(vue, 'map', 'modal', '--from', 'react').code, 2)
+  const old = project({ adapters: { vue: version }, contracts: published })
+  assert.match(ok(old, 'map', 'modal', 'title', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping/m)
+})
+
+test('examples are named by kind, and repository files are never given as files of the package', () => {
+  const out = ok(vue, 'show', 'button')
+  assert.match(out, /^more: --example \(tested example; \d+ documentation snippets, not run by a test; \d+ pages in the repository only, not in the package\)$/m)
+  const full = ok(vue, 'show', 'button', '--example')
+  assert.match(full, /^browser-gate pages \(repository only, NOT files of the installed package\), under https:\/\/github\.com\//m)
+  assert.match(full, /^documentation snippet \(no test runs it; may be incomplete\): README\.md of @ispa-tech\/element-vue$/m)
+  assert.match(full, /^tested example, .* in the repository, not in the package:$/m)
+})
+
+test('a slot that the contract names and the registry did not find is unknown, an invented one is an error', () => {
+  put(vue, 'S.vue', '<template>\n<ITabPanel><template #tab>A</template></ITabPanel>\n<ITabPanel><template #heading>A</template></ITabPanel>\n</template>\n')
+  const { out } = lookup(vue, 'check', 'S.vue')
+  assert.match(out, /S\.vue:2 UNKNOWN <ITabPanel> lists no slot "tab"/)
+  assert.match(out, /S\.vue:3 ERROR <ITabPanel> lists no slot "heading"/)
 })
 
 // --- The published registry of 2026.12.21 (index.json only) ---
