@@ -9,7 +9,7 @@
  "use":"<IPopconfirm>",
  "states":{
   "props":{"state":"verified","by":"declarations"},
-  "events":{"state":"partial","reason":"not read: events.confirm"},
+  "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
   "models":{"state":"extracted"},
@@ -45,12 +45,17 @@
    "placement":{"type":"Placement","default":"'top'"},
    "title":{"type":"string","default":"''","doc":"The question. The `title` slot overrides it."}
   },
-  "events":{"cancel":{"calls":["(event: MouseEvent)"]},"openChange":{"calls":["(next: boolean)"]},"update:open":{"calls":["(next: boolean)"]}},
+  "events":{
+   "cancel":{"calls":["(event: MouseEvent)"]},
+   "confirm":{"type":"(e: MouseEvent) => unknown"},
+   "openChange":{"calls":["(next: boolean)"]},
+   "update:open":{"calls":["(next: boolean)"]}
+  },
   "slots":{"default":{},"description":{},"title":{}},
   "models":[{"prop":"open","bind":"v-model:open","event":"update:open"}],
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["events.confirm"]
+  "not_read":[]
  },
  "mapping":[
   {

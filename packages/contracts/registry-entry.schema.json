@@ -744,6 +744,10 @@
        },
        "fallback": {
         "$ref": "#/definitions/names"
+       },
+       "spread": {
+        "description": "Objects whose fields are handed over as well, as the source names them.",
+        "$ref": "#/definitions/names"
        }
       }
      }

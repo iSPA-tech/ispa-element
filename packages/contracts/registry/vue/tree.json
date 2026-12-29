@@ -10,7 +10,7 @@
  "states":{
   "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
-  "slots":{"state":"partial","reason":"not read: slots.title"},
+  "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
@@ -55,7 +55,7 @@
    "update:expandedKeys":{"calls":["(next: TreeKey[])"]},
    "update:selectedKeys":{"calls":["(next: TreeKey[])"]}
   },
-  "slots":{"empty":{}},
+  "slots":{"empty":{},"title":{"props":["key","title","dataRef","expanded","selected","checked","loading"],"spread":["(node.raw as DataNode)"]}},
   "models":[
    {"prop":"checkedKeys","bind":"v-model:checkedKeys","event":"update:checkedKeys"},
    {"prop":"expandedKeys","bind":"v-model:expandedKeys","event":"update:expandedKeys"},
@@ -63,7 +63,7 @@
   ],
   "types":{"DataNode":"Record<string, unknown>","TreeFieldNames":"{ title?: string; key?: string; children?: string; }","TreeKey":"string | number"},
   "uses":{"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.title"]
+  "not_read":[]
  },
  "exports":[{"name":"ITree","kind":"component"}],
  "aliases":[],

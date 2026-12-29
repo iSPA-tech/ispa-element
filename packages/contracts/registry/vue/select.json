@@ -10,7 +10,7 @@
  "states":{
   "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
-  "slots":{"state":"partial","reason":"not read: slots.default, slots.option"},
+  "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
@@ -102,7 +102,12 @@
     ]
    }
   },
-  "slots":{"notFoundContent":{},"tagRender":{"props":["label","value","closable","option","onClose"]}},
+  "slots":{
+   "default":{},
+   "notFoundContent":{},
+   "option":{"props":["value","label"],"spread":["p.entry.raw"]},
+   "tagRender":{"props":["label","value","closable","option","onClose"]}
+  },
   "exposed":{"blur":"() => void | undefined","close":"() => void","focus":"() => void | undefined","input":"HTMLInputElement | null","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
@@ -113,7 +118,7 @@
    "SelectValue":"string | number | boolean"
   },
   "uses":{"components":["select-opt-group","select-option"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.default","slots.option"]
+  "not_read":[]
  },
  "mapping":[
   {

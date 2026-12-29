@@ -204,8 +204,30 @@ describe('what a package exports beside its components', () => {
   })
 })
 
+describe('what a render function hands to a slot', () => {
+  it('is read from the calls on the component\'s own slots', () => {
+    const slots = (name: string) => json(`vue/${name}`).signatures.slots
+    expect(slots('table')).toMatchObject({
+      bodyCell: { props: ['column', 'record', 'index', 'text', 'value'] },
+      headerCell: { props: ['column', 'title', 'index'] },
+      expandedRowRender: { props: ['record', 'index', 'indent', 'expanded'] },
+    })
+    expect(slots('select').option).toEqual({ props: ['value', 'label'], spread: ['p.entry.raw'] })
+    // The slots of a panel are not those of the tabs.
+    for (const name of ['tabs', 'collapse', 'descriptions', 'select']) expect(slots(name).default, name).toEqual({})
+    expect(slots('tree').title.props).toEqual(expect.arrayContaining(['key', 'title', 'dataRef']))
+    for (const name of ['table', 'select', 'tabs', 'collapse', 'descriptions', 'tree', 'popconfirm']) expect(json(`vue/${name}`).signatures.not_read, name).toEqual([])
+  })
+
+  it('leaves out what cannot be read, and an event whose listener is called by hand has its type', () => {
+    expect(json('vue/code-block').signatures.not_read).toEqual(['slots'])
+    expect(json('blade/toast').signatures.not_read).toContain('events')
+    expect(json('vue/popconfirm').signatures.events.confirm).toEqual({ type: '(e: MouseEvent) => unknown' })
+  })
+})
+
 describe('the states of an entry', () => {
-  const GROUPS = ['props', 'events', 'slots', 'methods', 'models', 'import', 'comparison', 'example']
+  const GROUPS = ['props', 'events', 'slots', 'methods', 'models', 'import', 'comparison', 'mapping', 'example']
 
   it('speak for every group, and for the component alone where there is none', () => {
     for (const [name, one] of details) expect(Object.keys(one.states), name).toEqual(one.status === 'missing' ? ['component'] : GROUPS)

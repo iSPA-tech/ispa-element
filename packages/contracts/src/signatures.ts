@@ -8,7 +8,7 @@ import { read } from './workspace.ts'
 
 export type PropSignature = { type?: string; required?: true; default?: string; fallback?: string[]; doc?: string; deprecated?: string }
 export type EventSignature = { type?: string; calls?: string[]; via?: string[]; doc?: string }
-export type SlotSignature = { type?: string; props?: string[]; doc?: string }
+export type SlotSignature = { type?: string; props?: string[]; spread?: string[]; doc?: string }
 export type Model = { prop?: string; bind?: string; event?: string; uncontrolled?: string }
 export type Message = { kind: 'warn' | 'error' | 'throw'; text: string; file: string }
 export type Signature = {
@@ -236,6 +236,14 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     const [, name, rest] = call.match(/^\(\s*'([^']+)'\s*,?\s*([\s\S]*)\)$/) ?? []
     if (name) add(name, `(${rest})`)
   }
+  // A listener that is called by hand, because its answer matters: `vnode.props?.onConfirm as ((e: MouseEvent) => unknown) | …`.
+  walk(tree, (node) => {
+    if (!ts.isAsExpression(node) || !ts.isPropertyAccessExpression(node.expression) || !/\bvnode\.props\??$/.test(node.expression.expression.getText(tree))) return
+    const name = api.events.find((event) => `on${event[0]!.toUpperCase()}${event.slice(1)}` === (node.expression as TS.PropertyAccessExpression).name.text)
+    const plain = (type: TS.TypeNode): TS.TypeNode => (ts.isParenthesizedTypeNode(type) ? plain(type.type) : type)
+    const listener = (ts.isUnionTypeNode(node.type) ? [...node.type.types] : [node.type]).map(plain).find(ts.isFunctionTypeNode)
+    if (name && listener) events[name] ??= { type: written(listener) }
+  })
   for (const event of api.events) {
     if (events[event]) continue
     const calls = raised.get(event)
@@ -243,8 +251,31 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     else unread.add(`events.${event}`)
   }
 
-  // Slots: what `<slot name="x" :a="…">` binds. A slot that a render function draws hands over what is not read here.
-  const drawn = new Map<string, Set<string> | null>()
+  // Slots: what `<slot name="x" :a="…">` binds, and what a render function gives to `slots.x({ … })`.
+  type Handed = { props: string[]; spread: string[] }
+  const drawn = new Map<string, Handed | null>()
+  const give = (name: string, one: Handed | null) => {
+    const before = drawn.get(name)
+    if (before === null) return
+    drawn.set(name, one && { props: [...new Set([...(before?.props ?? []), ...one.props])], spread: [...new Set([...(before?.spread ?? []), ...one.spread])] })
+  }
+  const bare = (node: TS.Node): TS.Node => (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ? bare(node.expression) : node)
+  /** The names of an object that is written out, here or as the answer of a function of this file. */
+  const handed = (node: TS.Node): Handed | null => {
+    const one = bare(node)
+    if (ts.isObjectLiteralExpression(one)) {
+      const props = one.properties.filter((entry) => !ts.isSpreadAssignment(entry))
+      if (props.some((entry) => ts.isComputedPropertyName(entry.name!))) return null
+      return { props: props.map((entry) => entry.name!.getText().replace(/^['"]|['"]$/g, '')), spread: one.properties.filter(ts.isSpreadAssignment).map((entry) => oneLine(entry.expression.getText())) }
+    }
+    if (!ts.isCallExpression(one) || !ts.isIdentifier(one.expression)) return null
+    const called = one.expression.text
+    const bodies: TS.Node[] = []
+    walk(tree, (inner) => {
+      if (ts.isVariableDeclaration(inner) && inner.name.getText(tree) === called && inner.initializer && ts.isArrowFunction(inner.initializer)) bodies.push(inner.initializer.body)
+    })
+    return bodies.length === 1 && ts.isObjectLiteralExpression(bare(bodies[0]!)) ? handed(bodies[0]!) : null
+  }
   for (const [, attributes] of template.matchAll(/<slot\b((?:[^>"]|"[^"]*")*?)\/?>/g)) {
     if (/(^|\s):name=/.test(attributes!)) {
       unread.add('slots')
@@ -253,21 +284,25 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     const name = attributes!.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'
     const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!).filter((one) => one !== 'name' && one !== 'key')
     const spread = attributes!.match(/v-bind="([^"]*)"/)?.[1]
-    if (spread) {
-      const literal = ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0]
-      const inner = literal && ts.isExpressionStatement(literal) && ts.isParenthesizedExpression(literal.expression) ? literal.expression.expression : undefined
-      if (inner && ts.isObjectLiteralExpression(inner) && inner.properties.every((one) => one.name)) names.push(...inner.properties.map((one) => one.name!.getText()))
-      else {
-        drawn.set(name, null)
-        continue
-      }
-    }
-    const before = drawn.get(name)
-    if (before !== null) drawn.set(name, new Set([...(before ?? []), ...names]))
+    const literal = spread ? ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0] : undefined
+    const more = literal && ts.isExpressionStatement(literal) ? handed(literal.expression) : null
+    give(name, spread ? more && { props: [...names, ...more.props], spread: more.spread } : { props: names, spread: [] })
   }
+  // Only the slots of this component: a panel that it reads has slots of its own (`panel.slots.tab`).
+  let own: string | undefined
+  walk(tree, (node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && bare(node.initializer).getText(tree).startsWith('useSlots(')) own = node.name.text
+    const context = ts.isMethodDeclaration(node) && node.name.getText(tree) === 'setup' ? node.parameters[1]?.name : undefined
+    if (context && ts.isObjectBindingPattern(context) && context.elements.some((one) => one.name.getText(tree) === 'slots' && !one.propertyName)) own = 'slots'
+  })
+  walk(tree, (node) => {
+    if (!own || !ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.expression.getText(tree) !== own) return
+    const [first, ...rest] = node.arguments
+    give(node.expression.name.text, rest.length ? null : first ? handed(first) : { props: [], spread: [] })
+  })
   for (const slot of api.slots) {
-    const names = drawn.get(slot)
-    if (names) slots[slot] = names.size ? { props: [...names] } : {}
+    const one = drawn.get(slot)
+    if (one) slots[slot] = { ...(one.props.length && { props: one.props }), ...(one.spread.length && { spread: one.spread }) }
     else unread.add(`slots.${slot}`)
   }
 

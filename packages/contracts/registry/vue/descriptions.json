@@ -10,7 +10,7 @@
  "states":{
   "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
-  "slots":{"state":"partial","reason":"not read: slots.default"},
+  "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
@@ -39,9 +39,10 @@
    "column":{"type":"Column","default":"{ ...DEFAULT_COLUMN }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
    "size":{"type":"string","default":"'default'","doc":"The 0.x names."}
   },
+  "slots":{"default":{}},
   "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\""},
   "uses":{"components":["descriptions-item"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.default"]
+  "not_read":[]
  },
  "exports":[{"name":"IDescriptions","kind":"component"}],
  "aliases":[],
