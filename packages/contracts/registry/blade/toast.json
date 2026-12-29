@@ -9,7 +9,7 @@
  "import":null,
  "use":"<x-ispa::toast>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"php"},
   "events":{"state":"partial","reason":"not read: events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"props":{"by":"php"}},
  "source":{"tag":"x-ispa::toast","file":"packages/blade/resources/views/components/toast.blade.php"},
  "api":{
   "names_of":"blade",

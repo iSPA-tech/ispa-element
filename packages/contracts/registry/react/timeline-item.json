@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"ITimelineItem","file":"packages/react/src/components/i-timeline.tsx"},
  "api":{
   "names_of":"react",

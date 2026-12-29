@@ -20,6 +20,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-tabs","class":"ispa-tabs","file":"packages/html/demo/tabs.html"},
  "api":{
   "names_of":"html",

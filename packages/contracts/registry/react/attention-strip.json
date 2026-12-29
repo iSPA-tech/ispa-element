@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IAttentionStrip","file":"packages/react/src/components/i-attention-strip.tsx"},
  "api":{
   "names_of":"react",

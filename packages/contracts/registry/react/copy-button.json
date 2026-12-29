@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"ICopyButton","file":"packages/react/src/components/i-copy-button.tsx"},
  "api":{
   "names_of":"react",

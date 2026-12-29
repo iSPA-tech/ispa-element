@@ -20,6 +20,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-card","file":"packages/html/demo/card.html"},
  "api":{
   "names_of":"html",

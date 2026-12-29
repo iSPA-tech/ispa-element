@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"render"},"exposed":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"ICheckbox","file":"packages/react/src/components/i-checkbox.tsx"},
  "api":{
   "names_of":"react",

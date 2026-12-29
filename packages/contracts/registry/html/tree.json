@@ -20,6 +20,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-tree","class":"ispa-tree","file":"packages/html/demo/tree.html"},
  "api":{
   "names_of":"html",

@@ -27,6 +27,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-textarea","file":"packages/html/demo/textarea.html"},
  "api":{
   "names_of":"html",

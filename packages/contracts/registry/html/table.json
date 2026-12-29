@@ -20,6 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-table","class":"ispa-table","file":"packages/html/demo/table.html"},
  "api":{
   "names_of":"html",

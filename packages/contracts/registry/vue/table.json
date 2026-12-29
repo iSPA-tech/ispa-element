@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types","left":["bodyCell","expandedRowRender","headerCell"]}
  },
  "source":{"export":"ITable","file":"packages/vue/src/components/i-table.vue"},
  "api":{

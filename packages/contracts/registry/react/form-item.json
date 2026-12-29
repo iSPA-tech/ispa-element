@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IFormItem","file":"packages/react/src/components/i-form-item.tsx"},
  "api":{
   "names_of":"react",

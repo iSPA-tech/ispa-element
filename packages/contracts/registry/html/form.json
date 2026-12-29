@@ -20,6 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"exposed":{"by":"script"}},
  "source":{"tag":"ispa-form","class":null,"file":"packages/html/demo/form.html"},
  "api":{
   "names_of":"html",

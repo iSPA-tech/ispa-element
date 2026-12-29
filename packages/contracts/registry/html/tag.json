@@ -26,6 +26,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-tag","file":"packages/html/demo/tag.html"},
  "api":{
   "names_of":"html",

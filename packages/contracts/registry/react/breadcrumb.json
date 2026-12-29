@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"render"},"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IBreadcrumb","file":"packages/react/src/components/i-breadcrumb.tsx"},
  "api":{
   "names_of":"react",

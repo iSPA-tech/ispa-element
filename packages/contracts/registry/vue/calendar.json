@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"ICalendar","file":"packages/vue/src/components/i-calendar.vue"},
  "api":{
@@ -55,7 +64,7 @@
    "update:month":{"type":"(value: string) => void"},
    "update:selected":{"type":"(value: string) => void"}
   },
-  "slots":{"day":{"props":["date","events","in-month","is-today"]},"header-extra":{}},
+  "slots":{"day":{"props":["date","events","inMonth","isToday"]},"header-extra":{}},
   "models":[{"prop":"month","bind":"v-model:month","event":"update:month"},{"prop":"selected","bind":"v-model:selected","event":"update:selected"}],
   "types":{"MonthEvent":"{ title: string; start: string; end?: string; href?: string; color?: string; }"},
   "importable":{"MonthEvent":false},
