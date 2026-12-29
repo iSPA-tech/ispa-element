@@ -12,9 +12,9 @@ const HELP = `element-lookup <command> [options]
   list [--group g] [--grep word]  components: names by group, or one line each for a group or a search
   map <component> [name] --from a --to b
                                   what a name of one adapter is called in another, from the registry's mapping only
-  show <component>                the adapter's own API of one component. --compact, --only props,events,slots,methods,functions,models,types,import,examples,
-                                  --prop <name> (with every type it refers to), --example, --field <name>; the Vue-style contract only with --contract,
-                                  --section <name> or --notes
+  show <component...>             the adapter's own API. --compact, --only props,events,slots,methods,functions,models,types,import,examples,
+                                  --prop <name> (with every type it refers to), --field <name>;
+                                  --example, --notes, --contract and --section <name> print that part alone (the last three: the Vue-style contract)
   type <Name> [component]         one named type, what it refers to, and whether it can be imported. --all lifts the size limit
   types <component>               the props as the installed package declares them
   contract <component> [--body]   the component contract, which describes the Vue API
@@ -311,14 +311,14 @@ const signatureTexts = (sig, want) => [
   ...(want('functions') ? Object.values(sig.functions ?? {}).map((x) => x.type) : []),
 ]
 
-const typeCommand = (name, adapter) => `\`type <Name> ${name} --adapter ${adapter}\``
+const typeCommand = (name, options) => `\`type <Name> ${name}${options.adapter ? ` --adapter ${options.adapter}` : ''}\``
 
 /** No type is left out without a word: each one that a signature names and that is not printed is named here, with the reason. */
-function omittedTypes(d, texts, printed, compact, name, adapter) {
+function omittedTypes(d, texts, printed, name, options) {
   const types = d.signatures?.types ?? {}
   const left = namedIn(types, [...texts, ...printed.map((key) => types[key])]).filter((key) => !printed.includes(key))
-  const how = `print one with ${typeCommand(name, adapter)}`
-  if (compact) return left.length ? [`types not printed (--compact; ${how}): ${left.map(baseName).join(', ')}`] : []
+  if (options.compact) return left.length ? [`types not printed: ${left.map(baseName).join(', ')} (\`type <Name>\`)`] : []
+  const how = `print one with ${typeCommand(name, options)}`
   const long = left.filter((key) => types[key].length > SHORT)
   const other = left.filter((key) => !long.includes(key))
   return [...(long.length ? [`types not printed (over ${SHORT} characters; ${how}): ${long.map((key) => sized(types, key)).join(', ')}`] : []),
@@ -331,7 +331,7 @@ function outsideLine(proj, adapter, types, keys, texts) {
   return names.length ? [`not in the registry: ${names.join(', ')}`] : []
 }
 
-function unreadLine(name, list) {
+function unreadLine(name, list, short) {
   const what = list.map((entry) => {
     if (entry === 'props.type') return 'the types of the props'
     if (entry === 'exposed') return 'what the component exposes'
@@ -339,7 +339,7 @@ function unreadLine(name, list) {
     const [kind, ...rest] = entry.split('.')
     return `${{ events: 'payload of event', slots: 'what is passed to slot', props: 'type of prop', types: 'type' }[kind] ?? kind} ${rest.join('.')}`.trim()
   })
-  return `UNKNOWN (the registry could not read it; do not guess, read \`types ${name}\`): ${what.join('; ')}`
+  return `UNKNOWN (${short ? '' : 'the registry could not read it; do not guess, '}read \`types ${name}\`): ${what.join('; ')}`
 }
 
 function exampleLines(options, d, reg) {
@@ -377,6 +377,14 @@ const GROUPS = ['import', 'props', 'events', 'slots', 'methods', 'functions', 'm
 function section(d, group, items, lines, ctx, separator = ' ') {
   const state = stateOf(d, group)
   const label = group === 'models' ? 'two-way' : group
+  // Compact: the groups with nothing to print share one line per reason.
+  if (ctx.empty && !items.length && state !== 'unsupported') {
+    const reason = state === 'not_applicable' ? 'not applicable' : SOUND.includes(state) ? 'none' : 'not compared / unknown'
+    ;(ctx.empty[reason] ??= []).push(`${label}${reason === 'none' ? ` (${state})` : ''}`)
+    if (state === 'partial' || state === 'unknown') ctx.read.push(`${label} ${state}`)
+    if (state === 'extracted') ctx.extracted = true
+    return []
+  }
   if (state === 'unsupported') return [`${label}: UNSUPPORTED on ${ctx.adapter}: do not use it; tell the user.`]
   if (state === 'not_applicable') return [`${label}: not applicable (${ctx.adapter} has no such concept)`]
   const read = state === 'partial' || state === 'unknown'
@@ -398,7 +406,7 @@ function contractBlock(options, d, adapter) {
   const values = Object.entries(c.props ?? {}).filter(([, v]) => v.values).map(([k, v]) => `  ${k}: ${v.values.join(' | ')}`)
   if (options.contract) out.push(...values, ...(c.keyboard ?? []).map((k) => `  key ${k.keys.join('/')}: ${k.action}`),
     ...(d.deprecated ?? []).map((x) => `  deprecated: ${x.prop}${x.value === undefined ? '' : `=${x.value}`} -> ${x.replacement}`))
-  if (options.notes) out.push(...(c.adapter_notes ?? []).map((n) => `  note: ${n}`))
+  if (options.notes) out.push(...(c.adapter_notes ?? []).map((n) => `  note: ${n}`), ...Object.entries(d.signatures?.events ?? {}).filter(([, v]) => v.doc).map(([e, v]) => `event ${e}: ${v.doc}`))
   return out
 }
 
@@ -412,86 +420,83 @@ function fromPackage(options, proj, reg, name, adapter, why) {
   }
 }
 
+/** One or more components. What holds for all of them (a version warning, what "extracted" means) is said once. */
 function show(options, proj, reg) {
-  if (!options._[1]) throw new Fail('show needs a component name')
-  const asked = options._[1]
+  const asked = options._.slice(1)
+  if (!asked.length) throw new Fail('show needs a component name')
+  const shared = { warned: false, extracted: false }
+  if (asked.length === 1) return showOne(options, asked[0], proj, reg, shared).concat(shared.extracted ? [EXTRACTED] : []).join('\n')
+  let code = 0
+  const blocks = asked.map((name) => {
+    try { return showOne(options, name, proj, reg, shared).join('\n') } catch (error) {
+      if (!(error instanceof Fail)) throw error
+      code = 2
+      return error.message
+    }
+  })
+  return { text: [...blocks, ...(shared.extracted ? [EXTRACTED] : [])].join('\n\n'), code }
+}
+
+const EXTRACTED = 'extracted = read from the source, not confirmed another way: build or type-check.'
+
+function showOne(options, asked, proj, reg, shared) {
   const adapter = adapterOf(options, proj)
   const name = resolveName(reg, asked, adapter)
   options = { ...options, _: ['types', name] }
-  if (!reg.dir) return fromPackage(options, proj, reg, name, adapter, `${absent(proj.installed[adapter]?.version)}\nFallback: the declarations of the installed package.`)
+  if (!reg.dir) return [fromPackage(options, proj, reg, name, adapter, `${shared.warned ? '' : `${absent(proj.installed[adapter]?.version)}\n`}${(shared.warned = true) && ''}Fallback: the declarations of the installed package.`)]
+  const warnings = shared.warned ? [] : versionWarnings(reg, proj, adapter)
+  shared.warned = true
   // Another version's registry is never shown as if it were this one's.
-  if (reg.mismatch(adapter) && adapter !== 'html') return fromPackage(options, proj, reg, name, adapter, `${versionWarnings(reg, proj, adapter)[0]}\nShown instead: the declarations of the installed ${adapter} package.`)
-  const warnings = versionWarnings(reg, proj, adapter)
+  if (reg.mismatch(adapter) && adapter !== 'html') return [...warnings, fromPackage(options, proj, reg, name, adapter, `Shown instead: the declarations of the installed ${adapter} package.`)]
   const d = reg.detail(name, adapter)
   if (!d) {
     const exported = exportedWithoutEntry(proj, adapter, asked)
-    if (exported && !reg.contracts().includes(name)) return [...warnings, exported].join('\n')
+    if (exported && !reg.contracts().includes(name)) return [...warnings, exported]
     if (!reg.contracts().includes(name)) throw unknownComponent(reg, name)
     return [...warnings,
       `${name}: no registry entry for ${adapter} in ${reg.version}. The registry does not say whether ${adapter} has it: unknown.`,
       `contract (Vue API): element-lookup contract ${name}`,
-      `what ${adapter} really accepts: element-lookup types ${name} --adapter ${adapter}`].join('\n')
+      `what ${adapter} really accepts: element-lookup types ${name} --adapter ${adapter}`]
   }
   for (const hit of componentName(asked) === name ? [] : lookupHits(reg, asked))
     if (hit.component === name && hit.is !== 'export') warnings.push(`${asked}: ${hit.in ? `${hit.is} of ${name} in ${hit.in}` : `${hit.is}: here it is ${name}`}${hit.in && !hit.in.split(' ').includes(adapter) ? ` (not listed for ${adapter})` : ''}`)
-  if (options.field) return d[options.field] === undefined ? `no field "${options.field}"` : JSON.stringify(d[options.field], null, 1)
+  if (options.field) return [d[options.field] === undefined ? `no field "${options.field}"` : JSON.stringify(d[options.field], null, 1)]
   const out = [...warnings, `${name} (${adapter}) ${d.status}, ${reg.version}`]
   const api = d.api ?? {}
-  if (d.status === 'missing' || api.available === false || !d.api) {
-    out.push(`MISSING: ${adapter} does not have ${name} (${d.reason ?? api.reason ?? 'no export'}). Do not write it; use another component or plain markup and say so.`)
-    return out.join('\n')
-  }
-  if (options.contract || options.section) return [...out, ...contractBlock(options, d, adapter)].join('\n')
+  if (d.status === 'missing' || api.available === false || !d.api)
+    return [...out, `MISSING: ${adapter} does not have ${name} (${d.reason ?? api.reason ?? 'no export'}). Do not write it; use another component or plain markup and say so.`]
   const only = options.only?.split(',').map((g) => g.trim())
   const unknownGroup = only?.find((g) => !GROUPS.includes(g))
   if (unknownGroup) throw new Fail(`unknown group "${unknownGroup}"; use ${GROUPS.join(', ')}`)
+  // A part that is asked for by its own option is printed alone: the API was, or can be, printed by a plain `show`.
+  const parts = [...(options.contract || options.section || options.notes ? contractBlock(options, d, adapter) : []), ...(options.example && !only?.includes('examples') ? exampleLines(options, d, reg) : [])]
+  if (parts.length && !only && !options.compact) return [...out, ...parts]
   const want = (group) => !only || only.includes(group)
   const spell = adapter === 'blade' || adapter === 'html' ? kebab : (x) => x
+  const short = options.compact
   const props = api.props ?? []
   const sig = d.signatures ?? {}
   const events = api.events ?? []
   const slots = api.slots ?? []
-  const ctx = { proj, adapter, name, read: [], extracted: false }
-  if (api.unverified || d.status === 'unverified') out.push('UNVERIFIED: names come from demo markup or the source, not from types; a name that is not listed may still exist. Check the installed package.')
-  if (options.prop) {
-    const prop = props.find((p) => p === camel(options.prop))
-    if (!prop) {
-      const wanted = camel(options.prop.replace(/^@/, ''))
-      const types = sig.types ?? {}
-      for (const [kind, names, texts] of [['an event', events, sig.events], ['a slot', slots, sig.slots], ['a method', Object.keys(sig.exposed ?? {}), sig.exposed]]) {
-        if (!names.includes(wanted)) continue
-        const text = kind === 'a method' ? texts[wanted] : texts?.[wanted]?.type
-        const keys = closure(types, namedIn(types, [text]))
-        return [...out, `${options.prop} is ${kind}, not a prop: ${kind === 'an event' ? eventName(wanted, adapter, api.event_model) : wanted}${text ? `: ${text}` : ''}`,
-          ...printTypes(types, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, types, keys, [text])].join('\n')
-      }
-    }
-    if (!prop) return [...out, `${options.prop}: not listed for ${adapter}: unknown. Read ${declarations(proj, adapter, name)}`].join('\n')
-    const types = sig.types ?? {}
-    const text = sig.props?.[prop]?.type
-    const keys = closure(types, namedIn(types, [text]))
-    out.push(propLine(prop, d, spell, true), ...printTypes(types, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, types, keys, [text]))
-    if (!d.signatures) out.push(`  (no types in this registry: \`types ${name}\` is exact)`)
-    const state = stateOf(d, 'props')
-    if (state && state !== 'verified') out.push(`props state: ${state}; confirm in ${declarations(proj, adapter, name)}`)
-    if (d.contract?.props?.[prop]?.values) out.push('allowed values are in the contract: add --contract')
-    return out.join('\n')
-  }
+  const ctx = { proj, adapter, name, read: [], extracted: false, empty: short ? {} : null }
+  if (api.unverified || d.status === 'unverified') out.push(short ? 'UNVERIFIED: names come from markup or the source; another name may exist. Check the installed package.'
+    : 'UNVERIFIED: names come from demo markup or the source, not from types; a name that is not listed may still exist. Check the installed package.')
+  if (options.prop) return [...out, ...propAnswer(options, d, { proj, adapter, name, props, events, slots, spell })]
   if (want('import')) {
     const state = stateOf(d, 'import')
-    if (d.use) out.push(`use: ${d.use}   package: ${d.package}`)
-    if (d.import) out.push(`import: ${d.import}`)
+    // `<ITable>` and its package are in the import line of most adapters.
+    if (d.use && !(d.import && /^<\w+>$/.test(d.use) && d.import.includes(`{ ${d.use.slice(1, -1)} }`))) out.push(`use: ${d.use}   package: ${d.package}`)
+    if (d.import) out.push(d.import.startsWith('import ') ? d.import : `import: ${d.import}`)
     if (d.styles) out.push(`styles: ${[d.styles].flat().join(' ')}`)
     if (!d.import && !d.use) out.push(...section(d, 'import', [], false, ctx))
     else if (state === 'unsupported') out.push('import and setup are UNSUPPORTED: do not use; tell the user')
     else if (state === 'extracted') ctx.extracted = true
     else if (state === 'partial' || state === 'unknown') ctx.read.push(`import ${state}`)
-    for (const x of d.dependencies ?? []) out.push(`needs: ${x.needs}`)
+    for (const x of d.dependencies ?? []) out.push(`needs: ${short && x.needs.length > SHORT ? `${x.needs.slice(0, SHORT)}... (${x.needs.length} characters: --only import)` : x.needs}`)
   }
-  const short = options.compact
   const printed = []
   if (want('props')) {
-    const items = short ? props.map((p) => `${spell(p)}${sig.props?.[p]?.required ? '*' : ''}${sig.props?.[p]?.default === undefined ? '' : `=${sig.props[p].default}`}`)
+    const items = short ? props.map((p) => `${spell(p)}${sig.props?.[p]?.required ? '*' : ''}${[undefined, 'undefined'].includes(sig.props?.[p]?.default) ? '' : `=${sig.props[p].default}`}${sig.props?.[p]?.deprecated ? ' (DEPRECATED)' : ''}`)
       : props.map((p) => propLine(p, d, spell))
     out.push(...section(d, 'props', items, !short, ctx))
     if (!short) {
@@ -502,66 +507,114 @@ function show(options, proj, reg) {
     if (!short && api.inherited?.length) out.push(`native attributes of the root: ${api.inherited.map(spell).join(' ')}`)
   }
   if (want('events')) out.push(...section(d, 'events', events.map((e) => `${eventName(e, adapter, api.event_model)}${!short && sig.events?.[e]?.type ? `: ${sig.events[e].type}` : ''}`), false, ctx, short ? ' ' : '; '))
-  if (want('slots')) out.push(...section(d, 'slots', slots.map((x) => `${x}${!short && sig.slots?.[x]?.type ? `: ${sig.slots[x].type}` : ''}`), false, ctx, short || adapter !== 'vue' ? ' ' : '; '))
+  if (want('slots')) out.push(...section(d, 'slots', slots.map((x) => `${x}${!short && sig.slots?.[x]?.type ? `: ${sig.slots[x].type}` : ''}`), false, ctx, short ? ' ' : '; '))
   const methods = Object.keys(sig.exposed ?? {}).map((m) => (only?.includes('methods') ? `${m}: ${sig.exposed[m]}` : m))
   const models = (sig.models ?? []).map((m) => Object.values(m).join('/'))
   const empty = []
   for (const [group, items] of [['methods', methods], ['models', models]]) {
     if (!want(group)) continue
-    if (items.length || stateOf(d, group) || only) out.push(...section(d, group, items, false, ctx, '; '))
+    if (items.length || stateOf(d, group) || only || short) out.push(...section(d, group, items, false, ctx, short ? ' ' : '; '))
     else empty.push(group)
   }
   if (empty.length) out.push(`not compared / unknown: ${empty.join(', ')}`)
-  if (want('functions')) {
-    const full = only?.includes('functions')
-    const clip = (text, max) => (full || text.length <= max ? text : `${text.slice(0, max)}...`)
-    const functions = Object.entries(sig.functions ?? {})
-    const plain = (d.exports ?? []).filter((e) => e.kind !== 'component' && !sig.functions?.[e.name])
-    if (functions.length || plain.length) out.push('functions and objects for scripts (full text: --only functions):',
-      ...functions.map(([n, v]) => `  ${n}: ${clip(v.type, short ? 80 : 160)}${v.doc && !short ? `\n    ${clip(v.doc.split(/(?<=\.) /)[0], 160)}` : ''}`),
-      ...plain.map((e) => `  ${e.name} (${e.kind}; no signature in the registry)`))
-  }
+  for (const [reason, groups] of Object.entries(ctx.empty ?? {})) out.push(`${reason}: ${groups.join(', ')}`)
+  if (want('functions')) out.push(...functionLines(d, only?.includes('functions'), short))
   if (only?.includes('types')) {
     const keys = Object.keys(sig.types ?? {})
     if (!d.signatures) out.push(`types: unknown (no types in this registry: \`types ${name}\` is exact)`)
-    else out.push(keys.length ? 'types:' : 'types: none named in the registry', ...printTypes(sig.types ?? {}, keys, { all: options.all, how: typeCommand(name, adapter) }), ...outsideLine(proj, adapter, sig.types ?? {}, keys, []))
-  } else out.push(...omittedTypes(d, signatureTexts(sig, want), printed, short, name, adapter))
+    else out.push(keys.length ? 'types:' : 'types: none named in the registry', ...printTypes(sig.types ?? {}, keys, { all: options.all, how: typeCommand(name, options) }), ...outsideLine(proj, adapter, sig.types ?? {}, keys, []))
+  } else out.push(...omittedTypes(d, signatureTexts(sig, want), printed, name, options))
   if (want('events')) {
-    if (api.unknown?.events?.length) out.push(`NOT ESTABLISHED for ${adapter} (contract events neither found nor proven missing; test before you use one): ${api.unknown.events.join(' ')}`)
-    if (api.native_handlers?.length) out.push(`native handlers the framework declares (NOT component events; may not fire for the component's purpose): ${api.native_handlers.join(' ')}`)
+    if (api.unknown?.events?.length) out.push(`NOT ESTABLISHED for ${adapter} (${short ? '' : 'contract events neither found nor proven missing; '}test before you use one): ${api.unknown.events.join(' ')}`)
+    if (api.native_handlers?.length) out.push(`native handlers ${short ? '(NOT component events)' : "the framework declares (NOT component events; may not fire for the component's purpose)"}: ${api.native_handlers.join(' ')}`)
   }
   if (!only) {
     if (api.bindable?.length) out.push(`bindable: ${api.bindable.join(' ')}`)
     for (const [from, to] of Object.entries(sig.renamed ?? {})) out.push(`written as: ${from} -> ${to}`)
     const missing = Object.entries(api.missing ?? {}).filter(([, v]) => v.length).map(([k, v]) => `${k} ${v.map(k === 'props' ? spell : String).join(' ')}`)
-    if (missing.length) out.push(`NO ${adapter} NAME (never write these; the job may have another name here, see \`types ${name}\`): ${missing.join('; ')}`)
-  }
-  if (sig.not_read?.length && !only) out.push(unreadLine(name, sig.not_read))
-  if (!only) {
+    if (missing.length) out.push(`NO ${adapter} NAME (${short ? 'never write these; another name may do the job' : `never write these; the job may have another name here, see \`types ${name}\``}): ${missing.join('; ')}`)
+    if (sig.not_read?.length) out.push(unreadLine(name, sig.not_read, short))
     if (d.aliases?.length && !short) out.push(`value aliases: ${d.aliases.map((a) => `${a.prop}=${a.value}->${a.same_as}`).join(' ')}`)
     if (Object.keys(d.unsupported_values ?? {}).length) out.push(`values not drawn: ${JSON.stringify(d.unsupported_values)}`)
     if (api.notes?.length && !short) out.push(...api.notes.map((n) => `note: ${n}`))
   }
-  if (options.notes) {
-    out.push(...contractBlock(options, d, adapter))
-    for (const [e, v] of Object.entries(sig.events ?? {})) if (v.doc) out.push(`event ${e}: ${v.doc}`)
+  out.push(...parts)
+  if (short && !only) out.push(leftOut(d, name, props))
+  else {
+    if (want('examples')) out.push(...exampleLines(options, d, reg))
+    if (!only) {
+      if (d.mapping?.length) out.push(`names in other adapters: map ${name} --to <adapter>`)
+      const more = contractParts(d, props)
+      const notes = d.contract?.adapter_notes?.length ?? 0
+      if (more.length || notes) out.push(`contract (Vue-style, separate): ${[more.length && `--contract (${more.join(', ')})`, notes && `--notes (${notes} behavior notes: read them for events, async work, validation)`].filter(Boolean).join('; ')}`)
+    }
   }
-  if (want('examples')) out.push(...exampleLines(options, d, reg))
-  if (!only && d.mapping?.length) out.push(`names in other adapters: map ${name} --from ${adapter} --to <adapter>`)
-  if (!only && !options.notes) {
-    const limited = Object.entries(d.contract?.props ?? {}).filter(([p, v]) => v.values && props.includes(p)).map(([p]) => p)
-    const notes = d.contract?.adapter_notes?.length ?? 0
-    const more = [limited.length && `allowed values of ${limited.join(', ')}`, d.contract?.keyboard?.length && 'keys', d.deprecated?.length && 'deprecations'].filter(Boolean)
-    if (more.length || notes) out.push(`contract (Vue-style, separate): ${[more.length && `--contract (${more.join(', ')})`, notes && `--notes (${notes} behavior notes: read them for events, async work, validation)`].filter(Boolean).join('; ')}`)
-  }
-  if (ctx.extracted) out.push('extracted = read from the source, not confirmed another way: build or type-check.')
-  if (ctx.read.length) {
-    const file = declarations(proj, adapter, name)
-    out.push(`READ FIRST (${ctx.read.join(', ')}): ${shownPath(proj.root, file)} before you use any of these.`)
-  }
+  if (ctx.extracted) shared.extracted = true
+  if (ctx.read.length) out.push(`READ FIRST (${ctx.read.join(', ')}): ${shownPath(proj.root, declarations(proj, adapter, name))} before you use any of these.`)
   const extra = Object.keys(d).filter((k) => !KNOWN_FIELDS.has(k))
   if (extra.length && !only) out.push(`more: --field ${extra.join('|')}`)
-  return out.join('\n')
+  return out
+}
+
+/** What `--contract` would add for this adapter. */
+function contractParts(d, props) {
+  const limited = Object.entries(d.contract?.props ?? {}).filter(([p, v]) => v.values && props.includes(p)).map(([p]) => p)
+  return [limited.length && `allowed values of ${limited.join(', ')}`, d.contract?.keyboard?.length && 'keys', d.deprecated?.length && 'deprecations'].filter(Boolean)
+}
+
+/** The one line that says what `--compact` did not print, with the option that prints it. */
+function leftOut(d, name, props) {
+  const sig = d.signatures ?? {}
+  const typed = ['props', 'events', 'slots'].filter((g) => Object.values(sig[g] ?? {}).some((x) => x?.type))
+  const more = contractParts(d, props)
+  const notes = d.contract?.adapter_notes?.length ?? 0
+  const kinds = d.examples
+  const example = kinds ? !kinds.missing : Boolean(d.example?.code)
+  const parts = [
+    typed.length && `types of the ${typed.join(', ')}${d.aliases?.length ? ', value aliases' : ''}${d.api.inherited?.length ? ', native attributes' : ''}${d.api.notes?.length ? ', remarks' : ''} (plain show)`,
+    more.length && `${more.join(', ')} (--contract, Vue-style)`,
+    notes && `${notes} behavior notes (--notes)`,
+    example && `example${kinds?.tested ? '' : ', none tested'} (--example)`,
+    d.mapping?.length && `other adapters (map ${name} --to <adapter>)`,
+  ].filter(Boolean)
+  return parts.length ? `left out by --compact: ${parts.join('; ')}` : 'left out by --compact: nothing'
+}
+
+function functionLines(d, full, short) {
+  const clip = (text, max) => (full || text.length <= max ? text : `${text.slice(0, max)}...`)
+  const functions = Object.entries(d.signatures?.functions ?? {})
+  const plain = (d.exports ?? []).filter((e) => e.kind !== 'component' && e.kind !== 'type' && !d.signatures?.functions?.[e.name])
+  if (!functions.length && !plain.length) return []
+  if (short && !full) return [`functions and objects for scripts (--only functions): ${[...functions.map(([n]) => n), ...plain.map((e) => e.name)].join(', ')}`]
+  return [`functions and objects for scripts${full ? '' : ' (full text: --only functions)'}:`,
+    ...functions.map(([n, v]) => `  ${n}: ${clip(v.type, 160)}${v.doc ? `\n    ${clip(v.doc.split(/(?<=\.) /)[0], 160)}` : ''}`),
+    ...plain.map((e) => `  ${e.name} (${e.kind}; no signature in the registry)`)]
+}
+
+/** One prop with every type it refers to; an event, slot or method of that name is answered as what it is. */
+function propAnswer(options, d, { proj, adapter, name, props, events, slots, spell }) {
+  const sig = d.signatures ?? {}
+  const types = sig.types ?? {}
+  const withTypes = (text) => {
+    const keys = closure(types, namedIn(types, [text]))
+    return [...printTypes(types, keys, { all: options.all, how: typeCommand(name, options) }), ...outsideLine(proj, adapter, types, keys, [text])]
+  }
+  const prop = props.find((p) => p === camel(options.prop))
+  if (!prop) {
+    const wanted = camel(options.prop.replace(/^@/, ''))
+    for (const [kind, names, texts] of [['an event', events, sig.events], ['a slot', slots, sig.slots], ['a method', Object.keys(sig.exposed ?? {}), sig.exposed]]) {
+      if (!names.includes(wanted)) continue
+      const text = kind === 'a method' ? texts[wanted] : texts?.[wanted]?.type
+      return [`${options.prop} is ${kind}, not a prop: ${kind === 'an event' ? eventName(wanted, adapter, d.api.event_model) : wanted}${text ? `: ${text}` : ''}`, ...withTypes(text)]
+    }
+    return [`${options.prop}: not listed for ${adapter}: unknown. Read ${shownPath(proj.root, declarations(proj, adapter, name))}`]
+  }
+  const out = [propLine(prop, d, spell, true), ...withTypes(sig.props?.[prop]?.type)]
+  if (!d.signatures) out.push(`  (no types in this registry: \`types ${name}\` is exact)`)
+  const state = stateOf(d, 'props')
+  if (state && state !== 'verified') out.push(`props state: ${state}; confirm in ${shownPath(proj.root, declarations(proj, adapter, name))}`)
+  if (d.contract?.props?.[prop]?.values) out.push('allowed values are in the contract: add --contract')
+  return out
 }
 
 /** Answers from `mapping` only. A name that has no row, or a row that says unknown, is answered as unknown. */
@@ -627,7 +680,7 @@ function type(options, proj, reg) {
   for (const { key, types, owners: of } of all) {
     const keys = closure(types, [key])
     if (all.length > 1) out.push(`of ${of.join(', ')}:`)
-    out.push(...printTypes(types, keys, { all: options.all, how: typeCommand(of[0], adapter) }), ...outsideLine(proj, adapter, types, keys, []))
+    out.push(...printTypes(types, keys, { all: options.all, how: typeCommand(of[0], options) }), ...outsideLine(proj, adapter, types, keys, []))
   }
   return [...out, importLine(proj, adapter, name)].join('\n')
 }
@@ -671,7 +724,7 @@ function types(options, proj, reg) {
     const file = installed.views && join(installed.views, `${name}.blade.php`)
     if (!file || !existsSync(file)) throw new Fail(`no Blade view "${name}" in ${installed.views}. Blade does not have this component under that name.`)
     const view = bladeProps(file)
-    return [file, view?.comment ?? '', `@props([${view?.block ?? ''}\n])`, 'Write props in kebab case on the tag. Other attributes go to the root element as they are.'].join('\n')
+    return [shownPath(proj.root, file), view?.comment ?? '', `@props([${view?.block ?? ''}\n])`, 'Write props in kebab case on the tag. Other attributes go to the root element as they are.'].join('\n')
   }
   const base = `i-${name}`
   const [folder, suffix] = SUFFIX[adapter]
@@ -682,7 +735,7 @@ function types(options, proj, reg) {
   let lines = text.split('\n').filter((l) => !/^\s*(import |\/\/# sourceMapping)/.test(l))
   if (adapter === 'vue') lines = shortenVue(lines)
   const max = options.all ? Infinity : 140
-  return [file, ...lines.slice(0, max), lines.length > max ? `... ${lines.length - max} more lines (--all)` : ''].filter(Boolean).join('\n')
+  return [shownPath(proj.root, file), ...lines.slice(0, max), lines.length > max ? `... ${lines.length - max} more lines (--all)` : ''].filter(Boolean).join('\n')
 }
 
 function contract(options, proj, reg) {
@@ -691,7 +744,9 @@ function contract(options, proj, reg) {
   const file = join(reg.dir, 'components', `${name}.md`)
   if (!name || !existsSync(file)) throw unknownComponent(reg, name)
   const [, front = '', body = ''] = textOf(file).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/) ?? []
-  if (options.body) return body.trim()
+  const adapter = options.adapter ?? (Object.keys(proj.installed).length === 1 ? Object.keys(proj.installed)[0] : null)
+  const label = `CONTRACT ${shownPath(proj.root, file)} (Vue-style API shared by all adapters${adapter === 'vue' ? '' : `; NOT the declarations of ${adapter ?? 'React, Svelte, Astro, HTML or Blade'}: their names differ, use \`show ${name}\``})`
+  if (options.body) return `${label}\n${body.trim()}`
   // Without the blocks that describe the look and the quality gate.
   const kept = []
   let skip = false
@@ -699,7 +754,7 @@ function contract(options, proj, reg) {
     if (/^\S/.test(line)) skip = /^(motion|footprint|strings|gate|anatomy):/.test(line)
     if (!skip) kept.push(line)
   }
-  return [...versionWarnings(reg, proj), `${file} (Vue names; other adapters differ)`, ...kept, `prose: --body (${body.length} characters)`].join('\n')
+  return [...versionWarnings(reg, proj), label, ...kept, `prose: --body (${body.length} characters)`].join('\n')
 }
 
 /** The API of a contract's front matter. Only the three lists that `check` needs. */

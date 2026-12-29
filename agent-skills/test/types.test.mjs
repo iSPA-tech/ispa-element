@@ -27,7 +27,7 @@ test('a type of 199 or 200 characters is printed, one of 201 is named with the r
   const out = ok(root, 'show', 'form')
   assert.ok(out.includes(`  Short = ${union(199)}`) && out.includes(`  Edge = ${union(200)}`), out)
   assert.ok(!out.includes(union(201)), out)
-  assert.match(out, /^types not printed \(over 200 characters; print one with `type <Name> form --adapter vue`\): Long \(201 characters\)$/m)
+  assert.match(out, /^types not printed \(over 200 characters; print one with `type <Name> form`\): Long \(201 characters\)$/m)
   assert.ok(ok(root, 'type', 'Long').includes(`Long = ${union(201)}`))
 })
 
@@ -35,7 +35,7 @@ const vue = project({ adapters: { vue: version } })
 
 test('the real FormRule: show names it, and three ways print it', () => {
   assert.match(ok(vue, 'show', 'form'), /^types not printed .*FormRule \(\d+ characters\)/m)
-  assert.match(ok(vue, 'show', 'form', '--compact'), /^types not printed .*FormRule/m)
+  assert.match(ok(vue, 'show', 'form', '--compact'), /^types not printed: .*FormRule.* \(`type <Name>`\)$/m)
   for (const args of [['show', 'form', '--prop', 'rules'], ['type', 'FormRule'], ['type', 'FormRule', 'form'], ['show', 'form', '--only', 'types']]) {
     const out = ok(vue, ...args, '--adapter', 'vue')
     assert.match(out, /^ {2}FormRule = Omit<RuleItem, 'validator' \| 'message'> & \{.*value: unknown/m, args.join(' '))
@@ -91,7 +91,7 @@ test('the budget cuts whole types and says which, and --all lifts it', () => {
   const out = ok(root, 'show', 'form', '--prop', 'a')
   assert.ok(out.length < 5000, String(out.length))
   assert.match(out, /^cut at 4000 characters \(--all prints everything\): T5 \(\d+ characters\)/m)
-  assert.match(out, /`type <Name> form --adapter vue`/)
+  assert.match(out, /`type <Name> form`/)
   assert.match(ok(root, 'show', 'form', '--prop', 'a', '--all'), /^ {2}T11 = /m)
   // One type that is larger than the budget is still what was asked for.
   assert.match(ok(withTypes({ a: 'Big' }, { Big: union(6000) }), 'type', 'Big'), /^ {2}Big = /m)
