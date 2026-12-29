@@ -195,10 +195,10 @@ describe('the catalog', () => {
       for (const [name, { in: places }] of Object.entries(components)) expect(places.split(' ').filter(Boolean), name).toEqual(ADAPTERS.filter((adapter) => json(`${adapter}/${name}.json`).status !== 'missing'))
   })
 
-  it('puts each component in one group, and only components that have a contract', () => {
+  it('puts every component that has a contract in one group', () => {
     const named = Object.values(COMPONENT_GROUPS).flat()
     expect(new Set(named).size).toBe(named.length)
     const contracts = listContracts().map((contract) => contract.id)
-    expect(named.filter((name) => !contracts.includes(name))).toEqual([])
+    expect([...named].sort()).toEqual([...contracts].sort())
   })
 })
