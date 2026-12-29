@@ -22,6 +22,8 @@ export type Signature = {
   models?: Model[]
   /** The types of the library that the signatures name, written out. */
   types?: Record<string, string>
+  /** For each name in `types`: whether the package exports it. `unknown` where the package has another thing of that name. */
+  importable?: Record<string, boolean | 'unknown'>
   /** Contract props that this adapter spells another way, such as `readonly` and `readOnly`. Only the spelling is compared. */
   renamed?: Record<string, string>
   messages?: Message[]
@@ -45,6 +47,8 @@ function reader(built: TS.Program) {
   const printer = ts.createPrinter({ removeComments: false })
   const types = new Map<string, string>()
   const named = new Set<string>()
+  /** The declaration of each type in `types`, by its name alone. */
+  const declared = new Map<string, TS.Node>()
   const unread = new Set<string>()
   const print = (node: TS.Node) => oneLine(uncommented(printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())))
   // The checker keeps the members of a union in the order in which it met them, so another file could change the text: they are sorted here.
@@ -86,6 +90,7 @@ function reader(built: TS.Program) {
       if (!declaration) return void unread.add(`types.${name.text}`)
       if (!isLocal(declaration) || !(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))) return
       named.add(name.text)
+      declared.set(name.text, declaration)
       const title = `${name.text}${declaration.typeParameters ? `<${declaration.typeParameters.map((one) => one.name.text).join(', ')}>` : ''}`
       if (ts.isInterfaceDeclaration(declaration)) {
         const parents = declaration.heritageClauses?.map((clause) => print(clause).replace(/^extends /, '')).join(', ')
@@ -120,6 +125,7 @@ function reader(built: TS.Program) {
     ts,
     checker,
     types,
+    declared,
     unread,
     print,
     /** Whether a type names a parameter of the interface around it, so it means something only with its value. */
@@ -542,6 +548,13 @@ function usesOf(source: Source): Signature['uses'] {
   return components.length || packages.length ? { ...(components.length && { components }), ...(packages.length && { imports: packages }) } : undefined
 }
 
+/** Whether the entry of the package gives each type that the signatures name. Plain HTML and Blade ship no declarations. */
+function importableOf(source: Source, { ts, checker, declared }: Reader, built: TS.Program): Signature['importable'] {
+  const entry = source.adapter === 'html' || source.adapter === 'blade' ? undefined : built.getSourceFile(virtualName(`packages/${source.adapter}/src/index.ts`))
+  const given = new Map((entry ? checker.getExportsOfModule(checker.getSymbolAtLocation(entry)!) : []).map((one) => [one.name, one.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(one) : one]))
+  return Object.fromEntries([...declared].map(([name, node]) => [name, !given.has(name) ? false : given.get(name)!.declarations?.includes(node as TS.Declaration) || 'unknown']))
+}
+
 const filled = (value: unknown) => value !== undefined && !(typeof value === 'object' && value !== null && Object.keys(value).length === 0)
 
 /** Everything that could be read about the names of one component in one adapter; an empty part is left out. */
@@ -562,6 +575,7 @@ export function signatureOf(source: Source, api: Available, built: TS.Program): 
     functions: byName(functionsOf(source, tools, built)),
     models: parts.models,
     types: byName(Object.fromEntries(tools.types)),
+    importable: byName(importableOf(source, tools, built)),
     renamed: byName(parts.renamed),
     messages: messagesOf(api.sources.filter((file) => !file.endsWith('.html'))),
     uses: usesOf(source),

@@ -500,7 +500,7 @@ function html(source: Source, contract: Contract, built: TS.Program): AdapterApi
 export function adapterApis(sources: Source[], contracts: Map<string, Contract>): { api: AdapterApi; signature: Signature | null; script?: Omit<Listener, 'node' | 'blocks'>[] }[] {
   const isTyped = (source: Source) => source.file && source.adapter !== 'blade' && source.adapter !== 'html'
   // The scripts of plain HTML and of Alpine too: the events of the DOM adapters are raised there.
-  const built = program([...sources.filter(isTyped).map((source) => source.file!), ...sorted(sources.flatMap((source) => source.functions?.map((one) => one.file) ?? [])), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts'])
+  const built = program([...sources.filter(isTyped).map((source) => source.file!), ...sorted(sources.flatMap((source) => source.functions?.map((one) => one.file) ?? [])), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts', ...['vue', 'react', 'svelte', 'astro'].map((adapter) => `packages/${adapter}/src/index.ts`)])
   return sources.map((source) => {
     if (!source.file) return { api: { available: false, reason: source.absent }, signature: null }
     const contract = contracts.get(source.name)!

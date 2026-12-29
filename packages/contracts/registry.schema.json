@@ -749,6 +749,17 @@
             "type": "string"
           }
         },
+        "importable": {
+          "description": "For each name in `types`, whether the package exports it: `import type { Name } from '<package>'`. False: write the type yourself, or take it from a prop of the component. `unknown`: the package exports another thing of that name.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              true,
+              false,
+              "unknown"
+            ]
+          }
+        },
         "renamed": {
           "description": "Contract props that this adapter spells another way. Only the spelling is compared: a prop with another word is in `api.missing.props`.",
           "type": "object",

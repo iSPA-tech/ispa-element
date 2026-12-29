@@ -408,6 +408,25 @@ describe('a native attribute with the name of a contract prop', () => {
   })
 })
 
+describe('the types that the signatures name', () => {
+  it('say each whether the package exports it', () => {
+    let yes = 0
+    for (const [name, one] of present) {
+      const [adapter] = name.split('/')
+      const { types = {}, importable = {} } = one.signatures
+      expect(Object.keys(importable), name).toEqual(Object.keys(types).map((title) => title.replace(/<.*/, '')))
+      // The simple reader: `export { IBadge, type IBadgeProps }` and `export type { A, B }`. Plain HTML and Blade ship no types.
+      const index = ['html', 'blade'].includes(adapter!) ? '' : code(`packages/${adapter}/src/index.ts`)
+      const names = [...index.matchAll(/\btype (?:\w+ as )?(\w+)/g), ...[...index.matchAll(/export type \{([^}]*)\}/g)].flatMap(([, list]) => [...list!.matchAll(/(\w+)\s*(?:,|$)/g)])].map((one) => one[1])
+      for (const [type, given] of Object.entries(importable)) expect(given, `${name} ${type}`).toBe(names.includes(type))
+      yes += Object.values(importable).filter((given) => given === true).length
+    }
+    expect(yes).toBeGreaterThan(50)
+    // A type inside `<script setup>` cannot be exported at all.
+    expect(json('vue/pricing-toggle').signatures.importable).toEqual({ Cycle: false, Plan: false })
+  })
+})
+
 describe('a default', () => {
   it('names no private constant', () => {
     expect(json('vue/descriptions').signatures.props.column.default).toBe('{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }')
