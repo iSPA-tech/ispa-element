@@ -59,7 +59,7 @@
    "update:modelValue":{"calls":["(null)","(values: unknown[])"]}
   },
   "slots":{"suffixIcon":{}},
-  "exposed":{"blur":"() => void","close":"() => void","focus":"() => void","open":"() => void"},
+  "exposed":{"blur":"() => void","close":"() => void","focus":"() => void | undefined","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
    "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'",

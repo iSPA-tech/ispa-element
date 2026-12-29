@@ -42,7 +42,7 @@
    "modelValue":{"type":"Model","default":"undefined","doc":"Keys of the open panels: an array, or one key. With `accordion` the value is one key."},
    "size":{"type":"string","default":"'base'"}
   },
-  "events":{"change":{"calls":["(value: string | string[])"]},"update:modelValue":{"calls":["(value: string | string[])"]}},
+  "events":{"change":{"calls":["(value: string | string[] | undefined)"]},"update:modelValue":{"calls":["(value: string | string[] | undefined)"]}},
   "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number","Model":"Key | Key[] | undefined"},
