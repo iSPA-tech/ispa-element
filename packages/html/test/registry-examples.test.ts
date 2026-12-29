@@ -7,6 +7,10 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '../src/index.ts'
 
+// Without a layout there is no place to find, and the search for one is slow here: each style that it reads of the open panel makes jsdom
+// work out hundreds of others.
+vi.mock('@ispa-tech/element-core', async (original) => ({ ...(await original<typeof import('@ispa-tech/element-core')>()), anchorTo: () => () => {} }))
+
 const dir = path.join(import.meta.dirname, 'examples')
 const load = (name: string) => (document.body.innerHTML = readFileSync(path.join(dir, `${name}.html`), 'utf8'))
 const registered = (tag: string) => expect(document.querySelector(tag)!.constructor).toBe(customElements.get(tag))
