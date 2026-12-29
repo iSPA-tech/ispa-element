@@ -218,4 +218,18 @@ describe('IDatePicker', () => {
     open()
     expect(screen.getByRole('dialog', { name: 'Calendar' }).parentElement!.tagName).toBe('DIALOG')
   })
+  it('drops typed text on Escape, so leaving the field afterwards commits nothing', () => {
+    mount()
+    act(() => input().focus())
+    open()
+    fireEvent.change(input(), { target: { value: '2027-03-04' } })
+    press('Escape')
+    expect(panel()).toBeNull()
+    expect(input().value).toBe('2026-12-14')
+    expect(document.activeElement).toBe(input())
+    act(() => input().blur())
+    expect(changes).not.toHaveBeenCalled()
+    expect(input().value).toBe('2026-12-14')
+  })
+
 })

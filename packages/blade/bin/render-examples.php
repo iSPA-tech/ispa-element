@@ -99,4 +99,11 @@ foreach (glob($repository.'/apps/docs/src/behaviour/*.blade.php') as $file) {
     file_put_contents("{$target}/behaviour/{$name}.html", $page(file_get_contents($file), 'en', "behaviour/{$name} (Blade)"));
 }
 
+// The pages of packages/gate/src/embed-privacy.spec.ts, a second time as a site with the YouTube picture turned off renders them.
+config(['ispa-element.embed.youtube_poster' => false]);
+foreach (glob($repository.'/apps/docs/src/behaviour/embed-privacy*.blade.php') as $file) {
+    $name = basename($file, '.blade.php');
+    file_put_contents("{$target}/behaviour/{$name}.site-off.html", $page(file_get_contents($file), 'en', "behaviour/{$name}, YouTube picture off (Blade)"));
+}
+
 echo "Rendered {$count} Blade examples to apps/docs/public/blade\n";

@@ -29,11 +29,15 @@
     /** The names of the two inputs. */
     'aria-label'?: [string, string]
     onchange?: (value: [Date | null, Date | null] | null) => void
+    /** An end before the start: `true` swaps the two and says "Swapped"; `false` refuses the pair and says why. Left out, the two swap without a word. */
+    autoSwap?: boolean
+    /** Keep an end before the start as entered and say "Next day". Wins over `autoSwap`. */
+    allowOvernight?: boolean
   }
-  let { value = $bindable(), disabled, placeholder, 'aria-label': labels, id, list, size, status, allowClear, format, locale, onchange, class: className, style, rootId, ...rest }: Props = $props()
+  let { value = $bindable(), disabled, placeholder, 'aria-label': labels, id, list, size, status, allowClear, format, locale, onchange, autoSwap, allowOvernight, class: className, style, rootId, ...rest }: Props = $props()
   const sizeName = $derived(recipeValue(pickerRecipe, 'size', size))
   const frame = $derived(
-    bemClasses(pickerRecipe, { size: sizeName, height: `h-${sizeName}`, tone: status === 'error' ? 'default' : status, capped: !/(?:^|\s)max-w-/.test(String(className ?? '')) }),
+    bemClasses(pickerRecipe, { size: sizeName, height: `${autoSwap === false && !allowOvernight ? 'noted' : 'h'}-${sizeName}`, tone: status === 'error' ? 'default' : status, capped: !/(?:^|\s)max-w-/.test(String(className ?? '')) }),
   )
   const parts = $derived(frame.parts)
   const type = 'time'
@@ -61,6 +65,8 @@
   clearable={allowClear ? '' : undefined}
   {format}
   {locale}
+  auto-swap={autoSwap === undefined ? undefined : String(autoSwap)}
+  allow-overnight={allowOvernight ? '' : undefined}
   bind:this={picker.el}
 >
   <span class={parts.field}>

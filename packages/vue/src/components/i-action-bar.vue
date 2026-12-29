@@ -1,6 +1,6 @@
 <!--
   What it does: A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected.
-  How to use it: props modelValue, variant, count, message; slots default, actions; events update:modelValue.
+  How to use it: props modelValue, variant, count, message; slots default, actions; events none.
   Footprint: fluid, height its content; fixed to the bottom of the window, never in the page flow.
   Needs: none.
   Docs: https://element.ispa.tech/components/action-bar

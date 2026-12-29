@@ -427,8 +427,7 @@ for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 
         await panel(page).focus()
         await page.keyboard.press('Escape')
         await page.waitForTimeout(150)
-        // An adapter may keep its panel open while OK is busy: then there is no second panel that the late answer could reach.
-        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await expect(panel(page), 'Escape closes the panel while OK is busy').toBeHidden()
         await press(page, 'Delete')
         await expect(panel(page)).toBeVisible()
         await panel(page).focus()
@@ -451,7 +450,7 @@ for (const adapter of ['vue', 'react', 'html', 'html-build', 'alpine', 'blade', 
         await panel(page).focus()
         await page.keyboard.press('Escape')
         await page.waitForTimeout(150)
-        test.skip(await panel(page).isVisible(), 'Escape does not close the panel while OK is busy')
+        await expect(panel(page), 'Escape closes the panel while OK is busy').toBeHidden()
         await press(page, 'Delete')
         await expect(panel(page)).toBeVisible()
         // The second panel waits too. The oldest promise, the one of the first panel, is answered first.
@@ -1104,3 +1103,33 @@ test.describe('vue: a submit that overlaps other validations', () => {
       expect(f.complaints).toEqual([])
     })
 })
+
+// The server must not get the old pair while the fields show a refused one. The form is really sent, and the query of the request is read.
+for (const adapter of ['html', 'html-build', 'alpine', 'svelte', 'blade', 'astro']) {
+  test(`${adapter} time range: nothing of a refused pair is posted, and the pair is posted again once it is in order`, async ({ page }) => {
+    const posted: Array<Array<[string, string]>> = []
+    await page.route('**/behaviour-sent*', (route) => {
+      posted.push([...new URL(route.request().url()).searchParams])
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto(adapter in rendered ? `${rendered[adapter]}/time-range.html` : `/behaviour.html?page=${adapter}-time-range`)
+    const start = page.getByRole('combobox', { name: 'Start time' })
+    const end = page.getByRole('combobox', { name: 'End time' })
+    await expect(end).toHaveValue('17:30')
+
+    await end.fill('07:00')
+    await end.press('Enter')
+    await expect(page.getByText('The end is before the start')).toBeVisible()
+    await expect(start).toHaveValue('08:00')
+    await expect(end).toHaveValue('07:00')
+    await button(page, 'Save').click()
+    await expect.poll(() => posted.length).toBe(1)
+    expect(posted[0]).toEqual([['title', 'Shift']])
+
+    await end.fill('18:00')
+    await end.press('Enter')
+    await button(page, 'Save').click()
+    await expect.poll(() => posted.length).toBe(2)
+    expect(posted[1]!.map(([, value]) => value)).toEqual(['Shift', '08:00', '18:00'])
+  })
+}

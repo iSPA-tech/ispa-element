@@ -11,16 +11,20 @@
  *
  * The Shopify extension and the Flutter package, which are not on npm, get the number too.
  *
+ * It refuses a number that npm or pub.dev already has, or that is lower than a published one, before it changes a file.
+ *
  * Usage: node scripts/release-calver.mjs 2026.12.0
- * Then commit the result as "Version Packages (YYYY.M.N)" and push; the release workflow publishes on dist-tag latest.
- * The Flutter package goes to pub.dev by hand afterwards: `flutter pub publish` in packages/flutter.
+ * Then commit the result as "Version Packages (YYYY.M.N)" and bring it into v2 with a pull request. The merge publishes nothing.
+ * When the checks have passed on the merged commit, start the Release workflow by hand with the version and the SHA of that commit
+ * (CONTRIBUTING.md, "Release"). The Flutter package goes to pub.dev by hand afterwards: `flutter pub publish` in packages/flutter.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { flutterVersions, isCalver, newNumberProblems, npmStates, pendingChangesets, sourceProblems, stopOn, workspacePackages } from './lib/release.mjs'
 
 const version = process.argv[2]
-if (!/^\d{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9]\d*)$/.test(version ?? '')) {
+if (!isCalver(version)) {
   console.error('Usage: node scripts/release-calver.mjs YYYY.M.N (month and counter without leading zeros)')
   process.exit(1)
 }
@@ -28,11 +32,13 @@ if (!/^\d{4}\.(?:[1-9]|1[0-2])\.(?:0|[1-9]\d*)$/.test(version ?? '')) {
 const root = path.resolve(import.meta.dirname, '..')
 const run = (...args) => execFileSync('pnpm', args, { cwd: root, stdio: 'inherit' })
 
-const all = readdirSync(path.join(root, 'packages'))
-  .map((dir) => path.join(root, 'packages', dir))
-  .filter((dir) => existsSync(path.join(dir, 'package.json')))
-  .map((dir) => ({ dir, json: JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')) }))
+const all = workspacePackages(root)
 const packages = all.filter(({ json }) => !json.private)
+
+stopOn(
+  newNumberProblems(version, await npmStates(packages.map(({ json }) => json.name), version), await flutterVersions()),
+  'No file was changed.',
+)
 
 const before = new Map(packages.map(({ json }) => [json.name, json.version]))
 
@@ -92,3 +98,8 @@ writeFileSync(
     : notes.replace('# Changelog\n', `# Changelog\n\n## ${version}\n\nNo change since ${last}.\n`),
 )
 console.log(`ispa_element: ${last} -> ${version}`)
+
+stopOn(
+  [...sourceProblems(root, version), ...pendingChangesets(root).map((file) => `${file} is still pending.`)],
+  'The version commit is not complete.',
+)

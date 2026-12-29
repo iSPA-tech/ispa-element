@@ -1,0 +1,6 @@
+---
+import { ITimeRangePicker } from '../../src/index.ts'
+
+const modes = { released: {}, swap: { autoSwap: true }, refuse: { autoSwap: false }, overnight: { allowOvernight: true, autoSwap: false } }
+---
+{Object.entries(modes).map(([mode, options]) => <form id={mode}><ITimeRangePicker name="at" value={['08:00', '17:30']} {...options} /></form>)}

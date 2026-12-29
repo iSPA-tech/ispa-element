@@ -141,7 +141,9 @@
         "action": "clicking the label focuses the control"
       }
     ],
-    "adapter_notes": []
+    "adapter_notes": [
+      "In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page."
+    ]
   },
   "deprecated": [],
   "dependencies": [

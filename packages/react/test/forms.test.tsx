@@ -175,6 +175,20 @@ describe('IFormItem', () => {
     expect(document.querySelector('label[for]:not(:has(input))')).toBeNull()
   })
 
+  // Contract form-item.md: ARIA allows `aria-required` on `radiogroup`, not on `group`.
+  it('marks a required radio group, and neither a checkbox group, a chip group nor their boxes', () => {
+    render(
+      <>
+        <IFormItem label="One" required><IRadioGroup options={FRUIT} /></IFormItem>
+        <IFormItem label="Many" required><ICheckboxGroup options={FRUIT} /></IFormItem>
+        <IFormItem label="Chip" required><IChipGroup label="Chip" options={FRUIT} /></IFormItem>
+        <IFormItem label="Chips" required><IChipGroup label="Chips" multiple options={FRUIT} /></IFormItem>
+      </>,
+    )
+    expect([...document.querySelectorAll('[aria-required]')].map((el) => el.getAttribute('role'))).toEqual(['radiogroup'])
+    expect(document.querySelectorAll('[data-part="required"]')).toHaveLength(4)
+  })
+
   const text = (ids: string | null) => (ids ?? '').split(' ').map((id) => document.getElementById(id)?.textContent).join(' ')
   const own = { 'aria-describedby': 'hint' }
   const CONTROLS = [

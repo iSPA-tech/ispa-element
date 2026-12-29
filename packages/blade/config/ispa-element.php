@@ -2,6 +2,15 @@
 
 return [
     /*
+     * `youtube_poster`: whether `<x-ispa::embed>` shows the picture of a YouTube video that has no `poster` of its own.
+     * The picture is loaded from i.ytimg.com with the page, before any press. `false` asks nothing of Google until the
+     * visitor presses. The `youtube-poster` attribute of a tag wins over this setting.
+     */
+    'embed' => [
+        'youtube_poster' => true,
+    ],
+
+    /*
      * Icon name to SVG path, for a 24 by 24 view box (the Material Design Icons format).
      * The package ships only the icons its own components draw. Add the icons a site passes to
      * `<x-ispa::empty icon="...">`. An unknown name draws `reload-alert`.

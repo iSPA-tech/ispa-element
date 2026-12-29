@@ -157,7 +157,18 @@ async function runRule(value: unknown, rule: FormRule, messages: Messages, varia
   // The label is the key async-validator names in its texts. A name every object already has (constructor, toString,
   // __proto__) cannot be a key of its plain objects, so such a label is named "field" there.
   const key = label && !(label in {}) ? label : 'field'
-  const schema = new Schema({ [key]: wrapValidator(rule, messages) })
+  const item = wrapValidator(rule, messages)
+  // An `asyncValidator` rule is called by async-validator itself. It keeps what it was handed while the key was always
+  // "field": `rule.field` is "field" and `source` is `{ field: value }`.
+  const { asyncValidator } = item
+  if (asyncValidator && key !== 'field') {
+    // On the rule async-validator made, not on a copy: the function may use `this` and may write a message on the rule.
+    item.asyncValidator = (inner, value, callback, _source, options) => {
+      inner.field = 'field'
+      return asyncValidator.call(inner, inner, value, callback, { field: value }, options)
+    }
+  }
+  const schema = new Schema({ [key]: item })
   schema.messages(libraryMessages(messages) as never)
   try {
     await schema.validate({ [key]: value }, { suppressWarning: true } as never)

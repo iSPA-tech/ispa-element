@@ -103,6 +103,11 @@ export const IDatePicker = forwardRef(function IDatePicker({
     setOpen(false)
     input.current?.focus()
   }
+  // Escape drops the typed text, so that leaving the field afterwards does not read it. The draft starts over at the next opening.
+  const escape = () => {
+    setText(shown)
+    close()
+  }
 
   function commit(date: Date | null) {
     setDraft(date) // text read while the panel is open: OK must not bring the old draft back
@@ -184,7 +189,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
       onClose={() => setOpen(false)}
-      onEscape={close}
+      onEscape={escape}
       onLeave={close}
       onClear={() => {
         commit(null)

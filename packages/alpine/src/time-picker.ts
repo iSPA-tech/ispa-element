@@ -18,7 +18,7 @@ export type TimePickerOptions = {
   secondStep?: number
   /** Of a range: keep an end before the start as entered and say "Next day". Wins over `autoSwap`. */
   allowOvernight?: boolean
-  /** An end before the start: `true` swaps the two and says so; `false` keeps them in the fields, marked, and gives no value. Left out, the two swap without a word. */
+  /** An end before the start: `true` swaps the two and says so; `false` keeps them in the fields, marked, gives no value and takes both out of the form. Left out, the two swap without a word. */
   autoSwap?: boolean
 }
 
@@ -85,7 +85,8 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
     shell.inputs.forEach((input, i) => {
       input.value = show(pair[i] ?? null)
     })
-    shell.writeValues(written(committed))
+    // While the fields show a refused pair, the form must not send the earlier one in its place.
+    shell.writeValues(written(committed), refused(pair))
     paintOrder(pair)
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
     if (isOpen()) {

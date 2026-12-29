@@ -1,7 +1,7 @@
 'use client'
 
 // The frame of a picker: the field box, the suffix with the clear button, and the floating panel.
-import { anchorTo, bemClasses, CLOSE_ICON, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeValue } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
@@ -73,6 +73,8 @@ export function PickerShell({ open, size, status, disabled, className, extraClas
     const onKey = (event: KeyboardEvent) => {
       const el = panelNow()
       if (event.key === 'Escape') {
+        // A dialog over the panel is the layer on top: the key is for it.
+        if (el && isUnderDialog(el, event)) return
         event.preventDefault()
         event.stopPropagation()
         handlers.current.onEscape()

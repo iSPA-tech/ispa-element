@@ -58,8 +58,13 @@ when the value changes, a blur when the focus leaves the whole control. A switch
 ## Name and message of the control
 
 - The label and the message each have an id. While a message shows, the control points at it with `aria-describedby`, after the
-  page's own `aria-describedby` and the control's own help line. The `extra` line is described the same way. A required
-  item sets `aria-required` on the control (in a checkbox group, not on each box). A group (radio, checkbox, chip) carries it on its root.
+  page's own `aria-describedby` and the control's own help line. The `extra` line is described the same way.
+- In Vue and React a required item sets `aria-required="true"` on the control, where the role of the control allows it. A
+  radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it
+  nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So
+  assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it
+  writes it in the words of the group's name.
+- In Blade, Svelte and Astro the item only draws the star: the control takes `required` from the page.
 - A text control takes its name from the label's `for`. A control that a `<label>` cannot name takes the label with
   `aria-labelledby`: radio group, checkbox group, slider, rate, a checkbox with an empty slot, a switch without a `title`, the drop
   zone of an upload (the label, then the words in the zone) and the root of an upload with a button (`role="group"`). An

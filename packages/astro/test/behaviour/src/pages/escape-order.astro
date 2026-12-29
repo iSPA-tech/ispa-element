@@ -1,0 +1,28 @@
+---
+// A panel that the page opens itself, and a dialog that opens over it.
+import { IModal, IPopover, ITimePicker, ITooltip } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element behaviour page (Astro Escape order)</title>
+  </head>
+  <body>
+    <main>
+      <button type="button" id="open-panel">Panel</button>
+      <IPopover id="panel" content="Panel text"><span>Beside</span></IPopover>
+      <ITimePicker aria-label="Hour" />
+      <p><button type="button">Hint</button></p>
+      <IModal id="dialog" title="Dialog">
+        <input aria-label="Name" />
+        <ITooltip title="Inside the dialog"><button type="button">Inner</button></ITooltip>
+      </IModal>
+    </main>
+    <script>
+      document.querySelector('#open-panel')!.addEventListener('click', () => document.querySelector<HTMLElement>('#panel')!.showPopover())
+      const dialog = document.querySelector<HTMLDialogElement>('#dialog')!
+      Object.assign(window, { show: (open: boolean) => (open ? dialog.showModal() : dialog.close()) })
+    </script>
+  </body>
+</html>

@@ -125,5 +125,34 @@ const pages: Record<string, () => Promise<unknown>> = {
     await import('@ispa-tech/element-html')
     ;(await import('./dialog-stack-html.ts')).default(target)
   },
+  // A time range that refuses an end before the start, in a form that is really sent.
+  async 'html-time-range'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./time-range-html.ts')).default(target)
+  },
+  async 'html-build-time-range'() {
+    // The file as it is published, run as a plain script.
+    const load = import.meta.glob<string>('../../../../packages/html/dist/element.iife.js', { query: '?raw', import: 'default' })
+    const script = document.createElement('script')
+    script.textContent = await Object.values(load)[0]!()
+    document.head.append(script)
+    ;(await import('./time-range-html.ts')).default(target)
+  },
+  'alpine-time-range': () => import('./time-range-alpine.ts').then((page) => page.default(target)),
+  'svelte-time-range': () => mountSvelte('./time-range.svelte'),
+  // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
+  async 'vue-escape-order'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-escape-order'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./escape-order.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-escape-order': () => mountSvelte('./escape-order.svelte'),
+  async 'html-escape-order'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./escape-order-html.ts')).default(target)
+  },
 }
 await pages[new URLSearchParams(location.search).get('page') ?? '']?.()

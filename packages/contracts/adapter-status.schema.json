@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "iSPA Element status per component and adapter",
+  "description": "Kept beside the contracts, not in their front matter, so that a reader with an older contract schema is not affected. A component or an adapter that is not listed has not been assessed: its release state is the `status` of the contract and nothing else is known.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "components"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "components": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "enum": ["vue", "react", "svelte", "astro", "html", "alpine", "blade", "flutter", "react-native"] },
+        "additionalProperties": { "$ref": "#/definitions/pair" }
+      }
+    }
+  },
+  "definitions": {
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation", "compatibility", "release", "maintainers"],
+      "properties": {
+        "implementation": { "description": "Is the component written in this adapter?", "enum": ["missing", "partial", "implemented"] },
+        "compatibility": { "description": "How close it is to the contract. `partial` lists the differences.", "enum": ["unverified", "partial", "full"] },
+        "release": { "description": "What a user may rely on.", "enum": ["planned", "beta", "stable"] },
+        "differences": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "maintainers": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      },
+      "allOf": [
+        { "if": { "properties": { "compatibility": { "const": "partial" } } }, "then": { "required": ["differences"] } },
+        { "if": { "properties": { "implementation": { "const": "missing" } } }, "then": { "properties": { "compatibility": { "const": "unverified" }, "release": { "const": "planned" } } } },
+        { "if": { "properties": { "release": { "const": "stable" } } }, "then": { "properties": { "implementation": { "const": "implemented" }, "compatibility": { "enum": ["partial", "full"] } } } }
+      ]
+    }
+  }
+}

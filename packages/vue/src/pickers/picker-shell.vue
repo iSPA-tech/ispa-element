@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { anchorTo, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
+import { anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
@@ -69,6 +69,8 @@ const onOutside = (event: Event) => {
 }
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
+    // A dialog over the panel is the layer on top: the key is for it.
+    if (panel.value && isUnderDialog(panel.value, event)) return
     event.preventDefault()
     event.stopPropagation()
     emit('escape')

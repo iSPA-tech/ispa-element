@@ -1,4 +1,4 @@
-import { addDays, anchorTo, bemClasses, CLOSE_ICON, datePickerRecipe, formatDate, movePanelFocus, parseDate, pickerPanelRecipe, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, anchorTo, bemClasses, CLOSE_ICON, datePickerRecipe, formatDate, isUnderDialog, movePanelFocus, parseDate, pickerPanelRecipe, pickerRecipe, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 import { createCalendar, type Pair } from './picker/calendar.ts'
 import { createTime } from './picker/time.ts'
@@ -26,9 +26,15 @@ function readWeek(value: string): Date | null {
  * The native inputs stay: the form reads them, `min`, `max`, `step` and `required` count, and each choice sends their `input` and `change`
  * events. `step` below 60 adds the seconds. Presets come from the `<datalist>` of the (first) input, for a range as `2026-12-01/2026-12-07`.
  * After the page sets a value by a script, call `refresh()`.
+ *
+ * Two times take `auto-swap` and `allow-overnight`. Without both, an end before the start swaps the two without a word. `auto-swap` swaps them and
+ * says "Swapped"; `auto-swap="false"` refuses the pair: it stays in the fields, the end is marked with the reason, and the native inputs keep what
+ * they held but lose their `name` until the pair is in order, so the form sends neither. `allow-overnight` keeps the two as entered and says "Next day"; it wins.
  * Attributes: `format` (what the field shows), `clearable`, `locale` (else the `lang` of the page), `week-start`. Property: `disabledDate`.
  */
 export class IspaPicker extends IspaElement {
+  static observedAttributes = ['auto-swap', 'allow-overnight']
+
   /** Dates that cannot be chosen, beside those outside `min` and `max`. */
   disabledDate: ((date: Date) => boolean) | null = null
 
@@ -63,6 +69,14 @@ export class IspaPicker extends IspaElement {
       return (!!first.min && own < first.min.slice(0, 10)) || (!!first.max && own > first.max.slice(0, 10)) || this.disabledDate?.(date) === true
     }
 
+    // --- the order of two times. Read each time, so a change of an attribute counts at once.
+    const times = range && kind === 'time'
+    const flag = (name: string) => (times && this.hasAttribute(name) ? this.getAttribute(name) !== 'false' : null)
+    const overnight = () => flag('allow-overnight') === true
+    const refuses = () => !overnight() && flag('auto-swap') === false
+    const reversed = ([from, to]: Pair) => !!from && !!to && secondOfDay(from) > secondOfDay(to)
+    const refused = (pair: Pair) => refuses() && reversed(pair)
+
     // --- the field
     const look = bemClasses(pickerRecipe).parts
     const names = kind === 'time' ? ['timepicker', 'Select time', 'Start time', 'End time'] : [range ? 'rangepicker' : 'datepicker', 'Select date', 'Start date', 'End date']
@@ -84,10 +98,76 @@ export class IspaPicker extends IspaElement {
     let panel: { el: HTMLElement; paint: () => void; show: (date: Date | null, focus?: boolean) => void; close: () => void } | null = null
     // One end typed past the old value of the other: it waits in its field for the other end. A value set by the page drops it.
     let typed: { over: string; pair: Pair } | null = null
+    // What the native inputs held right after a swap: "Swapped" is said for as long as they do.
+    let swapped = ''
     const written = () => natives.map((native) => native.value).join('/')
     const waiting = () => (typed?.over === written() ? typed.pair : null)
     const current = () => (panel && range ? draft : (waiting() ?? values()))
     const shown = (i: number) => show(current()[i]!)
+
+    // The line after the end and the reason under the field, drawn only for the option that can say something. Each is there from the
+    // start, empty, so that a screen reader hears it change.
+    const orderLook = bemClasses(timeRangePickerRecipe).parts
+    const lines: { hint?: HTMLElement; error?: HTMLElement } = {}
+    const line = (part: 'hint' | 'error', wanted: boolean, message: string) => {
+      if (!wanted) {
+        lines[part]?.remove()
+        delete lines[part]
+        return
+      }
+      const el = (lines[part] ??= draw<HTMLElement>(`<span aria-live="polite" data-part="${part}"></span>`))
+      if (!el.isConnected) {
+        if (part === 'error') field.after(el)
+        else field.insertBefore(el, suffix)
+      }
+      if (el.textContent !== message) el.textContent = message
+      el.className = message ? orderLook[part]! : ''
+    }
+    // With the reason under it the field keeps its height and the root grows. The tag and the field each have a class for the height.
+    let noted = ''
+    const resize = (size: string, from: string, to: string) => {
+      this.classList.replace(`ispa-picker--${from}-${size}`, `ispa-picker--${to}-${size}`)
+      field.classList.replace(`ispa-picker__field--${from}-${size}`, `ispa-picker__field--${to}-${size}`)
+    }
+    const room = (wanted: boolean) => {
+      const size = wanted ? /(?:^|\s)ispa-picker--h-(\w+)/.exec(this.className)?.[1] : undefined
+      if (size) resize((noted = size), 'h', 'noted')
+      else if (!wanted && noted) {
+        resize(noted, 'noted', 'h')
+        noted = ''
+      }
+    }
+    // While the fields show a refused pair, the form must not send what the native inputs still hold. They lose their names for that time:
+    // `disabled` would be mirrored onto the drawn fields, and an empty value would read as a cleared range.
+    const heldNames: Array<string | null> = [null, null]
+    const withhold = (on: boolean) => {
+      natives.forEach((native, i) => {
+        const name = native.getAttribute('name')
+        if (on && name !== null) {
+          heldNames[i] = name
+          native.removeAttribute('name')
+        } else if (!on && heldNames[i] !== null) {
+          if (name === null) native.setAttribute('name', heldNames[i]!)
+          heldNames[i] = null
+        }
+      })
+    }
+    const drawOrder = () => {
+      const pair = current()
+      withhold(refused(pair))
+      const says = overnight() || flag('auto-swap') === true
+      const nextDay = overnight() && reversed(pair) ? text('ispa.timepicker.next_day', 'Next day') : ''
+      const swap = !overnight() && swapped === written() && !waiting() ? text('ispa.timepicker.swapped', 'Swapped') : ''
+      line('hint', says, nextDay || swap)
+      line('error', refuses(), refused(pair) ? text('ispa.timepicker.end_before_start', 'The end is before the start') : '')
+      room(refuses())
+      // `mirror` has just written what the native input says about itself; this adds to it.
+      for (const [part, el] of Object.entries(lines)) {
+        if (!el.textContent) continue
+        inputs[1]!.setAttribute('aria-describedby', [inputs[1]!.getAttribute('aria-describedby'), idOf(el)].filter(Boolean).join(' '))
+        if (part === 'error') inputs[1]!.setAttribute('aria-invalid', 'true')
+      }
+    }
 
     const drawField = () => {
       inputs.forEach((input, i) => {
@@ -97,6 +177,7 @@ export class IspaPicker extends IspaElement {
         input.classList.toggle(`ispa-${dated ? '' : 'time-'}range-picker__current`, range && !!panel && i === active)
         mirror(natives[i]!, input)
       })
+      if (times) drawOrder()
       const canClear = this.hasAttribute('clearable') && natives.some((native) => native.value && !native.disabled && !native.readOnly)
       this.classList.toggle('ispa-picker--clearable', canClear)
       suffix?.querySelector('.ispa-picker__icon')?.classList.toggle('ispa-picker__icon--clearable', canClear)
@@ -106,7 +187,13 @@ export class IspaPicker extends IspaElement {
 
     /** Write the values into the native inputs, the earlier one first. */
     const commit = (pair: Pair) => {
-      if (range && pair[0] && pair[1] && pair[0] > pair[1]) pair = [pair[1], pair[0]]
+      if (refused(pair)) {
+        draft = pair
+        typed = { over: written(), pair }
+        return drawField()
+      }
+      const swap = range && !overnight() && !!pair[0] && !!pair[1] && pair[0] > pair[1]
+      if (swap) pair = [pair[1], pair[0]]
       draft = pair
       typed = null
       const changed = natives.filter((native, i) => {
@@ -114,6 +201,7 @@ export class IspaPicker extends IspaElement {
         native.value = write(pair[i]!)
         return true
       })
+      swapped = swap && flag('auto-swap') === true ? written() : ''
       drawField()
       changed.forEach(announce)
     }
@@ -126,6 +214,7 @@ export class IspaPicker extends IspaElement {
       active = which
       if (!panel) {
         draft = waiting() ?? values()
+        swapped = ''
         panel = build()
         this.setAttribute('data-open', '')
       }
@@ -189,7 +278,9 @@ export class IspaPicker extends IspaElement {
       const time = timed ? createTime({ format, steps: [Math.max(1, step / 3600), step >= 60 && step < 3600 ? step / 60 : 1, step < 60 ? step : 1], text, change: put }) : null
       main.firstElementChild!.append(...[calendar?.el, time?.el].filter((part) => !!part))
 
-      const presets = [...(document.getElementById(first.getAttribute('list') ?? '')?.querySelectorAll('option') ?? [])]
+      // A field without a list has no presets. Firefox warns about a lookup of an empty id.
+      const list = first.getAttribute('list')
+      const presets = list ? [...(document.getElementById(list)?.querySelectorAll('option') ?? [])] : []
       if (presets.length) {
         const side = draw(`<div class="${parts.presets}" role="group"></div>`)
         side.setAttribute('aria-label', text('ispa.datepicker.presets', 'Presets'))
@@ -232,7 +323,7 @@ export class IspaPicker extends IspaElement {
       const paint = () => {
         calendar?.paint()
         time?.show(draft[active] ?? null)
-        if (ok) ok.disabled = range && dated ? !(draft[0] && draft[1]) : !draft[active]
+        if (ok) ok.disabled = range && dated ? !(draft[0] && draft[1]) : !draft[active] || (active === 1 && refused(draft))
       }
       // A press in the panel leaves the focus in the field.
       el.addEventListener('mousedown', (event) => event.preventDefault())
@@ -260,6 +351,8 @@ export class IspaPicker extends IspaElement {
     const onKey = (event: KeyboardEvent) => {
       const inside = panel!.el.contains(document.activeElement)
       if (event.key === 'Escape') {
+        // A modal dialog over the panel takes the key: it closes first.
+        if (isUnderDialog(panel!.el, event)) return
         // Used up here, so a dialog around the field stays open.
         event.preventDefault()
         event.stopPropagation()
@@ -280,7 +373,7 @@ export class IspaPicker extends IspaElement {
       if (raw && (!date || (dated && this.disabledDate?.(date)))) return drawField()
       const pair = withEnd(current(), i, date)
       // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.
-      if (range && pair[0] && pair[1] && pair[0] > pair[1] && pair[1 - i]!.getTime() === values()[1 - i]?.getTime()) {
+      if (range && !overnight() && pair[0] && pair[1] && pair[0] > pair[1] && pair[1 - i]!.getTime() === values()[1 - i]?.getTime()) {
         draft = pair
         typed = { over: written(), pair }
         drawField()
@@ -313,9 +406,14 @@ export class IspaPicker extends IspaElement {
       commit([null, null])
       close()
     })
-    document.addEventListener('reset', (event) => event.target === first.form && setTimeout(drawField), { signal })
+    document.addEventListener('reset', (event) => event.target === first.form && setTimeout(() => {
+      // A refused pair was never in the native inputs, so the reset does not change them: it is dropped here.
+      if (typed && refused(typed.pair)) typed = null
+      drawField()
+    }), { signal })
     const observer = new MutationObserver(drawField)
-    for (const native of natives) observer.observe(native, { attributes: true, attributeFilter: MIRRORED })
+    // `name` too: one that the page writes while the pair is refused is taken out as well.
+    for (const native of natives) observer.observe(native, { attributes: true, attributeFilter: [...MIRRORED, 'name'] })
     this.#redraw = drawField
     drawField()
 
@@ -323,7 +421,9 @@ export class IspaPicker extends IspaElement {
       close()
       observer.disconnect()
       events.abort()
-      for (const el of [clear, ...inputs]) el.remove()
+      for (const el of [clear, ...inputs, ...Object.values(lines)]) el.remove()
+      room(false)
+      withhold(false)
       uncover.forEach((back) => back())
       this.classList.remove('ispa-picker--clearable')
       suffix?.querySelector('.ispa-picker__icon')?.classList.remove('ispa-picker__icon--clearable')

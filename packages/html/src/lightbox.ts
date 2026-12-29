@@ -1,4 +1,4 @@
-import { bemClasses, lightboxRecipe, lockBodyScroll, nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
+import { bemClasses, enterStack, lightboxRecipe, lockBodyScroll, nextZoom, swipeDirection, wrapIndex } from '@ispa-tech/element-core'
 import { requestClose } from './dialog.ts'
 import { draw, escapeText, IspaElement, textOf } from './base.ts'
 
@@ -24,6 +24,7 @@ export class IspaLightbox extends IspaElement {
     let zoom = 1
     let from: HTMLElement | null = null
     let unlock: (() => void) | null = null
+    let leave: ReturnType<typeof enterStack> | null = null
     const part = (name: string) => dialog!.querySelector<HTMLElement>(`[data-part="${name}"]`)!
     const image = () => part('stage').firstElementChild as HTMLImageElement
 
@@ -96,6 +97,8 @@ export class IspaLightbox extends IspaElement {
       el.addEventListener('close', () => {
         unlock?.()
         unlock = null
+        leave?.()
+        leave = null
         from?.focus()
         this.dispatchEvent(new CustomEvent('ispa:close', { bubbles: true }))
       })
@@ -111,6 +114,7 @@ export class IspaLightbox extends IspaElement {
       from = link
       dialog ??= build()
       show(links().indexOf(link))
+      leave ??= enterStack(dialog)
       dialog.showModal()
       unlock ??= lockBodyScroll()
       this.dispatchEvent(new CustomEvent('ispa:open', { bubbles: true }))
@@ -120,6 +124,8 @@ export class IspaLightbox extends IspaElement {
       this.removeEventListener('click', onClick)
       unlock?.()
       dialog?.remove()
+      leave?.()
+      leave = null
     }
   }
 }

@@ -1,9 +1,17 @@
 name: CI
 
+# The job name `verify` is the required check of the branch protection on `v2`; do not rename it.
+# For a push to `v2`, integrate.yml calls this file, so that push is not listed here: it would run the same checks twice.
 on:
   pull_request:
   push:
-    branches: [v2, main]
+    branches: [main]
+  workflow_call:
+
+# The checks run the code of every dependency. Without this key they would get the default of the repository, and a token that may write
+# may also start release.yml.
+permissions:
+  contents: read
 
 jobs:
   verify:

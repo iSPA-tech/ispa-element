@@ -10,3 +10,5 @@ Under Windows forced colours (high contrast), buttons, text fields, textareas, s
 button or field is drawn in `GrayText`, an invalid field has a thicker edge, a link button has the colour of a link, the spinner of
 a busy button keeps its gap, and the list of a select shows its edge, the row of the keyboard and a disabled row. Nothing changes
 outside forced colours.
+
+New in the core package: `BUTTON_FORCED` and `BUTTON_FORCED_LINK`, the classes of these edges.

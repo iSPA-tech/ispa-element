@@ -1,8 +1,11 @@
 name: Split Blade package
 
 # Packagist reads a package from the root of a repository, so packages/blade is mirrored to the read-only repository
-# iSPA-tech/element-blade (Composer name ispa-tech/element-blade). Branch pushes update its main branch; a version tag
-# here (v2.0.0-alpha.N, later vYYYY.M.N) becomes the same tag there, which Packagist publishes as a version.
+# iSPA-tech/element-blade (Composer name ispa-tech/element-blade). integrate.yml calls this file after the checks of a commit on `v2`
+# passed, which updates the main branch there (`dev-main` on Packagist, not a release). A version tag here (vYYYY.M.N) becomes the same
+# tag there, which Packagist publishes as a version; it has to name the commit npm's
+# provenance names for that version, with passed checks and all packages on npm.
+# `main` does not update the mirror: it only receives what `v2` released.
 #
 # Uses the secret ELEMENT_BLADE_DEPLOY_KEY: the private half of a deploy key with write access on
 # iSPA-tech/element-blade (set 2026-12-23). Without it the job only prints a notice, and the mirror is pushed by hand:
@@ -10,23 +13,33 @@ name: Split Blade package
 #   git push git@github.com:iSPA-tech/element-blade.git "${s}:refs/heads/main"      # or "${s}:refs/tags/<tag>"
 
 on:
+  workflow_call:
+    secrets:
+      ELEMENT_BLADE_DEPLOY_KEY:
+        required: false
   push:
-    branches: [v2, main]
     tags: ['v*']
-    paths: ['packages/blade/**', '.github/workflows/split-blade.yml']
-
-concurrency: split-blade
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   split:
     runs-on: ubuntu-latest
+    # No concurrency group: only the newest commit pushes the branch, and git refuses a push that goes back.
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        run: node scripts/release-guard.mjs tag --tag "$GITHUB_REF_NAME" --sha "$(git rev-parse HEAD)"
       - name: Split packages/blade into its own history
         run: git subtree split --prefix packages/blade --branch blade-split
       - name: Push to iSPA-tech/element-blade
@@ -45,6 +58,11 @@ jobs:
           remote=git@github.com:iSPA-tech/element-blade.git
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             git push "$remote" "blade-split:refs/tags/$GITHUB_REF_NAME"
-          else
+            exit 0
+          fi
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          if [ "$head" = "$GITHUB_SHA" ]; then
             git push "$remote" "blade-split:refs/heads/main"
+          else
+            echo "::notice::$GITHUB_REF_NAME has moved on to $head, which updates the mirror after its own checks."
           fi

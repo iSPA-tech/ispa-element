@@ -1,5 +1,6 @@
 ---
 '@ispa-tech/element-core': patch
+'@ispa-tech/element-css': patch
 '@ispa-tech/element-vue': patch
 '@ispa-tech/element-react': patch
 ---

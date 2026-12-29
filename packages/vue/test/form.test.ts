@@ -536,6 +536,27 @@ describe('form item: validation timing, required and the live region', () => {
     w.unmount()
   })
 
+  // Contract form-item.md: ARIA allows `aria-required` on `radiogroup`, not on `group`.
+  it('marks a required radio group, and neither a checkbox group, a chip group nor their boxes', () => {
+    const options = [{ value: 'a', label: 'A' }]
+    const w = mount(
+      defineComponent({
+        components: { IForm, IFormItem, IRadioGroup, ICheckboxGroup, IChipGroup },
+        setup: () => ({ model: reactive({ one: null, many: [], chip: null, chips: [] }), options }),
+        template: `<IForm :model="model">
+          <IFormItem label="One" name="one" required><IRadioGroup v-model="model.one" :options="options" /></IFormItem>
+          <IFormItem label="Many" name="many" required><ICheckboxGroup v-model="model.many" :options="options" /></IFormItem>
+          <IFormItem label="Chip" name="chip" required><IChipGroup v-model="model.chip" label="Chip" :options="options" /></IFormItem>
+          <IFormItem label="Chips" name="chips" required><IChipGroup v-model="model.chips" label="Chips" multiple :options="options" /></IFormItem>
+        </IForm>`,
+      }),
+      { attachTo: document.body },
+    )
+    wrappers.push(w)
+    expect(w.findAll('[aria-required]').map((el) => el.attributes('role'))).toEqual(['radiogroup'])
+    expect(w.findAll('[data-part="required"]')).toHaveLength(4)
+  })
+
   // Contract form-item.md: a required item sets `aria-required` on the control. The control is the element that takes the focus.
   describe('aria-required on the element that takes the focus', () => {
     const controls: Array<[string, string, string]> = [

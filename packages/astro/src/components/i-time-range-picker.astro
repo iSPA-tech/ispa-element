@@ -21,8 +21,14 @@ interface Props extends PickerProps {
   placeholder?: [string, string]
   /** Both ends, or one of them. */
   disabled?: boolean | [boolean, boolean]
+  /** An end before the start: `true` swaps the two and says "Swapped"; `false` refuses the pair and says why. Left out, the two swap without a word. */
+  autoSwap?: boolean
+  /** Keep an end before the start as entered and say "Next day". Wins over `autoSwap`. */
+  allowOvernight?: boolean
 }
+const { autoSwap, allowOvernight, ...props } = Astro.props
+const order = { 'auto-swap': autoSwap === undefined ? undefined : String(autoSwap), 'allow-overnight': allowOvernight ? '' : undefined }
 const { root, parts } = bemClasses(timeRangePickerRecipe, { sized: !(Astro.props.class || Astro.props.style) })
 const names: [string, string] = [textOf(Astro, 'ispa.timepicker.start', 'Start time'), textOf(Astro, 'ispa.timepicker.end', 'End time')]
 ---
-<PickerField {...Astro.props} type="time" icon="clock" extraClass={root} range={{ separator: parts.separator!, arrow: parts.arrow!, names }} />
+<PickerField {...props} tagAttributes={order} noted={autoSwap === false && !allowOvernight} type="time" icon="clock" extraClass={root} range={{ separator: parts.separator!, arrow: parts.arrow!, names }} />

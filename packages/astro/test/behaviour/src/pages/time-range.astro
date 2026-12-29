@@ -1,0 +1,21 @@
+---
+// A time range that refuses an end before the start, in a form that is really sent.
+import { ITimeRangePicker } from '../../../../src/index.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element time range page (Astro)</title>
+  </head>
+  <body>
+    <main>
+      <form action="/behaviour-sent" target="sink">
+        <input name="title" aria-label="Title" value="Shift" />
+        <ITimeRangePicker value={['08:00', '17:30']} name="shift" format="HH:mm" autoSwap={false} />
+        <button type="submit">Save</button>
+      </form>
+    </main>
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+  </body>
+</html>
