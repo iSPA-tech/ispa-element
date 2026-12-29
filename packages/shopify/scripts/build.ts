@@ -2,6 +2,7 @@
 // and the script that a block names, once for a page. So each block has a stylesheet with its own components, and a script only if it needs one.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { transform } from 'lightningcss'
 import postcss from 'postcss'
 import { build } from 'vite'
@@ -13,7 +14,7 @@ const src = path.join(here, 'src')
 export const extension = path.join(here, 'dist/element')
 export const blocks = readdirSync(path.join(src, 'blocks')).map((file) => path.basename(file, '.liquid')).sort()
 
-const css = path.dirname(new URL(import.meta.resolve('@ispa-tech/element-css/tokens.css')).pathname)
+const css = path.dirname(fileURLToPath(import.meta.resolve('@ispa-tech/element-css/tokens.css')))
 const html = path.join(here, '../html/src')
 const components = new Set(readdirSync(css).map((file) => path.basename(file, '.css')).filter((name) => name !== 'all' && name !== 'tokens'))
 // The browsers of the plain HTML package.
