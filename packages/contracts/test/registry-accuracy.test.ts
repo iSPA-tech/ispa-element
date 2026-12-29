@@ -204,6 +204,43 @@ describe('what a package exports beside its components', () => {
   })
 })
 
+describe('the states of an entry', () => {
+  const GROUPS = ['props', 'events', 'slots', 'methods', 'models', 'import', 'comparison', 'example']
+
+  it('speak for every group, and for the component alone where there is none', () => {
+    for (const [name, one] of details) expect(Object.keys(one.states), name).toEqual(one.status === 'missing' ? ['component'] : GROUPS)
+    expect(json('react/form').states.component).toMatchObject({ state: 'unsupported' })
+  })
+
+  it('say "verified" only for what the independent check stored, and only while the facts are the same', () => {
+    const { entries } = JSON.parse(read('packages/contracts/registry-verified.json'))
+    let checked = 0
+    for (const [name, one] of present)
+      for (const group of GROUPS) {
+        if (one.states[group].state !== 'verified' || group === 'example') continue
+        expect(entries[name]?.[group], `${name} ${group}`).toMatch(new RegExp(`^${one.states[group].by}:`))
+        checked++
+      }
+    expect(checked).toBeGreaterThan(900)
+    for (const [name, one] of present) if (one.states.example.state === 'verified') expect(one.example, name).not.toBeNull()
+  })
+
+  it('never let a gap look complete', () => {
+    for (const [name, one] of present) {
+      const { not_read: unread } = one.signatures
+      for (const [group, kind] of [['props', 'props'], ['events', 'events'], ['slots', 'slots']] as const)
+        if (unread.some((part: string) => part === kind || (part.startsWith(`${kind}.`) && part !== 'props.type'))) expect(one.states[group].state, `${name} ${group}`).toBe('partial')
+      if (unread.includes('exposed')) expect(one.states.methods.state, name).toBe('unknown')
+      // Nothing listed and nothing checked: the reader is told.
+      if (!one.api.events.length && one.api.unknown) expect(one.states.events.reason, name).toBeTruthy()
+    }
+  })
+
+  it('leave no doubt whose names a block has', () => {
+    for (const [name, one] of present) expect([one.api.names_of, one.contract.names_of], name).toEqual([name.split('/')[0], 'contract (as in Vue)'])
+  })
+})
+
 describe('the props, slots and members', () => {
   it('have the defaults that React takes out of `props` in the body', () => {
     const props = json('react/select').signatures.props

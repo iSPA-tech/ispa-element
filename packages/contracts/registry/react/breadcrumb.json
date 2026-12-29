@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { IBreadcrumb } from '@ispa-tech/element-react'",
  "use":"<IBreadcrumb>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IBreadcrumb","file":"packages/react/src/components/i-breadcrumb.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-breadcrumb.tsx"],
   "event_model":"callback",
@@ -40,6 +51,7 @@
  },
  "gate_examples":["apps/docs/src/react/breadcrumb/basic.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/breadcrumb.md",
   "published":"components/breadcrumb.md",
   "status":"beta",

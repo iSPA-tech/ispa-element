@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { ITable } from '@ispa-tech/element-svelte'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/svelte/src/components/i-table.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-table.svelte"],
   "event_model":"callback",
@@ -111,6 +122,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/table/sorted.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

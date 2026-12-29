@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-react",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IList"}},
  "reason":"packages/react/src/index.ts exports no IList",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/list.md",
   "published":"components/list.md",
   "status":"beta",

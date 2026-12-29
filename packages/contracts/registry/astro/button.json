@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IButton } from '@ispa-tech/element-astro'",
  "use":"<IButton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IButton","file":"packages/astro/src/components/i-button.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-button.astro"],
   "event_model":"dom",
@@ -73,6 +84,7 @@
   "code":"---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

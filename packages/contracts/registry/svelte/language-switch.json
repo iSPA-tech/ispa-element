@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-svelte",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no ILanguageSwitch"}},
  "reason":"packages/svelte/src/index.ts exports no ILanguageSwitch",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/language-switch.md",
   "published":"components/language-switch.md",
   "status":"beta",

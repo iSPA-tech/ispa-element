@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { IRadioGroup } from '@ispa-tech/element-svelte'",
  "use":"<IRadioGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IRadioGroup","file":"packages/svelte/src/components/i-radio-group.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-radio-group.svelte"],
   "event_model":"callback",
@@ -50,6 +61,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/svelte/radio-group/card.svelte","apps/docs/src/svelte/radio-group/row.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/radio-group.md",
   "published":"components/radio-group.md",
   "status":"beta",

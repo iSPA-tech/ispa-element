@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::theme-switch>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::theme-switch","file":"packages/blade/resources/views/components/theme-switch.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/theme-switch.blade.php","packages/alpine/src/theme-switch.ts"],
   "event_model":"dom",
@@ -32,6 +43,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/blade/theme-switch/basic.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/theme-switch.md",
   "published":"components/theme-switch.md",
   "status":"beta",

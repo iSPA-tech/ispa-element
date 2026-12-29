@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ITimePicker } from '@ispa-tech/element-react'",
  "use":"<ITimePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITimePicker","file":"packages/react/src/components/i-time-picker.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-time-picker.tsx"],
   "event_model":"callback",
@@ -74,6 +85,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/react/time-picker/basic.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/time-picker.md",
   "published":"components/time-picker.md",
   "status":"beta",

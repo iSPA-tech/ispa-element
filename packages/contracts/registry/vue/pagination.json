@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { IPagination } from '@ispa-tech/element-vue'",
  "use":"<IPagination>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-pagination.vue"],
   "event_model":"emit",
@@ -57,6 +68,7 @@
  },
  "gate_examples":["apps/docs/src/examples/pagination/basic.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",
   "published":"components/pagination.md",
   "status":"beta",

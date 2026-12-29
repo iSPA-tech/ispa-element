@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { IRadio } from '@ispa-tech/element-react'",
  "use":"<IRadio>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IRadio","file":"packages/react/src/components/i-radio.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-radio.tsx"],
   "event_model":"callback",
@@ -35,6 +46,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/radio.md",
   "published":"components/radio.md",
   "status":"beta",

@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::otp-input>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::otp-input","file":"packages/blade/resources/views/components/otp-input.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/otp-input.blade.php","packages/alpine/src/otp.ts"],
   "event_model":"dom",
@@ -42,6 +53,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/blade/otp-input/basic.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/otp-input.md",
   "published":"components/otp-input.md",
   "status":"beta",

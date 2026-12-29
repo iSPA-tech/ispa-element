@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-svelte",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/svelte/src/index.ts exports no ICascader"}},
  "reason":"packages/svelte/src/index.ts exports no ICascader",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/cascader.md",
   "published":"components/cascader.md",
   "status":"beta",

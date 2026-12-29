@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { IStatStrip } from '@ispa-tech/element-vue'",
  "use":"<IStatStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IStatStrip","file":"packages/vue/src/components/i-stat-strip.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-stat-strip.vue"],
   "event_model":"emit",
@@ -38,6 +49,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/stat-strip.md",
   "published":"components/stat-strip.md",
   "status":"beta",

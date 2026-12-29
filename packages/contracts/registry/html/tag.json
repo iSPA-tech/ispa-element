@@ -14,8 +14,19 @@
    "source":"packages/html/src/clicks.ts"
   }
  ],
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":null,"class":"ispa-tag","file":"packages/html/demo/tag.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/tag.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
@@ -35,6 +46,7 @@
  "example":{"file":"packages/html/test/examples/tag.html","code":"<span class=\"ispa-tag ispa-tag--success\">Published</span>\n"},
  "gate_examples":["apps/docs/src/html/tag/basic.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tag.md",
   "published":"components/tag.md",
   "status":"beta",

@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::pagination>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::pagination","file":"packages/blade/resources/views/components/pagination.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/pagination.blade.php"],
   "event_model":"dom",
@@ -46,6 +57,7 @@
  "example":{"file":"packages/blade/tests/examples/pagination.blade.php","code":"<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"},
  "gate_examples":["apps/docs/src/blade/pagination/basic.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",
   "published":"components/pagination.md",
   "status":"beta",

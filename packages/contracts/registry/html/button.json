@@ -14,8 +14,19 @@
    "source":"packages/html/src/clicks.ts"
   }
  ],
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":null,"class":"ispa-button","file":"packages/html/demo/button.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/button.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
@@ -38,6 +49,7 @@
  },
  "gate_examples":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

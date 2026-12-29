@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ITable } from '@ispa-tech/element-astro'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/astro/src/components/i-table.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-table.astro"],
   "event_model":"dom",
@@ -73,6 +84,7 @@
   "code":"---\nimport { ITable } from '@ispa-tech/element-astro'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n---\n<ITable columns={columns} dataSource={rows} rowKey=\"id\" />\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

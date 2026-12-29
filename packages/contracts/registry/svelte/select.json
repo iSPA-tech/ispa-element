@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { ISelect } from '@ispa-tech/element-svelte'",
  "use":"<ISelect>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISelect","file":"packages/svelte/src/components/i-select.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-select.svelte"],
   "event_model":"callback",
@@ -61,6 +72,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/select/drawn.svelte","apps/docs/src/svelte/select/native.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",
   "published":"components/select.md",
   "status":"beta",

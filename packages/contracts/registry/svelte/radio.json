@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { IRadio } from '@ispa-tech/element-svelte'",
  "use":"<IRadio>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IRadio","file":"packages/svelte/src/components/i-radio.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-radio.svelte"],
   "event_model":"callback",
@@ -35,6 +46,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/radio.md",
   "published":"components/radio.md",
   "status":"beta",

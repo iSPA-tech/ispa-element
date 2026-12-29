@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { IModal } from '@ispa-tech/element-svelte'",
  "use":"<IModal>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IModal","file":"packages/svelte/src/components/i-modal.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-modal.svelte"],
   "event_model":"callback",
@@ -65,6 +76,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/modal/basic.svelte","apps/docs/src/svelte/modal/open.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",

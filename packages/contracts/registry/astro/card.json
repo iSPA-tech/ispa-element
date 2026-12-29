@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ICard } from '@ispa-tech/element-astro'",
  "use":"<ICard>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ICard","file":"packages/astro/src/components/i-card.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-card.astro"],
   "event_model":"dom",
@@ -41,6 +52,7 @@
   "code":"---\nimport { ICard } from '@ispa-tech/element-astro'\n---\n<ICard title=\"Delivery\">\n  <a slot=\"extra\" href=\"#edit\">Edit</a>\n  Leave the parcel with the neighbour.\n</ICard>\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/card.md",
   "published":"components/card.md",
   "status":"beta",

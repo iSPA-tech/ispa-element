@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ICopyButton } from '@ispa-tech/element-astro'",
  "use":"<ICopyButton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ICopyButton","file":"packages/astro/src/components/i-copy-button.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-copy-button.astro"],
   "event_model":"dom",
@@ -47,6 +58,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/copy-button.md",
   "published":"components/copy-button.md",
   "status":"beta",

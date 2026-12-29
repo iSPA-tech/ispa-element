@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { ICheckbox } from '@ispa-tech/element-vue'",
  "use":"<ICheckbox>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ICheckbox","file":"packages/vue/src/components/i-checkbox.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-checkbox.vue"],
   "event_model":"emit",
@@ -46,6 +57,7 @@
  },
  "gate_examples":["apps/docs/src/examples/checkbox/basic.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox.md",
   "published":"components/checkbox.md",
   "status":"beta",

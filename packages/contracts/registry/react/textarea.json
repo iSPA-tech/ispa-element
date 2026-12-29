@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ITextarea } from '@ispa-tech/element-react'",
  "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITextarea","file":"packages/react/src/components/i-textarea.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-textarea.tsx"],
   "event_model":"callback",
@@ -56,6 +67,7 @@
  },
  "gate_examples":["apps/docs/src/react/textarea/basic.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/textarea.md",
   "published":"components/textarea.md",
   "status":"beta",

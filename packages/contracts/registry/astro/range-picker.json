@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IRangePicker } from '@ispa-tech/element-astro'",
  "use":"<IRangePicker>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IRangePicker","file":"packages/astro/src/components/i-range-picker.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-range-picker.astro"],
   "event_model":"dom",
@@ -49,6 +60,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/range-picker.md",
   "published":"components/range-picker.md",
   "status":"beta",

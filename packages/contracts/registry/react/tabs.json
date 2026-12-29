@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ITabs } from '@ispa-tech/element-react'",
  "use":"<ITabs>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITabs","file":"packages/react/src/components/i-tabs.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-tabs.tsx"],
   "event_model":"callback",
@@ -47,6 +58,7 @@
  },
  "gate_examples":["apps/docs/src/react/tabs/basic.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tabs.md",
   "published":"components/tabs.md",
   "status":"beta",

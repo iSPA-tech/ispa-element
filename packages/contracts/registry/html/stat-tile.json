@@ -8,8 +8,19 @@
  "import":null,
  "use":"class=\"ispa-stat-tile\"",
  "styles":"@ispa-tech/element-css/stat-tile.css",
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":null,"class":"ispa-stat-tile","file":"packages/html/demo/stat-tile.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/stat-tile.html"],
   "event_model":"dom",
@@ -28,6 +39,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/html/stat-tile/band.html","apps/docs/src/html/stat-tile/figures.html","apps/docs/src/html/stat-tile/loading.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/stat-tile.md",
   "published":"components/stat-tile.md",
   "status":"beta",

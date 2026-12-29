@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IFormItem } from '@ispa-tech/element-astro'",
  "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IFormItem","file":"packages/astro/src/components/i-form-item.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-form-item.astro"],
   "event_model":"dom",
@@ -48,6 +59,7 @@
   "code":"---\nimport { IFormItem, IInput } from '@ispa-tech/element-astro'\n---\n<IFormItem label=\"Name\" for=\"name\" help=\"As on the card\" required>\n  <IInput id=\"name\" />\n</IFormItem>\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",
   "published":"components/form-item.md",
   "status":"beta",

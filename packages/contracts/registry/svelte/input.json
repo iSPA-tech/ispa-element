@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { IInput } from '@ispa-tech/element-svelte'",
  "use":"<IInput>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IInput","file":"packages/svelte/src/components/i-input.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-input.svelte"],
   "event_model":"callback",
@@ -78,6 +89,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/input/basic.svelte","apps/docs/src/svelte/input/looks.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/input.md",
   "published":"components/input.md",
   "status":"beta",

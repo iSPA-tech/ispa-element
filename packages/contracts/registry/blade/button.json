@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::button>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::button","file":"packages/blade/resources/views/components/button.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/button.blade.php","packages/alpine/src/button-done.ts"],
   "event_model":"dom",
@@ -61,6 +72,7 @@
  "example":{"file":"packages/blade/tests/examples/button.blade.php","code":"<x-ispa::button variant=\"primary\">Save</x-ispa::button>\n"},
  "gate_examples":["apps/docs/src/blade/button/basic.blade.php","apps/docs/src/blade/button/done.blade.php","apps/docs/src/blade/button/glow.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

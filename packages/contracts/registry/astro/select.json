@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ISelect } from '@ispa-tech/element-astro'",
  "use":"<ISelect>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISelect","file":"packages/astro/src/components/i-select.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-select.astro"],
   "event_model":"dom",
@@ -56,6 +67,7 @@
   "code":"---\nimport { ISelect } from '@ispa-tech/element-astro'\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n---\n<ISelect options={cities} value=\"hue\" aria-label=\"City\" />\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",
   "published":"components/select.md",
   "status":"beta",

@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { IDatePicker } from '@ispa-tech/element-react'",
  "use":"<IDatePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IDatePicker","file":"packages/react/src/components/i-date-picker.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-date-picker.tsx"],
   "event_model":"callback",
@@ -83,6 +94,7 @@
  },
  "gate_examples":["apps/docs/src/react/date-picker/basic.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",

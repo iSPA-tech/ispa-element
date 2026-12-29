@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { IFormItem } from '@ispa-tech/element-svelte'",
  "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IFormItem","file":"packages/svelte/src/components/i-form-item.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-form-item.svelte"],
   "event_model":"callback",
@@ -51,6 +62,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/form-item/basic.svelte","apps/docs/src/svelte/form-item/check.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",
   "published":"components/form-item.md",
   "status":"beta",

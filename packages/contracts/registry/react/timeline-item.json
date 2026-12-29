@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ITimelineItem } from '@ispa-tech/element-react'",
  "use":"<ITimelineItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITimelineItem","file":"packages/react/src/components/i-timeline.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-timeline.tsx"],
   "event_model":"callback",
@@ -37,6 +48,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/timeline-item.md",
   "published":"components/timeline-item.md",
   "status":"beta",

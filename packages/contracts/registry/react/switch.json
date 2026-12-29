@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ISwitch } from '@ispa-tech/element-react'",
  "use":"<ISwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISwitch","file":"packages/react/src/components/i-switch.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-switch.tsx"],
   "event_model":"callback",
@@ -61,6 +72,7 @@
  },
  "gate_examples":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",
   "published":"components/switch.md",
   "status":"beta",

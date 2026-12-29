@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { IModal } from '@ispa-tech/element-vue'",
  "use":"<IModal>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IModal","file":"packages/vue/src/components/i-modal.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-modal.vue"],
   "event_model":"emit",
@@ -78,6 +89,7 @@
  },
  "gate_examples":["apps/docs/src/examples/modal/basic.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",

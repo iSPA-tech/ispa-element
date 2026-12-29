@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { ICheckboxGroup } from '@ispa-tech/element-svelte'",
  "use":"<ICheckboxGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ICheckboxGroup","file":"packages/svelte/src/components/i-checkbox-group.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-checkbox-group.svelte"],
   "event_model":"callback",
@@ -40,6 +51,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox-group.md",
   "published":"components/checkbox-group.md",
   "status":"beta",

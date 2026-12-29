@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-react",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IOtpInput"}},
  "reason":"packages/react/src/index.ts exports no IOtpInput",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/otp-input.md",
   "published":"components/otp-input.md",
   "status":"beta",

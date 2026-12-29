@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::time-picker>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::time-picker","file":"packages/blade/resources/views/components/time-picker.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/time-picker.blade.php","packages/alpine/src/time-picker.ts"],
   "event_model":"dom",
@@ -54,6 +65,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/blade/time-picker/basic.blade.php","apps/docs/src/blade/time-picker/vi.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/time-picker.md",
   "published":"components/time-picker.md",
   "status":"beta",

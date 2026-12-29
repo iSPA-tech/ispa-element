@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-astro",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"packages/astro/src/index.ts exports no IDropdown"}},
  "reason":"packages/astro/src/index.ts exports no IDropdown",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/dropdown.md",
   "published":"components/dropdown.md",
   "status":"beta",

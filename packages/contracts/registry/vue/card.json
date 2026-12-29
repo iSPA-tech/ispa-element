@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { ICard } from '@ispa-tech/element-vue'",
  "use":"<ICard>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ICard","file":"packages/vue/src/components/i-card.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-card.vue"],
   "event_model":"emit",
@@ -43,6 +54,7 @@
  },
  "gate_examples":["apps/docs/src/examples/card/basic.vue","apps/docs/src/examples/card/spotlight.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/card.md",
   "published":"components/card.md",
   "status":"beta",

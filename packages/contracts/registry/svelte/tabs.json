@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-svelte",
  "import":"import { ITabs } from '@ispa-tech/element-svelte'",
  "use":"<ITabs>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITabs","file":"packages/svelte/src/components/i-tabs.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-tabs.svelte"],
   "event_model":"callback",
@@ -44,6 +55,7 @@
  },
  "gate_examples":["apps/docs/src/svelte/tabs/basic.svelte","apps/docs/src/svelte/tabs/looks.svelte"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tabs.md",
   "published":"components/tabs.md",
   "status":"beta",

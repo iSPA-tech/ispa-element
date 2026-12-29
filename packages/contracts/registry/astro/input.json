@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IInput } from '@ispa-tech/element-astro'",
  "use":"<IInput>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IInput","file":"packages/astro/src/components/i-input.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-input.astro"],
   "event_model":"dom",
@@ -53,6 +64,7 @@
   "code":"---\nimport { IInput } from '@ispa-tech/element-astro'\n---\n<label for=\"name\">Name</label>\n<IInput id=\"name\" value=\"Ada\" />\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/input.md",
   "published":"components/input.md",
   "status":"beta",

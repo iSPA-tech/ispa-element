@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IModal } from '@ispa-tech/element-astro'",
  "use":"<IModal>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IModal","file":"packages/astro/src/components/i-modal.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-modal.astro"],
   "event_model":"dom",
@@ -56,6 +67,7 @@
   "code":"---\nimport { IButton, IModal } from '@ispa-tech/element-astro'\n---\n<IButton commandfor=\"rename\" command=\"show-modal\">Rename tag</IButton>\n<IModal id=\"rename\" title=\"Rename the tag\" okText=\"Save\">\n  <p>The new name is shown at once.</p>\n</IModal>\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",

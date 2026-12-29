@@ -13,8 +13,19 @@
   {"does":"Clear a field, or show and hide a password.","source":"packages/html/src/clicks.ts"},
   {"does":"The number of characters as a reader counts them, and the limit when the field has one.","source":"packages/html/src/clicks.ts"}
  ],
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":null,"class":"ispa-input","file":"packages/html/demo/input.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/input.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
@@ -37,6 +48,7 @@
  },
  "gate_examples":["apps/docs/src/html/input/basic.html","apps/docs/src/html/input/looks.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/input.md",
   "published":"components/input.md",
   "status":"beta",

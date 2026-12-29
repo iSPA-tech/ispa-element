@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-react",
  "import":"import { ICount } from '@ispa-tech/element-react'",
  "use":"<ICount>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ICount","file":"packages/react/src/components/i-count.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-count.tsx"],
   "event_model":"callback",
@@ -39,6 +50,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/react/count/countup.tsx","apps/docs/src/react/count/odometer.tsx"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/count.md",
   "published":"components/count.md",
   "status":"beta",

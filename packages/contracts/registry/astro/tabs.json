@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ITabs } from '@ispa-tech/element-astro'",
  "use":"<ITabs>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITabs","file":"packages/astro/src/components/i-tabs.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-tabs.astro"],
   "event_model":"dom",
@@ -43,6 +54,7 @@
   "code":"---\nimport { ITabs } from '@ispa-tech/element-astro'\n---\n<ITabs items={[{ key: 'overview', label: 'Overview' }, { key: 'details', label: 'Details' }]} active=\"details\" label=\"Report\">\n  <p slot=\"overview\">Overview body.</p>\n  <p slot=\"details\">Details body.</p>\n</ITabs>\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tabs.md",
   "published":"components/tabs.md",
   "status":"beta",

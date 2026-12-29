@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IDatePicker } from '@ispa-tech/element-astro'",
  "use":"<IDatePicker>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IDatePicker","file":"packages/astro/src/components/i-date-picker.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-date-picker.astro"],
   "event_model":"dom",
@@ -49,6 +60,7 @@
   "code":"---\nimport { IDatePicker } from '@ispa-tech/element-astro'\n---\n<IDatePicker name=\"due\" value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
  },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",

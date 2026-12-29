@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::input>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::input","file":"packages/blade/resources/views/components/input.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/input.blade.php","packages/alpine/src/email-suggest.ts"],
   "event_model":"dom",
@@ -72,6 +83,7 @@
  "example":{"file":"packages/blade/tests/examples/input.blade.php","code":"<label for=\"name\">Name</label>\n<x-ispa::input id=\"name\" name=\"name\" value=\"Ada\" />\n"},
  "gate_examples":["apps/docs/src/blade/input/basic.blade.php","apps/docs/src/blade/input/suggest.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/input.md",
   "published":"components/input.md",
   "status":"beta",

@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ITimeline } from '@ispa-tech/element-astro'",
  "use":"<ITimeline>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITimeline","file":"packages/astro/src/components/i-timeline.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-timeline.astro"],
   "event_model":"dom",
@@ -40,6 +51,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/timeline.md",
   "published":"components/timeline.md",
   "status":"beta",

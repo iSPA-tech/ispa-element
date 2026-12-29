@@ -8,8 +8,19 @@
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-editable-text>",
  "styles":"@ispa-tech/element-css/editable-text.css",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"ispa-editable-text","class":"ispa-editable-text","file":"packages/html/demo/editable-text.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/editable-text.html","packages/html/src/editable-text.ts"],
   "event_model":"dom",
@@ -41,6 +52,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/html/editable-text/basic.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/editable-text.md",
   "published":"components/editable-text.md",
   "status":"beta",

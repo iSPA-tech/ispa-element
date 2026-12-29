@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { IThemeSwitch } from '@ispa-tech/element-vue'",
  "use":"<IThemeSwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IThemeSwitch","file":"packages/vue/src/components/i-theme-switch.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-theme-switch.vue"],
   "event_model":"emit",
@@ -37,6 +48,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/examples/theme-switch/basic.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/theme-switch.md",
   "published":"components/theme-switch.md",
   "status":"beta",

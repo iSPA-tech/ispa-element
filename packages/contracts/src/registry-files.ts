@@ -8,6 +8,7 @@ import { adapterNotes, exampleOf, gateExamplesOf, sectionsOf, valueFacts } from 
 import { loadContract } from './index.ts'
 import { COMPONENT_GROUPS } from './registry-groups.ts'
 import { setupOf } from './registry-setup.ts'
+import { statesOf } from './registry-states.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
 import { find, read, ROOT } from './workspace.ts'
 
@@ -66,6 +67,8 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
       const { status: maturity, aria } = loadContract(component.name)
       const gate = gateExamplesOf(component.name, adapter)
       const parents = usedBy(component.name)
+      const shown = how(adapter, component.name, place, packs[adapter], component.html_script.length > 0)
+      const example = api.available ? exampleOf(component.name, adapter) : null
       files[`${adapter}/${component.name}.json`] = text({
         schema: 1,
         name: component.name,
@@ -73,15 +76,18 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         group: groupOf(component.name),
         status: status(component, adapter),
         package: packs[adapter],
-        ...how(adapter, component.name, place, packs[adapter], component.html_script.length > 0),
+        ...shown,
         ...(adapter === 'html' && component.html_script.length && { script: component.html_script }),
-        ...(api.available ? { source: place, api, signatures: component.signatures[adapter] } : { reason: api.reason }),
+        states: api.available
+          ? statesOf(adapter, component.name, { api, signature: component.signatures[adapter]!, import: [shown.import, shown.use, shown.styles ?? null], tested: example !== null, tag: Boolean(place && 'tag' in place && place.tag) })
+          : { component: { state: 'unsupported', reason: api.reason } },
+        // The names of `api` and `signatures` are those of this adapter; those of `contract` below are the names of the contract, which are the Vue names.
+        ...(api.available ? { source: place, api: { names_of: adapter, ...api }, signatures: component.signatures[adapter] } : { reason: api.reason }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
-        example: api.available ? exampleOf(component.name, adapter) : null,
+        example,
         ...(gate.length && { gate_examples: gate }),
-        // The names of the contract are the Vue names; `api` above holds this adapter's own, and what it lacks.
-        contract: { file: component.contract, published: `components/${component.name}.md`, status: maturity, sections: sectionsOf(component.name), summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, aria, adapter_notes: adapterNotes(component.name, adapter) },
+        contract: { names_of: 'contract (as in Vue)', file: component.contract, published: `components/${component.name}.md`, status: maturity, sections: sectionsOf(component.name), summary: component.summary, props: component.props, events: component.events, slots: component.slots, keyboard: component.keyboard, aria, adapter_notes: adapterNotes(component.name, adapter) },
         deprecated: component.deprecated,
         dependencies: component.dependencies.filter((one) => one.adapter === null || one.adapter === adapter),
         ...(parents.length && { used_by: parents }),

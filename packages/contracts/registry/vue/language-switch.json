@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-vue",
  "import":"import { ILanguageSwitch } from '@ispa-tech/element-vue'",
  "use":"<ILanguageSwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ILanguageSwitch","file":"packages/vue/src/components/i-language-switch.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-language-switch.vue"],
   "event_model":"emit",
@@ -41,6 +52,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/examples/language-switch/basic.vue","apps/docs/src/examples/language-switch/menu.vue"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/language-switch.md",
   "published":"components/language-switch.md",
   "status":"beta",

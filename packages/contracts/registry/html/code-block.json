@@ -7,11 +7,13 @@
  "package":"@ispa-tech/element-html",
  "import":null,
  "use":null,
+ "states":{"component":{"state":"unsupported","reason":"no sample in packages/html/demo"}},
  "reason":"no sample in packages/html/demo",
  "aliases":[],
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/code-block.md",
   "published":"components/code-block.md",
   "status":"beta",

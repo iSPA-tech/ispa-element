@@ -40,6 +40,9 @@ jobs:
       - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
       # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
       - run: pnpm build
+      # The registry against the packed packages, their types and the events that run: `registry:check` compares its generator with itself.
+      # About a minute; it downloads nothing.
+      - run: pnpm registry:verify
       - run: pnpm test
       - run: pnpm --filter @ispa-tech/element-react-native test
       - run: pnpm gate

@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { IAttentionStrip } from '@ispa-tech/element-astro'",
  "use":"<IAttentionStrip>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IAttentionStrip","file":"packages/astro/src/components/i-attention-strip.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-attention-strip.astro"],
   "event_model":"dom",
@@ -38,6 +49,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/attention-strip.md",
   "published":"components/attention-strip.md",
   "status":"beta",

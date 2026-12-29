@@ -7,8 +7,19 @@
  "package":"ispa-tech/element-blade",
  "import":null,
  "use":"<x-ispa::toast>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"partial","reason":"not read: events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"partial","reason":"not every name could be read, so a missing name may not be listed"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::toast","file":"packages/blade/resources/views/components/toast.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/toast.blade.php","packages/alpine/src/toast.ts"],
   "event_model":"dom",
@@ -39,6 +50,7 @@
  "example":null,
  "gate_examples":["apps/docs/src/blade/toast/action.blade.php","apps/docs/src/blade/toast/basic.blade.php"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/toast.md",
   "published":"components/toast.md",
   "status":"beta",

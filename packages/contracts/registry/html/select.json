@@ -8,8 +8,19 @@
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-select>",
  "styles":"@ispa-tech/element-css/select.css",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"ispa-select","class":"ispa-select","file":"packages/html/demo/select-drawn.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/select-drawn.html","packages/html/src/select.ts"],
   "event_model":"dom",
@@ -37,6 +48,7 @@
  },
  "gate_examples":["apps/docs/src/html/select/drawn.html","apps/docs/src/html/select/native.html"],
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",
   "published":"components/select.md",
   "status":"beta",

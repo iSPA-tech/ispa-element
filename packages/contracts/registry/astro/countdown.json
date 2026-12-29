@@ -7,8 +7,19 @@
  "package":"@ispa-tech/element-astro",
  "import":"import { ICountdown } from '@ispa-tech/element-astro'",
  "use":"<ICountdown>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ICountdown","file":"packages/astro/src/components/i-countdown.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-countdown.astro"],
   "event_model":"dom",
@@ -42,6 +53,7 @@
  "unsupported_values":{},
  "example":null,
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/countdown.md",
   "published":"components/countdown.md",
   "status":"beta",
