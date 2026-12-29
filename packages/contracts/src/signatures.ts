@@ -5,7 +5,7 @@ import { bladeProps, elementFiles, eventOf, isLocal, loadTs, sorted, typedProps,
 import { read } from './workspace.ts'
 
 
-export type PropSignature = { type?: string; required?: true; default?: string; doc?: string }
+export type PropSignature = { type?: string; required?: true; default?: string; doc?: string; deprecated?: string }
 export type EventSignature = { type?: string; calls?: string[]; doc?: string }
 export type SlotSignature = { type?: string; props?: string[]; doc?: string }
 export type Model = { prop?: string; bind?: string; event?: string; uncontrolled?: string }
@@ -135,6 +135,11 @@ function reader(built: TS.Program) {
       }
       return print(node)
     },
+    /** The text of `@deprecated`; an empty text when the tag stands alone. */
+    deprecated(node: TS.Node | undefined): { deprecated?: string } {
+      const tag = node && ts.getJSDocDeprecatedTag(node)
+      return tag ? { deprecated: oneLine(ts.getTextOfJSDocComment(tag.comment) ?? '') } : {}
+    },
     doc(node: TS.Node | undefined): string | undefined {
       const comment = node && ts.getJSDocCommentsAndTags(node).filter(ts.isJSDoc).at(-1)?.comment
       return comment ? oneLine(typeof comment === 'string' ? comment : (ts.getTextOfJSDocComment(comment) ?? '')) : undefined
@@ -208,7 +213,7 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
           while (ts.isParenthesizedExpression(fallback)) fallback = fallback.expression
         }
         const note = doc(one)
-        props[key(one.name)] = { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(note && { doc: note }) }
+        props[key(one.name)] = { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(note && { doc: note }), ...tools.deprecated(one) }
         if (!type) unread.add(`props.${key(one.name)}`)
       }
     if (macro === 'defineEmits' && generic && ts.isTypeLiteralNode(generic))
@@ -305,7 +310,7 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
     const fallback = taken.get(name)
     const note = own.map(doc).find(Boolean)
     const required = found.length > 0 && found.length === branches && found.every((symbol) => !(symbol.flags & ts.SymbolFlags.Optional))
-    return { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(note && { doc: note }) }
+    return { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(note && { doc: note }), ...tools.deprecated(own.find((node) => ts.getJSDocDeprecatedTag(node))) }
   }
   const pick = (names: string[], kind: string) =>
     Object.fromEntries(

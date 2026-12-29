@@ -50,7 +50,7 @@ ratio('Entries that expose something', (one) => [Number('exposed' in one.signatu
 ratio('Entries with a two-way binding', (one) => [Number('models' in one.signatures), 1])
 ratio('Entries with a message to the developer', (one) => [Number('messages' in one.signatures), 1])
 ratio('Entries with a note about the adapter', (one) => [Number(one.contract.adapter_notes.length > 0), 1])
-ratio('Entries with a deprecated name', (one) => [Number(one.deprecated.length > 0), 1])
+ratio('Entries with a deprecated name', (one) => [Number(one.deprecated.length > 0 || values(one, 'props').some((p) => 'deprecated' in p)), 1])
 
 console.log('\n### Not read\n')
 head('Adapter', 'What', 'Where')

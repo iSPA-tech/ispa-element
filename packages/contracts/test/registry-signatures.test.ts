@@ -40,6 +40,11 @@ describe('the signatures of a registry entry', () => {
     expect(signature('vue/table').types.Screen).toBe('"lg" | "md" | "sm" | "xl" | "xs" | "xxl"')
   })
 
+  it('gives the text of a `@deprecated` tag', () => {
+    expect(signature('vue/switch').props.iconOn.deprecated).toEqual(expect.any(String))
+    expect(signature('vue/switch').props.showIcon.deprecated).toBeUndefined()
+  })
+
   it('says which props are required', () => {
     expect(signature('astro/pagination').props.href.required).toBe(true)
     expect(signature('react/segmented').props.options.required).toBeUndefined()

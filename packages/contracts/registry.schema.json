@@ -581,6 +581,10 @@
               },
               "doc": {
                 "type": "string"
+              },
+              "deprecated": {
+                "description": "The text of the `@deprecated` tag in the source.",
+                "type": "string"
               }
             }
           }

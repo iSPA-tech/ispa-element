@@ -25,13 +25,13 @@
   "props":{
    "accent":{"type":"boolean","default":"false","doc":"Left border in the variant colour."},
    "description":{"type":"string","default":"''","doc":"The 0.x text under the heading. The default slot overrides it."},
-   "dismiss":{"type":"boolean","default":"false"},
+   "dismiss":{"type":"boolean","default":"false","deprecated":"0.x name of `dismissible`."},
    "dismissible":{"type":"boolean","default":"false","doc":"Show a button that hides the alert."},
    "message":{"type":"string","default":"''","doc":"The 0.x text: the message itself, or the heading when there is a description or slot content."},
    "modelValue":{"type":"boolean","default":"true","doc":"Visible state (`v-model`)."},
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
    "title":{"type":"string","default":"''","doc":"Short heading, rendered as text. The `title` slot overrides it."},
-   "type":{"type":"string","default":"undefined"},
+   "type":{"type":"string","default":"undefined","deprecated":"0.x name of `variant`."},
    "variant":{"type":"string","default":"'default'"}
   },
   "events":{"close":{"calls":["(event: MouseEvent)"]},"update:modelValue":{"calls":["(false)"]}},

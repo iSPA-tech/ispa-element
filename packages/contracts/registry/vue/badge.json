@@ -23,11 +23,11 @@
  },
  "signatures":{
   "props":{
-   "dismiss":{"type":"boolean","default":"false"},
+   "dismiss":{"type":"boolean","default":"false","deprecated":"0.x name of `dismissible`."},
    "dismissible":{"type":"boolean","default":"false","doc":"End with a remove button."},
    "dot":{"type":"boolean","default":"false","doc":"Leading dot in the text colour."},
    "size":{"type":"string","default":"'md'"},
-   "type":{"type":"string","default":"undefined"},
+   "type":{"type":"string","default":"undefined","deprecated":"0.x name of `variant`."},
    "variant":{"type":"string","default":"null","doc":"Null: the 0.x `type` when it is given, else `default`."}
   },
   "events":{"click":{"calls":["(event: MouseEvent)"]},"dismiss":{"calls":["(event: MouseEvent)"]}},
