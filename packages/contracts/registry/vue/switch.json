@@ -174,9 +174,7 @@
   "slots":[],
   "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
   "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
-  "adapter_notes":[
-   "In Blade, `name` makes the switch a form field: a hidden input posts `valueOn` or `valueOff` in both states (`true` and `false` post as `1` and `0`), Alpine keeps it in step, `old()` refills it, and the button carries `aria-invalid` and the id of the message. It always posts, so it needs no `_ispa_fields[]` marker; a disabled switch posts nothing. With a `name` the value is compared with `valueOn` as text, so the `1` of a database column is on. Without a `name` it posts nothing and compares with the type, as in Vue."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[]

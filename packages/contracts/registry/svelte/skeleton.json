@@ -28,9 +28,10 @@
   "props":["avatar","class","lines"],
   "events":[],
   "slots":[],
-  "inherited":["title"],
+  "inherited":[],
   "bindable":[],
-  "missing":{"props":["loading","paragraph","rows","active","silent"],"events":[],"slots":["default"]},
+  "missing":{"props":["loading","paragraph","title","rows","active","silent"],"events":[],"slots":["default"]},
+  "native_props":["title"],
   "unverified":false,
   "notes":[]
  },

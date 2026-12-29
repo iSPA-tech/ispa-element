@@ -37,7 +37,7 @@
  "signatures":{
   "props":{
    "bordered":{"type":"boolean","default":"false"},
-   "column":{"type":"Column","default":"{ ...DEFAULT_COLUMN }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
+   "column":{"type":"Column","default":"{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
    "size":{"type":"string","default":"'default'","doc":"The 0.x names."}
   },
   "slots":{"default":{}},

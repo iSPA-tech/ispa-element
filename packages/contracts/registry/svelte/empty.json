@@ -39,7 +39,11 @@
   "slots":{
    "action":{"type":"Snippet"},
    "description":{"type":"string | Snippet","doc":"One sentence on why it is empty or what to do next."},
-   "icon":{"type":"string | Snippet","default":"INBOX","doc":"The path of a picture of 24 by 24 for the circle, or a snippet. Left out, an inbox."},
+   "icon":{
+    "type":"string | Snippet",
+    "default":"'M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H…'",
+    "doc":"The path of a picture of 24 by 24 for the circle, or a snippet. Left out, an inbox."
+   },
    "title":{"type":"string | Snippet","doc":"What is missing."}
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},

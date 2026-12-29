@@ -38,7 +38,11 @@
   "props":{
    "class":{"type":"string | undefined | null"},
    "description":{"type":"string","doc":"One sentence on why it is empty or what to do next. The slot `description` takes markup."},
-   "icon":{"type":"string","default":"INBOX","doc":"The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other."},
+   "icon":{
+    "type":"string",
+    "default":"'M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H…'",
+    "doc":"The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other."
+   },
    "simple":{"type":"boolean","default":"false","doc":"The small look of a table or a select."},
    "title":{"type":"string","doc":"What is missing. The slot `title` takes markup."}
   },
