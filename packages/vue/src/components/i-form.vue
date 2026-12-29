@@ -8,10 +8,10 @@
 <script setup lang="ts">
 import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, type NamePath, type NameSegment } from '@ispa-tech/element-core'
 import { focusTarget, requestReveal } from '@ispa-tech/element-core'
-import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, useAttrs, useId, type PropType } from 'vue'
+import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, toRaw, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { FORM, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
-import { copyOf, followValues, noteValue, sameValue } from '../form-values'
+import { FORM, type FieldErrors, type FieldErrorsResult, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ShownFieldError, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
+import { copyOf, differs, followValues, noteValue, sameValue } from '../form-values'
 
 defineOptions({ name: 'IForm' })
 
@@ -55,6 +55,8 @@ const emit = defineEmits<{
 
 // Reactive, so the error summary follows the items as they come and go.
 const fields = shallowReactive(new Map<symbol, FormFieldEntry>())
+/** The messages that `setFieldErrors` gave to fields, each with the value they are about. No rule reads them and no submit waits for them. */
+const serverErrors = shallowReactive(new Map<FormFieldEntry, { errors: string[]; noted: unknown }>())
 
 provide(FORM, {
   model: computed(() => props.model),
@@ -68,10 +70,12 @@ provide(FORM, {
   labelSpacing: computed(() => props.labelSpacing),
   validateTrigger: computed(() => props.validateTrigger),
   disabled: computed(() => props.disabled),
+  serverErrors: (entry) => serverErrors.get(entry)?.errors,
   register: (key, entry) => fields.set(key, entry),
   unregister: (key) => {
     const field = fields.get(key)
     fields.delete(key)
+    if (field) serverErrors.delete(field)
     if (field && pending?.checked?.has(field)) fieldLeft(pending)
   },
 })
@@ -457,7 +461,8 @@ function resetFields(names?: NamePath[]) {
   // The values that the submit checks are gone, so it ends without an event.
   const effective = names === undefined || list.length > 0
   if (effective) cancelSubmit('cancelled')
-  list.forEach((field) => field.reset())
+  if (names === undefined) sent = undefined
+  list.forEach((field) => (serverErrors.delete(field), field.reset()))
   if (effective) release(list)
 }
 
@@ -470,7 +475,7 @@ function release(list: FormFieldEntry[]) {
   if ([...waiting.keys()].every((check) => check.released)) cycle = waiting.size ? newCycle((cycle?.restarts ?? 0) + 1) : undefined
   for (const call of calls) if (call.fields.some((field) => list.includes(field))) call.end()
 }
-const clearValidate = (names?: NamePath[]) => pick(names).forEach((field) => field.clear())
+const clearValidate = (names?: NamePath[]) => pick(names).forEach((field) => (serverErrors.delete(field), field.clear()))
 
 const fieldElement = (name?: NamePath) => {
   const field = pick(name === undefined ? undefined : [name])[0]
@@ -508,17 +513,16 @@ function targetId(entry: FormFieldEntry): string {
   const own = entry.id()
   return own && document.getElementById(own) ? own : `${props.name || 'ispa-form'}-${entry.path()}`
 }
+/** Document order, as the person reads the form. */
+const inOrder = (list: FormFieldEntry[]) =>
+  list.sort((a, b) => {
+    const [x, y] = [a.el(), b.el()]
+    return x && y && x !== y ? (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0
+  })
 const summary = computed(() => {
   if (!props.errorSummary || !failed.value) return []
-  return [...fields.values()]
-    .map((entry) => ({ entry, message: entry.errors()[0] }))
-    .filter((row): row is { entry: FormFieldEntry; message: string } => !!row.message)
-    // Document order, as the person reads the form.
-    .sort((a, b) => {
-      const [x, y] = [a.entry.el(), b.entry.el()]
-      return x && y && x !== y ? (x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0
-    })
-    .map(({ entry, message }) => ({ key: entry.path(), label: entry.label(), message, href: `#${targetId(entry)}`, entry }))
+  return inOrder([...fields.values()].filter((entry) => entry.errors()[0]))
+    .map((entry) => ({ key: entry.path(), label: entry.label(), message: entry.errors()[0]!, href: `#${targetId(entry)}`, entry }))
 })
 
 /** A summary link: give the control an id if it has none, show it (open its panel or tab), then focus it. */
@@ -529,6 +533,81 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
   if (!control.id) control.id = row.href.slice(1)
   requestReveal(control)
   void nextTick(() => (focusTarget(control) ?? control).focus())
+}
+
+/**
+ * What the last `finish` handed over, until the form is submitted again or reset: the object itself, by which `setFieldErrors` knows an answer to
+ * it, and the fields with the names and values that were checked.
+ */
+let sent: { values: object; checked: Map<FormFieldEntry, Checked> } | undefined
+/** Every object that a `finish` of this form gave. */
+const handedOver = new WeakSet<object>()
+const edited = (field: FormFieldEntry, noted: unknown) => differs(noted, () => getValue(props.model, field.name()))
+
+// An error is about one value, so it goes when its field has another one, whoever wrote it. After the render: a row that moved has its new name then.
+watch(() => [...serverErrors].filter(([field, { noted }]) => edited(field, noted)), (gone) => gone.forEach(([field]) => serverErrors.delete(field)), { flush: 'post' })
+
+const warn = (text: string) => {
+  try {
+    if (process.env.NODE_ENV === 'development') console.warn(`[ispa-element] IForm: ${text}`)
+  } catch {
+    // A page without a bundler has no `process`.
+  }
+}
+
+/**
+ * Shows errors that no rule found, such as those of a server, at the fields of these names, and focuses the first of them. An empty list clears
+ * those of a field. `values`: the object that `finish` gave; errors for values that are no longer in the form are then not shown but returned.
+ */
+function setFieldErrors(errors: FieldErrors, values?: Record<string, unknown>): FieldErrorsResult {
+  const unknown: Array<[string, string[]]> = []
+  const stale: Array<[string, string[]]> = []
+  const shown: FormFieldEntry[] = []
+  const answered = values && sent?.values === toRaw(values) ? sent.checked : undefined
+  if (values && !answered && !handedOver.has(toRaw(values))) warn('setFieldErrors() got values that finish did not give, such as a copy, and shows nothing. Pass the object of finish itself.')
+  // A row can have another index now, so an answer is read with the names that were sent.
+  const names = new Map<string, FormFieldEntry[]>()
+  for (const [field, { name }] of answered ?? []) names.set(nameKey(name), [...(names.get(nameKey(name)) ?? []), field])
+  const now = new Set(fields.values())
+  for (const [key, given] of Object.entries(errors)) {
+    const messages = ([] as string[]).concat(given ?? []).filter(Boolean)
+    const named = values ? names.get(key) : byName.value.get(key)?.map(({ field }) => field)
+    if (!named && (!values || answered)) {
+      if (messages.length) unknown.push([key, messages])
+      continue
+    }
+    const current = (named ?? []).filter((field) => now.has(field) && !(answered && edited(field, answered.get(field)!.noted)))
+    if (!current.length && messages.length) stale.push([key, messages])
+    for (const field of current) {
+      if (messages.length) {
+        serverErrors.set(field, { errors: messages, noted: noteValue(getValue(props.model, field.name())) })
+        shown.push(field)
+      } else serverErrors.delete(field)
+    }
+  }
+  if (unknown.length) warn(`setFieldErrors() got errors for names that no field has: ${unknown.map(([key]) => `"${key}"`).join(', ')}. They are in \`unknown\` of its result; show them elsewhere.`)
+  if (shown.length) {
+    failed.value = true
+    // Somebody who went on to edit the form keeps the focus. After the render, because a page often enables the form again after this call.
+    if (!answered || ![...answered].some(([field, { noted }]) => now.has(field) && edited(field, noted))) void nextTick(() => focusError(inOrder(shown)[0]!))
+  }
+  return { unknown: Object.fromEntries(unknown), stale: Object.fromEntries(stale) }
+}
+
+/** The heading of the summary, or else the control of this field. */
+function focusError(field: FormFieldEntry) {
+  if (heading.value) return heading.value.focus()
+  const control = controlOf(field)
+  if (control) (focusTarget(control) ?? control).focus()
+}
+
+/** The fields that show an error now, in the order of the page, and who found it. Read in a computed, it follows them. */
+function getFieldErrors(names?: NamePath[]): ShownFieldError[] {
+  return inOrder(pick(names).filter((field) => field.errors().length)).map((field) => {
+    const errors = field.errors()
+    // An item shows the very list that it got from here when no rule refuses its value.
+    return { name: [...field.name()], errors: [...errors], source: errors === serverErrors.get(field)?.errors ? 'server' : 'rule' }
+  })
 }
 
 function endSubmit() {
@@ -579,6 +658,8 @@ function followRuns(submit: Submit): Promise<RunResults> {
       if (errorFields.length) return refuseSubmit({ values, errorFields, outOfDate: false })
       endSubmit()
       failed.value = false
+      sent = { values, checked }
+      handedOver.add(values)
       emit('finish', values)
     },
     (error) => current() && refuseSubmit(error),
@@ -692,6 +773,9 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
+  // What a server said is about the submit before. It may accept the same values now, so it never holds up this one.
+  serverErrors.clear()
+  sent = undefined
   const submit: Submit = (pending = { again: 0, began: 0, rest: QUIET, waited: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
@@ -727,7 +811,7 @@ const childClasses = computed(() =>
 )
 
 // The root takes the form text (14px, line height 1.5714 as a ratio, 22px) at zero specificity, so a page class wins.
-defineExpose({ validate: validateFields, validateFields, resetFields, clearValidate, scrollToField, getFieldsValue })
+defineExpose({ validate: validateFields, validateFields, resetFields, clearValidate, scrollToField, getFieldsValue, setFieldErrors, getFieldErrors })
 </script>
 
 <template>

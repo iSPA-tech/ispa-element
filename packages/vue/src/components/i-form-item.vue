@@ -158,7 +158,9 @@ function reset() {
   nextTick(() => (resetting = false))
 }
 
-const status = computed(() => props.validateStatus ?? (errors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
+// The error of a rule comes first: a server often repeats what the rules say.
+const shownErrors = computed(() => (errors.value.length ? errors.value : form?.serverErrors(entry) ?? []))
+const status = computed(() => props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 
 const labelId = computed(() => (hasLabel.value && !props.noStyle ? `${uid}-label` : undefined))
@@ -193,7 +195,7 @@ const entry: FormFieldEntry = {
   clear,
   cancel,
   path: () => pathText.value,
-  errors: () => errors.value,
+  errors: () => shownErrors.value,
   label: () => labelText.value,
   el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
 }
@@ -216,7 +218,7 @@ const LABEL_SPACING: Record<LabelSpacing, string> = { default: 'pb-2', tight: 'p
 const labelPad = computed(() => LABEL_SPACING[props.labelSpacing ?? form?.labelSpacing.value ?? 'default'] ?? 'pb-2')
 const showColon = computed(() => !vertical.value && (props.colon ?? form?.colon.value ?? true))
 const hasLabel = computed(() => !!props.label || !!slots.label)
-const helpText = computed(() => (props.help !== undefined ? [props.help] : errors.value.length ? errors.value : warnings.value))
+const helpText = computed(() => (props.help !== undefined ? [props.help] : shownErrors.value.length ? shownErrors.value : warnings.value))
 const withHelp = computed(() => !!slots.help || helpText.value.length > 0)
 const helpTone = computed(() =>
   status.value === 'error' ? 'text-danger-ink' : status.value === 'warning' ? 'text-warning dark:text-warning-ink' : status.value === 'success' ? 'text-success dark:text-success-ink' : 'text-ink-faint',
