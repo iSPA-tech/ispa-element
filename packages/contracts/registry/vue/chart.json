@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue"],
  "import":"import { IChart } from '@ispa-tech/element-vue'",
  "use":"<IChart>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IChart","file":"packages/vue/src/components/i-chart.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-chart.vue"],
   "event_model":"emit",
@@ -36,7 +49,24 @@
    "type":{"type":"ChartType","default":"'trend'","doc":"Chart kind."}
   },
   "events":{"retry":{"calls":["()"]}},
-  "types":{"ChartType":"'trend' | 'bars' | 'donut' | 'spark'"},
+  "functions":{
+   "buildChartOptions":{"type":"({ type, palette, colors, statusKeys, categories, height, seriesCount, locale, firstSlot, horizontal, }?: ChartOptionsConfig) => BuiltChartOptions"},
+   "mergeChartOptions":{
+    "type":"(base: BuiltChartOptions, extra: Record<string, unknown> | null | undefined) => BuiltChartOptions",
+    "doc":"Deep merge of plain objects (arrays and other values replace), so page options keep the built theme colours."
+   },
+   "readPalette":{
+    "type":"(root?: Element) => ChartPalette",
+    "doc":"Read the chart colours from the CSS custom properties of `root` (the document root by default). Call it again after a theme switch: the values are resolved at call time."
+   }
+  },
+  "types":{
+   "BuiltChartOptions":"Record<string, any>",
+   "ChartOptionsConfig":"{ type?: ChartType; /** Colour palette, default categorical. */ palette?: 'categorical' | 'status'; /** Resolved colours, from `readPalette()`. */ colors?: Partial<ChartPalette>; /** Status key per series when palette is `status`. */ statusKeys?: string[]; /** X axis categories. */ categories?: unknown[]; /** Height override in px. */ height?: number; /** Number of series (the legend shows from 2). */ seriesCount?: number; /** BCP 47 locale tag for numbers on the value axis and in tooltips. */ locale?: string; /** Bars only: horizontal bars with the category names on the left. */ horizontal?: boolean; /** Categorical slot (1-5) the first series takes; later series follow in order. */ firstSlot?: number; }",
+   "ChartPalette":"{ /** Chart slots 1 to 5, in order. */ categorical: string[]; /** Colour for a grouped remainder (\"other\"). */ other: string; status: Record<ChartStatus, string>; /** Surface colour, used for the gap between bars and donut parts. */ surface: string; grid: string; axis: string; /** Text drawn inside the chart (donut centre value). */ ink: string; }",
+   "ChartStatus":"'success' | 'warning' | 'danger' | 'info'",
+   "ChartType":"'trend' | 'bars' | 'donut' | 'spark'"
+  },
   "messages":[
    {
     "kind":"throw",
@@ -47,17 +77,40 @@
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core","apexcharts"]},
   "not_read":[]
  },
- "exports":[{"name":"IChart","kind":"component"}],
+ "exports":[
+  {"name":"buildChartOptions","kind":"function"},
+  {"name":"IChart","kind":"component"},
+  {"name":"mergeChartOptions","kind":"function"},
+  {"name":"readPalette","kind":"function"}
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
- "gate_examples":[
-  "apps/docs/src/examples/chart/bars.vue",
-  "apps/docs/src/examples/chart/donut.vue",
-  "apps/docs/src/examples/chart/spark.vue",
-  "apps/docs/src/examples/chart/trend.vue"
- ],
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":[
+    "apps/docs/src/examples/chart/bars.vue",
+    "apps/docs/src/examples/chart/donut.vue",
+    "apps/docs/src/examples/chart/spark.vue",
+    "apps/docs/src/examples/chart/trend.vue"
+   ]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/chart.md",
   "published":"components/chart.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"General",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::button>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::button","file":"packages/blade/resources/views/components/button.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/button.blade.php","packages/alpine/src/button-done.ts"],
   "event_model":"dom",
@@ -17,11 +30,13 @@
   "slots":["default","icon","left","right"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:done"],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Action button that also renders as a link, with colour variants, five sizes and a loading state. How to use it: props variant, shape, size, loading, disabled, block, as, to, href, nativeType, ariaLabel, title, danger, ghost, icon, glow, done, doneFor; slots icon, left, default, right. `done` marks the action as finished: a check icon takes the icon's place, `data-state=\"done\"` and the success tone of the variant. Passing `done` (even `:done=\"false\"`) or `done-for` gives the button a slot for the icon, which grows from nothing to 16px when there is a spinner or a check to show (with an icon of the page it is always 16px, so the width does not change), and the script `ispaButtonDone`: `x-on:click=\"show()\"` on the button turns it done (and, with `done-for` milliseconds, back), `clear()` turns it off; each change raises `ispa-button-done` with `{ done }`. Vue twin: i-button. There is no router here: `to` (a string) and `href` both make a plain link. The `icon` prop is an Htmlable (`new HtmlString('<svg ...>')`); a plain string is printed as text. The `icon` slot overrides it.",
   "props":{
    "ariaLabel":{"default":"''"},
    "as":{"default":"'button'"},
@@ -46,6 +61,100 @@
   "slots":{"default":{},"icon":{},"left":{},"right":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"equivalent",
+   "name":"nativeType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/button.blade.php",
+     "text":"props variant, shape, size, loading, disabled, block, as, to, href, nativeType"
+    }
+   ]
+  },
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"props variant, shape"}]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"five sizes and a loading state"}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "note":"The event of the native element.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"`x-on:click=\"show()\"` on the button"}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"partial",
+   "name":"to",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"There is no router here: `to` (a string) and `href` both make a plain link."}]
+  },
+  {
+   "concept":"An icon before the label",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/button.blade.php",
+     "text":"The `icon` prop is an Htmlable (`new HtmlString('<svg ...>')`); a plain string is printed as text."
+    }
+   ]
+  },
+  {
+   "concept":"The glow",
+   "contract":"glow",
+   "status":"equivalent",
+   "name":"glow",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"danger, ghost, icon, glow, done, doneFor"}]
+  },
+  {
+   "concept":"The action is finished",
+   "contract":"done",
+   "status":"equivalent",
+   "name":"done",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"`done` marks the action as finished"}]
+  },
+  {
+   "concept":"The finished state changed",
+   "contract":"update:done",
+   "status":"renamed",
+   "name":"ispa-button-done",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/button.blade.php","text":"each change raises `ispa-button-done` with `{ done }`"}]
+  }
+ ],
  "aliases":[
   {"prop":"variant","value":"default","same_as":"neutral"},
   {"prop":"variant","value":"muted","same_as":"ghost"},
@@ -56,9 +165,34 @@
   {"prop":"variant","value":"info","same_as":"tone-info"}
  ],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{"file":"packages/blade/tests/examples/button.blade.php","code":"<x-ispa::button variant=\"primary\">Save</x-ispa::button>\n"},
- "gate_examples":["apps/docs/src/blade/button/basic.blade.php","apps/docs/src/blade/button/done.blade.php","apps/docs/src/blade/button/glow.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/button.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/button/basic.blade.php","apps/docs/src/blade/button/done.blade.php","apps/docs/src/blade/button/glow.blade.php"]
+  },
+  "documentation":[
+   {
+    "package":"ispa-tech/element-blade",
+    "path":"README.md",
+    "language":"blade",
+    "code":"<x-ispa::alert variant=\"success\" title=\"Saved\" dismissible>Your changes are saved.</x-ispa::alert>\n\n<x-ispa::segmented model-value=\"week\" :options=\"$periods\" aria-label=\"Period\" x-model=\"period\" />\n\n<x-ispa::button variant=\"primary\" href=\"{{ route('posts.create') }}\">Write a post</x-ispa::button>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

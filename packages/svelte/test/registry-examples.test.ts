@@ -26,6 +26,9 @@ const shows: Record<string, () => void> = {
   tabs: () => expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('Details'),
   breadcrumb: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Desk lamp'),
   card: () => expect(document.querySelector('a[href="#edit"]')!.textContent).toBe('Edit'),
+  drawer: () => expect(document.querySelector('dialog')!.textContent).toContain('Edit post'),
+  popconfirm: () => expect(document.querySelector('ispa-popconfirm[question="Delete this tag?"] button')!.textContent).toContain('Delete'),
+  'range-picker': () => expect([...document.querySelectorAll<HTMLInputElement>('input[name="stay"]')].map((one) => one.value)).toEqual(['2026-12-10', '2026-12-14']),
 }
 
 afterEach(() => {

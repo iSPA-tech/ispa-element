@@ -5,15 +5,28 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":"import { IForm } from '@ispa-tech/element-svelte'",
  "use":"<IForm>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IForm","file":"packages/svelte/src/components/i-form.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-form.svelte"],
   "event_model":"callback",
   "props":["children"],
-  "events":["onsubmit"],
+  "events":[],
   "slots":["children"],
   "inherited":["name"],
   "bindable":[],
@@ -22,17 +35,89 @@
    "events":["finish","finishFailed"],
    "slots":[]
   },
+  "unknown":{"events":["submit"]},
+  "native_handlers":["onsubmit"],
   "unverified":false,
   "notes":[]
  },
- "signatures":{"events":{"onsubmit":{"type":"EventHandler<SubmitEvent, HTMLFormElement>"}},"slots":{"children":{"type":"import('svelte').Snippet"}},"not_read":[]},
+ "signatures":{"slots":{"children":{"type":"import('svelte').Snippet"}},"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"different",
+   "name":"required",
+   "note":"Attributes of each control, not rules of the form.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/README.md","text":"`IForm` checks its fields with the rules of the browser and writes the message under the field"},
+    {"file":"packages/svelte/test/examples/form.svelte","text":"name=\"name\" required"}
+   ]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"different",
+   "name":"name",
+   "note":"There is no object of the values: the form sends its fields.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/svelte/README.md","text":"Every field sends its value by `name`"}]
+  },
+  {"concept":"The form passed its check","contract":"finish","status":"unknown","kind":"event"},
+  {"concept":"The form failed its check","contract":"finishFailed","status":"unknown","kind":"event"},
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"unsupported",
+   "note":"Each `IFormItem` has its own `layout`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"layout"}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"disabled"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-form.svelte","absent":"errorSummary"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/form.svelte",
   "code":"<script lang=\"ts\">\n  import { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-svelte'\n</script>\n\n<IForm>\n  <IFormItem label=\"Name\" for=\"name\" required>\n    <IInput id=\"name\" name=\"name\" required />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Save</IButton>\n</IForm>\n"
  },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/form.svelte"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"<IForm method=\"post\">\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",

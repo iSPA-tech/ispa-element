@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITable } from '@ispa-tech/element-react'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/react/src/components/i-table.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-table.tsx"],
   "event_model":"callback",
@@ -48,10 +61,10 @@
    "rowSelection":{
     "type":"{ /** Left out, the table keeps the choice. */ selectedRowKeys?: Array<string | number>; onChange?: (keys: Array<string | number>, rows: Row[]) => void; }"
    },
-   "size":{"type":"string","doc":"`large`, `middle` or `small`."}
+   "size":{"type":"string","fallback":["'large'"],"doc":"`large`, `middle` or `small`."}
   },
   "events":{"onChange":{"type":"(pagination: { current: number; pageSize: number; total: number; }, filters: Record<string, never>, sorter: ITableSorter) => void"}},
-  "slots":{"emptyText":{"type":"ReactNode"}},
+  "slots":{"emptyText":{"type":"ReactNode","fallback":["<IEmpty simple/>"]}},
   "types":{
    "IPaginationProps":"Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { /** The page, from 1. Left out, the component keeps it. */ current?: number; defaultCurrent?: number; /** Items on a page. Left out, the component keeps it. */ pageSize?: number; defaultPageSize?: number; total?: number; onChange?: (page: number, pageSize: number) => void; /** The text before the pages, from the total and the first and last item number of the page. */ showTotal?: (total: number, range: [ number, number ]) => ReactNode; /** Left out, the page size list shows when there are more than 50 items. */ showSizeChanger?: boolean; pageSizeOptions?: number[]; /** Previous, a page field and next, nothing else. */ simple?: boolean; /** One page less on each side of the current page, and jumps of three pages. */ showLessItems?: boolean; /** `base` or `xs`. */ size?: 'base' | 'xs'; disabled?: boolean; /** Pages are then links to these addresses. */ getHref?: (page: number) => string; }",
    "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); }",
@@ -64,14 +77,130 @@
   "uses":{"components":["checkbox","empty","pagination","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"equivalent",
+   "name":"pagination",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"`false` shows every row. A `total` above the number of records means that the records are one page of a server."
+    }
+   ]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "note":"Without the fourth argument (`action`, `currentDataSource`).",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"onChange?: (pagination: { current: number; pageSize: number; total: number }, filters: Record<string, never>, sorter: ITableSorter) => void"
+    }
+   ]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "note":"`sorter` of a column.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"A function sorts the rows here; `true` only reports, for a server that sorts."}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"partial",
+   "name":"rowSelection",
+   "note":"Checkboxes only, with these two fields.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-table.tsx",
+     "text":"selectedRowKeys?: Array<string | number> onChange?: (keys: Array<string | number>, rows: Row[]) => void"
+    }
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`rowSelection.onChange`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"onChange?: (keys: Array<string | number>, rows: Row[]) => void"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"columns",
+   "note":"`render` of the column.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"render?: (value: unknown, record: Row, index: number) => ReactNode"}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"emptyText?: ReactNode"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"loading?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/table.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/table.css'\nimport { ITable } from '@ispa-tech/element-react'\n\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n\nexport default function Example() {\n  return <ITable columns={columns} dataSource={rows} rowKey=\"id\" pagination={false} />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/table/server.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/table.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/table/server.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

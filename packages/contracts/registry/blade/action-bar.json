@@ -5,15 +5,28 @@
  "group":"Layout",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::action-bar>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::action-bar","file":"packages/blade/resources/views/components/action-bar.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/action-bar.blade.php","packages/alpine/src/action-bar.ts"],
   "event_model":"dom",
   "props":["count","message","modelValue","open","variant"],
-  "events":["ispa-action-bar"],
+  "events":[],
   "slots":["actions","default"],
   "inherited":[],
   "bindable":[],
@@ -22,15 +35,30 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A bar pinned to the bottom of the window that offers the next step for unsaved changes or for the rows that are selected. How to use it: props open (modelValue is its Vue name), variant (unsaved or bulk), count, message; slots default (replaces the message) and actions (the page's own buttons). The bar is written hidden and inert unless `open` is set; the page opens, closes or updates it with $dispatch('ispa-action-bar', { open: true, count: 3 }). Add bottom padding to the page while it is open. Footprint: fluid, its content; fixed to the bottom of the window, never in the page flow. Vue twin: i-action-bar.",
   "props":{"count":{"default":"0"},"message":{"default":"''"},"modelValue":{"default":"false"},"open":{"default":"false"},"variant":{"default":"'unsaved'"}},
   "slots":{"actions":{},"default":{}},
-  "not_read":["events.ispa-action-bar","exposed","props.type"]
+  "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/action-bar/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/action-bar/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/action-bar.md",
   "published":"components/action-bar.md",
   "status":"beta",

@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How the concepts of one component are said in each adapter (written by hand)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "rows"],
+  "properties": {
+    "component": { "type": "string" },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["concept", "kind", "contract", "adapters"],
+        "properties": {
+          "concept": { "type": "string", "minLength": 3 },
+          "kind": { "enum": ["prop", "event", "slot", "behaviour"] },
+          "contract": { "type": ["string", "null"], "description": "The name in the contract; null where it has none." },
+          "adapters": {
+            "type": "object",
+            "propertyNames": { "enum": ["vue", "react", "svelte", "html", "astro", "blade"] },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": {
+                "status": { "enum": ["equivalent", "renamed", "partial", "different", "unsupported", "unknown"] },
+                "kind": { "enum": ["prop", "event", "slot", "binding", "native", "browser_event", "attribute"] },
+                "name": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" }, "minItems": 2 }] },
+                "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^\\S+: ." } },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

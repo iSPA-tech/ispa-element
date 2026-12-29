@@ -24,3 +24,6 @@ export const COMPONENT_GROUPS: Record<string, string[]> = {
   General: ['add-to-calendar', 'app-download', 'button', 'copy-button', 'float-button', 'icon', 'share-button', 'text-effect', 'toggle-button'],
   Marketing: ['banner', 'carousel', 'carousel-item', 'logo-marquee', 'plan-compare', 'rating-summary', 'testimonial'],
 }
+
+/** The order of the groups in a menu. Above, the order of the components is that of the first registry and stays. */
+export const GROUP_ORDER = ['General', 'Layout', 'Navigation', 'Data entry', 'Data display', 'Feedback', 'Marketing']

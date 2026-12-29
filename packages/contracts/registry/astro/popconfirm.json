@@ -5,19 +5,32 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPopconfirm } from '@ispa-tech/element-astro'",
  "use":"<IPopconfirm>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPopconfirm","file":"packages/astro/src/components/i-popconfirm.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-popconfirm.astro"],
   "event_model":"dom",
   "props":["cancelText","danger","description","disabled","okText","placement","title"],
-  "events":["ispa:cancel"],
+  "events":["ispa:cancel","ispa:confirm"],
   "slots":["default","description","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["okType","okButtonProps","open"],"events":[],"slots":[]},
+  "missing":{"props":["okType","okButtonProps","open"],"events":["openChange","update:open"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -31,17 +44,102 @@
    "placement":{"type":"Placement"},
    "title":{"type":"string","default":"own('question')","doc":"The question."}
   },
-  "events":{"ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]}},
+  "events":{
+   "ispa:cancel":{"calls":["new CustomEvent('ispa:cancel', { bubbles: true })"]},
+   "ispa:confirm":{
+    "calls":["ask(this, 'ispa:confirm')"],
+    "via":["new CustomEvent(name, { bubbles: true, cancelable: true, detail: { ...detail, wait: (promise: Promise<unknown>) => void (answer = promise) } })"]
+   }
+  },
   "slots":{"default":{},"description":{},"title":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-popconfirm.astro","text":"The question."},
+    {"file":"packages/astro/src/components/i-popconfirm.astro","text":"The slots `title` and `description` take markup."}
+   ]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"partial",
+   "name":"danger",
+   "note":"A yes or no: the other looks of OK are not there.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-popconfirm.astro","text":"The action of OK destroys something: red."}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"ispa:confirm",
+   "note":"Answer with `event.detail.wait(promise)`. After OK the trigger also does its own press.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {"file":"packages/html/README.md","text":"Can wait. When the promise fails, the press goes no further."},
+    {"file":"packages/astro/src/components/i-popconfirm.astro","text":"OK lets the press through, so the button does what it does."}
+   ]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"ispa:cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>`"}]
+  },
+  {
+   "concept":"Open or closed",
+   "contract":"open",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-popconfirm.astro","absent":"open"}]
+  },
+  {
+   "concept":"It has opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-popconfirm.astro","absent":"open"}]
+  },
+  {
+   "concept":"OK is off",
+   "contract":"okButtonProps",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-popconfirm.astro","absent":"okDisabled"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
+ "example":{
+  "file":"packages/astro/test/examples/popconfirm.astro",
+  "code":"---\nimport { IButton, IPopconfirm } from '@ispa-tech/element-astro'\n---\n\n<form action=\"/tags/7/delete\" method=\"post\">\n  <!-- OK lets the press through, so the button sends the form. -->\n  <IPopconfirm title=\"Delete this tag?\" okText=\"Delete\" danger>\n    <IButton type=\"submit\" danger>Delete</IButton>\n  </IPopconfirm>\n</form>\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/popconfirm.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/popconfirm.md",
   "published":"components/popconfirm.md",
   "status":"beta",

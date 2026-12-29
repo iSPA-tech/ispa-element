@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::tag>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::tag","file":"packages/blade/resources/views/components/tag.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/tag.blade.php"],
   "event_model":"dom",
@@ -22,6 +35,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Small label for a category or a state, in a preset or a custom colour, with an optional close button. How to use it: props color, closable, bordered; slots default, icon. The close button fires a cancelable `close` event on the tag (`x-on:close=\"...\"`); the tag hides itself unless a listener calls `$event.preventDefault()`. Footprint: fixed, height 22px. Vue twin: i-tag.",
   "props":{"bordered":{"default":"true"},"closable":{"default":"false"},"color":{"default":"'default'"}},
   "events":{"close":{"calls":["new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event })"]}},
   "slots":{"default":{},"icon":{}},
@@ -29,9 +43,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{"file":"packages/blade/tests/examples/tag.blade.php","code":"<x-ispa::tag color=\"success\">Published</x-ispa::tag>\n"},
- "gate_examples":["apps/docs/src/blade/tag/basic.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/tag.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/tag/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tag.md",
   "published":"components/tag.md",
   "status":"beta",

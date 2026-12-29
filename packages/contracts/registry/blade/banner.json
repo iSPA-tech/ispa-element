@@ -5,10 +5,23 @@
  "group":"Marketing",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::banner>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::banner","file":"packages/blade/resources/views/components/banner.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/banner.blade.php","packages/alpine/src/banner.ts"],
   "event_model":"dom",
@@ -17,11 +30,12 @@
   "slots":["actions","default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: The shared frame for an announcement strip, a cookie or consent notice and a corner pop-up, fixed to the window and remembered once dismissed; it carries no legal text. How to use it: props variant (announcement, consent or popup), placement, storageKey, dismissible, dismissFor, modelValue, label, messages, interval; slots default (the text) and actions (the site's own buttons, which can call close()). The markup is written hidden and the script `ispaBanner` shows it after reading storage, so a cached page stays cacheable. Without JavaScript it stays hidden. `messages` is an array of plain-text strings (escaped, no markup) that replaces the default slot; two or more rotate every `interval` ms (at least 1000, default 5000) with previous, pause and next buttons. Rotation waits for hover, focus inside and a hidden page, never runs under reduced motion, and a manual change is announced politely. Footprint: fluid, its content; always fixed to the window, never in the page flow. Vue twin: i-banner.",
   "props":{
    "dismissFor":{"default":"0"},
    "dismissible":{"default":"true"},
@@ -39,9 +53,27 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/banner/basic.blade.php","apps/docs/src/blade/banner/rotating.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/banner/basic.blade.php","apps/docs/src/blade/banner/rotating.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/banner.md",
   "published":"components/banner.md",
   "status":"beta",

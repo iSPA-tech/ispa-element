@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPagination } from '@ispa-tech/element-react'",
  "use":"<IPagination>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPagination","file":"packages/react/src/components/i-pagination.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-pagination.tsx"],
   "event_model":"callback",
@@ -39,15 +52,15 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "current":{"type":"number","doc":"The page, from 1. Left out, the component keeps it."},
+   "current":{"type":"number","fallback":["ownPage"],"doc":"The page, from 1. Left out, the component keeps it."},
    "defaultCurrent":{"type":"number","default":"1"},
    "defaultPageSize":{"type":"number","default":"10"},
    "disabled":{"type":"boolean","default":"false"},
    "getHref":{"type":"(page: number) => string","doc":"Pages are then links to these addresses."},
-   "pageSize":{"type":"number","doc":"Items on a page. Left out, the component keeps it."},
+   "pageSize":{"type":"number","fallback":["ownSize"],"doc":"Items on a page. Left out, the component keeps it."},
    "pageSizeOptions":{"type":"number[]","default":"[10, 20, 50, 100]"},
    "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
-   "showSizeChanger":{"type":"boolean","doc":"Left out, the page size list shows when there are more than 50 items."},
+   "showSizeChanger":{"type":"boolean","fallback":["total > 50"],"doc":"Left out, the page size list shows when there are more than 50 items."},
    "simple":{"type":"boolean","doc":"Previous, a page field and next, nothing else."},
    "size":{"type":"'base' | 'xs'","default":"'base'","doc":"`base` or `xs`."},
    "total":{"type":"number","default":"0"}
@@ -63,14 +76,105 @@
   "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"current",
+   "note":"The page changes it in `onChange`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"The page, from 1. Left out, the component keeps it."}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"onChange?: (page: number, pageSize: number) => void"}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"different",
+   "name":"onChange",
+   "note":"The same callback as for a page.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"onChange?.(kept, next)"}]
+  },
+  {
+   "concept":"The page after a new size",
+   "contract":null,
+   "status":"different",
+   "name":"pageSize",
+   "note":"Not as in Vue: the number of the page stays, not the item.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"The page stays when it still exists; with fewer pages it moves to the last one."}]
+  },
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"getHref",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"Pages are then links to these addresses."}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"Left out, the page size list shows when there are more than 50 items."}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"Previous, a page field and next, nothing else."}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-pagination.tsx","text":"showTotal?: (total: number, range: [number, number]) => ReactNode"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/pagination.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/pagination.css'\nimport { IPagination } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [page, setPage] = useState(2)\n  return <IPagination current={page} total={50} pageSize={10} onChange={(next) => setPage(next)} />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/pagination/basic.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/pagination.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/pagination/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",
   "published":"components/pagination.md",
   "status":"beta",

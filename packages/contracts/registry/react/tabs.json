@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITabs } from '@ispa-tech/element-react'",
  "use":"<ITabs>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITabs","file":"packages/react/src/components/i-tabs.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-tabs.tsx"],
   "event_model":"callback",
@@ -24,7 +37,7 @@
  "signatures":{
   "doc":"`aria-label` and `aria-labelledby` name the tab bar; every other attribute goes to the root.",
   "props":{
-   "activeKey":{"type":"string"},
+   "activeKey":{"type":"string","fallback":["own"]},
    "aria-label":{"type":"string"},
    "aria-labelledby":{"type":"string"},
    "className":{"type":"string"},
@@ -41,12 +54,26 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/tabs.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/tabs.css'\nimport { ITabs } from '@ispa-tech/element-react'\n\nconst items = [{ key: 'overview', label: 'Overview', children: 'Overview body.' }, { key: 'details', label: 'Details', children: 'Details body.' }]\n\nexport default function Example() {\n  return <ITabs items={items} defaultActiveKey=\"details\" aria-label=\"Report\" />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/tabs/basic.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/tabs.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/tabs/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tabs.md",
   "published":"components/tabs.md",
   "status":"beta",

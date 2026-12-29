@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::rate>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::rate","file":"packages/blade/resources/views/components/rate.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/rate.blade.php"],
   "event_model":"dom",
@@ -17,11 +30,13 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","hoverChange"],"slots":[]},
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Row of stars that shows a score, or lets a person give one, in whole or half steps. How to use it: props modelValue, value, name, count, allowHalf, allowClear, disabled; slots none. A radio group drawn as stars, so it works without JavaScript: one native radio for each score from 0 to `count` (every half with `allowHalf`), the chosen one is the score, and it posts under `name` and refills from `old()`. The arrow keys move between the radios as they do for any radio group. The stars fill from CSS alone (the later siblings of the chosen radio), and the pointer adds a preview of the stars under it. With `allowClear` (Alpine, inline) a click on the chosen star chooses 0. `disabled` shows the score only: an image labelled \"3.5 of 5 stars\", with no radios. `class` and `style` go to the root; `aria-label` and `aria-labelledby` name the group. Vue twin: i-rate.",
   "props":{
    "allowClear":{"default":"true"},
    "allowHalf":{"default":"false"},
@@ -35,9 +50,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/rate/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/rate/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/rate.md",
   "published":"components/rate.md",
   "status":"beta",

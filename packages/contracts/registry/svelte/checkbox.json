@@ -5,19 +5,34 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICheckbox } from '@ispa-tech/element-svelte'",
  "use":"<ICheckbox>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ICheckbox","file":"packages/svelte/src/components/i-checkbox.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-checkbox.svelte"],
   "event_model":"callback",
   "props":["checked","children","class","indeterminate","style"],
-  "events":["onchange"],
+  "events":[],
   "slots":["children"],
   "inherited":["disabled","name","value"],
   "bindable":["checked","indeterminate"],
   "missing":{"props":["modelValue"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["change"]},
+  "native_handlers":["onchange"],
   "unverified":false,
   "notes":[]
  },
@@ -29,20 +44,70 @@
    "indeterminate":{"type":"boolean","default":"false","doc":"Some, not all, of what the box stands for is chosen."},
    "style":{"type":"string | undefined | null"}
   },
-  "events":{"onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"}},
   "slots":{"children":{"type":"import('svelte').Snippet"}},
   "models":[{"prop":"checked","bind":"bind:checked"},{"prop":"indeterminate","bind":"bind:indeterminate"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Ticked or not",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"checked",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/test/examples/checkbox.svelte","text":"bind:checked={agreed}"}]
+  },
+  {
+   "concept":"The person ticked it, with the native event",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/svelte/README.md","text":"A text field, a checkbox and a button keep the events of the browser."}]
+  },
+  {
+   "concept":"Some, not all, are chosen",
+   "contract":"indeterminate",
+   "status":"equivalent",
+   "name":"indeterminate",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox.svelte","text":"Some, not all, of what the box stands for is chosen."}]
+  },
+  {
+   "concept":"The text beside the box",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox.svelte","text":"The children are the text beside the box."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/checkbox.svelte",
   "code":"<script lang=\"ts\">\n  import { ICheckbox } from '@ispa-tech/element-svelte'\n\n  let agreed = $state(true)\n</script>\n\n<ICheckbox bind:checked={agreed} name=\"terms\">I agree to the terms</ICheckbox>\n"
  },
- "gate_examples":["apps/docs/src/svelte/checkbox/basic.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/checkbox.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/checkbox/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox.md",
   "published":"components/checkbox.md",
   "status":"beta",

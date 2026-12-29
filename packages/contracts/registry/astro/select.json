@@ -5,23 +5,37 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISelect } from '@ispa-tech/element-astro'",
  "use":"<ISelect>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISelect","file":"packages/astro/src/components/i-select.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-select.astro"],
   "event_model":"dom",
   "props":["allowClear","class","drawn","emptyText","multiple","options","placeholder","showSearch","size","status","style","value"],
-  "events":[],
+  "events":["change","input"],
   "slots":["default"],
   "inherited":["disabled"],
   "bindable":[],
   "missing":{
    "props":["modelValue","fieldNames","mode","filterOption","optionFilterProp","loading","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
-   "events":[],
+   "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
    "slots":["option","tagRender","notFoundContent"]
   },
+  "unknown":{"events":["select","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
@@ -41,19 +55,108 @@
    "style":{"type":"string | CSSProperties | undefined | null"},
    "value":{"type":"string | number | null | Array<string | number>","doc":"The value, or the values of a `multiple` select."}
   },
+  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
   "slots":{"default":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"ISelectGroup":"{ label: string; options: ISelectOption[]; }","ISelectOption":"{ label: string; value: string | number; disabled?: boolean; }"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first value only. Read the current one from the native select.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","text":"The value, or the values of a `multiple` select."}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event, without the value and the option.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"partial",
+   "name":"multiple",
+   "note":"Several values. There is no mode for typed values (`tags`).",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","text":"The value, or the values of a `multiple` select."}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"renamed",
+   "name":"emptyText",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","text":"What the list says when no option fits."}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"equivalent",
+   "name":"showSearch",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","text":"Type to find an option."}]
+  },
+  {"concept":"A filter of the page","contract":"filterOption","status":"unknown","kind":"prop"},
+  {
+   "concept":"Markup for one option",
+   "contract":"option",
+   "status":"unsupported",
+   "note":"The label is a text.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","text":"{one.label}</option>"}]
+  },
+  {
+   "concept":"The options are on their way",
+   "contract":"loading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-select.astro","absent":"loading"}]
+  },
+  {"concept":"The typed search changed","contract":"search","status":"unknown","kind":"event"}
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/select.astro",
   "code":"---\nimport { ISelect } from '@ispa-tech/element-astro'\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n---\n<ISelect options={cities} value=\"hue\" aria-label=\"City\" />\n"
  },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/select.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"---\nimport { IButton, IModal, ISelect } from '@ispa-tech/element-astro'\n---\n<html lang=\"en\" data-theme=\"light\">\n  <ISelect name=\"city\" aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n  <IButton commandfor=\"terms\" command=\"show-modal\">Terms</IButton>\n  <IModal id=\"terms\" title=\"Terms\">Orders are sent on weekdays.</IModal>\n</html>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",
   "published":"components/select.md",
   "status":"beta",

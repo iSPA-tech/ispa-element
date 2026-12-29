@@ -5,26 +5,40 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IRadio } from '@ispa-tech/element-react'",
  "use":"<IRadio>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IRadio","file":"packages/react/src/components/i-radio.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-radio.tsx"],
   "event_model":"callback",
   "props":["children","className","style"],
-  "events":["onChange"],
+  "events":[],
   "slots":["children"],
   "inherited":["checked","disabled","value"],
   "bindable":[],
   "missing":{"props":[],"events":[],"slots":[]},
+  "unknown":{"events":["change"]},
+  "native_handlers":["onChange"],
   "unverified":false,
   "notes":[]
  },
  "signatures":{
   "doc":"`className` and `style` go to the label; `ref` and every other attribute to the native radio.",
   "props":{"className":{"type":"string"},"style":{"type":"CSSProperties"}},
-  "events":{"onChange":{"type":"ChangeEventHandler<HTMLInputElement, HTMLInputElement>"}},
   "slots":{"children":{"type":"ReactNode","doc":"The text beside the dot."}},
   "exposed":{"ref":"Ref<HTMLInputElement>"},
   "uses":{"imports":["@ispa-tech/element-core"]},
@@ -32,8 +46,18 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/radio.md",
   "published":"components/radio.md",
   "status":"beta",

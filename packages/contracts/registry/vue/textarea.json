@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITextarea } from '@ispa-tech/element-vue'",
  "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITextarea","file":"packages/vue/src/components/i-textarea.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-textarea.vue"],
   "event_model":"emit",
@@ -42,12 +55,7 @@
    "pressEnter":{"calls":["(event: KeyboardEvent)"]},
    "update:modelValue":{"calls":["(value: string)"]}
   },
-  "exposed":{
-   "blur":"() => void | undefined",
-   "focus":"() => void | undefined",
-   "resize":"() => void",
-   "textarea":"Ref<HTMLTextAreaElement | null, HTMLTextAreaElement | null>"
-  },
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","resize":"() => void","textarea":"HTMLTextAreaElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"AutoSize":"boolean | { minRows?: number; maxRows?: number; }"},
   "uses":{"imports":["@ispa-tech/element-core"]},
@@ -56,12 +64,26 @@
  "exports":[{"name":"ITextarea","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/textarea.vue",
   "code":"<script setup lang=\"ts\">\nimport { ITextarea } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst note = ref('Call first')\n</script>\n\n<template>\n  <ITextarea v-model=\"note\" aria-label=\"Note\" :auto-size=\"{ minRows: 2, maxRows: 5 }\" />\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/textarea/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/textarea.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/textarea/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/textarea.md",
   "published":"components/textarea.md",
   "status":"beta",

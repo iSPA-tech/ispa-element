@@ -5,32 +5,144 @@
  "group":"General",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
- "import":null,
+ "adapters":["vue","react","svelte","html","astro","blade"],
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-button\"",
  "styles":"@ispa-tech/element-css/button.css",
+ "script":[
+  {
+   "does":"A button that is busy or `aria-disabled` keeps the focus, and does nothing. In the capture phase, before any listener of the page.",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
+ "states":{
+  "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
+  "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":null,"class":"ispa-button","file":"packages/html/demo/button.html"},
  "api":{
+  "names_of":"html",
   "available":true,
-  "sources":["packages/html/demo/button.html"],
+  "sources":["packages/html/demo/button.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
   "events":[],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:done"],"slots":[]},
+  "unknown":{"events":["click"]},
   "unverified":true,
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
  "signatures":{"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"renamed",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/button.html","text":"<button type=\"button\""}]
+  },
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"different",
+   "name":"class",
+   "note":"The look is a class of the button.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/button.html","text":"class=\"ispa-button ispa-button--primary ispa-button--base\""}]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"different",
+   "name":"aria-busy",
+   "note":"The page writes both attributes and the spinner itself.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`aria-busy=\"true\" aria-disabled=\"true\"` | Button | Faded. It keeps the focus and ignores presses."}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "note":"The event of the native element.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/test/examples/button.html","text":"<button type=\"button\""}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"partial",
+   "name":"href",
+   "note":"A plain link with the class.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/button.html","text":"<a class=\"ispa-button ispa-button--default ispa-button--base\" href="}]
+  },
+  {"concept":"An icon before the label","contract":"icon","status":"unknown","kind":"prop"},
+  {"concept":"The glow","contract":"glow","status":"unknown","kind":"prop"},
+  {"concept":"The action is finished","contract":"done","status":"unknown","kind":"prop"},
+  {"concept":"The finished state changed","contract":"update:done","status":"unknown","kind":"event"}
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/button.html",
   "code":"<button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n"
  },
- "gate_examples":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/button.html"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>"
+   },
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename</button>\n\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">…</dialog>\n</ispa-dialog>"
+   },
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<ispa-popconfirm question=\"Delete this post?\" danger>\n  <button type=\"submit\" class=\"ispa-button ispa-button--danger ispa-button--base\">Delete</button>\n</ispa-popconfirm>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

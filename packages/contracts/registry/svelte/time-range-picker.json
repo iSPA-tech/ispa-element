@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITimeRangePicker } from '@ispa-tech/element-svelte'",
  "use":"<ITimeRangePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITimeRangePicker","file":"packages/svelte/src/components/i-time-range-picker.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-time-range-picker.svelte"],
   "event_model":"callback",
@@ -30,7 +43,7 @@
    "style",
    "value"
   ],
-  "events":["onblur","onchange","onfocus"],
+  "events":["onchange"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
@@ -39,6 +52,8 @@
    "events":["update:modelValue","openChange","ok"],
    "slots":["suffixIcon"]
   },
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -65,20 +80,29 @@
    "style":{"type":"string | undefined | null"},
    "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."}
   },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
-  },
+  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/svelte/time-range-picker/basic.svelte"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/time-range-picker/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/time-range-picker.md",
   "published":"components/time-range-picker.md",
   "status":"beta",

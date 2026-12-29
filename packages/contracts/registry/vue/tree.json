@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITree } from '@ispa-tech/element-vue'",
  "use":"<ITree>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITree","file":"packages/vue/src/components/i-tree.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-tree.vue"],
   "event_model":"emit",
@@ -43,7 +56,7 @@
    "update:expandedKeys":{"calls":["(next: TreeKey[])"]},
    "update:selectedKeys":{"calls":["(next: TreeKey[])"]}
   },
-  "slots":{"empty":{}},
+  "slots":{"empty":{},"title":{"props":["key","title","dataRef","expanded","selected","checked","loading"],"spread":["(node.raw as DataNode)"]}},
   "models":[
    {"prop":"checkedKeys","bind":"v-model:checkedKeys","event":"update:checkedKeys"},
    {"prop":"expandedKeys","bind":"v-model:expandedKeys","event":"update:expandedKeys"},
@@ -51,14 +64,28 @@
   ],
   "types":{"DataNode":"Record<string, unknown>","TreeFieldNames":"{ title?: string; key?: string; children?: string; }","TreeKey":"string | number"},
   "uses":{"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.title"]
+  "not_read":[]
  },
  "exports":[{"name":"ITree","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/examples/tree/basic.vue"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/tree/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tree.md",
   "published":"components/tree.md",
   "status":"beta",

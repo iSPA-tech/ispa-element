@@ -21,7 +21,7 @@ describe('the registry as files', () => {
       }
     // `catalog.json` is the small one; this file keeps the shape of schema 1 for those who read it already.
     expect(files['index.json']!.length).toBeLessThan(75_000)
-    expect(Object.keys(files).length).toBe(2 + REGISTRY_COMPONENTS.length * 6)
+    expect(Object.keys(files).length).toBe(REGISTRY_COMPONENTS.length * 6 + ['catalog', 'groups', 'index', 'lookup'].length)
   })
 
   it('says how to install and import, per adapter', () => {

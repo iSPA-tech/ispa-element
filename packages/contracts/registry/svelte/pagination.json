@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPagination } from '@ispa-tech/element-svelte'",
  "use":"<IPagination>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPagination","file":"packages/svelte/src/components/i-pagination.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-pagination.svelte"],
   "event_model":"callback",
@@ -45,14 +58,103 @@
   "uses":{"components":["select"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"current",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/test/examples/pagination.svelte","text":"bind:current"}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"onchange?: (page: number, pageSize: number) => void"}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"different",
+   "name":"onchange",
+   "note":"The same callback as for a page.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"onchange?.(kept, next)"}]
+  },
+  {
+   "concept":"The page after a new size",
+   "contract":null,
+   "status":"different",
+   "name":"pageSize",
+   "note":"Not as in Vue: the number of the page stays, not the item.",
+   "kind":"behaviour",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"The page stays when it still exists; with fewer pages it moves to the last one."}]
+  },
+  {
+   "concept":"The address of a page",
+   "contract":null,
+   "status":"different",
+   "name":"href",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"The address of a page. With it the pages are links."}]
+  },
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"Left out, the page size list shows when there are more than 50 items."}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"Previous, a page field and next, nothing else."}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"showTotal?: (total: number, range: [number, number]) => string"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/pagination.svelte",
   "code":"<script lang=\"ts\">\n  import { IPagination } from '@ispa-tech/element-svelte'\n  let current = $state(2)\n</script>\n\n<IPagination bind:current total={50} pageSize={10} />\n"
  },
- "gate_examples":["apps/docs/src/svelte/pagination/links.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/pagination.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/pagination/links.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",
   "published":"components/pagination.md",
   "status":"beta",

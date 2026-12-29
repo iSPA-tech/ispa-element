@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IDatePicker } from '@ispa-tech/element-vue'",
  "use":"<IDatePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IDatePicker","file":"packages/vue/src/components/i-date-picker.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-date-picker.vue"],
   "event_model":"emit",
@@ -45,13 +58,7 @@
    "update:modelValue":{"calls":["(value: unknown)"]}
   },
   "slots":{"suffixIcon":{}},
-  "exposed":{
-   "blur":"() => void | undefined",
-   "close":"() => void",
-   "focus":"() => void | undefined",
-   "input":"Ref<HTMLInputElement | null, HTMLInputElement | null>",
-   "open":"() => void"
-  },
+  "exposed":{"blur":"() => void | undefined","close":"() => void","focus":"() => void | undefined","input":"HTMLInputElement | null","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
    "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'",
@@ -61,15 +68,121 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen date",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"valueFormat"}]
+  },
+  {
+   "concept":"The format of the field",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"format"}]
+  },
+  {
+   "concept":"The date changed",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"change"}]
+  },
+  {
+   "concept":"A time was confirmed with OK",
+   "contract":"ok",
+   "status":"equivalent",
+   "name":"ok",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"ok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"equivalent",
+   "name":"openChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"openChange"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"equivalent",
+   "name":"disabledDate",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"disabledDate"}]
+  },
+  {
+   "concept":"A time beside the date",
+   "contract":"showTime",
+   "status":"equivalent",
+   "name":"showTime",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"showTime"}]
+  },
+  {
+   "concept":"Ready choices",
+   "contract":"presets",
+   "status":"equivalent",
+   "name":"presets",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"presets"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"equivalent",
+   "name":"suffixIcon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/date-picker.md","text":"suffixIcon"}]
+  }
+ ],
  "exports":[{"name":"IDatePicker","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/date-picker.vue",
   "code":"<script setup lang=\"ts\">\nimport { IDatePicker } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst due = ref('2026-12-14')\n</script>\n\n<template>\n  <!-- A string in, a string out, written with `value-format`. -->\n  <IDatePicker v-model=\"due\" value-format=\"YYYY-MM-DD\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/date-picker/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/date-picker.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/date-picker/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",

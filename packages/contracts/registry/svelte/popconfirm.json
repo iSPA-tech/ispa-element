@@ -5,10 +5,23 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPopconfirm } from '@ispa-tech/element-svelte'",
  "use":"<IPopconfirm>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPopconfirm","file":"packages/svelte/src/components/i-popconfirm.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-popconfirm.svelte"],
   "event_model":"callback",
@@ -40,11 +53,94 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"The question."}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"partial",
+   "name":"danger",
+   "note":"A yes or no: the other looks of OK are not there.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"The action of OK destroys something: red."}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"onconfirm",
+   "note":"After OK the trigger also does its own press.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-popconfirm.svelte",
+     "text":"A promise keeps OK busy; when it fails, or the handler returns false, the press goes no further."
+    },
+    {"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"OK lets the press through, so the button does what it does."}
+   ]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"renamed",
+   "name":"oncancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","text":"'onispa:cancel': () => oncancel?.()"}]
+  },
+  {
+   "concept":"Open or closed",
+   "contract":"open",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"open"}]
+  },
+  {
+   "concept":"It has opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"open"}]
+  },
+  {
+   "concept":"OK is off",
+   "contract":"okButtonProps",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popconfirm.svelte","absent":"okDisabled"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
- "gate_examples":["apps/docs/src/svelte/popconfirm/basic.svelte"],
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/popconfirm.svelte",
+  "code":"<script lang=\"ts\">\n  import { IButton, IPopconfirm } from '@ispa-tech/element-svelte'\n\n  let deleted = $state(false)\n  // OK is busy until the promise settles. When it fails, the press on the button goes no further.\n  const remove = async () => {\n    deleted = true\n  }\n</script>\n\n<IPopconfirm title=\"Delete this tag?\" okText=\"Delete\" danger onconfirm={remove}>\n  <IButton danger>{deleted ? 'Deleted' : 'Delete'}</IButton>\n</IPopconfirm>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/popconfirm.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/popconfirm/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/popconfirm.md",
   "published":"components/popconfirm.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::editable-text>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::editable-text","file":"packages/blade/resources/views/components/editable-text.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/editable-text.blade.php","packages/alpine/src/editable-text.ts"],
   "event_model":"dom",
@@ -17,11 +30,12 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Text that turns into a field when the visitor presses its pencil, and is saved with Enter or the Save button. How to use it: props modelValue, label, placeholder, maxlength, required, as; slots none; events ispa-editable-text-save (cancelable, detail { value, done }), ispa-editable-text-change (detail { value }) and ispa-editable-text-cancel, raised on the root by the script. A page that saves in the background calls `event.preventDefault()` on the save event and later `detail.done()` or `detail.done('message')`; a page that does not is not waited for. `label` is required. Without JavaScript the text shows and the pencil stays hidden. Footprint: fluid, height one line of the text; the field takes the same line with a taller box of at most 40px. Vue twin: i-editable-text.",
   "props":{
    "as":{"default":"'span'"},
    "label":{"default":"null"},
@@ -39,9 +53,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/editable-text/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/editable-text/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/editable-text.md",
   "published":"components/editable-text.md",
   "status":"beta",

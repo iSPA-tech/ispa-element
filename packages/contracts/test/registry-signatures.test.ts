@@ -167,9 +167,26 @@ describe('the rest of an entry', () => {
     expect(existsSync(path.join(root, 'packages/contracts', contract.published))).toBe(true)
   })
 
-  it('points at the pages that the browser gate runs, by adapter', () => {
-    expect(json('react/steps.json').gate_examples).toEqual(['apps/docs/src/react/steps/basic.tsx'])
-    for (const [file, detail] of details) for (const page of detail.gate_examples ?? []) expect(existsSync(path.join(root, page)), `${file}: ${page}`).toBe(true)
+  it('tells the four kinds of examples apart, and says that a page of the gate is in the repository only', () => {
+    const steps = json('react/steps.json').examples
+    expect(steps).toMatchObject({ tested: null, documentation: [], missing: false })
+    expect(steps.gate).toEqual({ in_package: false, url: 'https://github.com/iSPA-tech/ispa-element/blob/<commit>/', files: ['apps/docs/src/react/steps/basic.tsx'] })
+    expect(json('react/switch.json').examples.tested).toEqual({ code: 'example', in_package: false, file: 'packages/react/test/examples/switch.tsx' })
+    // A snippet of the contract is Vue; one of a README is for its own package.
+    expect(json('vue/table.json').examples.documentation[0]).toMatchObject({ package: '@ispa-tech/element-contracts', path: 'components/table.md', language: 'vue', code: expect.stringContaining('<i-table') })
+    expect(json('svelte/modal.json').examples.documentation[0]).toMatchObject({ package: '@ispa-tech/element-svelte', path: 'README.md', code: expect.stringContaining('<IModal bind:open') })
+    expect(json('react/table.json').examples.documentation).toEqual([])
+    // The tag is around a modal too, and the README shows a modal.
+    expect(json('html/drawer.json').examples.documentation).toEqual([])
+    expect(json('html/modal.json').examples.documentation).not.toEqual([])
+    for (const [file, detail] of details) {
+      expect(detail.gate_examples, file).toBeUndefined()
+      const { examples, example } = detail
+      if (!examples) continue
+      expect(Boolean(examples.tested), file).toBe(example !== null)
+      expect(examples.missing, file).toBe(!examples.tested && !examples.gate && !examples.documentation.length)
+      for (const page of examples.gate?.files ?? []) expect(existsSync(path.join(root, page)), `${file}: ${page}`).toBe(true)
+    }
   })
 
   it('quotes the whole of what a component needs, over more than one line', () => {
@@ -200,5 +217,50 @@ describe('the catalog', () => {
     expect(new Set(named).size).toBe(named.length)
     const contracts = listContracts().map((contract) => contract.id)
     expect([...named].sort()).toEqual([...contracts].sort())
+  })
+})
+
+describe('a detail read alone', () => {
+  const catalog = json('catalog.json')
+
+  it('has every fact of its component that the catalog has', () => {
+    for (const [group, components] of Object.entries(catalog.groups as Record<string, Record<string, { summary: string; in: string }>>))
+      for (const [name, one] of Object.entries(components))
+        for (const [adapter, pack] of Object.entries(catalog.adapters as Record<string, { package: string; setup: unknown }>)) {
+          const detail = json(`${adapter}/${name}.json`)
+          expect(detail, `${adapter}/${name}`).toMatchObject({ group, package: pack.package, adapters: one.in.split(' '), contract: { summary: one.summary } })
+          expect(detail.setup, `${adapter}/${name}`).toEqual(detail.status === 'missing' ? undefined : pack.setup)
+        }
+  })
+})
+
+describe('the lists to find a component by', () => {
+  const lookup = json('lookup.json')
+  const { order, groups } = json('groups.json')
+
+  it('give the groups with their order, for a menu', () => {
+    expect(order).toEqual(['General', 'Layout', 'Navigation', 'Data entry', 'Data display', 'Feedback', 'Marketing'])
+    expect(Object.keys(groups)).toEqual(order)
+    expect(Object.values(groups).flat().sort()).toEqual([...REGISTRY_COMPONENTS].sort())
+  })
+
+  it('know the names that a source states, and no others', () => {
+    expect(lookup.names['a-tab-pane']).toEqual([{ component: 'tab-panel', is: 'replaced by it (antd)' }])
+    expect(lookup.names['Modal.confirm'].map((one: { component: string }) => one.component)).toContain('confirm')
+    expect(lookup.names['message'].map((one: { component: string }) => one.component)).toContain('toast')
+    expect(lookup.names['IModal']).toEqual([{ component: 'modal', is: 'export', in: 'vue react svelte astro' }])
+    expect(lookup.names['x-ispa::modal']).toEqual([{ component: 'modal', is: 'tag', in: 'blade' }])
+    expect(lookup.names['ispa-dialog'].map((one: { component: string }) => one.component)).toEqual(['drawer', 'modal'])
+    expect(lookup.names['popup']).toBeUndefined()
+    for (const list of Object.values(lookup.names as Record<string, { component: string }[]>)) for (const one of list) expect(REGISTRY_COMPONENTS).toContain(one.component)
+  })
+
+  it('know what a contract states, and which bindings an adapter has', () => {
+    expect(lookup.contract.states.loading).toEqual(expect.arrayContaining(['button', 'modal', 'select']))
+    expect(lookup.contract.roles.dialog).toEqual(expect.arrayContaining(['modal', 'drawer']))
+    expect(lookup.contract.keyboard).toContain('select')
+    expect(lookup.two_way.svelte).toContain('modal')
+    expect(lookup.two_way.astro).toBeUndefined()
+    expect(files['lookup.json']!.length).toBeLessThan(60_000)
   })
 })

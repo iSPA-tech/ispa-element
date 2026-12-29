@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITextarea } from '@ispa-tech/element-astro'",
  "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITextarea","file":"packages/astro/src/components/i-textarea.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-textarea.astro"],
   "event_model":"dom",
@@ -17,7 +30,8 @@
   "slots":[],
   "inherited":["disabled","maxlength","placeholder","readonly"],
   "bindable":[],
-  "missing":{"props":["modelValue","defaultValue"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","defaultValue"],"events":["update:modelValue","pressEnter"],"slots":[]},
+  "unknown":{"events":["change","input","focus","blur"]},
   "unverified":false,
   "notes":[]
  },
@@ -30,18 +44,27 @@
    "showCount":{"type":"boolean"},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | CSSProperties | undefined | null"},
-   "value":{"type":"string | null"}
+   "value":{"type":"string | null","fallback":["''"]}
   },
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/textarea.astro",
   "code":"---\nimport { ITextarea } from '@ispa-tech/element-astro'\n---\n<ITextarea name=\"note\" value=\"Call first\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/textarea.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/textarea.md",
   "published":"components/textarea.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IRangePicker } from '@ispa-tech/element-svelte'",
  "use":"<IRangePicker>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IRangePicker","file":"packages/svelte/src/components/i-range-picker.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-range-picker.svelte"],
   "event_model":"callback",
@@ -33,11 +46,13 @@
    "value",
    "weekStart"
   ],
-  "events":["onblur","onchange","onfocus"],
+  "events":["onchange"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
   "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "unknown":{"events":["focus","blur"]},
+  "native_handlers":["onblur","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -64,20 +79,106 @@
    "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
-  },
+  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The start and the end",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A pair of `Date`, not of strings or dayjs.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-range-picker.svelte","text":"The start and the end."},
+    {"file":"packages/svelte/src/components/i-range-picker.svelte","text":"value?: [Date | null, Date | null] | null"}
+   ]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a pair of `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The range changed",
+   "contract":"change",
+   "status":"different",
+   "name":"onchange",
+   "note":"By its type an end can be null.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"onchange?: (value: [Date | null, Date | null] | null) => void"}]
+  },
+  {
+   "concept":"A range with a time was confirmed with OK",
+   "contract":"ok",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"onok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"different",
+   "name":"disabledDate",
+   "note":"It receives a `Date`, not dayjs.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"disabledDate?: (date: Date) => boolean"}]
+  },
+  {
+   "concept":"Between the two fields",
+   "contract":"separator",
+   "status":"unsupported",
+   "note":"Always the arrow.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"<span class={own.separator} aria-hidden=\"true\"><svg class={own.arrow}"}]
+  },
+  {
+   "concept":"One end off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"Both ends, or one of them."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
- "gate_examples":["apps/docs/src/svelte/range-picker/basic.svelte"],
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/range-picker.svelte",
+  "code":"<script lang=\"ts\">\n  import { IRangePicker } from '@ispa-tech/element-svelte'\n\n  let stay = $state<[Date | null, Date | null] | null>([new Date(2026, 11, 10), new Date(2026, 11, 14)])\n</script>\n\n<IRangePicker bind:value={stay} name=\"stay\" format=\"DD/MM/YYYY\" aria-label={['Arrival', 'Departure']} />\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/range-picker.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/range-picker/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/range-picker.md",
   "published":"components/range-picker.md",
   "status":"beta",

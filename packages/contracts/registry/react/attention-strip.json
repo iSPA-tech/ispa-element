@@ -5,10 +5,23 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IAttentionStrip } from '@ispa-tech/element-react'",
  "use":"<IAttentionStrip>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IAttentionStrip","file":"packages/react/src/components/i-attention-strip.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-attention-strip.tsx"],
   "event_model":"callback",
@@ -26,7 +39,7 @@
    "className":{"type":"string"},
    "items":{"type":"AttentionItem[]","required":true},
    "max":{"type":"number","default":"6","doc":"Maximum number of rows shown."},
-   "title":{"type":"string"}
+   "title":{"type":"string","fallback":["t(`${KEY}title`, 'Needs attention')"]}
   },
   "types":{
    "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link or button. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Without `href`, gives the row a button. */ onAction?: () => void; disabled?: boolean; }"
@@ -36,9 +49,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/react/attention-strip/basic.tsx"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/attention-strip/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/attention-strip.md",
   "published":"components/attention-strip.md",
   "status":"beta",

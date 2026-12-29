@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IFormItem } from '@ispa-tech/element-vue'",
  "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IFormItem","file":"packages/vue/src/components/i-form-item.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-form-item.vue"],
   "event_model":"emit",
@@ -66,15 +79,92 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"htmlFor"}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"equivalent",
+   "name":"rules",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"rules"}]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"equivalent",
+   "name":"validateStatus",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"validateStatus"}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"equivalent",
+   "name":"help",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"help"}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"equivalent",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"required"}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"equivalent",
+   "name":"labelCol",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form-item.md","text":"labelCol"}]
+  }
+ ],
  "exports":[{"name":"IFormItem","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/form-item.vue",
   "code":"<script setup lang=\"ts\">\nimport { IFormItem, IInput } from '@ispa-tech/element-vue'\n</script>\n\n<template>\n  <IFormItem label=\"Name\" help=\"As on the card\" required>\n    <IInput />\n  </IFormItem>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/form-item/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form-item.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/form-item/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/form-item.md",
+    "language":"vue",
+    "code":"<i-form-item label=\"Email\" name=\"email\" :rules=\"[{ required: true }, { type: 'email', message: 'Not an email' }]\" extra=\"We never share it.\">\n  <i-input v-model=\"form.email\" />\n</i-form-item>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",
   "published":"components/form-item.md",
   "status":"beta",

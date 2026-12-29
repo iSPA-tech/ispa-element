@@ -5,10 +5,23 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IDrawer } from '@ispa-tech/element-svelte'",
  "use":"<IDrawer>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IDrawer","file":"packages/svelte/src/components/i-drawer.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-drawer.svelte"],
   "event_model":"callback",
@@ -52,11 +65,117 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","text":"open = $bindable(false)"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"close",
+   "status":"different",
+   "name":"oncancel",
+   "note":"It closes by itself unless it is prevented. `onclose` comes after it has closed.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","text":"Cancel, Escape, the corner or the dark area. `preventDefault()` keeps the drawer open."}]
+  },
+  {
+   "concept":"The drawer has opened or closed",
+   "contract":"afterOpenChange",
+   "status":"different",
+   "name":"ontoggle",
+   "note":"The `toggle` event of the native dialog; `event.newState` says which.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","text":"open = event.newState === 'open'"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-drawer.svelte",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-drawer.svelte",
+     "text":"for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."
+    }
+   ]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","absent":"destroyOnClose"}]
+  },
+  {
+   "concept":"The edge",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","text":"`right`, `left`, `top` or `bottom`."}]
+  },
+  {
+   "concept":"The end of the header",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-drawer.svelte","text":"The end of the header."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
- "gate_examples":["apps/docs/src/svelte/drawer/basic.svelte","apps/docs/src/svelte/drawer/open.svelte"],
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
+ "example":{
+  "file":"packages/svelte/test/examples/drawer.svelte",
+  "code":"<script lang=\"ts\">\n  import { IDrawer } from '@ispa-tech/element-svelte'\n\n  let open = $state(true)\n</script>\n\n<IDrawer bind:open title=\"Edit post\" width={480}>\n  <p>The page behind waits.</p>\n</IDrawer>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/drawer.svelte"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/svelte/drawer/basic.svelte","apps/docs/src/svelte/drawer/open.svelte"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/drawer.md",
   "published":"components/drawer.md",
   "status":"beta",

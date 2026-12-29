@@ -5,23 +5,54 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISelect } from '@ispa-tech/element-react'",
  "use":"<ISelect>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISelect","file":"packages/react/src/components/i-select.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-select.tsx"],
   "event_model":"callback",
-  "props":["allowClear","className","defaultValue","emptyText","loading","multiple","name","options","showSearch","size","status","style","value"],
-  "events":["onBlur","onChange","onFocus","onSelect"],
+  "props":[
+   "allowClear",
+   "className",
+   "defaultValue",
+   "disabled",
+   "emptyText",
+   "loading",
+   "multiple",
+   "name",
+   "options",
+   "placeholder",
+   "showSearch",
+   "size",
+   "status",
+   "style",
+   "value"
+  ],
+  "events":["onBlur","onChange","onKeyDown"],
   "slots":[],
-  "inherited":["disabled","placeholder"],
+  "inherited":[],
   "bindable":[],
   "missing":{
    "props":["modelValue","fieldNames","mode","filterOption","optionFilterProp","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
    "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
    "slots":["default","option","tagRender","notFoundContent"]
   },
+  "unknown":{"events":["select","focus"]},
+  "native_handlers":["onFocus","onSelect"],
   "unverified":false,
   "notes":[]
  },
@@ -30,22 +61,23 @@
    "allowClear":{"type":"boolean"},
    "className":{"type":"string"},
    "defaultValue":{"type":"V | V[]"},
-   "emptyText":{"type":"string","doc":"Shown when there is no option."},
+   "disabled":{"type":"boolean","default":"false"},
+   "emptyText":{"type":"string","fallback":["t('ispa.select.empty', 'No data')"],"doc":"Shown when there is no option."},
    "loading":{"type":"boolean"},
-   "multiple":{"type":"false | true"},
+   "multiple":{"type":"false | true","default":"false"},
    "name":{"type":"string","doc":"A form reads the value from hidden inputs of this name."},
-   "options":{"type":"Array<ISelectOption<V> | ISelectGroup<V>>"},
-   "showSearch":{"type":"boolean","doc":"Type in the field to filter the options."},
-   "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
+   "options":{"type":"Array<ISelectOption<V> | ISelectGroup<V>>","default":"[]"},
+   "placeholder":{"type":"string"},
+   "showSearch":{"type":"boolean","default":"false","doc":"Type in the field to filter the options."},
+   "size":{"type":"string","fallback":["'base'"],"doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"CSSProperties"},
    "value":{"type":"V | null | V[]"}
   },
   "events":{
    "onBlur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onChange":{"type":"(value: V | undefined, option: ISelectOption<V> | undefined) => void | (value: V[], option: Array<ISelectOption<V>>) => void"},
-   "onFocus":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onSelect":{"type":"ReactEventHandler<HTMLInputElement>"}
+   "onChange":{"type":"((value: V | undefined, option: ISelectOption<V> | undefined) => void) | ((value: V[], option: Array<ISelectOption<V>>) => void)"},
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"}
   },
   "models":[{"prop":"value","uncontrolled":"defaultValue"}],
   "types":{
@@ -56,14 +88,109 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page keeps the value and changes it in `onChange`; with `defaultValue` the select keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"value?: V | null; defaultValue?: V; onChange?: (value: V | undefined"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"onChange?: (value: V | undefined, option: ISelectOption<V> | undefined) => void"}]
+  },
+  {
+   "concept":"Several values, and values that the person types",
+   "contract":"mode",
+   "status":"partial",
+   "name":"multiple",
+   "note":"Several values. There is no mode for typed values (`tags`).",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"{ multiple: true; value?: V[];"}]
+  },
+  {
+   "concept":"The text of an empty list",
+   "contract":"notFoundContent",
+   "status":"renamed",
+   "name":"emptyText",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"Shown when there is no option."}]
+  },
+  {
+   "concept":"Typing filters the options",
+   "contract":"showSearch",
+   "status":"equivalent",
+   "name":"showSearch",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"Type in the field to filter the options."}]
+  },
+  {
+   "concept":"A filter of the page",
+   "contract":"filterOption",
+   "status":"unsupported",
+   "note":"The label alone is searched.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"foldText(option.label).includes(words)"}]
+  },
+  {
+   "concept":"Markup for one option",
+   "contract":"option",
+   "status":"unsupported",
+   "note":"The label is a text.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"<span className={parts.label}>{option.label}</span>"}]
+  },
+  {
+   "concept":"The options are on their way",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"aria-busy={loading || undefined}"}]
+  },
+  {
+   "concept":"The typed search changed",
+   "contract":"search",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","absent":"onSearch"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/select.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/select.css'\nimport { ISelect } from '@ispa-tech/element-react'\n\nconst cities = [{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]\n\nexport default function Example() {\n  return <ISelect options={cities} defaultValue=\"hue\" aria-label=\"City\" />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/select/list.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/select.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/select/list.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/select.md",
   "published":"components/select.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICheckboxGroup } from '@ispa-tech/element-react'",
  "use":"<ICheckboxGroup>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ICheckboxGroup","file":"packages/react/src/components/i-checkbox.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-checkbox.tsx"],
   "event_model":"callback",
@@ -24,11 +37,11 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "defaultValue":{"type":"V[]"},
+   "defaultValue":{"type":"V[]","fallback":["[]"]},
    "disabled":{"type":"boolean"},
    "name":{"type":"string"},
    "options":{"type":"Array<ICheckboxOption<V>>","required":true},
-   "value":{"type":"V[]"}
+   "value":{"type":"V[]","fallback":["order.current.filter((own) => own === option.value || inputs[options.findIndex((o) => o.value === own)]?.checked)"]}
   },
   "events":{"onChange":{"type":"(value: V[]) => void","doc":"The chosen values, in the order they were chosen."}},
   "exposed":{"ref":"Ref<HTMLInputElement>"},
@@ -39,8 +52,18 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox-group.md",
   "published":"components/checkbox-group.md",
   "status":"beta",

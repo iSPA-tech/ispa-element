@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IPagination } from '@ispa-tech/element-vue'",
  "use":"<IPagination>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-pagination.vue"],
   "event_model":"emit",
@@ -48,15 +61,102 @@
   "uses":{"components":["select"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"modelValue"}]
+  },
+  {
+   "concept":"A page or a size was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"change"}]
+  },
+  {
+   "concept":"A size was chosen",
+   "contract":"showSizeChange",
+   "status":"equivalent",
+   "name":"showSizeChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChange"}]
+  },
+  {
+   "concept":"The page after a new size",
+   "contract":null,
+   "status":"different",
+   "name":"pageSize",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"A new page size keeps the first item on screen: the page is the one that holds it."}]
+  },
+  {"concept":"The address of a page","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The list of sizes",
+   "contract":"showSizeChanger",
+   "status":"equivalent",
+   "name":"showSizeChanger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showSizeChanger"}]
+  },
+  {
+   "concept":"A field for the page instead of the numbers",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"simple"}]
+  },
+  {
+   "concept":"The text before the pages",
+   "contract":"showTotal",
+   "status":"equivalent",
+   "name":"showTotal",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"showTotal"}]
+  }
+ ],
  "exports":[{"name":"IPagination","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/pagination.vue",
   "code":"<script setup lang=\"ts\">\nimport { IPagination } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst page = ref(2)\n</script>\n\n<template>\n  <IPagination v-model=\"page\" :total=\"50\" :page-size=\"10\" />\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/pagination/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/pagination.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/pagination/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/pagination.md",
+    "language":"vue",
+    "code":"<i-pagination v-model=\"page\" v-model:page-size=\"perPage\" :total=\"total\" show-size-changer size=\"small\" @change=\"load\" />"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/pagination.md",
   "published":"components/pagination.md",
   "status":"beta",

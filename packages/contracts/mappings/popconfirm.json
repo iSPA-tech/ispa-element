@@ -1,0 +1,75 @@
+{
+  "component": "popconfirm",
+  "rows": [
+    {
+      "concept": "The question", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The question."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The question."]},
+        "html": {"status": "renamed", "kind": "prop", "name": "question", "evidence": ["readme: `question`, `description`, `ok-text`, `cancel-text`"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The question.", "source: The slots `title` and `description` take markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["usage: props title, description"]}
+      }
+    },
+    {
+      "concept": "The action destroys something", "kind": "prop", "contract": "okType",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "danger", "evidence": ["source: The action of OK destroys something: red."], "note": "A yes or no: the other looks of OK are not there."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "danger", "evidence": ["source: The action of OK destroys something: red."], "note": "A yes or no: the other looks of OK are not there."},
+        "html": {"status": "partial", "kind": "prop", "name": "danger", "evidence": ["readme: `cancel-text`, `danger`, `placement`"], "note": "A yes or no: the other looks of OK are not there."},
+        "astro": {"status": "partial", "kind": "prop", "name": "danger", "evidence": ["source: The action of OK destroys something: red."], "note": "A yes or no: the other looks of OK are not there."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "okType", "evidence": ["usage: cancelText, okType, okButtonProps"]}
+      }
+    },
+    {
+      "concept": "OK was pressed", "kind": "event", "contract": "confirm",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onConfirm", "evidence": ["source: A promise keeps the panel open and OK busy until it settles. When it rejects, the panel stays open and OK can be pressed again."]},
+        "svelte": {"status": "different", "kind": "event", "name": "onconfirm", "evidence": ["source: A promise keeps OK busy; when it fails, or the handler returns false, the press goes no further.", "source: OK lets the press through, so the button does what it does."], "note": "After OK the trigger also does its own press."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:confirm", "evidence": ["readme: `<ispa-popconfirm>` | Can wait. When the promise fails, the press goes no further."], "note": "Answer with `event.detail.wait(promise)`, not with a returned promise."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:confirm", "evidence": ["packages/html/README.md: Can wait. When the promise fails, the press goes no further.", "source: OK lets the press through, so the button does what it does."], "note": "Answer with `event.detail.wait(promise)`. After OK the trigger also does its own press."},
+        "blade": {"status": "different", "kind": "event", "name": "confirm", "evidence": ["usage: `confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop the form submit below)"], "note": "Answer with `$event.detail.wait(promise)`, not with a returned promise."}
+      }
+    },
+    {
+      "concept": "Cancel was pressed", "kind": "event", "contract": "cancel",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onCancel", "evidence": ["source: It is not a cancel: nothing was answered."]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "oncancel", "evidence": ["source: 'onispa:cancel': () => oncancel?.()"]},
+        "html": {"status": "renamed", "kind": "event", "name": "ispa:cancel", "evidence": ["readme: `ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>`"]},
+        "astro": {"status": "renamed", "kind": "event", "name": "ispa:cancel", "evidence": ["packages/html/README.md: `ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>`"]},
+        "blade": {"status": "equivalent", "kind": "event", "name": "cancel", "evidence": ["usage: `cancel` (Cancel only; Escape and a press outside answer nothing)"]}
+      }
+    },
+    {
+      "concept": "Open or closed", "kind": "prop", "contract": "open",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "open", "evidence": ["source: Open or not. Left out, the popconfirm opens and closes by itself."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: open"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: open"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "open", "evidence": ["usage: disabled, placement, open"]}
+      }
+    },
+    {
+      "concept": "It has opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: open"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: open"]},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["packages/alpine/src/popconfirm.ts: `open-change` carries the state."], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "OK is off", "kind": "prop", "contract": "okButtonProps",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "okDisabled", "evidence": ["source: okDisabled?: boolean"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: okDisabled"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: okDisabled"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "okButtonProps", "evidence": ["usage: `okButtonProps` takes `danger` and `disabled` only, as in Vue"]}
+      }
+    }
+  ]
+}

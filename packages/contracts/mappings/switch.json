@@ -1,0 +1,76 @@
+{
+  "component": "switch",
+  "rows": [
+    {
+      "concept": "On or off", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "prop", "name": "value", "evidence": ["example: value={on} onChange={setOn}"], "note": "The page keeps it."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "checked", "evidence": ["example: bind:checked={on}"]},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["example: name=\"two-step\" checked"], "note": "The first state only. Read the current one from the checkbox."},
+        "astro": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["example: checked title=", "readme: A native control holds each value."], "note": "The first state only. Read the current one from the checkbox."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "modelValue", "evidence": ["usage: the value binds with `x-model` on the tag"]}
+      }
+    },
+    {
+      "concept": "Values other than true and false", "kind": "prop", "contract": "valueOn",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["source: value?: boolean"], "note": "The value is a boolean."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: valueOn"], "note": "The state is `checked` of a native checkbox."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: valueOn"], "note": "The state is `checked` of a native checkbox."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "valueOn", "evidence": ["usage: a hidden input posts `valueOn` or `valueOff`"]}
+      }
+    },
+    {
+      "concept": "The person toggled it: the new value, then the event", "kind": "event", "contract": "toggle",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: boolean, event: MouseEvent<HTMLButtonElement>) => void"], "note": "`onToggle` of React is another event, of the browser."},
+        "svelte": {"status": "different", "kind": "native", "name": "onchange", "evidence": ["source: every other attribute goes to the native checkbox."], "note": "The native event: read `checked`. `ontoggle` is another event, of the browser."},
+        "html": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of the checkbox."},
+        "astro": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of the checkbox."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["usage: Alpine (`ispaSwitch`) toggles it, dispatches `change` with the value"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A request is running", "kind": "prop", "contract": "loading",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: A request is running: a ring shows on the knob and the switch cannot be toggled."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: loading"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: loading"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["usage: disabled, loading, colorOn"]}
+      }
+    },
+    {
+      "concept": "What a form sends", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "unknown"},
+        "react": {"status": "different", "kind": "prop", "name": "name", "evidence": ["source: A form sends `on` under this name while the switch is on."], "note": "Nothing while it is off."},
+        "svelte": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["source: every other attribute goes to the native checkbox.", "example: name=\"two-step\""], "note": "A native checkbox: nothing while it is off."},
+        "html": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["example: name=\"two-step\""], "note": "A native checkbox: nothing while it is off."},
+        "astro": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["source: every other attribute goes to the native checkbox.", "example: name=\"two-step\""], "note": "A native checkbox: nothing while it is off."},
+        "blade": {"status": "different", "kind": "prop", "name": "name", "evidence": ["usage: a hidden input posts `valueOn` or `valueOff` (`true` and `false` post as 1 and 0)"], "note": "It posts in both states."}
+      }
+    },
+    {
+      "concept": "The text of the state", "kind": "prop", "contract": "textOn",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "textOn", "evidence": ["source: State text after the switch. With only `textOn`, it shows in both states."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "textOn", "evidence": ["source: The text after the switch. With only `textOn`, it shows in both states."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "textOn", "evidence": ["source: The text after the switch. With only `textOn`, it shows in both states."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "textOn", "evidence": ["usage: valueOn, valueOff, textOn, textOff"]}
+      }
+    },
+    {
+      "concept": "A font icon on the knob", "kind": "prop", "contract": "iconOn",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: iconOn"], "note": "`showIcon` draws a check or a cross."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: iconOn"], "note": "`showIcon` draws a check or a cross."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: iconOn"], "note": "`showIcon` draws a check or a cross."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "iconOn", "evidence": ["usage: showIcon, iconOn, iconOff"]}
+      }
+    }
+  ]
+}

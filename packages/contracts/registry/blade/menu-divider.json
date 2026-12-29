@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::menu-divider>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::menu-divider","file":"packages/blade/resources/views/components/menu-divider.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/menu-divider.blade.php"],
   "event_model":"dom",
@@ -21,11 +34,24 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"not_read":["exposed"]},
+ "signatures":{
+  "doc":"What it does: Thin line between groups of menu items. How to use it: props none; slots none. Put it inside `<x-ispa::menu>`, which draws the list: the divider writes itself as a marker comment (the technique `descriptions-item` uses) and the menu reads it back, so attributes on it have no element to land on. Footprint: fluid, 1px line with 4px above and below. Vue twin: i-menu-divider.",
+  "not_read":["exposed"]
+ },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/menu-divider.md",
   "published":"components/menu-divider.md",
   "status":"beta",

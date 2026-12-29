@@ -5,10 +5,23 @@
  "group":"General",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::icon>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::icon","file":"packages/blade/resources/views/components/icon.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/icon.blade.php"],
   "event_model":"dom",
@@ -22,14 +35,29 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Single-path SVG icon, looked up by name in `config('ispa-element.icons')` or drawn from a raw path. How to use it: props icon, path, size, label. `label` names an icon that has no text beside it; without it the icon is hidden from screen readers. `size` is a number of pixels, or a CSS length as a string. The icon takes the current text colour. Footprint: fixed, 24px by default. Vue twin: i-icon.",
   "props":{"icon":{"default":"'reload-alert'"},"label":{"default":"''"},"path":{"default":"null"},"size":{"default":"null"}},
   "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/icon/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/icon/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/icon.md",
   "published":"components/icon.md",
   "status":"beta",

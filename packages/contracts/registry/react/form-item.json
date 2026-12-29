@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IFormItem } from '@ispa-tech/element-react'",
  "use":"<IFormItem>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IFormItem","file":"packages/react/src/components/i-form-item.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-form-item.tsx"],
   "event_model":"callback",
@@ -24,10 +37,10 @@
  "signatures":{
   "props":{
    "className":{"type":"string"},
-   "htmlFor":{"type":"string","doc":"The id of the control, when the control has one of its own."},
+   "htmlFor":{"type":"string","fallback":["`${generated}-control`"],"doc":"The id of the control, when the control has one of its own."},
    "layout":{"type":"'vertical' | 'horizontal'"},
    "required":{"type":"boolean","doc":"Shows the star and says so to the control. It checks nothing."},
-   "status":{"type":"string","doc":"`error`, `warning` or `success`."}
+   "status":{"type":"string","fallback":["(error ? 'error' : undefined)"],"doc":"`error`, `warning` or `success`."}
   },
   "slots":{
    "children":{"type":"ReactNode"},
@@ -39,14 +52,83 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The id of the control",
+   "contract":"htmlFor",
+   "status":"equivalent",
+   "name":"htmlFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"The id of the control, when the control has one of its own."}]
+  },
+  {
+   "concept":"The rules of the field",
+   "contract":"rules",
+   "status":"unsupported",
+   "note":"The page checks and gives `error`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"It checks nothing."}]
+  },
+  {
+   "concept":"The state of the field",
+   "contract":"validateStatus",
+   "status":"partial",
+   "name":"status",
+   "note":"There is no `validating`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"`error`, `warning` or `success`."}]
+  },
+  {
+   "concept":"The line under the control",
+   "contract":"help",
+   "status":"different",
+   "name":"help",
+   "note":"In the contract `help` replaces the messages; here `error` replaces `help`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"A line under the control, replaced by `error`."}]
+  },
+  {
+   "concept":"The star of a field that must be filled",
+   "contract":"required",
+   "status":"partial",
+   "name":"required",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","text":"Shows the star and says so to the control. It checks nothing."}]
+  },
+  {
+   "concept":"The columns of a horizontal item",
+   "contract":"labelCol",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-form-item.tsx","absent":"labelCol"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/form-item.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/form-item.css'\nimport '@ispa-tech/element-css/input.css'\nimport { IFormItem, IInput } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return (\n    <IFormItem label=\"Name\" help=\"As on the card\" required>\n      <IInput />\n    </IFormItem>\n  )\n}\n"
  },
- "gate_examples":["apps/docs/src/react/form-item/basic.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/form-item.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/form-item/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form-item.md",
   "published":"components/form-item.md",
   "status":"beta",

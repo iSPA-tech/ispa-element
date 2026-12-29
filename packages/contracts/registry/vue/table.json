@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITable } from '@ispa-tech/element-vue'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/vue/src/components/i-table.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-table.vue"],
   "event_model":"emit",
@@ -87,8 +100,13 @@
    "expandedRowsChange":{"calls":["(next: Key[])"]},
    "update:expandedRowKeys":{"calls":["(next: Key[])"]}
   },
-  "slots":{"emptyText":{}},
-  "exposed":{"selectedRowKeys":"ComputedRef<Key[]>"},
+  "slots":{
+   "bodyCell":{"props":["column","record","index","text","value"]},
+   "emptyText":{},
+   "expandedRowRender":{"props":["record","index","indent","expanded"]},
+   "headerCell":{"props":["column","title","index"]}
+  },
+  "exposed":{"selectedRowKeys":"Key[]"},
   "models":[{"prop":"expandedRowKeys","bind":"v-model:expandedRowKeys","event":"update:expandedRowKeys"}],
   "types":{
    "Expandable":"{ expandedRowKeys?: Key[]; defaultExpandedRowKeys?: Key[]; defaultExpandAllRows?: boolean; rowExpandable?: (record: Row) => boolean; expandedRowRender?: (info: { record: Row; index: number; indent: number; expanded: boolean; }) => VNodeChild; childrenColumnName?: string; }",
@@ -101,17 +119,122 @@
    "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; responsive?: Screen[]; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }"
   },
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.bodyCell","slots.expandedRowRender","slots.headerCell"]
+  "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"equivalent",
+   "name":"pagination",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"pagination"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"change"}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"columns"}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"equivalent",
+   "name":"rowSelection",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"rowSelection"}]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`rowSelection.onChange`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"`onChange(keys, rows)` reports rows from every page seen"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"equivalent",
+   "name":"bodyCell",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"bodyCell"}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"equivalent",
+   "name":"expandedRowRender",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"emptyText"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/table.md","text":"loading"}]
+  }
+ ],
  "exports":[{"name":"ITable","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/table.vue",
   "code":"<script setup lang=\"ts\">\nimport { ITable } from '@ispa-tech/element-vue'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<template>\n  <ITable :columns=\"columns\" :data-source=\"rows\" row-key=\"id\" :pagination=\"false\" />\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/table/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/table.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/table/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/table.md",
+    "language":"vue",
+    "code":"<i-table\n  :columns=\"columns\"\n  :data-source=\"rows\"\n  row-key=\"uuid\"\n  size=\"small\"\n  :pagination=\"{ current: page, pageSize: 20, total, showSizeChanger: true }\"\n  :row-selection=\"{ selectedRowKeys: chosen, onChange: (keys) => (chosen = keys) }\"\n  :scroll=\"{ x: 960 }\"\n  :loading=\"loading\"\n  @change=\"(pagination, filters, sorter) => load(pagination.current, sorter)\"\n>\n  <template #bodyCell=\"{ column, record }\">\n    <template v-if=\"column.key === 'name'\"><a :href=\"record.url\">{{ record.name }}</a></template>\n  </template>\n</i-table>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

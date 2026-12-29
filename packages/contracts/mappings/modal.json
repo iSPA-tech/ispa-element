@@ -1,0 +1,105 @@
+{
+  "component": "modal",
+  "rows": [
+    {
+      "concept": "Open or closed", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "open", "evidence": ["readme: `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`."], "note": "The page keeps it."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["example: bind:open"]},
+        "html": {"status": "different", "kind": "attribute", "name": "command", "evidence": ["readme: `command=\"show-modal\"` opens the dialog, `command=\"close\"` closes it with the `value` of the button"], "note": "The browser keeps the state."},
+        "astro": {"status": "different", "kind": "attribute", "name": "command", "evidence": ["readme: A button opens one with `commandfor=\"<id>\"` and `command=\"show-modal\"`; a script does it with `dialog.showModal()`."], "note": "The browser keeps the state."},
+        "blade": {"status": "different", "kind": "prop", "name": "open", "evidence": ["usage: `open` renders it open", "usage: Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`."], "note": "`open` is the first state only."}
+      }
+    },
+    {
+      "concept": "OK was pressed", "kind": "event", "contract": "ok",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: Closing is the page's work."], "note": "A returned promise keeps the button busy."},
+        "svelte": {"status": "different", "kind": "event", "name": "onok", "evidence": ["source: The dialog closes, unless the handler returns false or a promise that gives false"], "note": "In the contract the page closes the dialog; here it closes by itself."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["example: command=\"close\" value=\"ok\""], "note": "There is no event of its own: the button closes the dialog with this value."},
+        "astro": {"status": "different", "kind": "attribute", "name": "returnValue", "evidence": ["readme: The OK button closes a modal with the `returnValue` `ok`."], "note": "There is no event of its own: the dialog closes by itself."},
+        "blade": {"status": "different", "kind": "event", "name": "ispa-ok", "evidence": ["usage: (cancelable: `.prevent` keeps it open); without that they close it"], "note": "In the contract the page closes the dialog; here it closes by itself."}
+      }
+    },
+    {
+      "concept": "The person asked to close", "kind": "event", "contract": "cancel",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onCancel", "evidence": ["source: The same request, under the name of the button.", "source: The page decides whether to close."], "note": "`onClose` is the same request."},
+        "svelte": {"status": "different", "kind": "event", "name": "oncancel", "evidence": ["source: Cancel, Escape, the corner or the dark area. `preventDefault()` keeps the dialog open."], "note": "It closes by itself unless it is prevented."},
+        "html": {"status": "different", "kind": "event", "name": "cancel", "evidence": ["readme: Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."], "note": "It closes by itself unless it is prevented."},
+        "astro": {"status": "different", "kind": "event", "name": "cancel", "evidence": ["packages/html/README.md: Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."], "note": "It closes by itself unless it is prevented."},
+        "blade": {"status": "different", "kind": "event", "name": "ispa-cancel", "evidence": ["usage: raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open)"], "note": "It closes by itself unless it is prevented."}
+      }
+    },
+    {
+      "concept": "The dialog has closed", "kind": "event", "contract": "afterClose",
+      "adapters": {
+        "react": {"status": "different", "kind": "event", "name": "onAfterOpenChange", "evidence": ["source: The modal has opened or closed, and the focus is where it belongs."], "note": "It also tells of the opening: look at the argument."},
+        "svelte": {"status": "different", "kind": "event", "name": "onclose", "evidence": ["source: The event of an earlier close can arrive after the page has opened the dialog again."], "note": "The `close` event of the native dialog."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "renamed", "kind": "event", "name": "ispa-after-close", "evidence": ["packages/alpine/src/dialog.ts: unless stopped the dialog closes, then * `ispa-after-close` is raised"]}
+      }
+    },
+    {
+      "concept": "OK is busy", "kind": "prop", "contract": "confirmLoading",
+      "adapters": {
+        "react": {"status": "different", "kind": "event", "name": "onOk", "evidence": ["source: While a returned promise runs, the button is busy and the person cannot close the dialog."], "note": "Return a promise; there is no prop."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "confirmLoading", "evidence": ["source: The OK button is busy, and the person cannot close the dialog."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: confirmLoading"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "confirmLoading", "evidence": ["usage: `confirm-loading` renders that same busy state"]}
+      }
+    },
+    {
+      "concept": "A press on the dark area closes", "kind": "prop", "contract": "maskClosable",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "maskClosable", "evidence": ["source: maskClosable?: boolean"]},
+        "svelte": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."]},
+        "html": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["readme: `closedby=\"closerequest\"` leaves out the dark area, `closedby=\"none\"` leaves out Escape too."]},
+        "astro": {"status": "different", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "maskClosable", "evidence": ["usage: confirmLoading, maskClosable, centered"]}
+      }
+    },
+    {
+      "concept": "Escape closes", "kind": "prop", "contract": "keyboard",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "keyboard", "evidence": ["source: Escape asks to close."]},
+        "svelte": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "html": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["readme: `closedby=\"none\"` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "astro": {"status": "partial", "kind": "attribute", "name": "closedby", "evidence": ["source: for example `closedby`: `closerequest` leaves out the dark area, `none` leaves out Escape too."], "note": "Escape cannot be left out alone."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "keyboard", "evidence": ["usage: closable, keyboard, wrapClassName"]}
+      }
+    },
+    {
+      "concept": "The look of OK", "kind": "prop", "contract": "okType",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["example: class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\""], "note": "A class of the button."},
+        "astro": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "okType", "evidence": ["usage: cancelText, okType, okButtonProps"]}
+      }
+    },
+    {
+      "concept": "The buttons", "kind": "prop", "contract": "footer",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "footer", "evidence": ["source: `null` leaves the footer out; content replaces the two buttons."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "footer", "evidence": ["source: Your own buttons, or false for none."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "prop", "name": "footer", "evidence": ["source: The two buttons. False leaves them out, and the slot `footer` takes your own."]},
+        "blade": {"status": "different", "kind": "prop", "name": "footer", "evidence": ["usage: or false (none; `null` counts as left out in Blade)"]}
+      }
+    },
+    {
+      "concept": "The content leaves the page while it is closed", "kind": "prop", "contract": "destroyOnClose",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: destroyOnClose, bodyStyle"]}
+      }
+    }
+  ]
+}

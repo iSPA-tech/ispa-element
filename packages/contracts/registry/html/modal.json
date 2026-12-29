@@ -5,11 +5,24 @@
  "group":"Feedback",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-dialog>",
  "styles":"@ispa-tech/element-css/modal.css",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"ispa-dialog","class":"ispa-modal","file":"packages/html/demo/modal.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/modal.html","packages/html/src/dialog.ts"],
   "event_model":"dom",
@@ -18,7 +31,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["ok","afterClose","update:modelValue"],"slots":[]},
   "unverified":true,
   "notes":["props are the attributes <ispa-dialog> reads itself; contract names are not matched against the markup"]
  },
@@ -28,14 +41,114 @@
   "exposed":{"dialog":"HTMLDialogElement | null"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"command",
+   "note":"The browser keeps the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`command=\"show-modal\"` opens the dialog, `command=\"close\"` closes it with the `value` of the button"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"value",
+   "note":"There is no event of its own: the button closes the dialog with this value.",
+   "kind":"event",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/modal.html","text":"command=\"close\" value=\"ok\""}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/html/README.md",
+     "text":"Escape, `request-close` and a press on the dark area send `cancel` to the dialog. `preventDefault()` there keeps it open."
+    }
+   ]
+  },
+  {"concept":"The dialog has closed","contract":"afterClose","status":"unknown","kind":"event"},
+  {"concept":"OK is busy","contract":"confirmLoading","status":"unknown","kind":"prop"},
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"different",
+   "name":"closedby",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"closerequest\"` leaves out the dark area, `closedby=\"none\"` leaves out Escape too."}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"partial",
+   "name":"closedby",
+   "note":"Escape cannot be left out alone.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`closedby=\"none\"` leaves out Escape too."}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"different",
+   "name":"class",
+   "note":"A class of the button.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {
+     "file":"packages/html/test/examples/modal.html",
+     "text":"class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\""
+    }
+   ]
+  },
+  {"concept":"The buttons","contract":"footer","status":"unknown","kind":"prop"},
+  {"concept":"The content leaves the page while it is closed","contract":"destroyOnClose","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/modal.html",
   "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename tag</button>\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">\n    <div class=\"ispa-modal__wrap\">\n      <div class=\"ispa-modal__layout ispa-modal__layout--top\">\n        <div class=\"ispa-modal__panel ispa-modal__panel--top\" style=\"width: 520px\">\n          <div class=\"ispa-modal__header\">\n            <h2 id=\"rename-title\" class=\"ispa-modal__title\">Rename the tag</h2>\n          </div>\n          <div class=\"ispa-modal__body\">\n            <p>The new name is shown at once.</p>\n          </div>\n          <div class=\"ispa-modal__footer\">\n            <button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"request-close\">Cancel</button>\n            <button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\" value=\"ok\">Save</button>\n          </div>\n        </div>\n      </div>\n    </div>\n  </dialog>\n</ispa-dialog>\n"
  },
- "gate_examples":["apps/docs/src/html/modal/basic.html","apps/docs/src/html/modal/open.html"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/modal.html"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/html/modal/basic.html","apps/docs/src/html/modal/open.html"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" commandfor=\"rename\" command=\"show-modal\">Rename</button>\n\n<ispa-dialog>\n  <dialog id=\"rename\" class=\"ispa-modal ispa-modal--top\" aria-labelledby=\"rename-title\">…</dialog>\n</ispa-dialog>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",

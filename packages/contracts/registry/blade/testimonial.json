@@ -5,10 +5,23 @@
  "group":"Marketing",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::testimonial>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::testimonial","file":"packages/blade/resources/views/components/testimonial.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/testimonial.blade.php"],
   "event_model":"dom",
@@ -22,6 +35,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: One customer quote with the person who said it, an optional photo and star rating, and optional Review structured data. How to use it: props quote, author, role, avatar, rating, jsonLd, itemReviewed (['name' => ..., 'type' => ...]); slot default replaces the quote. Structured data is written only with jsonLd, itemReviewed and a rating above 0. Footprint: fluid, the quote plus one line for the person. Vue twin: i-testimonial.",
   "props":{
    "author":{"default":"''"},
    "avatar":{"default":"''"},
@@ -37,9 +51,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/testimonial/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/testimonial/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/testimonial.md",
   "published":"components/testimonial.md",
   "status":"beta",

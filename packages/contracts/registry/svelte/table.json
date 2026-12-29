@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITable } from '@ispa-tech/element-svelte'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/svelte/src/components/i-table.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-table.svelte"],
   "event_model":"callback",
@@ -103,14 +116,124 @@
   "uses":{"components":["checkbox","pagination","spin"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"partial",
+   "name":"pagination",
+   "note":"`current` and `pageSize` are props of the table, and can be bound.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"Omit<ComponentProps<typeof IPagination>, 'current' | 'pageSize' | 'onchange'>"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "note":"Without the fourth argument (`action`, `currentDataSource`).",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"The page, the page size or the order changed."}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"equivalent",
+   "name":"columns",
+   "note":"`sorter` of a column.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"A function sorts the rows here; `true` only reports, for a server that sorts."}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"different",
+   "name":["selectable","selected"],
+   "note":"`selected` can be bound.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-table.svelte","text":"A column of checkboxes."},
+    {"file":"packages/svelte/src/components/i-table.svelte","text":"The keys of the chosen rows."}
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"onselect",
+   "kind":"behaviour",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"onselect?: (keys: Key[], rows: any[]) => void"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"cell",
+   "note":"In the contract an empty slot leaves the plain value.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"A cell with markup. It draws every cell, so it writes the plain value of the others."}]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","absent":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"emptyText?: string | Snippet"}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-table.svelte","text":"loading?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":{
   "file":"packages/svelte/test/examples/table.svelte",
   "code":"<script lang=\"ts\">\n  import { ITable } from '@ispa-tech/element-svelte'\n  const columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\n  const rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n</script>\n\n<ITable {columns} dataSource={rows} rowKey=\"id\" />\n"
  },
- "gate_examples":["apps/docs/src/svelte/table/sorted.svelte"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/table.svelte"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/table/sorted.svelte"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-svelte",
+    "path":"README.md",
+    "language":"svelte",
+    "code":"{#snippet cell(order, column, value)}\n  {#if column.dataIndex === 'paid'}<ITag color={order.paid ? 'success' : 'warning'}>{order.paid ? 'Paid' : 'Open'}</ITag>\n  {:else}{value}{/if}\n{/snippet}\n\n<ITable rowKey=\"id\" dataSource={orders} pageSize={20} {cell} columns={[{ title: 'Order', dataIndex: 'id' }, { title: 'State', dataIndex: 'paid' }]} />"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

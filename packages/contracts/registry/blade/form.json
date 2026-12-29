@@ -5,23 +5,38 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::form>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::form","file":"packages/blade/resources/views/components/form.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/form.blade.php","packages/alpine/src/form-summary.ts"],
   "event_model":"dom",
   "props":["action","colon","disabled","enctype","errorSummary","labelAlign","labelCol","labelSpacing","layout","method","novalidate","wrapperCol"],
-  "events":[],
+  "events":["ispa:reveal"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["model","rules","validateTrigger","name"],"events":[],"slots":[]},
+  "missing":{"props":["model","rules","validateTrigger","name"],"events":["finish","finishFailed"],"slots":[]},
+  "unknown":{"events":["submit"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts: horizontal, vertical and inline. How to use it: props action, method (get, post, put, patch, delete), enctype, novalidate, layout, label-col, wrapper-col, label-align, colon, label-spacing, disabled, error-summary; slots default. With `error-summary` a box at the top lists every field of the error bag as a link to its control; Alpine (`ispaFormSummary`) focuses its heading on load and shows a closed panel or an inactive tab before it focuses a field. A non-GET form carries the CSRF token; put, patch and delete are sent as POST with a `_method` field. The layout, columns, label alignment, colon and label spacing reach the form items inside through `@aware`. Footprint: fluid, height the items; inline puts them in a wrapping row. Not supported: model, rules, validateTrigger, name, the submit/finish events and the validate methods (they need a client-side validator; the server validates). Vue twin: i-form.",
   "props":{
    "action":{"default":"null"},
    "colon":{"default":"true"},
@@ -36,17 +51,110 @@
    "novalidate":{"default":"false"},
    "wrapperCol":{"default":"null"}
   },
+  "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"unsupported",
+   "note":"The server checks the fields; its error bag shows under them.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Not supported: model, rules, validateTrigger, name"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"unsupported",
+   "note":"The form posts its fields to the server.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Not supported: model, rules, validateTrigger, name"}]
+  },
+  {
+   "concept":"The form passed its check",
+   "contract":"finish",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"the submit/finish events and the validate methods (they need a client-side validator; the server validates)"
+    }
+   ]
+  },
+  {
+   "concept":"The form failed its check",
+   "contract":"finishFailed",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"the submit/finish events and the validate methods (they need a client-side validator; the server validates)"
+    }
+   ]
+  },
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"equivalent",
+   "name":"layout",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"Layouts: horizontal, vertical and inline."}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/form.blade.php","text":"label-spacing, disabled, error-summary"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"equivalent",
+   "name":"errorSummary",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/form.blade.php",
+     "text":"With `error-summary` a box at the top lists every field of the error bag as a link to its control"
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{
   "file":"packages/blade/tests/examples/form.blade.php",
   "code":"<x-ispa::form action=\"/names\" method=\"post\">\n    <x-ispa::form-item label=\"Name\" html-for=\"name\" name=\"name\" :required=\"true\">\n        <x-ispa::input id=\"name\" name=\"name\" required />\n    </x-ispa::form-item>\n    <x-ispa::button native-type=\"submit\" variant=\"primary\">Save</x-ispa::button>\n</x-ispa::form>\n"
  },
- "gate_examples":["apps/docs/src/blade/form/basic.blade.php","apps/docs/src/blade/form/error-summary.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/form.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/form/basic.blade.php","apps/docs/src/blade/form/error-summary.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",

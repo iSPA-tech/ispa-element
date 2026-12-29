@@ -1,13 +1,14 @@
 // What the names of an adapter mean: types, defaults, event signatures, what a slot hands over and what a component exposes.
 // Everything is quoted from the source or printed by the type checker. What cannot be read is named in `not_read`, never guessed.
 import type * as TS from 'typescript'
-import { bladeProps, elementFiles, eventOf, isLocal, loadTs, sorted, typedProps, virtualName, vueDeclarations, walk, type AdapterApi, type Source } from './adapters.ts'
+import { astroDom, astroMarkup, bladeDom, bladeProps, elementFiles, eventOf, htmlDom, isLocal, loadTs, sorted, typedProps, virtualName, vueDeclarations, walk, type AdapterApi, type Source } from './adapters.ts'
+import { bracketed, type DomFacts } from './dom-reader.ts'
 import { read } from './workspace.ts'
 
 
-export type PropSignature = { type?: string; required?: true; default?: string; doc?: string; deprecated?: string }
-export type EventSignature = { type?: string; calls?: string[]; doc?: string }
-export type SlotSignature = { type?: string; props?: string[]; doc?: string }
+export type PropSignature = { type?: string; required?: true; default?: string; fallback?: string[]; doc?: string; deprecated?: string }
+export type EventSignature = { type?: string; calls?: string[]; via?: string[]; doc?: string }
+export type SlotSignature = { type?: string; props?: string[]; spread?: string[]; doc?: string }
 export type Model = { prop?: string; bind?: string; event?: string; uncontrolled?: string }
 export type Message = { kind: 'warn' | 'error' | 'throw'; text: string; file: string }
 export type Signature = {
@@ -16,6 +17,8 @@ export type Signature = {
   events?: Record<string, EventSignature>
   slots?: Record<string, SlotSignature>
   exposed?: Record<string, string>
+  /** What the package exports beside the component to use it from a script. */
+  functions?: Record<string, { type: string; doc?: string }>
   models?: Model[]
   /** The types of the library that the signatures name, written out. */
   types?: Record<string, string>
@@ -159,16 +162,6 @@ function argumentsOf(nodes: readonly TS.Expression[], { ts, checker, print, seen
   return `(${shown.join(', ')})`
 }
 
-/** The text between a bracket and the one that closes it. */
-function bracketed(text: string, open: number): string {
-  let depth = 0
-  for (let i = open; i < text.length; i++) {
-    if ('([{'.includes(text[i]!)) depth++
-    else if (')]}'.includes(text[i]!) && --depth === 0) return text.slice(open, i + 1)
-  }
-  return text.slice(open)
-}
-
 const RUNTIME: Record<string, string> = { String: 'string', Number: 'number', Boolean: 'boolean', Object: 'object', Array: 'array', Function: 'function', Symbol: 'symbol', null: 'any' }
 
 function vueSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
@@ -243,6 +236,14 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     const [, name, rest] = call.match(/^\(\s*'([^']+)'\s*,?\s*([\s\S]*)\)$/) ?? []
     if (name) add(name, `(${rest})`)
   }
+  // A listener that is called by hand, because its answer matters: `vnode.props?.onConfirm as ((e: MouseEvent) => unknown) | …`.
+  walk(tree, (node) => {
+    if (!ts.isAsExpression(node) || !ts.isPropertyAccessExpression(node.expression) || !/\bvnode\.props\??$/.test(node.expression.expression.getText(tree))) return
+    const name = api.events.find((event) => `on${event[0]!.toUpperCase()}${event.slice(1)}` === (node.expression as TS.PropertyAccessExpression).name.text)
+    const plain = (type: TS.TypeNode): TS.TypeNode => (ts.isParenthesizedTypeNode(type) ? plain(type.type) : type)
+    const listener = (ts.isUnionTypeNode(node.type) ? [...node.type.types] : [node.type]).map(plain).find(ts.isFunctionTypeNode)
+    if (name && listener) events[name] ??= { type: written(listener) }
+  })
   for (const event of api.events) {
     if (events[event]) continue
     const calls = raised.get(event)
@@ -250,27 +251,58 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
     else unread.add(`events.${event}`)
   }
 
-  // Slots: what `<slot name="x" :a="…">` binds. A slot that a render function draws hands over what is not read here.
-  const drawn = new Map<string, Set<string> | null>()
+  // Slots: what `<slot name="x" :a="…">` binds, and what a render function gives to `slots.x({ … })`.
+  type Handed = { props: string[]; spread: string[] }
+  const drawn = new Map<string, Handed | null>()
+  const give = (name: string, one: Handed | null) => {
+    const before = drawn.get(name)
+    if (before === null) return
+    drawn.set(name, one && { props: [...new Set([...(before?.props ?? []), ...one.props])], spread: [...new Set([...(before?.spread ?? []), ...one.spread])] })
+  }
+  const bare = (node: TS.Node): TS.Node => (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ? bare(node.expression) : node)
+  /** The names of an object that is written out, here or as the answer of a function of this file. */
+  const handed = (node: TS.Node): Handed | null => {
+    const one = bare(node)
+    if (ts.isObjectLiteralExpression(one)) {
+      const props = one.properties.filter((entry) => !ts.isSpreadAssignment(entry))
+      if (props.some((entry) => ts.isComputedPropertyName(entry.name!))) return null
+      return { props: props.map((entry) => entry.name!.getText().replace(/^['"]|['"]$/g, '')), spread: one.properties.filter(ts.isSpreadAssignment).map((entry) => oneLine(entry.expression.getText())) }
+    }
+    if (!ts.isCallExpression(one) || !ts.isIdentifier(one.expression)) return null
+    const called = one.expression.text
+    const bodies: TS.Node[] = []
+    walk(tree, (inner) => {
+      if (ts.isVariableDeclaration(inner) && inner.name.getText(tree) === called && inner.initializer && ts.isArrowFunction(inner.initializer)) bodies.push(inner.initializer.body)
+    })
+    return bodies.length === 1 && ts.isObjectLiteralExpression(bare(bodies[0]!)) ? handed(bodies[0]!) : null
+  }
   for (const [, attributes] of template.matchAll(/<slot\b((?:[^>"]|"[^"]*")*?)\/?>/g)) {
+    if (/(^|\s):name=/.test(attributes!)) {
+      unread.add('slots')
+      continue
+    }
     const name = attributes!.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'
     const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!).filter((one) => one !== 'name' && one !== 'key')
     const spread = attributes!.match(/v-bind="([^"]*)"/)?.[1]
-    if (spread) {
-      const literal = ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0]
-      const inner = literal && ts.isExpressionStatement(literal) && ts.isParenthesizedExpression(literal.expression) ? literal.expression.expression : undefined
-      if (inner && ts.isObjectLiteralExpression(inner) && inner.properties.every((one) => one.name)) names.push(...inner.properties.map((one) => one.name!.getText()))
-      else {
-        drawn.set(name, null)
-        continue
-      }
-    }
-    const before = drawn.get(name)
-    if (before !== null) drawn.set(name, new Set([...(before ?? []), ...names]))
+    const literal = spread ? ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0] : undefined
+    const more = literal && ts.isExpressionStatement(literal) ? handed(literal.expression) : null
+    give(name, spread ? more && { props: [...names, ...more.props], spread: more.spread } : { props: names, spread: [] })
   }
+  // Only the slots of this component: a panel that it reads has slots of its own (`panel.slots.tab`).
+  let own: string | undefined
+  walk(tree, (node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer && bare(node.initializer).getText(tree).startsWith('useSlots(')) own = node.name.text
+    const context = ts.isMethodDeclaration(node) && node.name.getText(tree) === 'setup' ? node.parameters[1]?.name : undefined
+    if (context && ts.isObjectBindingPattern(context) && context.elements.some((one) => one.name.getText(tree) === 'slots' && !one.propertyName)) own = 'slots'
+  })
+  walk(tree, (node) => {
+    if (!own || !ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression) || node.expression.expression.getText(tree) !== own) return
+    const [first, ...rest] = node.arguments
+    give(node.expression.name.text, rest.length ? null : first ? handed(first) : { props: [], spread: [] })
+  })
   for (const slot of api.slots) {
-    const names = drawn.get(slot)
-    if (names) slots[slot] = names.size ? { props: [...names] } : {}
+    const one = drawn.get(slot)
+    if (one) slots[slot] = { ...(one.props.length && { props: one.props }), ...(one.spread.length && { spread: one.spread }) }
     else unread.add(`slots.${slot}`)
   }
 
@@ -283,7 +315,10 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
       if (!one.name) unread.add('exposed')
       else {
         const symbol = checker.getSymbolAtLocation(one.name)
-        const type = symbol && seen(checker.getTypeOfSymbolAtLocation(symbol, one))
+        // A ref to the component gives the value of an exposed ref, not the ref.
+        const given = symbol && checker.getTypeOfSymbolAtLocation(symbol, one)
+        const held = given && /^(\w*Ref|ComputedRef)$/.test((given.aliasSymbol ?? given.symbol)?.name ?? '') ? given.getProperty('value') : undefined
+        const type = given && seen(held ? checker.getTypeOfSymbolAtLocation(held, one) : given)
         if (type) exposed[key(one.name)] = type
         else unread.add(`exposed.${key(one.name)}`)
       }
@@ -296,9 +331,25 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
   return { props, events, slots, exposed, models }
 }
 
+/** Several types as one. A function in a union stands in brackets, or its result would take in the rest. */
+const union = (texts: string[]) => {
+  const all = [...new Set(texts)]
+  return all.length > 1 ? all.map((one) => (/^(<[^>]*>)?\(.*\) => /.test(one) ? `(${one})` : one)).join(' | ') : (all[0] ?? '')
+}
+
 function typedSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
   const { ts, checker, written, seen, value, doc, unread, takesParameter } = tools
   const { tree, taken, symbols, branches, declared } = typedProps(source, built)
+  // `size ?? 'large'` in the body: what the component uses when the prop is left out and has no default.
+  const fallbacks = new Map<string, Set<string>>()
+  walk(tree, (node) => {
+    if (!ts.isBinaryExpression(node) || node.operatorToken.kind !== ts.SyntaxKind.QuestionQuestionToken || !ts.isIdentifier(node.left)) return
+    const name = node.left.text
+    // The name is the prop itself, and not a variable of an inner function.
+    const declaration = checker.getSymbolAtLocation(node.left)?.declarations?.[0]
+    if (!taken.has(name) || taken.get(name) || !declaration || !ts.isBindingElement(declaration)) return
+    fallbacks.set(name, (fallbacks.get(name) ?? new Set()).add(tools.print(node.right)))
+  })
   const signed = (name: string): PropSignature => {
     const found = symbols.filter((symbol) => symbol.name === name)
     const nodes = found.flatMap((symbol) => symbol.declarations ?? []).filter((node) => ts.isPropertySignature(node) || ts.isMethodSignature(node))
@@ -306,11 +357,11 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
     // The type as the library writes it; a native attribute is written by the types of the framework, and the checker prints it.
     const native = nodes.filter((node): node is TS.PropertySignature => ts.isPropertySignature(node) && Boolean(node.type) && !takesParameter(node.type!))
     const texts = own.length ? own.map((node) => written(node.type!)) : native.length ? native.map((node) => written(node.type!).replace(/ \| (undefined|null \| undefined)$/, '')) : found.flatMap((symbol) => seen(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, tree))) ?? [])
-    const type = [...new Set(texts)].join(' | ')
+    const type = union(texts)
     const fallback = taken.get(name)
     const note = own.map(doc).find(Boolean)
     const required = found.length > 0 && found.length === branches && found.every((symbol) => !(symbol.flags & ts.SymbolFlags.Optional))
-    return { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(note && { doc: note }), ...tools.deprecated(own.find((node) => ts.getJSDocDeprecatedTag(node))) }
+    return { ...(type && { type }), ...(required && { required }), ...(fallback && { default: value(fallback) }), ...(fallbacks.has(name) && { fallback: [...fallbacks.get(name)!] }), ...(note && { doc: note }), ...tools.deprecated(own.find((node) => ts.getJSDocDeprecatedTag(node))) }
   }
   const pick = (names: string[], kind: string) =>
     Object.fromEntries(
@@ -344,10 +395,10 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
   return {
     doc: doc(declared),
     props: pick(api.props.filter((name) => !slotNames.has(name)), 'props'),
-    events: isAstro ? domEvents(api, elementFiles(read(source.file!)), tools, built) : (pick(api.events, 'events') as Record<string, EventSignature>),
+    events: isAstro ? domEvents(astroDom(source, built), tools) : (pick(api.events, 'events') as Record<string, EventSignature>),
     slots,
     renamed,
-    exposed: isAstro ? elementMembers(elementFiles(read(source.file!)), tools, built).exposed : exposed,
+    exposed: isAstro ? elementMembers(elementFiles(astroMarkup(source.file!)), tools, built).exposed : exposed,
     models: [
       ...api.bindable.map((prop) => ({ prop, bind: `bind:${prop}` })),
       ...(source.adapter === 'react' ? api.props.filter((prop) => api.props.includes(defaultOf(prop))).map((prop) => ({ prop, uncontrolled: defaultOf(prop) })) : []),
@@ -355,33 +406,43 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
   }
 }
 
-/** The places in a script that raise each event, as written. */
-function domEvents(api: Available, files: string[], tools: Reader, built: TS.Program, view = ''): Record<string, EventSignature> {
-  const { ts, print, unread } = tools
-  const raised = new Map<string, Set<string>>()
-  const add = (name: string, call: string) => raised.set(name, (raised.get(name) ?? new Set()).add(call))
-  for (const file of files) {
-    const tree = built.getSourceFile(virtualName(file))
-    if (tree)
-      walk(tree, (node) => {
-        const [first] = (ts.isNewExpression(node) || ts.isCallExpression(node) ? node.arguments : undefined) ?? []
-        if (!first || !ts.isStringLiteralLike(first)) return
-        const called = (node as TS.CallExpression).expression.getText(tree)
-        if ((ts.isNewExpression(node) && /^(Custom)?Event$/.test(called)) || (ts.isCallExpression(node) && /\$dispatch$/.test(called))) add(first.text, print(node))
+/** The places in a script that raise each event, as written; `via` is the helper that makes the event when a name was handed to it. */
+function domEvents(facts: DomFacts, tools: Reader): Record<string, EventSignature> {
+  if (facts.open.events.length) tools.unread.add('events')
+  return Object.fromEntries([...facts.events].map(([name, { calls, via }]) => [name, { calls: [...calls].sort(), ...(via.size && { via: [...via].sort() }) }]))
+}
+
+/** The functions and objects that a package gives beside the component, with the type that the checker sees. */
+function functionsOf(source: Source, tools: Reader, built: TS.Program): Signature['functions'] {
+  const { ts, checker, seen, doc } = tools
+  const out: NonNullable<Signature['functions']> = {}
+  for (const { name, file } of source.functions ?? []) {
+    // A magic of Alpine is made in the entry of the plugin, where its value is an arrow that returns it.
+    const magic = name.startsWith('$')
+    if (name.startsWith('x-')) {
+      out[name] = { type: 'Alpine directive' }
+      continue
+    }
+    const tree = built.getSourceFile(virtualName(magic ? 'packages/alpine/src/index.ts' : file))!
+    let node: TS.Node | undefined
+    let type: TS.Type | undefined
+    if (magic)
+      walk(tree, (one) => {
+        if (!ts.isCallExpression(one) || one.expression.getText(tree) !== 'Alpine.magic' || (one.arguments[0] as TS.StringLiteral).text !== name.slice(1)) return
+        type = checker.getTypeAtLocation(one.arguments[1]!).getCallSignatures()[0]?.getReturnType()
       })
+    else {
+      const symbol = checker.getExportsOfModule(checker.getSymbolAtLocation(tree)!).find((one) => one.name === name)
+      const target = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+      node = target?.declarations?.[0]
+      type = target && checker.getTypeOfSymbolAtLocation(target, tree)
+    }
+    const text = type && seen(type)
+    const note = doc(node && ts.isVariableDeclaration(node) ? node.parent.parent : node)
+    if (text) out[name] = { type: text, ...(note && { doc: note }) }
+    else tools.unread.add(`functions.${name}`)
   }
-  for (const match of view.matchAll(/(\$dispatch|new CustomEvent|new Event)\(/g)) {
-    const call = oneLine(bracketed(view, match.index + match[0].length - 1))
-    const name = call.match(/^\(\s*'([^']+)'/)?.[1]
-    if (name) add(name, `${match[1]}${call}`)
-  }
-  const events: Record<string, EventSignature> = {}
-  for (const event of api.events) {
-    const calls = raised.get(event)
-    if (calls) events[event] = { calls: [...calls].sort() }
-    else unread.add(`events.${event}`)
-  }
-  return events
+  return out
 }
 
 const LIFECYCLE = /^(connected|disconnected|attributeChanged|adopted)Callback$/
@@ -410,6 +471,9 @@ function elementMembers(files: string[], tools: Reader, built: TS.Program): { ex
   return { exposed, ...(docs.length && { doc: docs.join(' ') }) }
 }
 
+/** The first comment of a view after its summary: how it is used, what it raises and what it leaves out. */
+const usageOf = (view: string) => view.match(/^\{\{--([\s\S]*?)--\}\}/)?.[1]?.replace(/\s+/g, ' ').trim()
+
 function bladeSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
   const view = read(source.file!).replace(/\{\{--[\s\S]*?--\}\}/g, '')
   const props = Object.fromEntries([...(bladeProps(view) ?? [])].map(([name, value]) => [name, value === undefined ? {} : { default: oneLine(uncommented(value)) }]))
@@ -419,16 +483,19 @@ function bladeSignature(source: Source, api: Available, tools: Reader, built: TS
   const bound = /x-modelable(?:="|'\s*=>\s*')/.test(view)
   return {
     props,
-    events: domEvents(api, api.sources.filter((file) => file.endsWith('.ts')), tools, built, view),
+    doc: usageOf(read(source.file!)),
+    events: domEvents(bladeDom(source, built), tools),
     slots: Object.fromEntries(api.slots.map((slot) => [slot, {}])),
     models: bound ? [{ bind: 'x-model' }] : [],
   }
 }
 
-function htmlSignature(api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
-  const scripts = api.sources.filter((file) => file.endsWith('.ts'))
+function htmlSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
+  const scripts = source.tag ? elementFiles(`<${source.tag}>`) : []
+  const facts = htmlDom(source, built)
+  if (facts.open.attributes.length) tools.unread.add('props')
   if (api.props.length) tools.unread.add('props.type')
-  return { ...elementMembers(scripts, tools, built), events: domEvents(api, scripts, tools, built) }
+  return { ...elementMembers(scripts, tools, built), events: domEvents(facts, tools) }
 }
 
 /** What the source says to a developer who uses it wrongly: the text of each message it prints or throws. */
@@ -466,7 +533,7 @@ export function signatureOf(source: Source, api: Available, built: TS.Program): 
   const parts =
     source.adapter === 'vue' ? vueSignature(source, api, tools, built)
     : source.adapter === 'blade' ? bladeSignature(source, api, tools, built)
-    : source.adapter === 'html' ? htmlSignature(api, tools, built)
+    : source.adapter === 'html' ? htmlSignature(source, api, tools, built)
     : typedSignature(source, api, tools, built)
   const byName = <T>(record: Record<string, T> | undefined) => record && Object.fromEntries(sorted(Object.keys(record)).map((name) => [name, record[name]!]))
   const all: Omit<Signature, 'not_read'> = {
@@ -475,6 +542,7 @@ export function signatureOf(source: Source, api: Available, built: TS.Program): 
     events: byName(parts.events),
     slots: byName(parts.slots),
     exposed: byName(parts.exposed),
+    functions: byName(functionsOf(source, tools, built)),
     models: parts.models,
     types: byName(Object.fromEntries(tools.types)),
     renamed: byName(parts.renamed),

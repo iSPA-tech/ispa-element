@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IStatistic } from '@ispa-tech/element-svelte'",
  "use":"<IStatistic>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IStatistic","file":"packages/svelte/src/components/i-statistic.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-statistic.svelte"],
   "event_model":"callback",
@@ -24,7 +37,7 @@
  "signatures":{
   "props":{
    "class":{"type":"ClassValue | undefined | null"},
-   "locale":{"type":"string","doc":"BCP 47 locale for the number."},
+   "locale":{"type":"string","fallback":["'en-US'"],"doc":"BCP 47 locale for the number."},
    "precision":{"type":"number","doc":"Number of decimals. Left out, the value keeps the decimals it has (three at most)."},
    "value":{"type":"number | string | null","default":"0","doc":"A number is formatted for the locale; any other text is shown as it is."},
    "valueStyle":{"type":"string","doc":"Style of the value."}
@@ -35,9 +48,22 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/svelte/statistic/basic.svelte"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/statistic/basic.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/statistic.md",
   "published":"components/statistic.md",
   "status":"beta",

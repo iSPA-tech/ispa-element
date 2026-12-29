@@ -5,10 +5,23 @@
  "group":"General",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","blade"],
  "import":"import { IFloatButton } from '@ispa-tech/element-vue'",
  "use":"<IFloatButton>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IFloatButton","file":"packages/vue/src/components/i-float-button.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-float-button.vue"],
   "event_model":"emit",
@@ -36,9 +49,27 @@
  "exports":[{"name":"IFloatButton","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/examples/float-button/basic.vue","apps/docs/src/examples/float-button/group.vue"],
+ "examples":{
+  "tested":null,
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/float-button/basic.vue","apps/docs/src/examples/float-button/group.vue"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/float-button.md",
   "published":"components/float-button.md",
   "status":"beta",

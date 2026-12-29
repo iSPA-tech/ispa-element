@@ -5,15 +5,28 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::theme-switch>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::theme-switch","file":"packages/blade/resources/views/components/theme-switch.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/theme-switch.blade.php","packages/alpine/src/theme-switch.ts"],
   "event_model":"dom",
   "props":["label","variant"],
-  "events":["change"],
+  "events":["change","ispa-theme"],
   "slots":[],
   "inherited":[],
   "bindable":[],
@@ -22,15 +35,30 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark. How to use it: props variant, label; slots none; events change (raised on the root by the script, the choice in `detail`). Put `<x-ispa::theme-head />` in `<head>` to apply the stored theme before the first paint. Footprint: fixed, height segmented: three 28px options in a 36px track, 92px wide; toggle: a 36px square. Vue twin: i-theme-switch.",
   "props":{"label":{"default":"''"},"variant":{"default":"'segmented'"}},
-  "events":{"change":{"calls":["this.$dispatch('change', next)"]}},
+  "events":{"change":{"calls":["this.$dispatch('change', next)"]},"ispa-theme":{"calls":["new CustomEvent(THEME_EVENT, { detail: { choice } })"]}},
   "not_read":["exposed","props.type"]
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/theme-switch/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/theme-switch/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/theme-switch.md",
   "published":"components/theme-switch.md",
   "status":"beta",

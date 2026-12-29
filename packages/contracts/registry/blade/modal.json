@@ -5,10 +5,23 @@
  "group":"Feedback",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::modal>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"verified","by":"events"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::modal","file":"packages/blade/resources/views/components/modal.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/modal.blade.php","packages/alpine/src/dialog.ts"],
   "event_model":"dom",
@@ -31,15 +44,16 @@
    "width",
    "wrapClassName"
   ],
-  "events":["ispa-after-close","ispa-cancel","ispa-close","ispa-ok"],
+  "events":["ispa-after-close","ispa-cancel","ispa-ok"],
   "slots":["default","footer","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","destroyOnClose","bodyStyle"],"events":[],"slots":[]},
+  "missing":{"props":["modelValue","destroyOnClose","bodyStyle"],"events":["update:modelValue"],"slots":[]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element. How to use it: props id, open, title, width, footer, okText, cancelText, okType, okButtonProps, okForm, confirmLoading, maskClosable, centered, fullscreen, closable, keyboard, wrapClassName; slots default, title, footer. Footprint: fixed, min-width 520px by default, at most the viewport width minus 32px, height the content; 100px from the top, or centered. Vue twin: i-modal. A closed modal is a closed <dialog>: nothing shows without JavaScript. `open` renders it open (the page's no-JS state: put a form in the body and give `ok-form` its id so OK submits it). Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. OK, Cancel, the close button, Escape and the dark area raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open); without that they close it. A listener of `ispa-ok` can call `$event.detail.wait(promise)`: OK is busy and the dialog cannot be closed by the person until the promise settles; it closes (or the form of `ok-form` is sent) when the promise fulfils and stays open when it rejects. `confirm-loading` renders that same busy state. `footer` is true (Cancel and OK), a string, or false (none; `null` counts as left out in Blade); the footer slot replaces the buttons. `style` and `class` go to the dialog, not the panel. Not supported: destroyOnClose, bodyStyle (the body is server rendered; use classes).",
   "props":{
    "cancelText":{"default":"''"},
    "centered":{"default":"false"},
@@ -61,20 +75,142 @@
   },
   "events":{
    "ispa-after-close":{"calls":["new CustomEvent('ispa-after-close', { bubbles: true })"]},
+   "ispa-cancel":{
+    "calls":["this.request('cancel', source)","this.request(request, event)","this.request(request, null)"],
+    "via":["new CustomEvent(`ispa-${name}`, { bubbles: true, cancelable: true, detail: { event: source } })"]
+   },
    "ispa-ok":{"calls":["new CustomEvent('ispa-ok', { bubbles: true, cancelable: true, detail })"]}
   },
   "slots":{"default":{},"footer":{},"title":{}},
   "uses":{"components":["button"]},
-  "not_read":["events.ispa-cancel","events.ispa-close","exposed","props.type"]
+  "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"`open` is the first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/modal.blade.php","text":"`open` renders it open"},
+    {
+     "file":"packages/blade/resources/views/components/modal.blade.php",
+     "text":"Open it from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`."
+    }
+   ]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"ok",
+   "status":"different",
+   "name":"ispa-ok",
+   "note":"In the contract the page closes the dialog; here it closes by itself.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"(cancelable: `.prevent` keeps it open); without that they close it"}]
+  },
+  {
+   "concept":"The person asked to close",
+   "contract":"cancel",
+   "status":"different",
+   "name":"ispa-cancel",
+   "note":"It closes by itself unless it is prevented.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/modal.blade.php",
+     "text":"raise `ispa-ok` or `ispa-cancel` on the dialog (cancelable: `.prevent` keeps it open)"
+    }
+   ]
+  },
+  {
+   "concept":"The dialog has closed",
+   "contract":"afterClose",
+   "status":"renamed",
+   "name":"ispa-after-close",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/dialog.ts","text":"unless stopped the dialog closes, then * `ispa-after-close` is raised"}]
+  },
+  {
+   "concept":"OK is busy",
+   "contract":"confirmLoading",
+   "status":"equivalent",
+   "name":"confirmLoading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"`confirm-loading` renders that same busy state"}]
+  },
+  {
+   "concept":"A press on the dark area closes",
+   "contract":"maskClosable",
+   "status":"equivalent",
+   "name":"maskClosable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"confirmLoading, maskClosable, centered"}]
+  },
+  {
+   "concept":"Escape closes",
+   "contract":"keyboard",
+   "status":"equivalent",
+   "name":"keyboard",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"closable, keyboard, wrapClassName"}]
+  },
+  {
+   "concept":"The look of OK",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"cancelText, okType, okButtonProps"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"footer",
+   "status":"different",
+   "name":"footer",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"or false (none; `null` counts as left out in Blade)"}]
+  },
+  {
+   "concept":"The content leaves the page while it is closed",
+   "contract":"destroyOnClose",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/modal.blade.php","text":"Not supported: destroyOnClose, bodyStyle"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{
   "file":"packages/blade/tests/examples/modal.blade.php",
   "code":"<x-ispa::modal id=\"rename\" title=\"Rename the tag\" ok-text=\"Save\" :open=\"true\">\n    <p>The new name is shown at once.</p>\n</x-ispa::modal>\n"
  },
- "gate_examples":["apps/docs/src/blade/modal/basic.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/modal.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/modal/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",

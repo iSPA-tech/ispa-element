@@ -5,10 +5,23 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IResult } from '@ispa-tech/element-react'",
  "use":"<IResult>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IResult","file":"packages/react/src/components/i-result.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-result.tsx"],
   "event_model":"callback",
@@ -29,7 +42,13 @@
   "slots":{
    "children":{"type":"ReactNode"},
    "extra":{"type":"ReactNode","doc":"Actions under the text."},
-   "icon":{"type":"ReactNode","doc":"In place of the status icon."},
+   "icon":{
+    "type":"ReactNode",
+    "fallback":[
+     "(<svg className={parts['icon-svg']} viewBox=\"0 0 20 20\" fill=\"currentColor\" aria-hidden=\"true\"> <path fillRule=\"evenodd\" clipRule=\"evenodd\" d={STATUS_ICONS[(kind === 'error' ? 'danger' : kind) as keyof typeof STATUS_ICONS]}/> </svg>)"
+    ],
+    "doc":"In place of the status icon."
+   },
    "subTitle":{"type":"ReactNode","doc":"One line of explanation."},
    "title":{"type":"ReactNode","doc":"The outcome."}
   },
@@ -38,9 +57,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/react/result/basic.tsx"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/result/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/result.md",
   "published":"components/result.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::date-picker>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::date-picker","file":"packages/blade/resources/views/components/date-picker.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/date-picker.blade.php","packages/alpine/src/date-picker.ts"],
   "event_model":"dom",
@@ -35,11 +48,13 @@
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time. How to use it: props modelValue, valueFormat, format, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaDatePicker`) for the panel; the field itself works without it. Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value` and of the value that is posted; `format` is what the field shows (default `YYYY-MM-DD`; `DD/MM/YYYY` on a Vietnamese page). A `week`, `month`, `quarter` or `year` value is the first day of that period. How it posts. Without JavaScript the field is a text input holding the value in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible text input loses its `name` and a hidden input takes it, posting the value in `value-format`. So `name` carries the display text without JavaScript and the `value-format` value with it; pass the same `format` and `value-format` (the default for a vi page differs) when the server must read both the same way. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class` and `style` go to the root, `x-*` attributes too (`x-model` binds the value); every other attribute goes to the input. The panel is in the component (closed, `hidden`), placed by Alpine under the field like a select's list. Vue twin: i-date-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "disabled":{"default":"false"},
@@ -68,14 +83,133 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen date",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"A string in `value-format`; the first value only, the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"Values are strings, no dayjs"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"is the format of `model-value` and of the value that is posted"}]
+  },
+  {
+   "concept":"The format of the field",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"`format` is what the field shows"}]
+  },
+  {
+   "concept":"The date changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value, as a string or a pair of strings, is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('change', { bubbles: true, detail: model })"}]
+  },
+  {
+   "concept":"A time was confirmed with OK",
+   "contract":"ok",
+   "status":"different",
+   "name":"ok",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('open-change', { bubbles: true, detail: open })"}]
+  },
+  {
+   "concept":"Dates that cannot be chosen",
+   "contract":"disabledDate",
+   "status":"different",
+   "name":"disabledDates",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/date-picker.blade.php",
+     "text":"`disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function."
+    }
+   ]
+  },
+  {
+   "concept":"A time beside the date",
+   "contract":"showTime",
+   "status":"equivalent",
+   "name":"showTime",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"with `show-time` `YYYY-MM-DD HH:mm:ss`"}]
+  },
+  {
+   "concept":"Ready choices",
+   "contract":"presets",
+   "status":"equivalent",
+   "name":"presets",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"allowClear, placeholder, presets, disabled"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"equivalent",
+   "name":"suffixIcon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/date-picker.blade.php","text":"slot suffixIcon (`<x-slot:suffixIcon>`)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":{
   "file":"packages/blade/tests/examples/date-picker.blade.php",
   "code":"<x-ispa::date-picker name=\"due\" model-value=\"2026-12-14\" format=\"DD/MM/YYYY\" aria-label=\"Due date\" />\n"
  },
- "gate_examples":["apps/docs/src/blade/date-picker/basic.blade.php","apps/docs/src/blade/date-picker/vi.blade.php"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/date-picker.blade.php"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/date-picker/basic.blade.php","apps/docs/src/blade/date-picker/vi.blade.php"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",

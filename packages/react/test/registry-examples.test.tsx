@@ -2,7 +2,7 @@
 // The examples the component registry hands to a reader (test/examples/<component>.tsx) are rendered here, as written.
 // jsdom has no open dialogs; the same stand-in as the plain HTML tests use.
 import '../../html/test/setup.ts'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { IButton } from '../src'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -28,6 +28,12 @@ const shows: Record<string, () => void> = {
   tabs: () => expect(document.querySelector('[role="tab"][aria-selected="true"]')!.textContent).toBe('Details'),
   breadcrumb: () => expect(document.querySelector('[aria-current="page"]')!.textContent!.trim()).toBe('Desk lamp'),
   card: () => expect(document.querySelector('a[href="#edit"]')!.textContent).toBe('Edit'),
+  drawer: () => expect(document.querySelector('dialog')!.textContent).toContain('Edit post'),
+  popconfirm: () => {
+    fireEvent.click(document.querySelector('button')!)
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Delete this tag?')
+  },
+  'range-picker': () => expect([...document.querySelectorAll('input')].map((one) => one.value).filter(Boolean)).toEqual(['10/12/2026', '14/12/2026']),
 }
 
 afterEach(() => {

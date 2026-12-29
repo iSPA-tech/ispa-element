@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IDescriptions } from '@ispa-tech/element-vue'",
  "use":"<IDescriptions>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IDescriptions","file":"packages/vue/src/components/i-descriptions.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-descriptions.vue"],
   "event_model":"emit",
@@ -27,16 +40,38 @@
    "column":{"type":"Column","default":"{ ...DEFAULT_COLUMN }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
    "size":{"type":"string","default":"'default'","doc":"The 0.x names."}
   },
+  "slots":{"default":{}},
   "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\""},
   "uses":{"components":["descriptions-item"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.default"]
+  "not_read":[]
  },
  "exports":[{"name":"IDescriptions","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/examples/descriptions/basic.vue"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/descriptions/basic.vue"]},
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/descriptions.md",
+    "language":"vue",
+    "code":"<i-descriptions bordered size=\"small\" :column=\"2\">\n  <i-descriptions-item label=\"Name\">Linh</i-descriptions-item>\n  <i-descriptions-item label=\"Notes\" :span=\"2\">...</i-descriptions-item>\n</i-descriptions>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/descriptions.md",
   "published":"components/descriptions.md",
   "status":"beta",

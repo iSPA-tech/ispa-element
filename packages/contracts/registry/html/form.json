@@ -5,35 +5,87 @@
  "group":"Data entry",
  "status":"unverified",
  "package":"@ispa-tech/element-html",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":"import '@ispa-tech/element-html'",
  "use":"<ispa-form>",
  "styles":null,
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"not_applicable","reason":"the content is your markup"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"ispa-form","class":null,"file":"packages/html/demo/form.html"},
  "api":{
+  "names_of":"html",
   "available":true,
   "sources":["packages/html/demo/form.html","packages/html/src/form.ts"],
   "event_model":"dom",
   "props":[],
-  "events":[],
+  "events":["ispa:reveal"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":[],"events":["finish","finishFailed"],"slots":[]},
+  "unknown":{"events":["submit"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-form> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
   "doc":"`<ispa-form>` around a `<form>`: the browser checks the fields (`required`, `type`, `pattern`, `min` and so on), and the message stands under the field, in the `ispa-form-item__help` of its `ispa-form-item`, instead of in the browser's bubble. The browser gives the message in its language. A field can bring its own: `data-value-missing=\"Please enter your name\"` (the name of the check in `ValidityState`), or `data-message` for all of them. A hint that stands there comes back when the field is right.",
+  "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"different",
+   "name":"data-value-missing",
+   "note":"Attributes of each control, not rules of the form.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"On a control: `data-value-missing=\"Enter your name\"`, a name of `ValidityState`"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"different",
+   "name":"name",
+   "note":"There is no object of the values: the form sends its fields.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/test/examples/form.html","text":"name=\"name\""},{"file":"packages/html/README.md","text":"A form sends it, and a page listens"}]
+  },
+  {"concept":"The form passed its check","contract":"finish","status":"unknown","kind":"event"},
+  {"concept":"The form failed its check","contract":"finishFailed","status":"unknown","kind":"event"},
+  {"concept":"Labels above or beside the fields","contract":"layout","status":"unknown","kind":"prop"},
+  {"concept":"All fields off","contract":"disabled","status":"unknown","kind":"prop"},
+  {"concept":"A list of the errors at the top","contract":"errorSummary","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-html"],
+  "code":[
+   "<link rel=\"stylesheet\" href=\"element.css\">\n<script src=\"element.iife.js\" defer></script>",
+   "import '@ispa-tech/element-html'\nimport '@ispa-tech/element-html/element.css'"
+  ],
+  "source":["packages/html/README.md"]
+ },
  "example":{
   "file":"packages/html/test/examples/form.html",
   "code":"<ispa-form>\n  <form>\n    <label for=\"name\">Name</label>\n    <input type=\"text\" class=\"ispa-input__input\" id=\"name\" name=\"name\" required data-value-missing=\"Enter a name\">\n    <button type=\"submit\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>\n  </form>\n</ispa-form>\n"
  },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/form.html"},"gate":null,"documentation":[],"missing":false},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",

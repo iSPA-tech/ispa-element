@@ -5,10 +5,23 @@
  "group":"General",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","blade"],
  "import":null,
  "use":"<x-ispa::app-download>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::app-download","file":"packages/blade/resources/views/components/app-download.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/app-download.blade.php","packages/alpine/src/app-download.ts"],
   "event_model":"dom",
@@ -22,6 +35,7 @@
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Links to the App Store and Google Play for a mobile app, as plain text buttons that the site may swap for its own store badges, with an optional QR code on wide screens. How to use it: props ios, android, appName, qr, size; slots ios-badge, android-badge (named so because `ios` and `android` are the address attributes here). The links are plain `href`s. The script `ispaAppDownload` writes the platform to `data-platform`, and only the colours of the visitor's own store link change; the QR block shows from md by CSS alone. Footprint: fluid, min-width the longest store text on one line at 320px, or the links stack, height one row of 44px, 48px or 56px links; the QR block (120px plus caption) shows from md and sits beside the links. Vue twin: i-app-download (its slots are named `ios` and `android`).",
   "props":{"android":{"default":"''"},"appName":{"default":"''"},"ios":{"default":"''"},"qr":{"default":"''"},"size":{"default":"'base'"}},
   "slots":{"androidBadge":{},"iosBadge":{}},
   "uses":{"components":["qr-code"]},
@@ -29,9 +43,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/blade/app-download/basic.blade.php"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/app-download/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/app-download.md",
   "published":"components/app-download.md",
   "status":"beta",

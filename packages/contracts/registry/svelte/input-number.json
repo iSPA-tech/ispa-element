@@ -5,19 +5,34 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-svelte",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IInputNumber } from '@ispa-tech/element-svelte'",
  "use":"<IInputNumber>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"IInputNumber","file":"packages/svelte/src/components/i-input-number.svelte"},
  "api":{
+  "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-input-number.svelte"],
   "event_model":"callback",
   "props":["addonAfter","addonBefore","class","controls","look","size","status","style","value"],
-  "events":["onblur","onchange","onfocus"],
+  "events":[],
   "slots":["addonAfter","addonBefore"],
   "inherited":["disabled","max","min","placeholder","readonly","step"],
   "bindable":["value"],
   "missing":{"props":["modelValue","precision","formatter","parser","keyboard"],"events":["update:modelValue","pressEnter","step"],"slots":[]},
+  "unknown":{"events":["change","focus","blur"]},
+  "native_handlers":["onblur","onchange","onfocus"],
   "unverified":false,
   "notes":[]
  },
@@ -32,11 +47,6 @@
    "style":{"type":"string | undefined | null"},
    "value":{"type":"number | null"}
   },
-  "events":{
-   "onblur":{"type":"FocusEventHandler<HTMLInputElement>"},
-   "onchange":{"type":"ChangeEventHandler<HTMLInputElement> | undefined | null"},
-   "onfocus":{"type":"FocusEventHandler<HTMLInputElement>"}
-  },
   "slots":{"addonAfter":{"type":"string | Snippet"},"addonBefore":{"type":"string | Snippet","doc":"Attached outside the field."}},
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
@@ -44,9 +54,22 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-svelte"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Vite puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) loads after the page is there, and only when the page has a component which needs it.",
+  "peers":{"svelte":"^5.57.1"},
+  "source":["packages/svelte/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/svelte/input-number/native.svelte"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/input-number/native.svelte"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/input-number.md",
   "published":"components/input-number.md",
   "status":"beta",

@@ -40,6 +40,8 @@ export type RegistryEntry = {
   adapters: Record<Adapter, AdapterApi>
   /** What those names mean: types, defaults, event signatures. Null where the adapter has no such component. */
   signatures: Record<Adapter, Signature | null>
+  /** What the script of plain HTML does for the class of the component, where it has no tag of its own or beside its tag. */
+  html_script: { does: string; source: string }[]
   exports: { vue: VueExport[] }
   dependencies: { adapter: string | null; needs: string; source: string }[]
   related_components: string[]
@@ -68,6 +70,35 @@ function entryExports(entry: string): Export[] {
       if (item && !item.startsWith('type ')) out.push({ name: item.split(/\s+as\s+/).at(-1)!, file })
     }
   }
+  return out
+}
+
+/** Whether a script of a package belongs to a component: `toast.ts`, `use-form.ts`, or a file of its folder such as `charts/`. */
+const belongsTo = (file: string, name: string) => new RegExp(`/src/(?:use-)?${name}(?:s/[^/]+)?\\.ts$`).test(file)
+
+/** What the Alpine plugin gives a page by name, beside the views: `$ispaToast`, `x-ispa-confirm`. Each belongs to the script it comes from. */
+function alpineNames(): Export[] {
+  const ts = createRequire(import.meta.url)('typescript') as typeof TS
+  const file = 'packages/alpine/src/index.ts'
+  const tree = ts.createSourceFile(file, read(file), ts.ScriptTarget.ESNext, true)
+  const from = new Map<string, string>()
+  const constants = new Map<string, TS.Node>()
+  const names = (node: TS.Node): string[] => (ts.isIdentifier(node) ? [node.text] : node.getChildren(tree).flatMap(names))
+  for (const one of tree.statements) {
+    if (ts.isImportDeclaration(one) && one.importClause?.namedBindings) for (const name of names(one.importClause.namedBindings)) from.set(name, `packages/alpine/src/${(one.moduleSpecifier as TS.StringLiteral).text.slice(2)}`)
+    if (ts.isVariableStatement(one)) for (const item of one.declarationList.declarations) if (item.initializer) constants.set(item.name.getText(tree), item.initializer)
+  }
+  const out: Export[] = []
+  const visit = (node: TS.Node) => {
+    if (ts.isCallExpression(node) && /^Alpine\.(magic|directive)$/.test(node.expression.getText(tree))) {
+      const [name, value] = node.arguments
+      const used = names(value!)
+      const source = [...used, ...used.flatMap((one) => (constants.has(one) ? names(constants.get(one)!) : []))].map((one) => from.get(one)).find(Boolean)
+      if (source) out.push({ name: `${node.expression.getText(tree).endsWith('magic') ? '$' : 'x-'}${(name as TS.StringLiteral).text}`, file: source })
+    }
+    node.forEachChild(visit)
+  }
+  visit(tree)
   return out
 }
 
@@ -104,11 +135,13 @@ function htmlProvider(name: string, dependsOn: string[]): RegistryEntry['availab
   const file = (tags.has(own) ? samples.find((sample) => usesTag.test(read(sample))) : undefined) ?? samples.find((sample) => usesClass.test(read(sample)) || usesTag.test(read(sample)))
   if (!file) return null
   const page = read(file)
-  // A custom element of another name belongs to the component when it directly wraps it in the component's own sample.
+  // A custom element of another name belongs to the component when it has the component's class itself, or directly wraps it in the
+  // component's own sample.
   const wrapper =
-    file === demo(name)
+    page.match(new RegExp(`<(ispa-[a-z-]+)\\b[^>]*?${usesClass.source}`))?.[1] ??
+    (file === demo(name)
       ? page.match(new RegExp(`<(ispa-[a-z-]+)\\b[^>]*>\\s*<[a-z][a-z0-9-]*\\b[^>]*?${usesClass.source}`))?.[1]
-      : undefined
+      : undefined)
   const tag = tags.has(own) ? own : wrapper && tags.has(wrapper) ? wrapper : null
   return { tag, class: usesClass.test(page) ? own : null, file }
 }
@@ -141,7 +174,7 @@ function unitTests(adapter: Adapter, name: string): RegistryEntry['verification'
   })
 }
 
-function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures'> {
+function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures' | 'html_script'> {
   const contract = loadContract(name)
   const contractFile = `packages/contracts/components/${name}.md`
   const component = `I${pascal(name)}`
@@ -182,7 +215,7 @@ function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures'> {
     availability,
     exports: {
       vue: vueExports
-        .filter((item) => item.name === component || item.name === pascal(name))
+        .filter((item) => item.name === component || item.name === pascal(name) || belongsTo(item.file, name))
         .map(described)
         .sort((a, b) => a.name.localeCompare(b.name, 'en')),
     },
@@ -201,17 +234,21 @@ function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures'> {
 
 export function buildRegistry(names: string[] = REGISTRY_COMPONENTS): { components: RegistryEntry[] } {
   const entries = names.map(entry)
+  const vueExports = entryExports('packages/vue/src/index.ts')
+  const alpine = alpineNames()
+  const beside = (adapter: ApiAdapter, name: string) => (adapter === 'vue' ? vueExports : adapter === 'blade' ? alpine : []).filter((one) => belongsTo(one.file, name))
   const sources = entries.flatMap(({ name, availability }) =>
     (Object.keys(availability) as ApiAdapter[]).map<Source>((adapter) => ({
       adapter,
       name,
       file: availability[adapter]?.file ?? null,
+      functions: beside(adapter, name),
       tag: adapter === 'html' ? availability.html?.tag : null,
-      absent: adapter === 'html' ? 'no sample in packages/html/demo' : adapter === 'blade' ? `no packages/blade view ${name}.blade.php` : `packages/${adapter}/src/index.ts exports no I${pascal(name)}`,
+      absent: adapter === 'html' ? 'no sample in packages/html/demo' : adapter === 'blade' ? `no packages/blade view ${name}.blade.php${beside('blade', name).length ? `; the Alpine plugin has ${beside('blade', name).map((one) => one.name).join(', ')}` : ''}` : `packages/${adapter}/src/index.ts exports no I${pascal(name)}`,
     })),
   )
   const apis = adapterApis(sources, new Map(names.map((name) => [name, loadContract(name)])))
-  const of = <K extends 'api' | 'signature'>(name: string, part: K) =>
+  const of = <K extends 'api' | 'signature' | 'script'>(name: string, part: K) =>
     Object.fromEntries(sources.flatMap((source, i) => (source.name === name ? [[source.adapter, apis[i]![part]]] : []))) as Record<Adapter, (typeof apis)[number][K]>
-  return { components: entries.map(({ exports, ...rest }) => ({ ...rest, adapters: of(rest.name, 'api'), signatures: of(rest.name, 'signature'), exports })) }
+  return { components: entries.map(({ exports, ...rest }) => ({ ...rest, adapters: of(rest.name, 'api'), signatures: of(rest.name, 'signature'), html_script: of(rest.name, 'script').html ?? [], exports })) }
 }

@@ -5,19 +5,34 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ISwitch } from '@ispa-tech/element-react'",
  "use":"<ISwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ISwitch","file":"packages/react/src/components/i-switch.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-switch.tsx"],
   "event_model":"callback",
   "props":["className","colorOff","colorOn","desc","disabled","float","id","loading","name","showIcon","size","tabIndex","textOff","textOn","title","value"],
-  "events":["onBlur","onChange","onFocus","onToggle"],
+  "events":["onBlur","onChange","onFocus"],
   "slots":["desc","textOff","textOn","title"],
   "inherited":[],
   "bindable":[],
   "missing":{"props":["modelValue","valueOn","valueOff","iconOn","iconOff"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["toggle"]},
+  "native_handlers":["onToggle"],
   "unverified":false,
   "notes":[]
  },
@@ -40,8 +55,7 @@
   "events":{
    "onBlur":{"type":"FocusEventHandler<HTMLDivElement>"},
    "onChange":{"type":"(value: boolean, event: MouseEvent<HTMLButtonElement>) => void"},
-   "onFocus":{"type":"FocusEventHandler<HTMLDivElement>"},
-   "onToggle":{"type":"ToggleEventHandler<HTMLDivElement>"}
+   "onFocus":{"type":"FocusEventHandler<HTMLDivElement>"}
   },
   "slots":{
    "desc":{"type":"ReactNode"},
@@ -52,14 +66,98 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"On or off",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"value",
+   "note":"The page keeps it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/test/examples/switch.tsx","text":"value={on} onChange={setOn}"}]
+  },
+  {
+   "concept":"Values other than true and false",
+   "contract":"valueOn",
+   "status":"unsupported",
+   "note":"The value is a boolean.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"value?: boolean"}]
+  },
+  {
+   "concept":"The person toggled it: the new value, then the event",
+   "contract":"toggle",
+   "status":"renamed",
+   "name":"onChange",
+   "note":"`onToggle` of React is another event, of the browser.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"onChange?: (value: boolean, event: MouseEvent<HTMLButtonElement>) => void"}]
+  },
+  {
+   "concept":"A request is running",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"A request is running: a ring shows on the knob and the switch cannot be toggled."}]
+  },
+  {
+   "concept":"What a form sends",
+   "contract":null,
+   "status":"different",
+   "name":"name",
+   "note":"Nothing while it is off.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"A form sends `on` under this name while the switch is on."}]
+  },
+  {
+   "concept":"The text of the state",
+   "contract":"textOn",
+   "status":"equivalent",
+   "name":"textOn",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","text":"State text after the switch. With only `textOn`, it shows in both states."}]
+  },
+  {
+   "concept":"A font icon on the knob",
+   "contract":"iconOn",
+   "status":"unsupported",
+   "note":"`showIcon` draws a check or a cross.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-switch.tsx","absent":"iconOn"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/switch.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/switch.css'\nimport { ISwitch } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nexport default function Example() {\n  const [on, setOn] = useState(true)\n  return <ISwitch value={on} onChange={setOn} title=\"Two-step sign-in\" desc=\"Ask for a code after the password.\" />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/switch.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/switch/basic.tsx","apps/docs/src/react/switch/labels.tsx","apps/docs/src/react/switch/states.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/switch.md",
   "published":"components/switch.md",
   "status":"beta",

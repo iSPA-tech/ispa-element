@@ -5,23 +5,37 @@
  "group":"Feedback",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::popconfirm>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"tag":"x-ispa::popconfirm","file":"packages/blade/resources/views/components/popconfirm.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/popconfirm.blade.php","packages/alpine/src/popconfirm.ts"],
   "event_model":"dom",
   "props":["cancelText","description","disabled","okButtonProps","okText","okType","open","placement","title"],
-  "events":["cancel"],
+  "events":["cancel","confirm","open-change"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":["title","description"]},
+  "missing":{"props":[],"events":["update:open"],"slots":["title","description"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
+  "doc":"What it does: Small confirmation that opens beside the element that was clicked, with OK and Cancel. How to use it: props title, description, okText, cancelText, okType, okButtonProps, disabled, placement, open; slots default (the trigger), title, description. Alpine (`ispaPopconfirm`) opens it on a click on the trigger with the focus on OK (on Cancel when it is destructive); Tab stays between Cancel and OK; Escape, a press outside and Cancel close it with the focus back on the trigger. Events on the tag: `confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop the form submit below) and `cancel` (Cancel only; Escape and a press outside answer nothing). They do not bubble. Inside a form: wrap the submit button (`<x-ispa::button native-type=\"submit\">`). Its click opens the question instead of sending the form, and OK then submits the form with `requestSubmit(trigger)`, so the button's name and value travel with it. Cancel and Escape send nothing. Without Alpine the button submits at once (the panel stays hidden). Where the panel lives: in the component, never in the body, so it also works inside a modal `<dialog>` (see dropdown). Strings: ispa-element::element.popconfirm.ok and .cancel. Deviation from the Vue twin: the root is an `inline-flex` element around the trigger and the panel (attributes land on it); `okButtonProps` takes `danger` and `disabled` only, as in Vue. Footprint: fixed, min-width the content, at most 320px. Vue twin: i-popconfirm.",
   "props":{
    "cancelText":{"default":"''"},
    "description":{"default":"''"},
@@ -33,17 +47,110 @@
    "placement":{"default":"'top'"},
    "title":{"default":"''"}
   },
-  "events":{"cancel":{"calls":["new CustomEvent('cancel')"]}},
+  "events":{
+   "cancel":{"calls":["new CustomEvent('cancel')"]},
+   "confirm":{"calls":["new CustomEvent<ConfirmDetail>('confirm', { cancelable: true, detail: { wait: (work) => void pending.push(work), submitter: target } })"]},
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: now })"]}
+  },
   "slots":{"default":{}},
   "models":[{"bind":"x-model"}],
   "uses":{"components":["button"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The question",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"props title, description"}]
+  },
+  {
+   "concept":"The action destroys something",
+   "contract":"okType",
+   "status":"equivalent",
+   "name":"okType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"cancelText, okType, okButtonProps"}]
+  },
+  {
+   "concept":"OK was pressed",
+   "contract":"confirm",
+   "status":"different",
+   "name":"confirm",
+   "note":"Answer with `$event.detail.wait(promise)`, not with a returned promise.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/popconfirm.blade.php",
+     "text":"`confirm` (detail.wait(promise) keeps OK busy until the promise settles; cancel the event to stop the form submit below)"
+    }
+   ]
+  },
+  {
+   "concept":"Cancel was pressed",
+   "contract":"cancel",
+   "status":"equivalent",
+   "name":"cancel",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"`cancel` (Cancel only; Escape and a press outside answer nothing)"}]
+  },
+  {
+   "concept":"Open or closed",
+   "contract":"open",
+   "status":"equivalent",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"disabled, placement, open"}]
+  },
+  {
+   "concept":"It has opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/popconfirm.ts","text":"`open-change` carries the state."}]
+  },
+  {
+   "concept":"OK is off",
+   "contract":"okButtonProps",
+   "status":"equivalent",
+   "name":"okButtonProps",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popconfirm.blade.php","text":"`okButtonProps` takes `danger` and `disabled` only, as in Vue"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
- "gate_examples":["apps/docs/src/blade/popconfirm/basic.blade.php"],
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
+ "example":{
+  "file":"packages/blade/tests/examples/popconfirm.blade.php",
+  "code":"<x-ispa::form action=\"/tags/7\" method=\"delete\">\n    {{-- OK sends the form; without Alpine the button sends it at once. --}}\n    <x-ispa::popconfirm title=\"Delete this tag?\" ok-text=\"Delete\" ok-type=\"danger\">\n        <x-ispa::button native-type=\"submit\" :danger=\"true\">Delete</x-ispa::button>\n    </x-ispa::popconfirm>\n</x-ispa::form>\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/popconfirm.blade.php"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/popconfirm/basic.blade.php"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/popconfirm.md",
   "published":"components/popconfirm.md",
   "status":"beta",

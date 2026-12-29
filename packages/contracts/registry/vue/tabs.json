@@ -5,10 +5,23 @@
  "group":"Navigation",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITabs } from '@ispa-tech/element-vue'",
  "use":"<ITabs>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITabs","file":"packages/vue/src/components/i-tabs.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-tabs.vue"],
   "event_model":"emit",
@@ -34,20 +47,46 @@
    "type":{"type":"string","default":"'line'"}
   },
   "events":{"change":{"calls":["(key: Key)"]},"update:modelValue":{"calls":["(key: Key)"]}},
+  "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number"},
   "uses":{"components":["tab-panel"],"imports":["@ispa-tech/element-core"]},
-  "not_read":["slots.default"]
+  "not_read":[]
  },
  "exports":[{"name":"ITabs","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/tabs.vue",
   "code":"<script setup lang=\"ts\">\nimport { ITabPanel, ITabs } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst view = ref('details')\n</script>\n\n<template>\n  <ITabs v-model=\"view\" aria-label=\"Report\">\n    <ITabPanel key=\"overview\" tab=\"Overview\">Overview body.</ITabPanel>\n    <ITabPanel key=\"details\" tab=\"Details\">Details body.</ITabPanel>\n  </ITabs>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/tabs/autoplay.vue","apps/docs/src/examples/tabs/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/tabs.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/tabs/autoplay.vue","apps/docs/src/examples/tabs/basic.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/tabs.md",
+    "language":"vue",
+    "code":"<i-tabs v-model=\"tab\" @change=\"load\">\n  <i-tab-panel key=\"profile\" tab=\"Profile\">...</i-tab-panel>\n  <i-tab-panel key=\"billing\" tab=\"Billing\" disabled>...</i-tab-panel>\n</i-tabs>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tabs.md",
   "published":"components/tabs.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITable } from '@ispa-tech/element-astro'",
  "use":"<ITable>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITable","file":"packages/astro/src/components/i-table.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-table.astro"],
   "event_model":"dom",
@@ -33,9 +46,10 @@
     "defaultExpandAllRows",
     "rowExpandable"
    ],
-   "events":[],
+   "events":["expand","expandedRowsChange","update:expandedRowKeys"],
    "slots":["bodyCell","headerCell","expandedRowRender"]
   },
+  "unknown":{"events":["change"]},
   "unverified":false,
   "notes":[]
  },
@@ -65,13 +79,125 @@
   "uses":{"components":["checkbox"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The page and its size",
+   "contract":"pagination",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/README.md","text":"`ITable` has no pages or loading state of its own"}]
+  },
+  {
+   "concept":"A page, a size or an order was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"ispa:sort",
+   "note":"The order only.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`column` and `order`. `preventDefault()` for a page that sorts on the server."}]
+  },
+  {
+   "concept":"The order of a column",
+   "contract":"columns",
+   "status":"different",
+   "name":"columns",
+   "note":"`sort` of a column; there is no compare function.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-table.astro","text":"The rows sort by this column. A string is the kind of value, such as `number`."}]
+  },
+  {
+   "concept":"Rows can be chosen",
+   "contract":"rowSelection",
+   "status":"different",
+   "name":"selectable",
+   "note":"A form sends the keys.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-table.astro",
+     "text":"A column of checkboxes. A box has the key of its row as its value, and `name` when it is given."
+    }
+   ]
+  },
+  {
+   "concept":"The chosen rows changed",
+   "contract":null,
+   "status":"different",
+   "name":"ispa:select",
+   "kind":"behaviour",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"`ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"}]
+  },
+  {
+   "concept":"A cell with markup",
+   "contract":"bodyCell",
+   "status":"different",
+   "name":"default",
+   "note":"The slot is a function.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-table.astro",
+     "text":"`(column, row) => markup` for a cell with markup; when it gives nothing, the plain value stands there."
+    }
+   ]
+  },
+  {
+   "concept":"A row that opens",
+   "contract":"expandedRowRender",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-table.astro","absent":"expandedRowRender"}]
+  },
+  {
+   "concept":"The empty state",
+   "contract":"emptyText",
+   "status":"equivalent",
+   "name":"emptyText",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-table.astro","text":"The slot `emptyText` takes markup."}]
+  },
+  {
+   "concept":"The spinner over the rows",
+   "contract":"loading",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/README.md","text":"`ITable` has no pages or loading state of its own"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/table.astro",
   "code":"---\nimport { ITable } from '@ispa-tech/element-astro'\nconst columns = [{ key: 'name', title: 'Name', dataIndex: 'name' }]\nconst rows = [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }]\n---\n<ITable columns={columns} dataSource={rows} rowKey=\"id\" />\n"
  },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/table.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<ITable rowKey=\"id\" dataSource={orders} columns={[{ key: 'id', title: 'Order', dataIndex: 'id' }, { key: 'state', title: 'State' }]}>\n  {(column, order) => column.key === 'state' && <ITag color=\"success\">{order.state}</ITag>}\n</ITable>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",

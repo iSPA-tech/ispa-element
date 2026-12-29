@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITree } from '@ispa-tech/element-react'",
  "use":"<ITree>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"export":"ITree","file":"packages/react/src/components/i-tree.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-tree.tsx"],
   "event_model":"callback",
@@ -39,16 +52,16 @@
   "props":{
    "blockNode":{"type":"boolean","default":"false"},
    "checkable":{"type":"boolean","default":"false"},
-   "checkedKeys":{"type":"TreeKey[]"},
+   "checkedKeys":{"type":"TreeKey[]","fallback":["checkedInner"]},
    "className":{"type":"string"},
    "defaultExpandAll":{"type":"boolean","default":"false","doc":"Open every parent of the first data the tree gets."},
-   "expandedKeys":{"type":"TreeKey[]","doc":"Each of the three key lists is the page's or, when it is left out, kept here."},
+   "expandedKeys":{"type":"TreeKey[]","fallback":["expandedInner.keys"],"doc":"Each of the three key lists is the page's or, when it is left out, kept here."},
    "fieldNames":{"type":"TreeFieldNames","default":"{}"},
    "loadData":{
     "type":"(node: ITreeNodeInfo) => Promise<unknown> | void",
     "doc":"Called once when a node without children opens. The node closes again when the promise is rejected."
    },
-   "selectedKeys":{"type":"TreeKey[]"},
+   "selectedKeys":{"type":"TreeKey[]","fallback":["selectedInner"]},
    "showLine":{"type":"boolean | { showLeafIcon?: boolean; }","default":"false"},
    "treeData":{"type":"unknown[]","default":"[]","doc":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}
   },
@@ -58,7 +71,10 @@
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLDivElement>"},
    "onSelect":{"type":"(keys: TreeKey[], info: ITreeSelectInfo) => void"}
   },
-  "slots":{"empty":{"type":"ReactNode","doc":"Shown while there are no nodes; \"No data\" when left out."},"renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}},
+  "slots":{
+   "empty":{"type":"ReactNode","fallback":["t('ispa.tree.empty', 'No data')"],"doc":"Shown while there are no nodes; \"No data\" when left out."},
+   "renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}
+  },
   "types":{
    "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
    "ITreeExpandInfo":"{ expanded: boolean; node: ITreeNodeInfo; }",
@@ -72,9 +88,23 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":null,
- "gate_examples":["apps/docs/src/react/tree/basic.tsx"],
+ "examples":{
+  "tested":null,
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/tree/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/tree.md",
   "published":"components/tree.md",
   "status":"beta",

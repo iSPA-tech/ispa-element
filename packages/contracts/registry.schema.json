@@ -34,7 +34,8 @@
         "dependencies",
         "related_components",
         "deprecated",
-        "verification"
+        "verification",
+        "html_script"
       ],
       "properties": {
         "name": {
@@ -402,6 +403,26 @@
               "$ref": "#/definitions/names"
             }
           }
+        },
+        "html_script": {
+          "description": "Plain HTML: what the script does for the class of this component. Without the import the markup shows, and does none of this.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "does",
+              "source"
+            ],
+            "properties": {
+              "does": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -479,7 +500,7 @@
               "$ref": "#/definitions/names"
             },
             "missing": {
-              "description": "Contract names with no name of the same spelling here. Events are not matched for `dom` adapters.",
+              "description": "Contract names that nothing here has under that spelling. It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -503,6 +524,23 @@
               "type": "boolean"
             },
             "notes": {
+              "$ref": "#/definitions/names"
+            },
+            "unknown": {
+              "description": "Contract events that the component does not raise itself, while the browser or the framework has an event of that name. Whether a page gets one that means the same was not read: test it before use.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "events"
+              ],
+              "properties": {
+                "events": {
+                  "$ref": "#/definitions/names"
+                }
+              }
+            },
+            "native_handlers": {
+              "description": "Handlers of the framework that share a name with a contract event. The component neither declares nor calls them: they answer the browser's event of its element. That may be what the contract means (a click on a button) or not (`onSelect` of a React select is about marked text, not about a choice).",
               "$ref": "#/definitions/names"
             }
           }
@@ -558,7 +596,7 @@
       ],
       "properties": {
         "doc": {
-          "description": "The comment on the props type or on the class of the custom element, as written.",
+          "description": "The comment on the props type, on the class of the custom element, or at the top of the Blade view, as written.",
           "type": "string"
         },
         "props": {
@@ -578,6 +616,10 @@
               "default": {
                 "description": "The source text of the default. Absent: the component declares none where it takes the prop.",
                 "type": "string"
+              },
+              "fallback": {
+                "description": "What the body uses in place of a prop that is left out (`size ?? 'large'`), at each place that does. Only this form is read: another one is not listed.",
+                "$ref": "#/definitions/names"
               },
               "doc": {
                 "type": "string"
@@ -605,6 +647,10 @@
               },
               "doc": {
                 "type": "string"
+              },
+              "via": {
+                "description": "The helper that makes the event, when `calls` hands it the name.",
+                "$ref": "#/definitions/names"
               }
             }
           }
@@ -631,15 +677,40 @@
               },
               "default": {
                 "type": "string"
+              },
+              "fallback": {
+                "$ref": "#/definitions/names"
+              },
+              "spread": {
+                "$ref": "#/definitions/names"
               }
             }
           }
         },
         "exposed": {
-          "description": "What a ref to the component or the custom element gives a script, with its type.",
+          "description": "What a ref to the component or the custom element gives a script, with its type. In Vue as a template ref gives it: an exposed ref is its value.",
           "type": "object",
           "additionalProperties": {
             "type": "string"
+          }
+        },
+        "functions": {
+          "description": "What the package gives beside the component to use it from a script: exports, and magics and directives of Alpine.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "doc": {
+                "type": "string"
+              }
+            }
           }
         },
         "models": {

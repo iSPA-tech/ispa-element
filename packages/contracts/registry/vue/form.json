@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","svelte","html","astro","blade"],
  "import":"import { IForm } from '@ispa-tech/element-vue'",
  "use":"<IForm>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IForm","file":"packages/vue/src/components/i-form.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-form.vue"],
   "event_model":"emit",
@@ -58,12 +71,23 @@
    "validate":"(names?: NamePath[] | undefined) => Promise<Record<string, unknown>>",
    "validateFields":"(names?: NamePath[] | undefined) => Promise<Record<string, unknown>>"
   },
+  "functions":{
+   "Form":{
+    "type":"{ useForm: (model: MaybeRefOrGetter<Model>, rules?: MaybeRefOrGetter<Record<string, FormRule | FormRule[]> | undefined>) => { resetFields: (values?: Model) => void; clearValidate: () => void; validate: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; validateFields: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; }; }",
+    "doc":"`Form.useForm`, the 0.x shape."
+   },
+   "useForm":{
+    "type":"(model: MaybeRefOrGetter<Model>, rules?: MaybeRefOrGetter<Record<string, FormRule | FormRule[]> | undefined>) => { resetFields: (values?: Model) => void; clearValidate: () => void; validate: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; validateFields: (names?: (NameSegment[] | string)[] | undefined) => Promise<Model>; }",
+    "doc":"The 0.x `Form.useForm(model, rules)` for a model kept outside an `i-form`: `resetFields` puts back the values the model had when this was called, and `validate` runs the rules on the model. Admin pages use it to reset a form state object. Exported as `Form.useForm` so `import { Form } from` moves without other edits."
+   }
+  },
   "types":{
    "ErrorField":"{ name: NameSegment[]; errors: string[]; warnings: string[]; }",
    "FormCol":"{ span?: number | string; offset?: number | string; class?: unknown; style?: Record<string, string> | string; }",
    "FormLayout":"'horizontal' | 'vertical' | 'inline'",
    "FormRule":"Omit<RuleItem, 'validator' | 'message'> & { message?: string; trigger?: string | string[]; warningOnly?: boolean; validator?: (rule: FormRule, value: unknown, callback: (error?: string | Error) => void) => unknown; }",
    "LabelSpacing":"'default' | 'tight' | 'none'",
+   "Model":"Record<string, unknown>",
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number",
    "ValidateErrorInfo":"{ values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean; }"
@@ -83,15 +107,105 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
- "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"}],
+ "mapping":[
+  {
+   "concept":"The rules of the fields",
+   "contract":"rules",
+   "status":"equivalent",
+   "name":"rules",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"rules"}]
+  },
+  {
+   "concept":"The values of the form",
+   "contract":"model",
+   "status":"equivalent",
+   "name":"model",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"model"}]
+  },
+  {
+   "concept":"The form passed its check",
+   "contract":"finish",
+   "status":"equivalent",
+   "name":"finish",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"finish"}]
+  },
+  {
+   "concept":"The form failed its check",
+   "contract":"finishFailed",
+   "status":"equivalent",
+   "name":"finishFailed",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"finishFailed"}]
+  },
+  {
+   "concept":"Labels above or beside the fields",
+   "contract":"layout",
+   "status":"equivalent",
+   "name":"layout",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"layout"}]
+  },
+  {
+   "concept":"All fields off",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"disabled"}]
+  },
+  {
+   "concept":"A list of the errors at the top",
+   "contract":"errorSummary",
+   "status":"equivalent",
+   "name":"errorSummary",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/form.md","text":"errorSummary"}]
+  }
+ ],
+ "exports":[{"name":"Form","kind":"object","members":["useForm"]},{"name":"IForm","kind":"component"},{"name":"useForm","kind":"function"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/form.vue",
   "code":"<script setup lang=\"ts\">\nimport { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'\nimport { reactive } from 'vue'\n\nconst model = reactive({ name: '' })\n</script>\n\n<template>\n  <IForm :model=\"model\">\n    <IFormItem label=\"Name\" name=\"name\" :rules=\"[{ required: true, message: 'Enter a name' }]\">\n      <IInput v-model=\"model.name\" />\n    </IFormItem>\n    <IButton native-type=\"submit\" variant=\"primary\">Save</IButton>\n  </IForm>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/form/basic.vue","apps/docs/src/examples/form/error-summary.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/form.vue"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/form/basic.vue","apps/docs/src/examples/form/error-summary.vue"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/form.md",
+    "language":"vue",
+    "code":"<i-form ref=\"formRef\" :model=\"form\" :rules=\"rules\" layout=\"vertical\" @finish=\"save\">\n  <i-form-item label=\"Title\" name=\"title\"><i-input v-model=\"form.title\" /></i-form-item>\n  <i-form-item label=\"City\" :name=\"['address', 'city']\" :rules=\"[{ required: true }]\"><i-input v-model=\"form.address.city\" /></i-form-item>\n  <i-button native-type=\"submit\" variant=\"primary\">Save</i-button>\n</i-form>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",

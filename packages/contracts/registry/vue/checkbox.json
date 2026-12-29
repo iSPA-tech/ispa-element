@@ -5,10 +5,23 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ICheckbox } from '@ispa-tech/element-vue'",
  "use":"<ICheckbox>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"verified","by":"declarations"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ICheckbox","file":"packages/vue/src/components/i-checkbox.vue"},
  "api":{
+  "names_of":"vue",
   "available":true,
   "sources":["packages/vue/src/components/i-checkbox.vue"],
   "event_model":"emit",
@@ -31,21 +44,73 @@
   },
   "events":{"change":{"calls":["(event: Event)"]},"update:modelValue":{"calls":["(next: boolean)"]}},
   "slots":{"default":{}},
-  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"Ref<HTMLInputElement | null, HTMLInputElement | null>"},
+  "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"ChoiceValue":"string | number | boolean"},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Ticked or not",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The person ticked it, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/checkbox.md","text":"change"}]
+  },
+  {
+   "concept":"Some, not all, are chosen",
+   "contract":"indeterminate",
+   "status":"equivalent",
+   "name":"indeterminate",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox.md","text":"indeterminate"}]
+  },
+  {
+   "concept":"The text beside the box",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/checkbox.md","text":"default"}]
+  }
+ ],
  "exports":[{"name":"ICheckbox","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
+  ],
+  "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
+  "source":["README.md","packages/vue/README.md"]
+ },
  "example":{
   "file":"packages/vue/test/examples/checkbox.vue",
   "code":"<script setup lang=\"ts\">\nimport { ICheckbox } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst agreed = ref(true)\n</script>\n\n<template>\n  <ICheckbox v-model=\"agreed\">I agree to the terms</ICheckbox>\n</template>\n"
  },
- "gate_examples":["apps/docs/src/examples/checkbox/basic.vue"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/checkbox.vue"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/checkbox/basic.vue"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox.md",
   "published":"components/checkbox.md",
   "status":"beta",

@@ -5,10 +5,23 @@
  "group":"Data display",
  "status":"available",
  "package":"ispa-tech/element-blade",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":null,
  "use":"<x-ispa::timeline-item>",
+ "states":{
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "events":{"state":"extracted"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
+  "models":{"state":"extracted"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
  "source":{"tag":"x-ispa::timeline-item","file":"packages/blade/resources/views/components/timeline-item.blade.php"},
  "api":{
+  "names_of":"blade",
   "available":true,
   "sources":["packages/blade/resources/views/components/timeline-item.blade.php"],
   "event_model":"dom",
@@ -21,11 +34,26 @@
   "unverified":false,
   "notes":[]
  },
- "signatures":{"props":{"color":{"default":"'blue'"}},"slots":{"default":{}},"not_read":["exposed","props.type"]},
+ "signatures":{
+  "doc":"What it does: One event of a timeline, with its dot in a state or palette colour and its content beside the dot. How to use it: props color; slots default. Inside a `<x-ispa::timeline progress>` the item is lit (`data-state`), has a line fill, and its dot follows the progress instead of `color`. Footprint: fluid, the dot and 24px of space for the line. Vue twin: i-timeline-item.",
+  "props":{"color":{"default":"'blue'"}},
+  "slots":{"default":{}},
+  "not_read":["exposed","props.type"]
+ },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "code":[
+   "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
+   "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
+  ],
+  "source":["packages/blade/README.md"]
+ },
  "example":null,
+ "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/timeline-item.md",
   "published":"components/timeline-item.md",
   "status":"beta",

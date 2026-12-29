@@ -5,10 +5,23 @@
  "group":"General",
  "status":"available",
  "package":"@ispa-tech/element-astro",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { IButton } from '@ispa-tech/element-astro'",
  "use":"<IButton>",
+ "states":{
+  "props":{"state":"extracted"},
+  "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
+  "slots":{"state":"extracted"},
+  "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
+  "models":{"state":"not_applicable","reason":"a native control holds the value"},
+  "import":{"state":"extracted"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"IButton","file":"packages/astro/src/components/i-button.astro"},
  "api":{
+  "names_of":"astro",
   "available":true,
   "sources":["packages/astro/src/components/i-button.astro"],
   "event_model":"dom",
@@ -17,7 +30,8 @@
   "slots":["default","icon"],
   "inherited":["title"],
   "bindable":[],
-  "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":[],"slots":["left","right"]},
+  "missing":{"props":["as","to","nativeType","ariaLabel","ghost","glow","done","doneFor"],"events":["update:done"],"slots":["left","right"]},
+  "unknown":{"events":["click"]},
   "unverified":false,
   "notes":[]
  },
@@ -41,6 +55,92 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The native type of the button",
+   "contract":"nativeType",
+   "status":"renamed",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"type?: 'button' | 'submit' | 'reset'"}]
+  },
+  {
+   "concept":"The look of the button",
+   "contract":"variant",
+   "status":"partial",
+   "name":"variant",
+   "note":"The values that it does not draw are in `unsupported_values`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-button.astro",
+     "text":"`default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."
+    }
+   ]
+  },
+  {
+   "concept":"Busy",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"Busy: it keeps the focus and ignores presses."}]
+  },
+  {
+   "concept":"A press",
+   "contract":"click",
+   "status":"equivalent",
+   "name":"click",
+   "note":"The event of the native element.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"const Tag = (link ? 'a' : 'button') as 'button'"}]
+  },
+  {
+   "concept":"A link of the router",
+   "contract":"to",
+   "status":"partial",
+   "name":"href",
+   "note":"There is no router: `href` makes a plain link.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"href !== undefined"}]
+  },
+  {
+   "concept":"An icon before the label",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "note":"A string is the path of an SVG, not a text.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","text":"The path of an icon of 24 by 24, before the label. The slot `icon` takes any other."}]
+  },
+  {
+   "concept":"The glow",
+   "contract":"glow",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"glow"}]
+  },
+  {
+   "concept":"The action is finished",
+   "contract":"done",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"done"}]
+  },
+  {
+   "concept":"The finished state changed",
+   "contract":"update:done",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-button.astro","absent":"done"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{
   "variant":[
@@ -67,11 +167,38 @@
    "outline-cyan"
   ]
  },
+ "setup":{
+  "install":["npm install @ispa-tech/element-astro"],
+  "code":[],
+  "note":"There is nothing else to set up. Each component brings its own stylesheet, and Astro puts on a page only those of the components it shows. The script of `@ispa-tech/element-html` (48 kB gzip) comes to the pages that have a component which needs it, once. Astro bundles both.",
+  "peers":{"astro":">=5"},
+  "source":["packages/astro/README.md"]
+ },
  "example":{
   "file":"packages/astro/test/examples/button.astro",
   "code":"---\nimport { IButton } from '@ispa-tech/element-astro'\n---\n<IButton variant=\"primary\">Save</IButton>\n"
  },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/button.astro"},
+  "gate":null,
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"---\nimport { IButton, IModal, ISelect } from '@ispa-tech/element-astro'\n---\n<html lang=\"en\" data-theme=\"light\">\n  <ISelect name=\"city\" aria-label=\"City\" showSearch options={[{ value: 'hue', label: 'Hue' }, { value: 'hanoi', label: 'Hanoi' }]} />\n  <IButton commandfor=\"terms\" command=\"show-modal\">Terms</IButton>\n  <IModal id=\"terms\" title=\"Terms\">Orders are sent on weekdays.</IModal>\n</html>"
+   },
+   {
+    "package":"@ispa-tech/element-astro",
+    "path":"README.md",
+    "language":"astro",
+    "code":"<IForm>\n  <IFormItem for=\"mail\" label=\"Email\" required help=\"\">\n    <IInput id=\"mail\" name=\"email\" type=\"email\" required data-value-missing=\"Enter your email\" />\n  </IFormItem>\n  <IButton type=\"submit\" variant=\"primary\">Send</IButton>\n</IForm>"
+   }
+  ],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",

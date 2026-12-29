@@ -5,19 +5,34 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-react",
+ "adapters":["vue","react","svelte","html","astro","blade"],
  "import":"import { ITextarea } from '@ispa-tech/element-react'",
  "use":"<ITextarea>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
  "source":{"export":"ITextarea","file":"packages/react/src/components/i-textarea.tsx"},
  "api":{
+  "names_of":"react",
   "available":true,
   "sources":["packages/react/src/components/i-textarea.tsx"],
   "event_model":"callback",
   "props":["autoSize","className","defaultValue","disabled","maxLength","rows","showCount","status","style","value"],
-  "events":["onBlur","onChange","onFocus","onInput","onKeyDown","onPressEnter"],
+  "events":["onChange","onKeyDown","onPressEnter"],
   "slots":[],
   "inherited":["placeholder"],
   "bindable":[],
   "missing":{"props":["modelValue","readonly","maxlength"],"events":["update:modelValue"],"slots":[]},
+  "unknown":{"events":["input","focus","blur"]},
+  "native_handlers":["onBlur","onFocus","onInput"],
   "unverified":false,
   "notes":[]
  },
@@ -36,10 +51,7 @@
    "value":{"type":"string | readonly string[] | number"}
   },
   "events":{
-   "onBlur":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
    "onChange":{"type":"ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>"},
-   "onFocus":{"type":"FocusEventHandler<HTMLTextAreaElement>"},
-   "onInput":{"type":"InputEventHandler<HTMLTextAreaElement>"},
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLTextAreaElement>"},
    "onPressEnter":{"type":"(event: KeyboardEvent<HTMLTextAreaElement>) => void"}
   },
@@ -51,12 +63,26 @@
  },
  "aliases":[],
  "unsupported_values":{},
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
  "example":{
   "file":"packages/react/test/examples/textarea.tsx",
   "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/textarea.css'\nimport { ITextarea } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <ITextarea defaultValue=\"Call first\" aria-label=\"Note\" autoSize={{ minRows: 2, maxRows: 5 }} />\n}\n"
  },
- "gate_examples":["apps/docs/src/react/textarea/basic.tsx"],
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/textarea.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/textarea/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
+  "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/textarea.md",
   "published":"components/textarea.md",
   "status":"beta",
