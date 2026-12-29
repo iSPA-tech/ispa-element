@@ -519,7 +519,7 @@ function showOne(options, asked, proj, reg, shared) {
   const out = [...warnings, `${name} (${adapter}) ${d.status}, ${reg.version}`]
   const api = d.api ?? {}
   if (d.status === 'missing' || api.available === false || !d.api)
-    return [...out, `MISSING: ${adapter} does not have ${name} (${d.reason ?? api.reason ?? 'no export'}). Do not write it; use another component or plain markup and say so.`]
+    return [...out, `MISSING: ${adapter} does not have ${name} (${d.reason ?? api.reason ?? 'no export'}). Do not write it; \`find "${name}"\` names what may do the job; else plain markup, and say so.`]
   const only = options.only?.split(',').map((g) => g.trim())
   const unknownGroup = only?.find((g) => !GROUPS.includes(g))
   if (unknownGroup) throw new Fail(`unknown group "${unknownGroup}"; use ${GROUPS.join(', ')}`)

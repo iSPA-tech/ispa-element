@@ -83,6 +83,17 @@ test('a new library number makes the plugins stale until the build runs, and the
   assert.match(readFileSync(resolve(root, '../scripts/release-calver.mjs'), 'utf8'), /execFileSync\('node', \['agent-skills\/build\.mjs'\]/)
 })
 
+test('the Codex skill folder is portable: it meets the open format, so it also works as .agents/skills/ispa-element of other tools', () => {
+  const folder = 'codex/ispa-element/skills/ispa-element'
+  const files = Object.entries(render(root)).filter(([p]) => p.startsWith(folder))
+  const text = files.find(([p]) => p === `${folder}/SKILL.md`)[1]
+  const name = text.match(/^name: (.*)$/m)[1]
+  // https://agentskills.io/specification: the name is that of the folder, in lowercase letters, digits and single hyphens.
+  assert.equal(name, folder.split('/').at(-1))
+  assert.match(name, /^(?=.{1,64}$)[a-z0-9]+(-[a-z0-9]+)*$/)
+  for (const [path, body] of files) assert.doesNotMatch(body, /CLAUDE_SKILL_DIR|CLAUDE_PLUGIN_ROOT/, path)
+})
+
 test('each generated SKILL.md says its name, description and number, as a copy of the folder has no manifest', () => {
   for (const tool of ['claude', 'codex']) {
     const front = readFileSync(join(root, tool, 'ispa-element/skills/ispa-element/SKILL.md'), 'utf8').match(/^---\n([\s\S]*?)\n---\n/)[1]
