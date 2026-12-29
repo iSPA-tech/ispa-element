@@ -19,6 +19,8 @@ export const fake = {
   down: new Set<string>(),
   /** Milliseconds the next request of this name takes. */
   delay: {} as Record<string, number>,
+  /** Every request of these names takes this long (StrictMode asks twice). */
+  slow: {} as Record<string, number>,
 }
 Object.assign(window, { fake })
 // `?down=load` and `?delay=load:500` set the switches before the first request.
@@ -26,12 +28,12 @@ const query = new URLSearchParams(location.search)
 for (const name of query.getAll('down')) fake.down.add(name)
 for (const entry of query.getAll('delay')) {
   const [name, ms] = entry.split(':')
-  fake.delay[name] = Number(ms)
+  fake.slow[name] = Number(ms)
 }
 
 export function request<T>(name: string, args: unknown, answer: () => T): Promise<T> {
   fake.calls.push({ name, args: structuredClone(args ?? null) })
-  const ms = fake.delay[name] ?? 60
+  const ms = fake.delay[name] ?? fake.slow[name] ?? 60
   const failure = fake.fail[name] ?? (fake.down.has(name) ? 'down' : undefined)
   delete fake.delay[name]
   delete fake.fail[name]

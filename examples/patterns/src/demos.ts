@@ -107,7 +107,123 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     ],
   },
   'file-upload': { vue: 'FileUploadList.vue', props: () => [{ action: '/upload' }] },
+  'editable-cell': {
+    vue: 'EditableTable.vue',
+    react: 'EditableTable.tsx',
+    props: () => [
+      {
+        // As a server does, the answer holds what was there when it was asked.
+        list: () => {
+          const asked = first(3)
+          return sleepy('list', null, () => asked)
+        },
+        save: (id: number, name: string) =>
+          sleepy('save', { id, name }, () => {
+            rows = rows.map((p) => (p.id === id ? { ...p, name } : p))
+          }),
+      },
+    ],
+  },
+  'cascading-select': {
+    vue: 'CountryCity.vue',
+    react: 'CountryCity.tsx',
+    props: () => [
+      {
+        countries: () => sleepy('countries', null, () => [{ value: 'vn', label: 'Vietnam' }, { value: 'jp', label: 'Japan' }]),
+        cities: (country: string) =>
+          sleepy('cities', country, () =>
+            (country === 'vn' ? ['Hanoi', 'Da Nang'] : ['Osaka', 'Kyoto']).map((label) => ({ value: label.toLowerCase(), label })),
+          ),
+      },
+    ],
+  },
+  'multi-step-form': {
+    vue: 'SignupWizard.vue',
+    react: 'SignupWizard.tsx',
+    props: () => [{ submit: (values: object) => sleepy('submit', values, () => null) }],
+  },
+  'unsaved-changes': {
+    vue: 'ProfilePage.vue',
+    react: 'ProfilePage.tsx',
+    props: () => [
+      {
+        initial: { name: 'Ada Sample', about: '' },
+        save: (values: object) => sleepy('save', values, () => null),
+        leave: () => void fake.calls.push({ name: 'leave', args: null }),
+      },
+    ],
+  },
+  'audit-history': {
+    vue: 'AuditHistory.vue',
+    react: 'AuditHistory.tsx',
+    props: () => [
+      {
+        load: (cursor: string | null) =>
+          sleepy('history', cursor, () => {
+            if (new URLSearchParams(location.search).has('none')) return { entries: [], next: null }
+            const from = Number(cursor ?? 0)
+            return { entries: history.slice(from, from + 3), next: from + 3 < history.length ? String(from + 3) : null }
+          }),
+      },
+    ],
+  },
+  'dashboard-statistics': {
+    vue: 'DashboardFigures.vue',
+    react: 'DashboardFigures.tsx',
+    props: () => [
+      {
+        figures: [
+          ['all', 'People', '', 47],
+          ['invited', 'Waiting for an answer', 'status=invited', 16],
+          ['blocked', 'Blocked accounts', 'status=blocked', 15],
+          ['new', 'Joined this month', 'joined=month', 4],
+        ].map(([key, label, query, count]) => ({
+          key,
+          label,
+          href: `#/people?${query}`,
+          load: () => sleepy(`figure-${key}`, null, () => count),
+        })),
+      },
+    ],
+  },
+  'permissions-matrix': {
+    vue: 'PermissionMatrix.vue',
+    react: 'PermissionMatrix.tsx',
+    props: () => [
+      {
+        load: () =>
+          sleepy('matrix', null, () => ({
+            roles: [{ id: 'editor', label: 'Editor' }, { id: 'viewer', label: 'Viewer' }],
+            groups: [
+              { label: 'Articles', permissions: [{ id: 'a.view', label: 'View' }, { id: 'a.publish', label: 'Publish' }] },
+              { label: 'People', permissions: [{ id: 'p.view', label: 'View' }, { id: 'p.invite', label: 'Invite' }] },
+            ],
+            granted: { editor: ['a.view', 'a.publish', 'p.view'], viewer: ['a.view'] },
+          })),
+        save: (changes: object) => sleepy('save', changes, () => null),
+      },
+    ],
+  },
+  'responsive-admin-page': {
+    vue: 'AdminPage.vue',
+    react: 'AdminPage.tsx',
+    props: () => [
+      {
+        items: ['Overview', 'People', 'Settings'].map((label) => ({ key: label.toLowerCase(), label, href: `#/${label.toLowerCase()}` })),
+        start: 'overview',
+      },
+    ],
+  },
 }
+
+/** Newest first, at noon UTC so that the local day is the same in most time zones. */
+const history = [20, 20, 19, 19, 18].map((dayOfMonth, i) => ({
+  id: 100 - i,
+  at: `2026-12-${dayOfMonth}T1${2 - (i % 2)}:00:00Z`,
+  who: i % 2 ? 'Briar Sample' : 'Ada Sample',
+  action: i === 4 ? 'created the record' : 'edited the record',
+  changes: i === 4 ? [] : [{ field: 'Status', before: 'invited', after: 'active' }, ...(i === 0 ? [{ field: 'Note', before: '', after: `Checked ${i + 1}` }] : [])],
+}))
 
 export function demo(adapter: 'vue' | 'react') {
   const id = new URLSearchParams(location.search).get('pattern') ?? ''

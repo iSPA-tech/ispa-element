@@ -71,6 +71,14 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'phân trang': 'server-pagination', 'tìm kiếm và lọc': 'search-filters-url', 'async select': 'remote-select', 'bulk actions': 'bulk-selection',
     'chon nhieu dong': 'bulk-selection', 'empty state': 'list-states', 'status badge': 'status-badge', 'chọn khoảng ngày': 'date-range-filter',
     'tải tệp lên': 'file-upload',
+    'inline edit': 'editable-cell', 'sửa trực tiếp trong bảng': 'editable-cell',
+    'dependent select': 'cascading-select', 'chọn tỉnh thành quận huyện': 'cascading-select',
+    wizard: 'multi-step-form', 'form nhiều bước': 'multi-step-form',
+    'leave page warning': 'unsaved-changes', 'cảnh báo rời trang': 'unsaved-changes',
+    'activity log': 'audit-history', 'lịch sử thay đổi': 'audit-history',
+    'dashboard statistics': 'dashboard-statistics', 'thống kê tổng quan': 'dashboard-statistics',
+    'roles and permissions': 'permissions-matrix', 'phân quyền theo vai trò': 'permissions-matrix',
+    'sidebar navigation': 'responsive-admin-page', 'bố cục trang quản trị': 'responsive-admin-page',
   }
   for (const [need, id] of Object.entries(needs)) assert.equal(match(need, index).fits[0]?.id, id, need)
 })

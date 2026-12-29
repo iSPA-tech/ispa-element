@@ -9,7 +9,8 @@ npx playwright install chromium   # once
 npm run typecheck         # strict, Vue and React
 npm run build
 npm test                  # behaviour and axe checks in Chromium
-SHOTS=/some/folder npx playwright test shots   # contact sheets at 390 and 1280 px
+DARK=1 npm test           # the same checks in the dark theme
+SHOTS=/some/folder npx playwright test shots   # contact sheets at 390 and 1280 px, light and dark
 ```
 
 `src/demos.ts` gives each pattern its props from the in-memory backend in `src/fake.ts`. `npm run dev`, then `vue.html?pattern=login` or `react.html?pattern=login`; the Blade pages are written by `php blade/render.php` to `public-blade/`.

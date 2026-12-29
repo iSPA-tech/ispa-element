@@ -3,6 +3,57 @@
  "testedWith": "2026.12.22",
  "patterns": [
   {
+   "id": "audit-history",
+   "title": "History of changes, grouped by day",
+   "summary": "Who changed what, before and after, with load more.",
+   "en": [
+    "audit history",
+    "activity log",
+    "change history",
+    "timeline of changes",
+    "who changed what",
+    "load more"
+   ],
+   "vi": [
+    "lịch sử thay đổi",
+    "nhật ký hoạt động",
+    "ai đã sửa gì",
+    "nhật ký hệ thống",
+    "tải thêm"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/AuditHistory.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "timeline",
+      "timeline-item"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/AuditHistory.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "timeline",
+      "timeline-item"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
    "id": "bulk-selection",
    "title": "Act on selected rows",
    "summary": "Select rows, confirm once and keep the selection when it fails.",
@@ -39,6 +90,48 @@
       "button",
       "popconfirm",
       "table"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
+   "id": "cascading-select",
+   "title": "A select that depends on another select",
+   "summary": "The second list follows the first and never shows stale options.",
+   "en": [
+    "cascading select",
+    "dependent select",
+    "country city",
+    "province district ward",
+    "linked dropdowns",
+    "chained select"
+   ],
+   "vi": [
+    "chọn phụ thuộc",
+    "chọn tỉnh thành quận huyện",
+    "danh sách phụ thuộc",
+    "chọn quốc gia rồi thành phố"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/CountryCity.vue"
+     ],
+     "components": [
+      "button",
+      "select"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/CountryCity.tsx"
+     ],
+     "components": [
+      "button",
+      "select"
      ]
     }
    },
@@ -151,6 +244,49 @@
    }
   },
   {
+   "id": "dashboard-statistics",
+   "title": "Dashboard figures that open a list",
+   "summary": "Each figure loads and fails on its own and links to its list.",
+   "en": [
+    "dashboard statistics",
+    "kpi cards",
+    "stat tiles",
+    "summary numbers",
+    "counts that link to a filtered list",
+    "admin dashboard"
+   ],
+   "vi": [
+    "thống kê tổng quan",
+    "số liệu trang chủ quản trị",
+    "thẻ chỉ số",
+    "bảng điều khiển thống kê",
+    "số đếm dẫn đến danh sách"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/DashboardFigures.vue"
+     ],
+     "components": [
+      "button",
+      "stat-tile"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/DashboardFigures.tsx"
+     ],
+     "components": [
+      "button",
+      "stat-tile"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
    "id": "date-range-filter",
    "title": "Filter by a date range",
    "summary": "Filter a list by first and last day, sent as calendar days.",
@@ -188,6 +324,53 @@
       "empty",
       "range-picker",
       "spin"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
+   "id": "editable-cell",
+   "title": "Edit a cell of a table in place",
+   "summary": "One cell saves on Enter or blur; a failure keeps the text.",
+   "en": [
+    "editable cell",
+    "inline edit",
+    "edit in table",
+    "edit in place",
+    "save on blur",
+    "rename in a list"
+   ],
+   "vi": [
+    "sửa trực tiếp trong bảng",
+    "sửa ô trong bảng",
+    "sửa tại chỗ",
+    "lưu khi rời ô",
+    "đổi tên nhanh"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/EditableTable.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "editable-text",
+      "table"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/EditableTable.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "editable-text",
+      "table"
      ]
     }
    },
@@ -330,6 +513,100 @@
    "unavailable": {}
   },
   {
+   "id": "multi-step-form",
+   "title": "A form in several steps",
+   "summary": "Each step is checked, going back keeps values, one submit.",
+   "en": [
+    "multi step form",
+    "wizard",
+    "stepper form",
+    "onboarding",
+    "form in steps"
+   ],
+   "vi": [
+    "form nhiều bước",
+    "biểu mẫu nhiều bước",
+    "trình hướng dẫn từng bước",
+    "đăng ký theo bước"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/SignupWizard.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "form",
+      "form-item",
+      "input",
+      "radio-group",
+      "steps"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/SignupWizard.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "form-item",
+      "input",
+      "radio-group",
+      "steps"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: a Blade wizard keeps its steps in the session, which this example does not run."
+   }
+  },
+  {
+   "id": "permissions-matrix",
+   "title": "Matrix of permissions by role",
+   "summary": "A table of checkboxes with group select; saves only the changes.",
+   "en": [
+    "permissions matrix",
+    "roles and permissions",
+    "access control table",
+    "checkbox grid",
+    "role editor"
+   ],
+   "vi": [
+    "ma trận phân quyền",
+    "phân quyền theo vai trò",
+    "bảng quyền",
+    "chọn quyền theo nhóm",
+    "quản lý vai trò"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/PermissionMatrix.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/PermissionMatrix.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
    "id": "remote-select",
    "title": "Select with options from the server",
    "summary": "Search as the person types and keep the chosen label.",
@@ -362,6 +639,49 @@
       "form-item",
       "input",
       "select"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
+   "id": "responsive-admin-page",
+   "title": "Admin page whose menu becomes a drawer",
+   "summary": "Skip link, side menu or drawer by width, page heading and focus.",
+   "en": [
+    "responsive admin layout",
+    "app shell",
+    "sidebar navigation",
+    "hamburger menu drawer",
+    "mobile navigation",
+    "skip link"
+   ],
+   "vi": [
+    "bố cục trang quản trị",
+    "menu bên trái",
+    "menu trên điện thoại",
+    "khung trang quản trị",
+    "thanh điều hướng thu gọn"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/AdminPage.vue"
+     ],
+     "components": [
+      "button",
+      "drawer"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/AdminPage.tsx"
+     ],
+     "components": [
+      "button",
+      "drawer"
      ]
     }
    },
@@ -570,6 +890,54 @@
     }
    },
    "unavailable": {}
+  },
+  {
+   "id": "unsaved-changes",
+   "title": "Guard unsaved changes on a full page",
+   "summary": "Asks before a changed page is left, with or without a router.",
+   "en": [
+    "unsaved changes on a page",
+    "leave page warning",
+    "beforeunload",
+    "navigation guard",
+    "dirty form",
+    "discard changes when leaving"
+   ],
+   "vi": [
+    "cảnh báo rời trang",
+    "chưa lưu khi rời trang",
+    "chặn chuyển trang",
+    "thay đổi chưa lưu trên trang"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ProfilePage.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "input",
+      "modal",
+      "textarea"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ProfilePage.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "input",
+      "modal",
+      "textarea"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
   }
  ]
 }

@@ -5,7 +5,8 @@ import { expect, test, type Page } from '@playwright/test'
 const open = async (page: Page, name: string, query = '') => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(`/public-blade/${name}.html${query}`)
+  // `DARK=1` runs the same tests in the dark theme.
+  await page.goto(`/public-blade/${name}.html${query}${process.env.DARK ? `${query ? '&' : '?'}dark` : ''}`)
   // Alpine has started when nothing is left to initialise.
   await page.waitForTimeout(300)
   return errors
