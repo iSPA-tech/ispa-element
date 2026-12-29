@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"ITag","file":"packages/vue/src/components/i-tag.vue"},
  "api":{
   "names_of":"vue",
@@ -45,6 +46,55 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"A close button",
+   "contract":"closable",
+   "status":"equivalent",
+   "name":"closable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tag.md","text":"closable"}]
+  },
+  {
+   "concept":"The close button was pressed; preventing it keeps the tag",
+   "contract":"close",
+   "status":"equivalent",
+   "name":"close",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tag.md","text":"close"}]
+  },
+  {
+   "concept":"Shown or not, from the page",
+   "contract":null,
+   "status":"unsupported",
+   "note":"The page leaves the tag out with `v-if`.",
+   "kind":"prop",
+   "evidence":[
+    {"file":"packages/contracts/components/tag.md","text":"With `closable`, the close button emits `close` and the tag disappears."},
+    {"file":"packages/vue/src/components/i-tag.vue","absent":"modelValue"}
+   ]
+  },
+  {
+   "concept":"The colour",
+   "contract":"color",
+   "status":"equivalent",
+   "name":"color",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tag.md","text":"color"}]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/tag.md","text":"icon"}]
+  }
+ ],
  "exports":[{"name":"ITag","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::alert>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::alert","file":"packages/blade/resources/views/components/alert.blade.php"},
  "api":{
   "names_of":"blade",
@@ -53,6 +54,76 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"False leaves it out of the page; `x-model` on the tag binds the current state.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/alert.blade.php","text":"With `modelValue` false the alert is not rendered."},
+    {"file":"packages/blade/resources/views/components/alert.blade.php","text":"the state binds with `x-model` on the tag"}
+   ]
+  },
+  {
+   "concept":"A button that takes it away",
+   "contract":"dismissible",
+   "status":"equivalent",
+   "name":"dismissible",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/alert.blade.php","text":"With `dismissible`, Alpine hides the alert"}]
+  },
+  {
+   "concept":"It was dismissed",
+   "contract":"close",
+   "status":"different",
+   "name":"close",
+   "note":"Without the click event.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/alert.ts","text":"this.visible = false this.$dispatch('close')"}]
+  },
+  {
+   "concept":"The variant",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/alert.blade.php","text":"props modelValue, variant, title"}]
+  },
+  {
+   "concept":"The message as a text",
+   "contract":"message",
+   "status":"equivalent",
+   "name":"message",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/alert.blade.php","text":"accent, message, description, showIcon"}]
+  },
+  {
+   "concept":"A heading with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/alert.blade.php","text":"slots default, title, action"}]
+  },
+  {
+   "concept":"Content at the end",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/alert.blade.php","text":"slots default, title, action"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

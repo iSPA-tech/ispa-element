@@ -51,6 +51,7 @@
   },
   "exposed":{"refresh":"() => void"},
   "types":{"ISegmentedOption":"{ label: string; value: string | number; disabled?: boolean; }"},
+  "importable":{"ISegmentedOption":false},
   "renamed":{"ariaLabel":"aria-label"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]

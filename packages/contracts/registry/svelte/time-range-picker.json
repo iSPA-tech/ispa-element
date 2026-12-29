@@ -13,12 +13,13 @@
   "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"event_signatures":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITimeRangePicker","file":"packages/svelte/src/components/i-time-range-picker.svelte"},
  "api":{
   "names_of":"svelte",
@@ -85,6 +86,102 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen times",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A pair of `Date`, not a string or dayjs; only the time of day counts.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","text":"value?: [Date | null, Date | null] | null"}]
+  },
+  {
+   "concept":"The times changed",
+   "contract":"change",
+   "status":"different",
+   "name":"onchange",
+   "note":"After each end: the other one may still be `null`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","text":"onchange?: (value: [Date | null, Date | null] | null) => void"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"onok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"different",
+   "name":"step",
+   "note":"Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","text":"`step` is in seconds."}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"use12Hours"}]
+  },
+  {
+   "concept":"An end before the start is swapped",
+   "contract":"autoSwap",
+   "status":"equivalent",
+   "name":"autoSwap",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-time-range-picker.svelte",
+     "text":"An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."
+    }
+   ]
+  },
+  {
+   "concept":"A shift over midnight",
+   "contract":"allowOvernight",
+   "status":"equivalent",
+   "name":"allowOvernight",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-time-range-picker.svelte",
+     "text":"Keep an end before the start as entered and say \"Next day\". Wins over `autoSwap`."
+    }
+   ]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -1,0 +1,66 @@
+{
+  "component": "breadcrumb",
+  "rows": [
+    {
+      "concept": "The crumbs", "kind": "prop", "contract": "items",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "items", "evidence": ["source: export interface Crumb { key?: string label: string href?: string"], "note": "A crumb has no `to` for a router link."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "items", "evidence": ["source: export interface Crumb { key?: string label: string href?: string"], "note": "A crumb has no `to` for a router link."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/breadcrumb.html: <a class=\"ispa-breadcrumb__link\" title=\"Home\" href=\"#\">Home</a>"], "note": "The page writes the list."},
+        "astro": {"status": "partial", "kind": "prop", "name": "items", "evidence": ["source: export interface Crumb { label: string href?: string }"], "note": "A crumb has no `to` for a router link."},
+        "blade": {"status": "partial", "kind": "prop", "name": "items", "evidence": ["usage: `items` is a list of `['label' => ..., 'href' => ...]`."], "note": "A crumb has no `to` for a router link."}
+      }
+    },
+    {
+      "concept": "A crumb that runs code", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "unsupported", "evidence": ["source: type Crumb = { label: string; href?: string; to?: string }"]},
+        "react": {"status": "different", "evidence": ["source: Without `href`, the crumb is a button that looks like the link. */ onClick?: () => void"], "note": "`onClick` of the crumb."},
+        "svelte": {"status": "different", "evidence": ["source: Without `href`, the crumb is a button that looks like the link. */ onclick?: () => void"], "note": "`onclick` of the crumb."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["source: export interface Crumb { label: string href?: string }"]},
+        "blade": {"status": "unsupported", "evidence": ["usage: `items` is a list of `['label' => ..., 'href' => ...]`."]}
+      }
+    },
+    {
+      "concept": "The separator", "kind": "prop", "contract": "separator",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["source: `chevron` or `slash`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["source: `chevron` or `slash`."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["source: `chevron` or `slash`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "separator", "evidence": ["source: 'separator' => 'chevron'"]}
+      }
+    },
+    {
+      "concept": "The name of the navigation", "kind": "prop", "contract": "label",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: Accessible name of the navigation."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: Accessible name of the navigation."]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-label", "evidence": ["packages/html/demo/breadcrumb.html: <nav aria-label=\"Breadcrumb\" class=\"ispa-breadcrumb\">"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: Accessible name of the navigation."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["usage: props items, separator, jsonLd, baseUrl, label"]}
+      }
+    },
+    {
+      "concept": "Structured data for search engines", "kind": "prop", "contract": "jsonLd",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: jsonLd"], "note": "The page writes the `BreadcrumbList` itself."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: jsonLd"], "note": "The page writes the `BreadcrumbList` itself."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: jsonLd"], "note": "The page writes the `BreadcrumbList` itself."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "jsonLd", "evidence": ["usage: with the optional BreadcrumbList structured data for search engines"]}
+      }
+    },
+    {
+      "concept": "The origin in front of the addresses of that data", "kind": "prop", "contract": "baseUrl",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: baseUrl"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: baseUrl"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: baseUrl"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "baseUrl", "evidence": ["usage: props items, separator, jsonLd, baseUrl, label"]}
+      }
+    }
+  ]
+}

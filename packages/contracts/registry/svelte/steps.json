@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"render"},"importable":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISteps","file":"packages/svelte/src/components/i-steps.svelte"},
  "api":{
   "names_of":"svelte",
@@ -45,6 +46,7 @@
   "types":{
    "IStep":"{ key?: string; title?: string | Snippet; subTitle?: string | Snippet; description?: string | Snippet; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
   },
+  "importable":{"IStep":true},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

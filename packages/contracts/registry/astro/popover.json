@@ -52,6 +52,7 @@
   "slots":{"content":{},"default":{},"title":{}},
   "exposed":{"panel":"HTMLElement | null"},
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "importable":{"Placement":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

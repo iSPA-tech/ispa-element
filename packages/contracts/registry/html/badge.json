@@ -26,6 +26,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-badge","file":"packages/html/demo/badge.html"},
  "api":{
   "names_of":"html",

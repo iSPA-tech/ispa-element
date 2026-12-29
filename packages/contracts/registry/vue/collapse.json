@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICollapse","file":"packages/vue/src/components/i-collapse.vue"},
  "api":{
   "names_of":"vue",
@@ -42,10 +43,11 @@
    "modelValue":{"type":"Model","default":"undefined","doc":"Keys of the open panels: an array, or one key. With `accordion` the value is one key."},
    "size":{"type":"string","default":"'base'"}
   },
-  "events":{"change":{"calls":["(value: string | string[])"]},"update:modelValue":{"calls":["(value: string | string[])"]}},
+  "events":{"change":{"calls":["(value: string | string[] | undefined)"]},"update:modelValue":{"calls":["(value: string | string[] | undefined)"]}},
   "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number","Model":"Key | Key[] | undefined"},
+  "importable":{"Key":false,"Model":false},
   "uses":{"components":["collapse-panel"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

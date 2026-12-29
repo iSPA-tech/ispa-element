@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICount","file":"packages/vue/src/components/i-count.vue"},
  "api":{
   "names_of":"vue",
@@ -87,9 +88,7 @@
   "slots":[],
   "keyboard":[],
   "aria":{"attributes":["aria-hidden"]},
-  "adapter_notes":[
-   "The Blade component renders the final number on the server, and the `x-ispa-count` directive moves it. One rule differs from the Vue component: a number that is below the fold when the page starts counts up from zero when it scrolls into view. A number already on screen at the start does not count, because that would replace a value the visitor is reading with zero. Under reduced motion nothing counts."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[],

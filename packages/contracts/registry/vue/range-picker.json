@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"IRangePicker","file":"packages/vue/src/components/i-range-picker.vue"},
  "api":{
@@ -59,13 +68,14 @@
    "update:modelValue":{"calls":["(null)","(values: unknown[])"]}
   },
   "slots":{"suffixIcon":{}},
-  "exposed":{"blur":"() => void","close":"() => void","focus":"() => void","open":"() => void"},
+  "exposed":{"blur":"() => void","close":"() => void","focus":"() => void | undefined","open":"() => void"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{
    "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'",
    "Preset":"{ label: string; value: unknown; }",
    "TimeConfig":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }"
   },
+  "importable":{"Picker":false,"Preset":false,"TimeConfig":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

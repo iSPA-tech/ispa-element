@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IDrawer","file":"packages/react/src/components/i-drawer.tsx"},
  "api":{
   "names_of":"react",

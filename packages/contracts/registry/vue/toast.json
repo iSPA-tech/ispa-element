@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"importable":{"by":"types"},"models":{"by":"runtime"},"required":{"by":"types"}},
  "source":{"export":"IToast","file":"packages/vue/src/components/i-toast.vue"},
  "api":{
   "names_of":"vue",
@@ -55,6 +56,19 @@
    "ToastInput<C>":"{ content: C; variant: ToastVariant; /** Seconds on screen; 0 keeps the toast until it is dismissed. */ duration: number; /** A text button shown before the dismiss button. Activating it runs the action (see `runToastAction`) and dismisses the toast. */ action?: ToastAction; /** Pushing a key that is already in the queue replaces that toast in place. */ key?: string; /** A push without a `key` whose `mergeKey` equals a toast here counts on that toast instead of adding one. */ mergeKey?: string; /** Called once when the toast leaves: dismissed, timed out, cleared or pushed out. Not called when it is replaced by key. */ onClose?: () => void; }",
    "ToastQueue<C>":"{ /** Add a toast, or replace the one with the same key. Returns its id (the key when there is one). */ push(toast: ToastInput<C>): string; dismiss(id: string): void; /** Change the limit. With `wait`, the newest toasts that nothing holds go back to wait, or waiting ones show. */ setMax(max: number): void; /** Remove every toast. */ clear(): void; /** Stop a toast's timer. `reason` says what holds it; the pointer and the focus hold it independently. */ pause(id: string, reason?: ToastHold): void; /** Drop one reason; with none left the timer restarts with the time that was left. */ resume(id: string, reason?: ToastHold): void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe(fn: (list: Toast<C>[]) => void): () => void; }",
    "ToastVariant":"'info' | 'success' | 'warning' | 'danger' | 'loading'"
+  },
+  "importable":{
+   "MessageAction":false,
+   "MessageApi":true,
+   "MessageConfig":true,
+   "MessageMethod":true,
+   "Toast":false,
+   "ToastAction":false,
+   "ToastContent":true,
+   "ToastHold":false,
+   "ToastInput":false,
+   "ToastQueue":false,
+   "ToastVariant":false
   },
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

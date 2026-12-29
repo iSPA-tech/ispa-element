@@ -59,6 +59,7 @@
   "slots":{"default":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"ISelectGroup":"{ label: string; options: ISelectOption[]; }","ISelectOption":"{ label: string; value: string | number; disabled?: boolean; }"},
+  "importable":{"ISelectGroup":false,"ISelectOption":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

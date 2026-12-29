@@ -16,8 +16,15 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"render","left":["keyboard","precision","step"]},
+  "event_signatures":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"IInputNumber","file":"packages/react/src/components/i-input-number.tsx"},
  "api":{
@@ -95,6 +102,102 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page keeps it and changes it in `onChange`. A number or `null`, no text.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"value?: number | null"}]
+  },
+  {
+   "concept":"The number changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-input-number.tsx",
+     "text":"Every text that is a number in range is reported at once; the rest is settled when the field is left."
+    }
+   ]
+  },
+  {
+   "concept":"A step up or down",
+   "contract":"step",
+   "status":"renamed",
+   "name":"onStep",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"onStep?: (value: number, info: { offset: number; type: 'up' | 'down' }) => void"}]
+  },
+  {
+   "concept":"Enter was pressed",
+   "contract":"pressEnter",
+   "status":"renamed",
+   "name":"onPressEnter",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"onPressEnter?: (event: KeyboardEvent<HTMLInputElement>) => void"}]
+  },
+  {
+   "concept":"A fixed number of decimals",
+   "contract":"precision",
+   "status":"equivalent",
+   "name":"precision",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"Number of decimals kept."}]
+  },
+  {
+   "concept":"A unit or grouping in the field",
+   "contract":"formatter",
+   "status":"equivalent",
+   "name":"formatter",
+   "note":"With `parser` when it adds characters.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-input-number.tsx",
+     "text":"Text shown for a value while the field does not have the focus, for example with a unit or grouping."
+    }
+   ]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"controls",
+   "status":"equivalent",
+   "name":"controls",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"The up and down buttons."}]
+  },
+  {
+   "concept":"A row of a minus button, the field and a plus button",
+   "contract":"look",
+   "status":"equivalent",
+   "name":"look",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"`stepper` is a row of a minus button, the field and a plus button."}]
+  },
+  {
+   "concept":"Content after the field",
+   "contract":"addonAfter",
+   "status":"equivalent",
+   "name":"addonAfter",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-input-number.tsx","text":"addonAfter?: ReactNode"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

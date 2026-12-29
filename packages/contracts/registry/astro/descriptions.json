@@ -50,6 +50,7 @@
   "types":{
    "IDescriptionsItem":"{ /** The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup. */ key?: string; label?: string; value?: string | number; /** How many columns the pair takes. */ span?: number; }"
   },
+  "importable":{"IDescriptionsItem":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },

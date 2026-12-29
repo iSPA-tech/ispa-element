@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITabs","file":"packages/vue/src/components/i-tabs.vue"},
  "api":{
   "names_of":"vue",
@@ -50,9 +51,66 @@
   "slots":{"default":{}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Key":"string | number"},
+  "importable":{"Key":false},
   "uses":{"components":["tab-panel"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"modelValue"}]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"change"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"default"}]
+  },
+  {
+   "concept":"Lines or boxes",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"type"}]
+  },
+  {
+   "concept":"The next tab is chosen by itself",
+   "contract":"autoplay",
+   "status":"equivalent",
+   "name":"autoplay",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"autoplay"}]
+  },
+  {
+   "concept":"The name of the row of tabs",
+   "contract":null,
+   "status":"equivalent",
+   "name":"aria-label",
+   "kind":"behaviour",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/contracts/components/tabs.md","text":"Give the bar a name with `aria-label` or `aria-labelledby` on the root"}]
+  }
+ ],
  "exports":[{"name":"ITabs","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

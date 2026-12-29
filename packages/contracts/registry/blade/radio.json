@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::radio>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::radio","file":"packages/blade/resources/views/components/radio.blade.php"},
  "api":{
   "names_of":"blade",
@@ -41,6 +42,36 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Chosen or not",
+   "contract":"checked",
+   "status":"different",
+   "name":"checked",
+   "note":"The state that the server draws.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio.blade.php","text":"it posts `value` under `name` when chosen, and refills from `old()`"}]
+  },
+  {
+   "concept":"The person chose it, with the native event",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio.blade.php","text":"every other attribute goes to the input"}]
+  },
+  {
+   "concept":"The text beside the dot",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio.blade.php","text":"checked, name, modelValue; slots default"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

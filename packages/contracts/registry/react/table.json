@@ -16,8 +16,16 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"render","left":["rowKey"]},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types","left":["columns","dataSource","rowKey","rowSelection"]},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"ITable","file":"packages/react/src/components/i-table.tsx"},
  "api":{
@@ -74,6 +82,7 @@
    "RowKey<T>":"string | ((record: T, index: number) => string | number)",
    "SortOrder":"'ascend' | 'descend' | null"
   },
+  "importable":{"IPaginationProps":true,"ITableColumn":true,"ITableSorter":true,"NamePath":false,"NameSegment":false,"RowKey":false,"SortOrder":false},
   "uses":{"components":["checkbox","empty","pagination","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -141,6 +150,20 @@
    "kind":"behaviour",
    "name_kind":"prop",
    "evidence":[{"file":"packages/react/src/components/i-table.tsx","text":"onChange?: (keys: Array<string | number>, rows: Row[]) => void"}]
+  },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"radio"}]
+  },
+  {
+   "concept":"A row that cannot be chosen",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/react/src/components/i-table.tsx","absent":"getCheckboxProps"}]
   },
   {
    "concept":"A cell with markup",

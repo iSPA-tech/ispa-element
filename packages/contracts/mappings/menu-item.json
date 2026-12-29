@@ -1,0 +1,43 @@
+{
+  "component": "menu-item",
+  "rows": [
+    {
+      "concept": "The key of the item", "kind": "prop", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "kind": "attribute", "name": "key", "evidence": ["contract: Set the item key with `key`."], "note": "The Vue `key` of the element."},
+        "blade": {"status": "different", "kind": "prop", "name": "key", "evidence": ["usage: `key` is a prop (Vue reads the vnode key)"]}
+      }
+    },
+    {
+      "concept": "The item was pressed", "kind": "event", "contract": "click",
+      "adapters": {
+        "blade": {"status": "unsupported", "evidence": ["usage: the menu reports the click as `menu-click` with the `key`"], "note": "Listen on the menu: attributes on the item have no element to land on."}
+      }
+    },
+    {
+      "concept": "The item is a link", "kind": "prop", "contract": null,
+      "adapters": {
+        "vue": {"status": "unsupported", "evidence": ["contract: In Blade an item may take an `href`"]},
+        "blade": {"status": "different", "kind": "prop", "name": "href", "evidence": ["usage: `href` makes the item a link"], "note": "Only this adapter has it."}
+      }
+    },
+    {
+      "concept": "A dangerous action", "kind": "prop", "contract": "danger",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "danger", "evidence": ["usage: props danger, disabled, key, href"]}
+      }
+    },
+    {
+      "concept": "An item that cannot be pressed", "kind": "prop", "contract": "disabled",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["usage: a disabled item is never a link"]}
+      }
+    },
+    {
+      "concept": "An icon before the text", "kind": "slot", "contract": "icon",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["usage: slots default, icon (`<x-slot:icon>`)"]}
+      }
+    }
+  ]
+}

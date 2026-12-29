@@ -19,6 +19,14 @@
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{
+  "defaults":{"by":"render"},
+  "event_signatures":{"by":"types"},
+  "exposed":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
+ },
  "source":{"export":"IButton","file":"packages/react/src/components/i-button.tsx"},
  "api":{
   "names_of":"react",

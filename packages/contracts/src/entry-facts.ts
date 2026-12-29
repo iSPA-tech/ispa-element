@@ -72,14 +72,19 @@ const NAMED: Record<Adapter, RegExp> = {
   vue: /\bVue\b/, react: /\bReact\b/, svelte: /\bSvelte\b/, astro: /\bAstro\b/, blade: /\b(?:Blade|Alpine)\b/, html: /\bplain HTML\b|\bHTML and \w+\b|\bin HTML\b/i,
 }
 
-/** The paragraphs and list items of the contract that name the package, as written. */
+/** A name that only says what another adapter is compared with: "as in Vue", "differs from the Vue component", "shared with Vue". */
+const COMPARED = /\b(?:as|like|unlike) (?:in |on )?(?:the )?$|\b(?:differs from|shared with|(?:the )?same as)(?: in)? (?:the )?$/i
+
+/** The paragraphs and list items of the contract that say something about the package, as written. */
 export function adapterNotes(component: string, adapter: Adapter): string[] {
   const body = matter(read(`packages/contracts/components/${component}.md`)).content
+  const named = new RegExp(NAMED[adapter], `g${NAMED[adapter].flags}`)
+  const about = (block: string) => [...block.matchAll(named)].some((one) => !COMPARED.test(block.slice(0, one.index)))
   return body
     .replace(/^```[\s\S]*?^```$/gm, '')
     .split(/\n\s*\n|\n(?=\s*[-*] )/)
     .map((block) => block.replace(/\s*\n\s*/g, ' ').trim().replace(/^[-*] /, ''))
-    .filter((block) => block && !block.startsWith('#') && !block.startsWith('|') && NAMED[adapter].test(block))
+    .filter((block) => block && !block.startsWith('#') && !block.startsWith('|') && about(block))
 }
 
 /** The headings of the contract, so a reader opens the file only for a part that it has. */

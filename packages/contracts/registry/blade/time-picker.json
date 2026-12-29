@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::time-picker>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::time-picker","file":"packages/blade/resources/views/components/time-picker.blade.php"},
  "api":{
   "names_of":"blade",
@@ -62,6 +63,84 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen time",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"A string; the first value only, the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","text":"Values are strings in `value-format` (default `HH:mm:ss`)"}]
+  },
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('change', { bubbles: true, detail: model })"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"different",
+   "name":"ok",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/time-picker.ts","text":"new CustomEvent('open-change', { bubbles: true, detail: open })"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"equivalent",
+   "name":"valueFormat",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","text":"Values are strings in `value-format` (default `HH:mm:ss`)"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"equivalent",
+   "name":"minuteStep",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","text":"'minuteStep' => 1"}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"equivalent",
+   "name":"use12Hours",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","text":"`A` or `use-12-hours` gives a 12 hour clock with an AM or PM column"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"equivalent",
+   "name":"suffixIcon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","text":"slot suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

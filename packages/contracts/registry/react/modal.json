@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IModal","file":"packages/react/src/components/i-modal.tsx"},
  "api":{
   "names_of":"react",

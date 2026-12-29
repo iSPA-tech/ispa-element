@@ -49,6 +49,7 @@
    "wrap":{"type":"boolean","default":"true","doc":"`false` keeps one row that scrolls sideways."}
   },
   "types":{"IChipOption":"{ value: string | number; label: string; count?: number; disabled?: boolean; }"},
+  "importable":{"IChipOption":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

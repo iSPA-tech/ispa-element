@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::dropdown>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::dropdown","file":"packages/blade/resources/views/components/dropdown.blade.php"},
  "api":{
   "names_of":"blade",
@@ -42,6 +43,80 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first state; `x-model` on the tag binds the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"open from the server with `:model-value=\"true\"`"},
+    {"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"`x-model` on the tag binds the state"}
+   ]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"dispatches `open-change` (detail: the state)"}]
+  },
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"equivalent",
+   "name":"trigger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"Alpine (`ispaDropdown`) opens it on hover, click, right click"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"'placement' => 'bottomLeft'"}]
+  },
+  {
+   "concept":"The element that opens it",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"slots default (the trigger)"}]
+  },
+  {
+   "concept":"The panel",
+   "contract":"overlay",
+   "status":"equivalent",
+   "name":"overlay",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/dropdown.blade.php","text":"overlay (`<x-slot:overlay>`, a `<x-ispa::menu>`)"}]
+  },
+  {
+   "concept":"Where the class and the other attributes land",
+   "contract":null,
+   "status":"different",
+   "note":"On an element around the trigger.",
+   "kind":"behaviour",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/dropdown.blade.php",
+     "text":"the root is an `inline-flex` element around the trigger and the panel (attributes land on it, not on the panel)"
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

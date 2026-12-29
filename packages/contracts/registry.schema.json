@@ -493,14 +493,14 @@
               "$ref": "#/definitions/names"
             },
             "inherited": {
-              "description": "Contract props accepted only as native attributes of the props type.",
+              "description": "Contract props accepted only as native attributes of the props type. They reach the element; the component does nothing with them itself.",
               "$ref": "#/definitions/names"
             },
             "bindable": {
               "$ref": "#/definitions/names"
             },
             "missing": {
-              "description": "Contract names that nothing here has under that spelling. It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
+              "description": "Contract names that nothing here has under that spelling, or that only a native attribute of another meaning has (`native_props`). It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
               "type": "object",
               "additionalProperties": false,
               "required": [
@@ -544,6 +544,10 @@
             },
             "native_handlers": {
               "description": "Handlers of the framework that share a name with a contract event. The component neither declares nor calls them: they answer the browser's event of its element. That may be what the contract means (a click on a button) or not (`onSelect` of a React select is about marked text, not about a choice).",
+              "$ref": "#/definitions/names"
+            },
+            "native_props": {
+              "description": "Native attributes that share a name with a contract prop and take another kind of value, so they are not that prop: `title` of a React skeleton is the tooltip of the browser, and the contract's `title` is a boolean that shows a bar. The contract prop is in `missing.props`.",
               "$ref": "#/definitions/names"
             }
           }
@@ -617,7 +621,7 @@
                 "const": true
               },
               "default": {
-                "description": "The source text of the default. Absent: the component declares none where it takes the prop.",
+                "description": "The source text of the default; a constant of the file is replaced by its value, and a long text is cut and ends in `…`. Absent: the component declares none where it takes the prop.",
                 "type": "string"
               },
               "fallback": {
@@ -743,6 +747,17 @@
           "type": "object",
           "additionalProperties": {
             "type": "string"
+          }
+        },
+        "importable": {
+          "description": "For each name in `types`, whether the package exports it: `import type { Name } from '<package>'`. False: write the type yourself, or take it from a prop of the component. `unknown`: the package exports another thing of that name.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              true,
+              false,
+              "unknown"
+            ]
           }
         },
         "renamed": {

@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IUsageMeter","file":"packages/vue/src/components/i-usage-meter.vue"},
  "api":{
   "names_of":"vue",
@@ -44,6 +45,7 @@
    "warnAt":{"type":"number","default":"0.8","doc":"The share of `max` from which the meter warns, 0 to 1."}
   },
   "types":{"Segment":"{ label: string; value: number; color?: 'primary' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'processing' | 'error'; }"},
+  "importable":{"Segment":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
