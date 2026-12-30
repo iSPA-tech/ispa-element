@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::popover","file":"packages/blade/resources/views/components/popover.blade.php"},
@@ -51,6 +51,79 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first state; `x-model` on the tag binds the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/popover.blade.php","text":"'x-modelable' => 'open'"},
+    {"file":"packages/blade/resources/views/components/popover.blade.php","text":"`x-model` on the tag binds the state"}
+   ]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"different",
+   "name":"open-change",
+   "note":"The state is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/popover.blade.php","text":"dispatches `open-change`"},
+    {"file":"packages/alpine/src/popover.ts","text":"new CustomEvent('open-change', { bubbles: true, detail: now })"}
+   ]
+  },
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"equivalent",
+   "name":"trigger",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popover.blade.php","text":"'trigger' => 'click'"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popover.blade.php","text":"'placement' => 'top'"}]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/popover.blade.php","text":"'title' => ''"}]
+  },
+  {
+   "concept":"The content",
+   "contract":"content",
+   "status":"equivalent",
+   "name":"content",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/popover.blade.php","text":"content (`<x-slot:content>`)"}]
+  },
+  {
+   "concept":"The element it opens beside",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/popover.blade.php","text":"slots default (the trigger)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -61,9 +134,12 @@
   ],
   "source":["packages/blade/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/popover.blade.php",
+  "code":"<x-ispa::popover title=\"Filters\">\n  <x-ispa::button>Filters</x-ispa::button>\n  <x-slot:content>Only posts that are published.</x-slot:content>\n</x-ispa::popover>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/popover.blade.php"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/popover/basic.blade.php"]},
   "documentation":[],
   "missing":false

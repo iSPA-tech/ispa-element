@@ -1,4 +1,4 @@
-import type { VNode } from 'vue'
+import { nextTick, type VNode } from 'vue'
 
 type Content = string | VNode
 
@@ -15,6 +15,11 @@ export type ConfirmConfig = {
   onOk?: () => unknown
   /** Called on Cancel and on Escape. */
   onCancel?: () => void
+  /**
+   * Called once after the dialog has closed, whatever closed it: OK, Cancel, Escape or `destroy()`. The page can take the focus then, so
+   * this is where to move it when the control that opened the dialog is gone. With another dialog still open it waits for that one.
+   */
+  afterClose?: () => void
   /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */
   okCancel?: boolean
   /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */
@@ -40,7 +45,20 @@ export type ConfirmStore = {
 // One store per page, on globalThis under a registered symbol (see toast.ts).
 const STORE = Symbol.for('ispa-element.confirm-store')
 
-type Internal = ConfirmStore & { serial: number; subscribers: Set<(list: ConfirmEntry[]) => void>; notify: () => void }
+/** `closed`: the dialogs that left the list and whose `afterClose` has not run yet. */
+type Internal = ConfirmStore & { serial: number; closed: ConfirmEntry[]; subscribers: Set<(list: ConfirmEntry[]) => void>; notify: () => void }
+
+/** Here and not in the host, because a dialog can end while no host is mounted, and a page can have two. */
+function runAfterClose(state: Internal) {
+  // While a dialog is open the page behind it cannot take the focus. A call can also open the next one.
+  while (state.closed.length && !state.list.length) {
+    try {
+      state.closed.shift()!.config.afterClose?.()
+    } catch (error) {
+      reportError(error)
+    }
+  }
+}
 
 function store(): Internal {
   const host = globalThis as { [STORE]?: Internal }
@@ -48,14 +66,19 @@ function store(): Internal {
     const state: Internal = {
       list: [],
       serial: 0,
+      closed: [],
       subscribers: new Set(),
       notify: () => {
         for (const fn of state.subscribers) fn([...state.list])
       },
       remove: (id) => {
-        if (!state.list.some((entry) => entry.id === id)) return
-        state.list = state.list.filter((entry) => entry.id !== id)
+        const gone = state.list.find((entry) => entry.id === id)
+        if (!gone) return
+        state.list = state.list.filter((entry) => entry !== gone)
+        state.closed.push(gone)
         state.notify()
+        // After the host has closed its dialog and given the focus back.
+        void nextTick(() => runAfterClose(state))
       },
       subscribe: (fn) => {
         state.subscribers.add(fn)
@@ -75,7 +98,7 @@ export const confirmStore = (): ConfirmStore => store()
 
 /**
  * Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`:
- * `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel }`. Returns `{ destroy, update }`.
+ * `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel, afterClose }`. Returns `{ destroy, update }`.
  * Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears.
  */
 export function confirm(config: ConfirmConfig): ConfirmHandle {

@@ -9,16 +9,17 @@
  "import":"import { IResult } from '@ispa-tech/element-astro'",
  "use":"<IResult>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IResult","file":"packages/astro/src/components/i-result.astro"},
  "api":{
   "names_of":"astro",
@@ -30,7 +31,7 @@
   "slots":["default","extra","icon","subTitle","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":["headingLevel"],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -46,6 +47,68 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The outcome",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-result.astro",
+     "text":"`success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`."
+    },
+    {"file":"packages/astro/src/components/i-result.astro","text":"status = 'info'"}
+   ]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-result.astro","text":"The outcome. The slot `title` takes markup."}]
+  },
+  {
+   "concept":"One line of explanation",
+   "contract":"subTitle",
+   "status":"equivalent",
+   "name":"subTitle",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-result.astro","text":"One line of explanation. The slot `subTitle` takes markup."}]
+  },
+  {
+   "concept":"The actions",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-result.astro","text":"`extra` holds the actions"}]
+  },
+  {
+   "concept":"A picture in place of the status icon",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-result.astro","text":"The slot `icon` stands in place of the status icon"}]
+  },
+  {
+   "concept":"A box under the actions",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-result.astro","text":"the default slot is a box under them"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -67,7 +130,8 @@
   "props":{
    "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
    "title":{"type":"string","default":""},
-   "subTitle":{"type":"string","default":""}
+   "subTitle":{"type":"string","default":""},
+   "headingLevel":{"type":"number","default":2}
   },
   "events":[],
   "slots":["default","icon","title","subTitle","extra"],

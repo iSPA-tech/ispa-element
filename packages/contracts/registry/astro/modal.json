@@ -9,7 +9,7 @@
  "import":"import { IModal } from '@ispa-tech/element-astro'",
  "use":"<IModal>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"event_signatures":{"by":"sent"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IModal","file":"packages/astro/src/components/i-modal.astro"},
  "api":{
   "names_of":"astro",

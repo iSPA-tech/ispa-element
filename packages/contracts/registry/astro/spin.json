@@ -9,16 +9,17 @@
  "import":"import { ISpin } from '@ispa-tech/element-astro'",
  "use":"<ISpin>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISpin","file":"packages/astro/src/components/i-spin.astro"},
  "api":{
   "names_of":"astro",
@@ -46,6 +47,56 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Loading or not",
+   "contract":"spinning",
+   "status":"equivalent",
+   "name":"spinning",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-spin.astro","text":"True when left out."},
+    {"file":"packages/astro/src/components/i-spin.astro","text":"spinning = true"}
+   ]
+  },
+  {
+   "concept":"Text under the ring",
+   "contract":"tip",
+   "status":"equivalent",
+   "name":"tip",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-spin.astro","text":"Text under the ring. The slot `tip` takes markup."}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-spin.astro","text":"`small`, `default` or `large`."}]
+  },
+  {
+   "concept":"A picture in place of the ring",
+   "contract":"indicator",
+   "status":"equivalent",
+   "name":"indicator",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-spin.astro","text":"The slot `indicator` replaces the ring."}]
+  },
+  {
+   "concept":"The content the ring stands over",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-spin.astro","text":"The default slot is the content the ring stands over; left out, the ring stands alone."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

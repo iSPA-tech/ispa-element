@@ -3,16 +3,70 @@
  "name":"theme-switch",
  "adapter":"react",
  "group":"Data entry",
- "status":"missing",
+ "status":"available",
  "package":"@ispa-tech/element-react",
- "adapters":["vue","blade"],
- "import":null,
- "use":null,
- "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IThemeSwitch"}},
- "reason":"packages/react/src/index.ts exports no IThemeSwitch",
+ "adapters":["vue","react","blade"],
+ "import":"import { IThemeSwitch } from '@ispa-tech/element-react'",
+ "use":"<IThemeSwitch>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{"event_signatures":{"by":"types"},"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
+ "source":{"export":"IThemeSwitch","file":"packages/react/src/components/i-theme-switch.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-theme-switch.tsx"],
+  "event_model":"callback",
+  "props":["className","label","variant"],
+  "events":["onChange"],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "props":{
+   "className":{"type":"string"},
+   "label":{"type":"string","doc":"The name of the group."},
+   "variant":{"type":"string","doc":"`segmented` (Light, Dark, System) or `toggle` (one button for light and dark)."}
+  },
+  "events":{"onChange":{"type":"(choice: ThemeChoice) => void","doc":"The person chose another theme. It is applied and remembered already."}},
+  "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
+  "importable":{"ThemeChoice":true},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":{
+  "file":"packages/react/test/examples/theme-switch.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/theme-switch.css'\nimport { IThemeSwitch } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <IThemeSwitch label=\"Theme\" />\n}\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/theme-switch.tsx"},
+  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/theme-switch/basic.tsx"]},
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/theme-switch.md",
@@ -32,8 +86,17 @@
    {"keys":["Tab"],"action":"segmented: enter the group on the chosen theme, then leave it"}
   ],
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
+   "React: the same two functions in the app entry, before `render`. A page that a server draws needs a script in `<head>` instead."
+  ]
  },
  "deprecated":[],
- "dependencies":[]
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/theme-switch.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-theme-switch.tsx"
+  }
+ ]
 }

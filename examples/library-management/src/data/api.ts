@@ -5,13 +5,13 @@
 import { formatDay, now, today } from '../domain/dates'
 import {
   availableCopies, bookRefusal, borrowDateRefusal, copiesRefusal, daysOverdue, deleteRefusal, dueDateRefusal, isOpen, isOverdue,
-  normalizeIsbn, openLoansOfReader, readerRefusal, renewed, renewRefusal, returned,
+  nextCard, normalizeIsbn, normalizeReader, openLoansOfReader, readerInputRefusals, readerRefusal, renewed, renewRefusal, returned, yearRefusal,
 } from '../domain/rules'
-import type { Book, BookInput, Library, Loan, Reader } from '../domain/types'
+import type { Book, BookInput, Library, Loan, Reader, ReaderInput } from '../domain/types'
 import { load, save, type StorageLike } from './store'
 import { seed } from './seed'
 
-export const SIMULATE_LABELS = { normal: 'Normal', slow: 'Slow server', 'fail-read': 'Loading fails', 'fail-write': 'Saving fails' } as const
+export const SIMULATE_LABELS = { normal: 'Server: normal', slow: 'Server: slow', 'fail-read': 'Server: loading fails', 'fail-write': 'Server: saving fails' } as const
 export type SimulateMode = keyof typeof SIMULATE_LABELS
 
 export class ServerError extends Error {}
@@ -179,6 +179,8 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
         if (twin) fields.isbn = `“${twin.title}” already has this ISBN`
         const copies = copiesRefusal(id ?? '', input.copies, data.loans)
         if (copies) fields.copies = copies
+        const year = yearRefusal(input.year, today())
+        if (year) fields.year = year
         if (Object.keys(fields).length) throw new FieldError(fields)
         const book: Book = { ...input, title: input.title.trim(), author: input.author.trim(), isbn, id: id ?? nextId('b', [...data.books, ...data.loans.map((l) => ({ id: l.bookId }))]) }
         if (id) Object.assign(find(data.books, id, 'book'), book)
@@ -217,6 +219,20 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
           open: loans.filter(isOpen).sort(byDue).map((l) => loanRow(data, l)),
           history: loans.filter((l) => !isOpen(l)).sort((a, b) => b.returned!.localeCompare(a.returned!)).map((l) => loanRow(data, l)),
         }
+      }),
+
+    nextCard: () => read('nextCard', (data) => nextCard(data.readers)),
+
+    saveReader: (id: string | null, input: ReaderInput) =>
+      write('saveReader', (data) => {
+        const fields = readerInputRefusals(id, input, data.readers)
+        if (Object.keys(fields).length) throw new FieldError(fields)
+        const reader: Reader = id
+          ? Object.assign(find(data.readers, id, 'reader'), normalizeReader(input))
+          : { ...normalizeReader(input), id: nextId('r', data.readers), joined: today(), status: 'active' }
+        if (!id) data.readers.push(reader)
+        note(data, `${id ? 'Edited' : 'Added'} the reader ${reader.name}`)
+        return readerRow(data, reader)
       }),
 
     setReaderStatus: (id: string, status: Reader['status']) =>

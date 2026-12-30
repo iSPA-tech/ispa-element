@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -45,6 +45,50 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Lines of text",
+   "contract":"lines",
+   "status":"equivalent",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-skeleton.tsx","text":"Number of text lines; the last one is shorter."}]
+  },
+  {
+   "concept":"A round block before the lines",
+   "contract":"avatar",
+   "status":"equivalent",
+   "name":"avatar",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-skeleton.tsx","text":"Round block before the lines."}]
+  },
+  {
+   "concept":"Skeleton or content",
+   "contract":"loading",
+   "status":"unsupported",
+   "note":"The page draws the skeleton or the content by its own condition.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-skeleton.tsx","text":"ISkeleton({ lines = 3, avatar, className, ...rest }: ISkeletonProps)"}]
+  },
+  {
+   "concept":"The content that replaces it",
+   "contract":"default",
+   "status":"unsupported",
+   "note":"The page draws the skeleton or the content by its own condition.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-skeleton.tsx","text":"Omit<HTMLAttributes<HTMLDivElement>, 'children'>"}]
+  },
+  {
+   "concept":"The title line of 0.x",
+   "contract":"title",
+   "status":"unsupported",
+   "note":"`title` on it is the native attribute, a hint of the browser.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-skeleton.tsx","absent":"title"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

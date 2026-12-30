@@ -32,7 +32,9 @@ export function checksOf(adapter: Adapter, name: string, { api, signature: s, st
   }
   return Object.fromEntries(
     Object.entries(stored('checks')[`${adapter}/${name}`] ?? {}).flatMap(([check, line]) => {
-      const [by, of, left] = line.split(':')
+      const [by, of, ...names] = line.split(':')
+      // The name of an event can have a colon itself.
+      const left = names.join(':')
       return of === hash(facts[check]) ? [[check, { by: by!, ...(left && { left: left.split(',') }) }]] : []
     }),
   )

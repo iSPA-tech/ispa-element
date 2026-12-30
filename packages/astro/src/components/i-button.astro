@@ -12,7 +12,7 @@ import Script from '../script.astro'
 interface Props extends Omit<HTMLAttributes<'button'>, 'type'>, Pick<HTMLAttributes<'a'>, 'href' | 'target' | 'rel' | 'download'> {
   /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
   variant?: string
-  /** `default`, `flat` or `circle`. */
+  /** `default`, `flat` or `circle`. A `circle` with an icon and an empty default slot is a real circle; with a label it is a pill. */
   shape?: string
   /** `xs`, `sm`, `base`, `md` or `lg`. */
   size?: string
@@ -29,7 +29,12 @@ interface Props extends Omit<HTMLAttributes<'button'>, 'type'>, Pick<HTMLAttribu
 }
 const { variant = 'default', shape, size, loading = false, spinner = false, block, danger, icon, type = 'button', href, disabled, class: className, ...rest } = Astro.props
 const look = danger && Object.hasOwn(buttonRecipe.variants.look!, `${variant}-danger`) ? `${variant}-danger` : variant
-const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
+const round = shape === 'circle'
+// A slot that is there can still be empty: a label behind a condition. It is rendered here once and printed below, never twice: Astro writes a
+// script to a page once, so a second rendering of a component in the label would leave the page without it.
+const label = round && !block && Astro.slots.has('default') ? await Astro.slots.render('default') : undefined
+const iconOnly = round && !block && !label?.trim()
+const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round, block, 'icon-only': iconOnly })
 const link = href !== undefined
 // One name for the types: the attributes of a link are a part of `Props`.
 const Tag = (link ? 'a' : 'button') as 'button'
@@ -41,6 +46,6 @@ const own = link
 <Tag {...own} aria-busy={loading ? 'true' : undefined} {...rest} class:list={[root, className]}>
   {(loading || spinner) && <span class={parts.spinner} aria-hidden="true" hidden={!loading} />}
   {!loading && <slot name="icon">{icon && <svg class={parts.icon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={icon} /></svg>}</slot>}
-  <slot />
+  {label === undefined ? <slot /> : <Fragment set:html={label} />}
   {(loading || spinner || rest.commandfor) && <Script />}
 </Tag>

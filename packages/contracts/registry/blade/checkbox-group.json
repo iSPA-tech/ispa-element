@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::checkbox-group","file":"packages/blade/resources/views/components/checkbox-group.blade.php"},
@@ -50,6 +50,79 @@
   "uses":{"components":["checkbox"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen values",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The choice that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"The boxes post as `name[]`, refill from `old()`"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of one box; read the list from the boxes.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"(a native change event bubbles up from the boxes)"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/checkbox-group.blade.php",
+     "text":"`options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ...]."
+    }
+   ]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"partial",
+   "name":"name",
+   "note":"`[]` is added to the name.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"The boxes post as `name[]`"}]
+  },
+  {
+   "concept":"Boxes or pills",
+   "contract":"look",
+   "status":"equivalent",
+   "name":"look",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"`look=\"chip\"` draws each option as a pill."}]
+  },
+  {
+   "concept":"The most boxes that can be chosen",
+   "contract":"max",
+   "status":"equivalent",
+   "name":"max",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"`max` is the most boxes that can be chosen"}]
+  },
+  {
+   "concept":"All boxes disabled",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/checkbox-group.blade.php","text":"'disabled' => false"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -60,9 +133,12 @@
   ],
   "source":["packages/blade/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/checkbox-group.blade.php",
+  "code":"<x-ispa::checkbox-group name=\"days\" :model-value=\"['mon']\" aria-label=\"Days\" :options=\"[['value' => 'mon', 'label' => 'Monday'], ['value' => 'tue', 'label' => 'Tuesday']]\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/checkbox-group.blade.php"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/checkbox-group/chip.blade.php"]},
   "documentation":[],
   "missing":false

@@ -1,0 +1,65 @@
+{
+  "component": "avatar",
+  "rows": [
+    {
+      "concept": "The picture", "kind": "prop", "contract": "src",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "src", "evidence": ["source: src = ''"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "src", "evidence": ["source: src = ''"]},
+        "html": {"status": "different", "kind": "attribute", "name": "src", "evidence": ["packages/html/demo/avatar.html: <img class=\"ispa-avatar__image\" alt=\"Mai Lan\" src=\""], "note": "On the `<img>` that the page writes."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "src", "evidence": ["source: src = ''"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "src", "evidence": ["source: 'src' => ''"]}
+      }
+    },
+    {
+      "concept": "The name of the picture", "kind": "prop", "contract": "alt",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "alt", "evidence": ["source: alt = ''"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "alt", "evidence": ["source: alt = ''"]},
+        "html": {"status": "different", "kind": "attribute", "name": "alt", "evidence": ["packages/html/demo/avatar.html: <img class=\"ispa-avatar__image\" alt=\"Mai Lan\""], "note": "On the `<img>` that the page writes."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "alt", "evidence": ["source: alt = ''"]},
+        "blade": {"status": "partial", "kind": "prop", "name": "alt", "evidence": ["source: with the initials of `alt` (or a slot, or a person icon) in its place when there is no picture","source: 'alt' => ''"], "note": "Without a picture and a slot it also draws the initials; the contract draws an icon."}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default`, `large` or a number of pixels."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default`, `large` or a number of pixels."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/avatar.html: <span class=\"ispa-avatar ispa-avatar--small ispa-avatar--circle\">"], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default`, `large` or a number of pixels."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    },
+    {
+      "concept": "Round or square", "kind": "prop", "contract": "shape",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "shape", "evidence": ["source: `circle` or `square`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "shape", "evidence": ["source: `circle` or `square`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/avatar.html: <span class=\"ispa-avatar ispa-avatar--small ispa-avatar--circle\">"], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "shape", "evidence": ["source: `circle` or `square`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "shape", "evidence": ["source: 'shape' => 'circle'"]}
+      }
+    },
+    {
+      "concept": "The picture failed to load", "kind": "event", "contract": "error",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onError", "evidence": ["source: onError?: (event: SyntheticEvent<HTMLImageElement>) => void"]},
+        "svelte": {"status": "partial", "kind": "event", "name": "onerror", "evidence": ["source: onerror?: () => void"], "note": "Without the native event."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "error", "evidence": ["source: the avatar fires an `error` event"], "note": "The native event is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Letters or an icon in its place", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: The default slot takes the letters. With a picture, they show when it fails to load."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: (or a slot, or a person icon)"]}
+      }
+    }
+  ]
+}

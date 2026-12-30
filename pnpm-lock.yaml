@@ -44,6 +44,9 @@ importers:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
     devDependencies:
+      '@ispa-tech/element-core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@ispa-tech/element-css':
         specifier: workspace:*
         version: link:../../packages/css

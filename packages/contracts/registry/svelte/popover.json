@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"render","left":["open"]},
@@ -65,6 +65,84 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-popover.svelte","text":"open = $bindable(false)"},
+    {"file":"packages/svelte/src/components/i-popover.svelte","text":"ontoggle={(event) =>"}
+   ]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"renamed",
+   "name":"onopenchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-popover.svelte","text":"onopenchange?: (open: boolean) => void"}]
+  },
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"different",
+   "name":"trigger",
+   "note":"Left out, the pointer opens it, not a click. A click needs two ids that the page writes, and `click` does not go together with the others.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-popover.svelte","text":"trigger = 'hover'"},
+    {"file":"packages/svelte/src/components/i-popover.svelte","text":"With `click`, give the panel an `id` and the button `popovertarget` with it."}
+   ]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"partial",
+   "name":"placement",
+   "note":"Left out, it opens under the element; the contract says above it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-popover.svelte","text":"`top`, `bottom-start` and so on."},
+    {"file":"packages/html/src/popover.ts","text":"the default is `bottom-start`"}
+   ]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-popover.svelte","text":"title?: string | Snippet"}]
+  },
+  {
+   "concept":"The content",
+   "contract":"content",
+   "status":"equivalent",
+   "name":"content",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-popover.svelte","text":"content?: string | Snippet"}]
+  },
+  {
+   "concept":"The element it opens beside",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-popover.svelte","text":"Panel with a title and content beside an element, the children."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -74,9 +152,12 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/popover.svelte",
+  "code":"<script lang=\"ts\">\n  import { IButton, IPopover } from '@ispa-tech/element-svelte'\n</script>\n\n<IPopover id=\"filters\" trigger=\"click\" title=\"Filters\" content=\"Only posts that are published.\">\n  <IButton popovertarget=\"filters\">Filters</IButton>\n</IPopover>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/popover.svelte"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

@@ -9,16 +9,17 @@
  "import":"import { ISkeleton } from '@ispa-tech/element-astro'",
  "use":"<ISkeleton>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISkeleton","file":"packages/astro/src/components/i-skeleton.astro"},
  "api":{
   "names_of":"astro",
@@ -44,6 +45,50 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Lines of text",
+   "contract":"lines",
+   "status":"equivalent",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-skeleton.astro","text":"Number of text lines; the last one is shorter."}]
+  },
+  {
+   "concept":"A round block before the lines",
+   "contract":"avatar",
+   "status":"equivalent",
+   "name":"avatar",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-skeleton.astro","text":"Round block before the lines."}]
+  },
+  {
+   "concept":"Skeleton or content",
+   "contract":"loading",
+   "status":"unsupported",
+   "note":"The page draws the skeleton or the content by its own condition.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-skeleton.astro","text":"const { lines = 3, avatar = false, class: className, ...rest } = Astro.props"}]
+  },
+  {
+   "concept":"The content that replaces it",
+   "contract":"default",
+   "status":"unsupported",
+   "note":"The page draws the skeleton or the content by its own condition.",
+   "kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-skeleton.astro","absent":"slot"}]
+  },
+  {
+   "concept":"The title line of 0.x",
+   "contract":"title",
+   "status":"unsupported",
+   "note":"`title` on it is the native attribute, a hint of the browser.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-skeleton.astro","absent":"title"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

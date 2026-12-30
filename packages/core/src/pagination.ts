@@ -24,5 +24,12 @@ export function pageWindow(current: number, pages: number, less: boolean): PageS
 /** The page count for a page size: 0 when there are no items. */
 export const pageCount = (total: number, size: number): number => (size > 0 ? Math.floor((total - 1) / size) + 1 : 0)
 
+/**
+ * The page after a new page size, never past the last one. `item` gives the page that holds the first item on screen,
+ * `page` keeps the number of the page.
+ */
+export const pageAfterResize = (page: number, size: number, next: number, total: number, keep: 'item' | 'page'): number =>
+  Math.min(keep === 'item' ? Math.floor(((page - 1) * size) / next) + 1 : page, Math.max(1, pageCount(total, next)))
+
 /** The first and last item number of a page, for `showTotal`. */
 export const pageRange = (current: number, size: number, total: number): [number, number] => [total === 0 ? 0 : (current - 1) * size + 1, Math.min(current * size, total)]

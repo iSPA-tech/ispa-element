@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IEmpty","file":"packages/react/src/components/i-empty.tsx"},
@@ -50,6 +50,60 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "note":"React content, not the name of a registered icon.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-empty.tsx","text":"A picture for the circle, 24px (20px in the simple look). Left out, an inbox."}]
+  },
+  {
+   "concept":"What is missing",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"Text or React content.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-empty.tsx","text":"What is missing."},
+    {"file":"packages/react/src/components/i-empty.tsx","text":"title?: ReactNode"}
+   ]
+  },
+  {
+   "concept":"Why it is empty",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "note":"Text or React content.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-empty.tsx","text":"description?: ReactNode"}]
+  },
+  {
+   "concept":"The small look",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-empty.tsx","text":"The small look of a table or a select."}]
+  },
+  {
+   "concept":"The next step",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-empty.tsx","text":"action?: ReactNode"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -60,9 +114,12 @@
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/empty.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport '@ispa-tech/element-css/empty.css'\nimport { IButton, IEmpty } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return <IEmpty title=\"No orders yet\" description=\"New orders show up here.\" action={<IButton variant=\"primary\">Create an order</IButton>} />\n}\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/empty.tsx"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/empty/basic.tsx"]},
   "documentation":[],
   "missing":false

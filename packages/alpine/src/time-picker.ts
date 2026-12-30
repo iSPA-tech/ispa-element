@@ -66,7 +66,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   let ownInvalid: string | null = null
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat) ?? readFormatted(v, format)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale) ?? readFormatted(v, format, locale)
   const toPair = (model: unknown): Pair => {
     const list = Array.isArray(model) ? model : [model]
     return [readValue(list[0]), count === 2 ? readValue(list[1]) : null]
@@ -147,7 +147,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         return
       }
     } else {
-      const date = readFormatted(raw, format)
+      const date = readFormatted(raw, format, locale, committed[i])
       if (date) {
         const next: Pair = [...shown()]
         next[i] = date

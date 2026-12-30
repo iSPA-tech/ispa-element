@@ -9,16 +9,17 @@
  "import":"import { IDescriptions } from '@ispa-tech/element-astro'",
  "use":"<IDescriptions>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IDescriptions","file":"packages/astro/src/components/i-descriptions.astro"},
  "api":{
   "names_of":"astro",
@@ -54,6 +55,58 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"The pairs",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not elements in a slot.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-descriptions.astro","text":"items?: IDescriptionsItem[]"},
+    {
+     "file":"packages/astro/src/components/i-descriptions.astro",
+     "text":"The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup."
+    }
+   ]
+  },
+  {
+   "concept":"Columns in a row",
+   "contract":"column",
+   "status":"partial",
+   "name":"column",
+   "note":"A number stays the same at every width, 3 when left out.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-descriptions.astro",
+     "text":"Columns in a row. A number for each screen width needs a browser, so the server draws 3 for it"
+    },
+    {"file":"packages/astro/README.md","text":"`IDescriptions` takes a number of columns, not one for each screen width."}
+   ]
+  },
+  {
+   "concept":"Borders",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-descriptions.astro","text":"bordered = false"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-descriptions.astro","text":"`default`, `middle` or `small`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

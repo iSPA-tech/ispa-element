@@ -17,7 +17,8 @@ test.describe('today', () => {
     await page.getByRole('button', { name: 'Return book' }).click()
     await expect(toast(page, '“An Atlas of Vanished Markets” is back')).toBeVisible()
     await expect(button).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'Overdue and due today' })).toBeFocused()
+    // The next late book is ready, so a pile is taken back without looking for the place again.
+    await expect(page.getByRole('button', { name: /^Return The Lantern Keeper/ })).toBeFocused()
   })
 
   test('shows an error with a retry', async ({ page }) => {
@@ -150,7 +151,10 @@ test.describe('loans', () => {
     await expect(question).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(toast(page, '“An Atlas of Vanished Markets” is back')).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Loan list' })).toBeFocused()
+    // Nothing else matches: the search is ready for the next card or ISBN.
+    await expect(page.getByRole('textbox', { name: 'Search loans' })).toBeFocused()
+    await page.keyboard.type('fenwright')
+    await expect(page).toHaveURL('/loans?q=fenwright')
   })
 
   test('drops the answer of an older search', async ({ page }) => {

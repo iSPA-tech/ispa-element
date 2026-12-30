@@ -45,7 +45,7 @@
    "disabled":{"type":"boolean | undefined | null"},
    "href":{"type":"string | undefined | null"},
    "loading":{"type":"boolean","default":"false","doc":"Busy: it keeps the focus and ignores presses."},
-   "shape":{"type":"string","doc":"`default`, `flat` or `circle`."},
+   "shape":{"type":"string","doc":"`default`, `flat` or `circle`. A `circle` with an `icon` and no children is a real circle; with children it is a pill."},
    "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "type":{"type":"'submit' | 'reset' | 'button' | undefined | null","default":"'button'"},
    "variant":{"type":"string","default":"'default'","doc":"`default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`."}
@@ -185,7 +185,12 @@
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
-   "files":["apps/docs/src/svelte/button/link.svelte","apps/docs/src/svelte/button/loading.svelte","apps/docs/src/svelte/button/variants.svelte"]
+   "files":[
+    "apps/docs/src/svelte/button/circle.svelte",
+    "apps/docs/src/svelte/button/link.svelte",
+    "apps/docs/src/svelte/button/loading.svelte",
+    "apps/docs/src/svelte/button/variants.svelte"
+   ]
   },
   "documentation":[
    {
@@ -208,7 +213,7 @@
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",
-  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "sections":["Variants","Size","Shape","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
   "props":{
    "variant":{
@@ -270,7 +275,10 @@
   "slots":["icon","left","default","right"],
   "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
   "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
-  "adapter_notes":["An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro."]
+  "adapter_notes":[
+   "An unknown variant renders as `gray` in Vue and Blade, and as `default` in React, Svelte and Astro.",
+   "\"No label\" is what the component can see: nothing in the slots `left`, `default` and `right` (in React and Svelte: no children). The icon goes in `icon`; an icon that is written as the label counts as a label, and so does hidden text beside it. In Svelte an empty `{#if}` counts as a label too: write one button with the label and one without."
+  ]
  },
  "deprecated":[{"prop":"variant","value":"danger","replacement":"danger","since":"2026.12.17"}],
  "dependencies":[],

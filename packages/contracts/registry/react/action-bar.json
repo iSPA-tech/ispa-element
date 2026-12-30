@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -53,6 +53,61 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-action-bar.tsx","text":"Whether the bar is shown."},
+    {"file":"packages/react/src/components/i-action-bar.tsx","text":"open = false"}
+   ]
+  },
+  {
+   "concept":"Unsaved changes or chosen rows",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-action-bar.tsx","text":"`unsaved` or `bulk`"},
+    {"file":"packages/react/src/components/i-action-bar.tsx","text":"variant = 'unsaved'"}
+   ]
+  },
+  {
+   "concept":"How many rows are chosen",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-action-bar.tsx","text":"How many rows are selected; used by `bulk`."}]
+  },
+  {
+   "concept":"Another message",
+   "contract":"message",
+   "status":"different",
+   "name":"children",
+   "note":"What stands in the component, not a prop.",
+   "kind":"prop",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-action-bar.tsx","text":"which message is used when there are no children"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"actions",
+   "status":"equivalent",
+   "name":"actions",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-action-bar.tsx","text":"The buttons at the end."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

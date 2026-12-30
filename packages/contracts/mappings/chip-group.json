@@ -1,0 +1,85 @@
+{
+  "component": "chip-group",
+  "rows": [
+    {
+      "concept": "The chosen value or values", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: The chosen value, or the list of chosen values when `multiple`."], "note": "The page changes it in `onChange`; it does not keep a choice of its own."},
+        "svelte": {"status": "partial", "kind": "binding", "name": "value", "evidence": ["source: value = $bindable()"], "note": "A number and the same number as a text are two values here; the contract compares them as text."},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["packages/html/demo/chip-group.html: name=\"type[]\" value=\"cafe\" checked>"], "note": "On each chosen box, the first choice only."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: The chosen value, or the list of chosen values when `multiple`.","readme: A native control holds each value."], "note": "The first choice only. Read the current one from the boxes."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: props modelValue (or its short form value)"], "note": "The choice that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "The choice changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: IChipValue | IChipValue[]) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: Value | Value[]) => void"]},
+        "html": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of one box; read the list from the boxes."},
+        "astro": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of one box; read the list from the boxes."},
+        "blade": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["source: a page reads a change with `x-on:change` on the group"], "note": "The native event of one box; read the list from the boxes."}
+      }
+    },
+    {
+      "concept": "The options", "kind": "prop", "contract": "options",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface IChipOption { value: IChipValue label: string count?: number disabled?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface IChipOption { value: string | number label: string count?: number disabled?: boolean"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface IChipOption { value: string | number label: string count?: number disabled?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: `options` is a list of ['value' => ..., 'label' => ..., 'count' => ..., 'disabled' => ...]."]}
+      }
+    },
+    {
+      "concept": "Several choices", "kind": "prop", "contract": "multiple",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "multiple", "evidence": ["source: Checkboxes and a list value instead of radios and one value.","source: multiple = false"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "multiple", "evidence": ["source: Checkboxes and a list value instead of radios and one value.","source: multiple = false"]},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["packages/html/demo/chip-group.html: <input type=\"checkbox\" class=\"ispa-chip-group-item__input\""], "note": "The page writes checkboxes or radios."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "multiple", "evidence": ["source: Checkboxes and a list value instead of radios and one value.","source: multiple = false"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "multiple", "evidence": ["source: 'multiple' => false"]}
+      }
+    },
+    {
+      "concept": "The name of the group", "kind": "prop", "contract": "label",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: The name of the group."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: The name of the group."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/chip-group.html: <legend class=\"ispa-chip-group__legend\">Kind of place</legend>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: The name of the group."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: 'label' => ''"]}
+      }
+    },
+    {
+      "concept": "The name of the field", "kind": "prop", "contract": "name",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The form field name; `name[]` in multiple mode."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The form field name; `name[]` in multiple mode."]},
+        "html": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["packages/html/demo/chip-group.html: name=\"type[]\" value=\"cafe\""], "note": "On each box; the page writes the `[]`."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The form field name; `name[]` in multiple mode."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: the inputs post as `name[]`"]}
+      }
+    },
+    {
+      "concept": "A choice submits the form", "kind": "prop", "contract": "autoSubmit",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "autoSubmit", "evidence": ["source: Submit the closest form on every change."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: autoSubmit"], "note": "Submit the form in `onchange`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: autoSubmit"], "note": "A script submits the form on `change`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "autoSubmit", "evidence": ["source: `autoSubmit` submits the closest form on a change (needs Alpine)"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `base`"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `base`"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/chip-group.html: <fieldset class=\"ispa-chip-group ispa-chip-group--base ispa-chip-group--wrap\">"], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `base`"]},
+        "blade": {"status": "partial", "kind": "prop", "name": "size", "evidence": ["source: $size === 'sm' ? 'min-h-9 px-3' : 'min-h-11 px-4'","contract: `base` (32px high, the control height; 44px on a touch screen)"], "note": "With a mouse the contract draws `base` 32px and `sm` 28px high; here they are 44px and 36px on every screen."}
+      }
+    }
+  ]
+}

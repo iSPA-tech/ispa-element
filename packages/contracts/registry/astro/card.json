@@ -9,16 +9,17 @@
  "import":"import { ICard } from '@ispa-tech/element-astro'",
  "use":"<ICard>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICard","file":"packages/astro/src/components/i-card.astro"},
  "api":{
   "names_of":"astro",
@@ -47,6 +48,69 @@
   "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The title bar",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"The slot `title` takes markup"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"The slot `title` takes markup"}]
+  },
+  {
+   "concept":"Content at the end of the title bar",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"Content at the end of the title bar. The slot `extra` takes markup."}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"`default` or `small`."}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"bordered = true"}]
+  },
+  {
+   "concept":"Skeleton lines in place of the content",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","text":"Shows skeleton lines in place of the content."}]
+  },
+  {
+   "concept":"A light that follows the pointer",
+   "contract":"spotlight",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-card.astro","absent":"spotlight"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

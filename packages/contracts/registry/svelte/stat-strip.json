@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 2 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"models":{"by":"types"},"prop_types":{"by":"types","left":["items"]},"required":{"by":"types"}},
@@ -46,6 +46,33 @@
   "uses":{"components":["stat-tile"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Columns at the widest breakpoint",
+   "contract":"cols",
+   "status":"partial",
+   "name":"cols",
+   "note":"The contract draws as many columns as tiles when there are fewer; here the page gives that number.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-stat-strip.svelte",
+     "text":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."
+    }
+   ]
+  },
+  {
+   "concept":"The tiles",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not tiles in a slot.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-stat-strip.svelte","text":"The props of each `IStatTile`, with an optional `key`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

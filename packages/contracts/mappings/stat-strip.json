@@ -1,0 +1,23 @@
+{
+  "component": "stat-strip",
+  "rows": [
+    {
+      "concept": "Columns at the widest breakpoint", "kind": "prop", "contract": "cols",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "cols", "evidence": ["source: Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."], "note": "The contract draws as many columns as tiles when there are fewer; here the page gives that number."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "cols", "evidence": ["source: Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."], "note": "The contract draws as many columns as tiles when there are fewer; here the page gives that number."},
+        "astro": {"status": "partial", "kind": "prop", "name": "cols", "evidence": ["source: Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."], "note": "The contract draws as many columns as tiles when there are fewer; here the page gives that number."},
+        "blade": {"status": "partial", "kind": "prop", "name": "cols", "evidence": ["source: props cols (2-6, the columns at the widest breakpoint)"], "note": "The contract draws as many columns as tiles when there are fewer; here the page gives that number."}
+      }
+    },
+    {
+      "concept": "The tiles", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The tiles one by one, those inside fragments too, because the grid counts each of them."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: The props of each `IStatTile`, with an optional `key`."], "note": "A list, not tiles in a slot."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: The tiles come as a list: an Astro component cannot tell the tiles in its slot that they are cells of a band."], "note": "A list, not tiles in a slot."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (`<x-ispa::stat-tile>`s)"]}
+      }
+    }
+  ]
+}

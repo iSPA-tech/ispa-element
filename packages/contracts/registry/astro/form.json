@@ -9,7 +9,7 @@
  "import":"import { IForm } from '@ispa-tech/element-astro'",
  "use":"<IForm>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"event_signatures":{"by":"sent"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IForm","file":"packages/astro/src/components/i-form.astro"},
  "api":{
   "names_of":"astro",
@@ -129,7 +130,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Error summary","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Error summary","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},

@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -41,6 +41,53 @@
   "slots":{"default":{},"indicator":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Loading or not",
+   "contract":"spinning",
+   "status":"equivalent",
+   "name":"spinning",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/spin.blade.php","text":"'spinning' => true"}]
+  },
+  {
+   "concept":"Text under the ring",
+   "contract":"tip",
+   "status":"equivalent",
+   "name":"tip",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/spin.blade.php","text":"'tip' => ''"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/spin.blade.php","text":"'size' => 'default'"}]
+  },
+  {
+   "concept":"A picture in place of the ring",
+   "contract":"indicator",
+   "status":"equivalent",
+   "name":"indicator",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/spin.blade.php","text":"slots default, indicator (replaces the ring)"}]
+  },
+  {
+   "concept":"The content the ring stands over",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/spin.blade.php","text":"Around content, the content stays in place"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

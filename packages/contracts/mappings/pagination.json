@@ -32,14 +32,13 @@
       }
     },
     {
-      "concept": "The page after a new size", "kind": "behaviour", "contract": null,
+      "concept": "The page after a new size", "kind": "prop", "contract": "keepOnResize",
       "adapters": {
-        "vue": {"status": "different", "kind": "prop", "name": "pageSize", "evidence": ["contract: A new page size keeps the first item on screen: the page is the one that holds it."]},
-        "react": {"status": "different", "kind": "prop", "name": "pageSize", "evidence": ["source: The page stays when it still exists; with fewer pages it moves to the last one."], "note": "Not as in Vue: the number of the page stays, not the item."},
-        "svelte": {"status": "different", "kind": "binding", "name": "pageSize", "evidence": ["source: The page stays when it still exists; with fewer pages it moves to the last one."], "note": "Not as in Vue: the number of the page stays, not the item."},
-        "html": {"status": "unknown"},
-        "astro": {"status": "unknown"},
-        "blade": {"status": "unknown"}
+        "react": {"status": "different", "kind": "prop", "name": "keepOnResize", "evidence": ["source: What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen."], "note": "The same values. Left out it is `page`; in Vue it is `item`."},
+        "svelte": {"status": "different", "kind": "prop", "name": "keepOnResize", "evidence": ["source: What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen."], "note": "The same values. Left out it is `page`; in Vue it is `item`."},
+        "html": {"status": "unsupported", "evidence": ["contract: Astro, HTML | There is no size select"]},
+        "astro": {"status": "unsupported", "evidence": ["contract: Astro, HTML | There is no size select"]},
+        "blade": {"status": "different", "kind": "prop", "name": "keepOnResize", "evidence": ["usage: `keep-on-resize=\"item\"` goes to the page of the first item on screen instead"], "note": "The same values. Left out, a new size goes to page 1; without JavaScript always."}
       }
     },
     {

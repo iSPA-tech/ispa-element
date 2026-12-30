@@ -90,7 +90,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   // ---- values ----------------------------------------------------------------------------------------------------
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat) ?? readFormatted(v, format)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale) ?? readFormatted(v, format, locale)
   const toPair = (model: unknown): Pair => {
     const items = Array.isArray(model) ? model : [model]
     return [readValue(items[0]), count === 2 ? readValue(items[1]) : null]
@@ -381,7 +381,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         return
       }
     } else {
-      const date = readFormatted(raw, format)
+      const date = readFormatted(raw, format, locale, committed[i])
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date

@@ -72,6 +72,21 @@ describe('the server enforces the rules', () => {
     expect(Object.keys(error.fields).sort()).toEqual(['copies', 'isbn'])
   })
 
+  it('adds and edits a reader, and refuses a taken email or card without a change', async () => {
+    const { storage, api } = fresh()
+    const input = { name: ' Nela Invented ', email: 'nela@example.org', card: 'ld-1015' }
+    expect(await api.nextCard()).toBe('LD-1015')
+    const added = await api.saveReader(null, input)
+    expect(added).toMatchObject({ name: 'Nela Invented', card: 'LD-1015', joined: '2026-06-15', status: 'active', open: 0 })
+    const before = storage.getItem(STORAGE_KEY)
+    const error = (await api.saveReader(added.id, { ...input, email: 'ADA.brennholt@example.org', card: 'LD-1001' }).catch((e: unknown) => e)) as FieldError
+    expect(Object.keys(error.fields)).toEqual(['email', 'card'])
+    expect(storage.getItem(STORAGE_KEY)).toBe(before)
+    // An edit keeps the day of joining, the status and the loans.
+    expect(await api.saveReader('r8', { name: 'Ren Renamed', email: 'ren@example.org', card: 'LD-1008' })).toMatchObject({ status: 'blocked', open: 1 })
+    expect((await api.loans({ q: 'Ren Renamed', view: 'open', page: 1 })).total).toBe(1)
+  })
+
   it('refuses to delete a book on loan', async () => {
     const { storage, api } = fresh()
     await expect(api.removeBook('b1')).rejects.toBeInstanceOf(ServerError)

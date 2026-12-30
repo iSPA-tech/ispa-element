@@ -25,7 +25,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-input","file":"packages/html/demo/input.html"},
  "api":{
   "names_of":"html",

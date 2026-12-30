@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -50,6 +50,56 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The steps",
+   "contract":"items",
+   "status":"equivalent",
+   "name":"items",
+   "note":"The texts take React content too.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-steps.tsx",
+     "text":"export interface IStep { key?: string title?: ReactNode subTitle?: ReactNode description?: ReactNode"
+    }
+   ]
+  },
+  {
+   "concept":"The step being worked on",
+   "contract":"current",
+   "status":"equivalent",
+   "name":"current",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-steps.tsx","text":"The zero based step being worked on."},
+    {"file":"packages/react/src/components/i-steps.tsx","text":"current = 0"}
+   ]
+  },
+  {
+   "concept":"The status of that step",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-steps.tsx","text":"The status of the current step."},
+    {"file":"packages/react/src/components/i-steps.tsx","text":"status = 'process'"}
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-steps.tsx","text":"`default` or `small`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

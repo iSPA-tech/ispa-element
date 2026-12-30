@@ -1,0 +1,75 @@
+{
+  "component": "checkbox-group",
+  "rows": [
+    {
+      "concept": "The chosen values", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: V[]","source: defaultValue?: V[]"], "note": "The page changes it in `onChange`; `defaultValue` is the first choice of a group that keeps its own."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: value = $bindable()"]},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["packages/html/demo/checkbox.html: name=\"day\" value=\"mon\" checked>"], "note": "On each box, the first choice only."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: The chosen values.","readme: A native control holds each value."], "note": "The first choice only. Read the current one from the boxes."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: The boxes post as `name[]`, refill from `old()`"], "note": "The choice that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "A box was ticked or cleared", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: The chosen values, in the order they were chosen."]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: Array<string | number>) => void"]},
+        "html": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of one box; read the list from the boxes."},
+        "astro": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of one box; read the list from the boxes."},
+        "blade": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["source: (a native change event bubbles up from the boxes)"], "note": "The native event of one box; read the list from the boxes."}
+      }
+    },
+    {
+      "concept": "The options", "kind": "prop", "contract": "options",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface ICheckboxOption<V extends string | number = string | number> { value: V"], "note": "Each option is an object; the contract also takes a list of plain values."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface ICheckboxOption { value: string | number"], "note": "Each option is an object; the contract also takes a list of plain values."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface ICheckboxOption { value: string | number"], "note": "Each option is an object; the contract also takes a list of plain values."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: `options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ...]."]}
+      }
+    },
+    {
+      "concept": "The name of the field", "kind": "prop", "contract": "name",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: name?: string"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: name?: string"]},
+        "html": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["packages/html/demo/checkbox.html: name=\"day\" value=\"mon\""], "note": "On each box."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: name?: string"]},
+        "blade": {"status": "partial", "kind": "prop", "name": "name", "evidence": ["source: The boxes post as `name[]`"], "note": "`[]` is added to the name."}
+      }
+    },
+    {
+      "concept": "Boxes or pills", "kind": "prop", "contract": "look",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: chip"], "note": "Several pills to choose from are `IChipGroup` with `multiple`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: chip"], "note": "Several pills to choose from are `IChipGroup` with `multiple`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: chip"], "note": "Several pills to choose from are `IChipGroup` with `multiple`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "look", "evidence": ["source: `look=\"chip\"` draws each option as a pill."]}
+      }
+    },
+    {
+      "concept": "The most boxes that can be chosen", "kind": "prop", "contract": "max",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: max"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: max"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: max"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "max", "evidence": ["source: `max` is the most boxes that can be chosen"]}
+      }
+    },
+    {
+      "concept": "All boxes disabled", "kind": "prop", "contract": "disabled",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: disabled?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: disabled?: boolean"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: disabled?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "disabled", "evidence": ["source: 'disabled' => false"]}
+      }
+    }
+  ]
+}

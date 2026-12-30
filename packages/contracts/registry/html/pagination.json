@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"stylesheet":{"by":"stylesheet"}},
@@ -50,7 +50,13 @@
   },
   {"concept":"A page or a size was chosen","contract":"change","status":"unknown","kind":"event"},
   {"concept":"A size was chosen","contract":"showSizeChange","status":"unknown","kind":"event"},
-  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The page after a new size",
+   "contract":"keepOnResize",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"Astro, HTML | There is no size select"}]
+  },
   {
    "concept":"The address of a page",
    "contract":null,
@@ -98,6 +104,7 @@
    "size":{"type":"string","default":"base","values":["base","xs"]},
    "showSizeChanger":{"type":"boolean"},
    "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "keepOnResize":{"type":"string","values":["item","page"]},
    "showLessItems":{"type":"boolean","default":false},
    "simple":{"type":"boolean","default":false},
    "showTotal":{"type":"function"},

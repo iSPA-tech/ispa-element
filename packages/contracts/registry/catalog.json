@@ -140,7 +140,7 @@
     "in":"vue react svelte html astro blade"
    },
    "textarea":{"summary":"Multi-line text field that can grow with its text and show a character count.","in":"vue react svelte html astro blade"},
-   "theme-switch":{"summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.","in":"vue blade"},
+   "theme-switch":{"summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.","in":"vue react blade"},
    "time-picker":{
     "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
     "in":"vue react svelte html astro blade"
@@ -280,7 +280,7 @@
     "summary":"Panel that lists what needs the operator, one row per item with a count, a label and a link to where it is handled.",
     "in":"vue react svelte html astro blade"
    },
-   "confirm":{"summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.","in":"vue"},
+   "confirm":{"summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.","in":"vue react"},
    "drawer":{
     "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
     "in":"vue react svelte html astro blade"
@@ -295,7 +295,7 @@
    "save-status":{"summary":"A small line that says whether a form or document is saving, saved or failed, with a retry button after a failure.","in":"vue blade"},
    "skeleton":{"summary":"Grey lines that stand in for text while it loads, replaced by the real content when it is ready.","in":"vue react svelte html astro blade"},
    "spin":{"summary":"Loading ring, alone or over a block of content that is being loaded.","in":"vue react svelte html astro blade"},
-   "toast":{"summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.","in":"vue blade"},
+   "toast":{"summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.","in":"vue react blade"},
    "usage-meter":{
     "summary":"One bar split into labelled parts that shows how much of a limit is used, with a legend and a plain-words warning when the limit is near or reached.",
     "in":"vue react svelte html astro blade"

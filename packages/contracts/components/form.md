@@ -79,17 +79,20 @@ Through a template ref:
   message for one with `outOfDate: true`.
   Known limit in Vue: a call resolves with the values that the model holds when it resolves. A value that was typed or written during the
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
+  In Vue a date or time picker with [text that it did not accept](date-picker.md#text-that-is-not-accepted) makes it reject, because the model still holds the old value. A picker in an item without a
+  name, or in none, is asked by a call without `names` only, and its entry in `errorFields` has the name `[]`. A picker that `v-if` took away is not asked: call `validate()` before a wizard changes the step.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
-- `clearValidate(names?)` clears the messages.
+- `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.
 - `getFieldsValue(names?)`.
+- `setFieldErrors(errors, values?)` and `getFieldErrors(names?)`, in Vue only: see Errors from a server.
 
 A name is a string or a path (`['address', 'city']`); a list of names is an array of them.
 
 ## Submit
 
 The form handles its native `submit`: it emits `submit(event)`, validates every field, then emits `finish(values)`
-or `finishFailed(info)` and moves the focus to the first field in error. The focus goes to the control with the field's id, else
+or `finishFailed(info)` and moves the focus to the first field in error, in Vue the first in the order of the page that can take it. The focus goes to the control with the field's id, else
 to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
 as an input does.
 
@@ -169,6 +172,92 @@ refused in the same way. So a check that never answers can, after about 1000 oth
 The form manages the validation and the submit until its answer. The request after `finish` belongs to the page: it sends it, shows that it
 is loading, blocks another submit until the result is known, and tries again. The form does not know of that request and accepts the next
 submit at any time. Whether a request that arrives twice is carried out once is for the server to ensure (idempotency).
+
+## Errors from a server
+
+In Vue, `setFieldErrors(errors, values?)` puts errors that no rule found at their fields. The form knows nothing of requests: the page sends the
+values and hands over what the answer says. With a Laravel 422:
+
+```vue
+<script setup lang="ts">
+const formRef = ref<InstanceType<typeof IForm>>()
+const notice = ref('')
+
+async function save(values: Record<string, unknown>) {
+  notice.value = ''
+  const answer = await fetch('/books', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(values) })
+  if (answer.ok) return
+  if (answer.status !== 422) return void (notice.value = 'The book was not saved. Please try again.')
+  // { message: '…', errors: { title: ['Already taken'], 'address.city': ['Unknown city'], 'rows.0.price': ['Too low'] } }
+  const { errors } = await answer.json()
+  // A form in a dialog that was closed can be gone.
+  const result = formRef.value?.setFieldErrors(errors, values)
+  // What no field shows must be told in another way, or the person sees nothing.
+  const elsewhere = Object.values(result?.unknown ?? {}).flat()
+  const late = !result || Object.keys(result.stale).length > 0
+  notice.value = [...elsewhere, late ? 'The form changed while it was saved, and it was not saved. Please save again.' : ''].join(' ').trim()
+}
+</script>
+```
+
+- `errors` has a message or a list of messages for each name. A nested name is written with dots, as a key of `rules`. The call replaces what an earlier one
+  gave to the same fields and leaves the other fields. An empty list clears a field; so does `clearValidate(names?)`, which clears all without names.
+  `null` or `undefined` (an answer without `errors`) shows nothing; a development build warns.
+- **Pass as `values` the object that `finish` gave**, itself and not a copy (`{ ...values }`). The form then knows which submit is answered. Without `values` every error is
+  taken as one about the values of now, so do that only when nothing can change while the request runs.
+- The object that `validate()` gives is no object of `finish`: with it, as with a copy, **all errors come back in `stale`**, at each attempt. An OK button outside the form should submit the form
+  (`formRef.value.$el.requestSubmit()`) and the page save in `finish`. A page that saves after `await validate()` all the same calls `clearValidate()` before its request, gives the errors without `values`, and
+  blocks the form until the answer is there.
+- The result has what is not shown, with the messages. **Show both parts.** `unknown`: errors whose name no field of the form has, or, with `values`, had at the submit; a development build names them in the console too. `stale`: errors that came too late (see below).
+  An error of an entry of one field (`tags.1` for a select of several values with the name `tags`) is in `unknown` too, so give it to the field: `{ tags: … }`.
+- The error is shown and announced like that of a rule, with `aria-invalid` and `aria-describedby`, and it is in the error summary. The values stay. An item with `help` shows its own text instead, and one with `noStyle` has no place for a
+  message, as with the errors of rules; the error summary and `getFieldErrors` have it.
+- The focus goes to the first of these fields, in the order of the page, that can take it, or to the heading of the error summary. When the form is `disabled` it waits until the page enables the form.
+  It stays where it is when the person has gone to something outside the form, has edited a field since the submit, or is in a field that came after it.
+- No rule and no submit looks at it: `validate()` resolves although it stands, and the next submit is sent also with the same value.
+- While a picker of the field holds text that it did not accept, the message is not shown: it was about the value before.
+- When a rule refuses the same field, its message is shown instead, because a server often repeats what the rules say. The other is shown again when the rule passes and the value is the same.
+
+When an error goes. It is about one value of one field:
+
+- when that value changes, whoever changes it (an old value that is put back does not bring it back), and when the field is reset, cleared or removed;
+- when a later submit passes the rules, before `finish`. A submit that a rule refuses asks no server, so the errors of the other fields stay;
+- when its item gets another `name`, such as another language of a text. Only the index of a row can change;
+- in a list, with its row. When the rows have a `:key` of their own, such as an id, it follows a row that moves. With the index as `:key` it goes when another row comes to its place, also one with the same value, when
+  the rows are objects;
+- when the field shows another record: the `id` of the model, or of a row or another object on the way to the field, is another one, or the page gives the form another `model` object that holds other values. When the model has an `id`
+  that stays, a new object is the same record. Without an `id`, a page that makes a new model object at each edit loses all these errors at an edit of any field.
+
+When an answer is too late. With `values`, these errors come back in `stale` and are not shown:
+
+- those of a field that was edited, removed or renamed since, or whose row or record is another one by the rules above. The others are shown, also at a row that has moved;
+- all of them when the form was submitted again, also when a rule refused that submit, or reset as a whole, or when the `values` are those of another form, such as one in a dialog that was closed and opened again.
+  `clearValidate()` clears what is shown and does not refuse an answer that still comes.
+
+**An edit dialog that keeps its form** (`i-modal` does so without `destroyOnClose`) shows one record after the other in the same model. The answer to the first one can come while the second is open. Reset the form before you write
+the next record; this refuses that answer, with or without an `id` in the data:
+
+```ts
+function edit(book: Book) {
+  formRef.value?.resetFields() // Not after the next line: it would put back the first values.
+  Object.assign(model, book)
+  open.value = true
+}
+```
+
+What the form cannot see:
+
+- Without an `id` in the data, and without that reset: that the page wrote another record into the same `model` object. A field with the same value in both keeps its error, and takes a late one.
+- Without an `id`, and with the index as `:key`: that a row was replaced by a new one with the same value at the same place, in a list of the same length. Give the rows a `:key` of their own. An `id` that is empty, `0` or shared by two rows counts as none.
+- With the index as `:key`, in a list of plain values (`['a', 'a']`): that an equal value came to the place of the first.
+- That the page wrote a value in a model that is not reactive. An edit in a control is seen.
+- That an error depends on two fields ("the end is before the start"). It goes only with an edit of the field that shows it.
+- A field that is not rendered yet. After adding a row, `await nextTick()` before giving errors for it.
+
+When the `id` is itself a field of the form, an edit of it counts as another record: the errors of the other fields, or of the other fields of that row, go.
+
+`getFieldErrors(names?)` gives what the fields show now, in the order of the page: `[{ name, errors, source }]`. `source` is `rule`, or `server` for an error of
+`setFieldErrors`. In a `computed` it follows the fields, so a page can build a summary of its own. A field whose rules run at this moment has no error of a rule.
 
 ## Error summary
 

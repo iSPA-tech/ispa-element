@@ -7,13 +7,13 @@
 // `left` names what could not be compared. A check without it holds for every name of its part; a part that nothing compared has no check.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import ts from 'typescript'
-import { compareTypes, TYPED, typeTools } from './signature-types.mjs'
+import { compareTypes, frontmatter, TYPED, typeTools } from './signature-types.mjs'
 
 const root = path.resolve(import.meta.dirname, '../..')
 const pascal = (id) => id.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('')
@@ -21,9 +21,10 @@ const pascal = (id) => id.split('-').map((part) => part[0].toUpperCase() + part.
 export const SIGNATURE_METHODS = {
   types: 'The text of the entry was compiled beside the packed package, and the compiler calls it the same type as the declared one.',
   runtime: 'The packed component was loaded, and its own options say the same, both ways.',
-  render: 'The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup. A default that the entry leaves out is not looked for.',
+  render: 'The packed component was rendered: leaving the prop out gives the same markup as the stated default, and another value gives other markup. A default that the shipped code gives a prop where it takes its props apart, and that the entry leaves out, is reported.',
+  code: 'The shipped code gives the prop this default where it takes its props apart, both ways. The component was not rendered.',
   php: 'PHP evaluated the `@props` of the view, and the names and the values are the same, both ways.',
-  script: 'The packed script was run in a page without a browser, and the element has these members. A member that the entry leaves out is not looked for.',
+  script: 'The packed script was run in a page without a browser, and the element has these members and no other, apart from the hooks of a custom element.',
   stylesheet: 'The packed stylesheet has the class of the component.',
 }
 
@@ -53,6 +54,74 @@ const BASE = {
   select: { options: [{ value: 'a', label: 'A' }] }, 'stat-strip': { items: [{ label: 'A', value: 12 }] }, 'stat-tile': { label: 'A', value: 1234 }, statistic: { title: 'A', value: 1234.5 }, steps: { items: [{ title: 'A' }, { title: 'B' }] },
   table: { columns: [{ key: 'a', title: 'A', dataIndex: 'a' }], dataSource: [{ key: 1, a: 'x' }] }, tabs: { items: [{ key: 'a', label: 'A', children: 'x' }, { key: 'b', label: 'B', children: 'y' }] },
   timeline: { items: [{ children: 'A' }] }, tree: { treeData: [{ key: 'a', title: 'A', children: [{ key: 'b', title: 'B' }] }], items: [{ key: 'a', title: 'A' }] }, 'usage-meter': { used: 3, total: 10, value: 3, max: 10, segments: [{ value: 3, label: 'A' }] },
+}
+
+/** What a custom element has for the browser and for its own base class, and not for a page. */
+const HOOKS = new Set(['constructor', 'connectedCallback', 'disconnectedCallback', 'attributeChangedCallback', 'start'])
+
+/** The function in `forwardRef(function (props, ref) {})`. */
+function firstFunction(node) {
+  let found = null
+  const visit = (one) => {
+    if (!found && (ts.isFunctionExpression(one) || ts.isArrowFunction(one))) found = one
+    else if (!found) one.forEachChild(visit)
+  }
+  visit(node)
+  return found
+}
+
+/** The defaults that shipped code writes where a component takes its props apart, as `prop: text`; null where it does not do so in one place. */
+function statedIn(adapter, name, modules) {
+  const title = `I${pascal(name)}`
+  const file = { react: `element-react/dist/components/i-${name}.js`, svelte: `element-svelte/dist/components/i-${name}.svelte`, astro: `element-astro/src/components/i-${name}.astro` }[adapter]
+  let at = path.join(modules, file)
+  // Two components can share a file.
+  if (adapter === 'react') at = [at, ...globSync('element-react/dist/components/*.js', { cwd: modules }).map((one) => path.join(modules, one))].find((one) => existsSync(one) && new RegExp(`as ${title}\\b`).test(readFileSync(one, 'utf8')))
+  if (!at || !existsSync(at)) return null
+  const code = adapter === 'astro' ? frontmatter(at) : adapter === 'svelte' ? [...readFileSync(at, 'utf8').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((one) => one[1]).join('\n') : readFileSync(at, 'utf8')
+  const found = []
+  // The bundler gives the function a short name and exports it as the component.
+  const local = code.match(new RegExp(`([\\w$]+) as ${title}\\b`))?.[1]
+  const visit = (node) => {
+    if (adapter === 'react') {
+      const own = ts.isFunctionDeclaration(node) && node.name?.text === local ? node : ts.isVariableDeclaration(node) && node.name.getText() === local && node.initializer ? firstFunction(node.initializer) : null
+      if (own?.parameters[0] && ts.isObjectBindingPattern(own.parameters[0].name)) found.push(own.parameters[0].name)
+    } else if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) && node.initializer?.getText() === (adapter === 'astro' ? 'Astro.props' : '$props()')) found.push(node.name)
+    node.forEachChild(visit)
+  }
+  visit(ts.createSourceFile('code.ts', code, ts.ScriptTarget.ESNext, true))
+  if (found.length !== 1) return null
+  const out = { taken: new Set(), defaults: {} }
+  for (const one of found[0].elements) {
+    if (one.dotDotDotToken) continue
+    const prop = (one.propertyName ?? one.name).getText().replace(/^['"]|['"]$/g, '')
+    out.taken.add(prop)
+    let value = one.initializer
+    if (value && adapter === 'svelte' && ts.isCallExpression(value) && value.expression.getText() === '$bindable') value = value.arguments[0]
+    if (value) out.defaults[prop] = value.getText()
+  }
+  return out
+}
+
+/** What is wrong between the stated defaults and those of an entry: a text that is a value is compared as one. */
+function againstCode(one, stated) {
+  const wrong = []
+  const left = []
+  const props = one.signatures.props ?? {}
+  for (const prop of one.api.props) {
+    // A prop that takes content is a slot of the entry, which states no default.
+    if (one.api.slots.includes(prop) && !props[prop]) continue
+    const [said, real] = [props[prop]?.default, stated.defaults[prop]]
+    if (real === undefined && said === undefined) continue
+    if (real === undefined) left.push(prop)
+    else if (said === undefined) wrong.push(`${prop} has the default ${real} that the entry does not have`)
+    else {
+      const [a, b] = [valueOf(said), valueOf(real)]
+      if (!a || !b || typeof b.value === 'function') left.push(prop)
+      else if (!isDeepStrictEqual(a.value, b.value)) wrong.push(`${prop} is ${real}, the entry says ${said}`)
+    }
+  }
+  return { wrong, left }
 }
 
 /** The members that a script gives each element of plain HTML. */
@@ -105,6 +174,7 @@ export async function collectSignatures(folder, details) {
   page.close()
   return {
     tools: typeTools(folder),
+    stated: (adapter, name) => statedIn(adapter, name, modules),
     vue: (name) => vue[`I${pascal(name)}`],
     /** The deprecated props of a Vue component, from its packed declarations: the type of its props is computed and has lost the comments. */
     markedInVue: (name) => {
@@ -193,9 +263,14 @@ export function verifySignatures(details, evidence) {
         if (wrong.length || left.length < all.length) put(where, check, 'types', wrong, left)
       }
       texts('prop_types', Object.keys(props))
-      texts('event_signatures', Object.keys(signatures.events ?? {}))
-      texts('exposed', Object.keys(signatures.exposed ?? {}))
-      if (adapter !== 'vue') texts('slot_signatures', Object.keys(signatures.slots ?? {}))
+      if (adapter !== 'astro') texts('event_signatures', Object.keys(signatures.events ?? {}))
+      if (adapter !== 'astro') texts('exposed', Object.keys(signatures.exposed ?? {}))
+      if (adapter === 'astro') {
+        // The names: what the package declares, and of the native attributes those that the component takes itself.
+        const taken = evidence.stated(adapter, name)?.taken ?? new Set()
+        const lacking = [...real.own].filter((prop) => !one.api.props.includes(prop)).map((prop) => `${prop} is not in the entry`)
+        put(where, 'props', 'types', [...one.api.props.filter((prop) => !real.own.has(prop) && !(real.names.has(prop) && taken.has(prop))).map((prop) => `${prop} is not there`), ...lacking])
+      } else if (adapter !== 'vue') texts('slot_signatures', Object.keys(signatures.slots ?? {}))
       else if (Object.keys(signatures.slots ?? {}).length) {
         const wrong = []
         const left = []
@@ -249,8 +324,14 @@ export function verifySignatures(details, evidence) {
       put(where, 'models', 'runtime', both((signatures.models ?? []).map((model) => `${model.prop}/${model.event}/${model.bind}`), events.filter((event) => event.startsWith('update:') && event.slice(7) in options).map((event) => `${event.slice(7)}/${event}/v-model${event === 'update:modelValue' ? '' : `:${event.slice(7)}`}`)))
     }
 
+    const stated = ['react', 'svelte', 'astro'].includes(adapter) ? evidence.stated(adapter, name) : null
+    if (adapter === 'astro' && stated) {
+      const { wrong, left } = againstCode(one, stated)
+      if (wrong.length || left.length < defaults.length) put(where, 'defaults', 'code', wrong, left)
+    }
+    if (stated && !defaults.length && adapter !== 'astro') failures.push(...againstCode(one, stated).wrong.map((text) => `${where} defaults: ${text}`))
     if ((adapter === 'react' || adapter === 'svelte') && defaults.length) {
-      const wrong = []
+      const wrong = stated ? againstCode(one, stated).wrong : []
       const left = []
       for (const [prop, { default: text, type }] of defaults) {
         const said = valueOf(text)
@@ -271,7 +352,10 @@ export function verifySignatures(details, evidence) {
       const said = Object.keys(signatures.exposed ?? {})
       const real = one.source.tag ? evidence.members[one.source.tag] : undefined
       if (one.source.tag && !real) failures.push(`${where} script: running the packed script does not define ${one.source.tag}`)
-      if (said.length && real) put(where, 'exposed', 'script', said.filter((member) => !real.has(member)).map((member) => `${member} is not there`))
+      if (real) {
+        const wrong = both(said, [...real].filter((member) => !HOOKS.has(member)))
+        if (said.length || wrong.length) put(where, 'exposed', 'script', wrong)
+      }
       if (one.styles) put(where, 'stylesheet', 'stylesheet', new RegExp(`\\.ispa-${name}(?![a-z0-9]|-[a-z])`).test(evidence.sheet(path.basename(one.styles, '.css')) ?? '') ? [] : [`${one.styles} has no class ispa-${name}`])
     }
   }
@@ -284,6 +368,15 @@ export const SIGNATURE_MUTATIONS = {
   'a default of Vue is gone': { entry: 'vue/pagination', change: (one) => delete one.signatures.props.pageSize.default },
   'a default of React is another value': { entry: 'react/button', change: (one) => (one.signatures.props.variant.default = "'primary'") },
   'a default of Svelte is another value': { entry: 'svelte/button', change: (one) => (one.signatures.props.variant.default = "'primary'") },
+  'a default of React is gone': { entry: 'react/popover', change: (one) => delete one.signatures.props.trigger.default },
+  'the only default of React is gone': { entry: 'react/skeleton', change: (one) => delete one.signatures.props.lines.default },
+  'a default of Svelte is gone': { entry: 'svelte/popover', change: (one) => delete one.signatures.props.trigger.default },
+  'a default of Astro is another value': { entry: 'astro/popover', change: (one) => (one.signatures.props.trigger.default = "'click'") },
+  'a default of Astro is gone': { entry: 'astro/popover', change: (one) => delete one.signatures.props.trigger.default },
+  'a prop of Astro is another type': { entry: 'astro/popover', change: (one) => (one.signatures.props.title.type = 'number') },
+  'a prop of Astro is gone': { entry: 'astro/popover', change: (one) => (one.api.props = one.api.props.filter((prop) => prop !== 'trigger')) },
+  'a prop of Astro is made up': { entry: 'astro/popover', change: (one) => one.api.props.push('open') },
+  'a member of a custom element is gone': { entry: 'html/tabs', change: (one) => delete one.signatures.exposed.select },
   'a default of Blade is another value': { entry: 'blade/pagination', change: (one) => (one.signatures.props[Object.keys(one.signatures.props)[0]].default = "'zz'") },
   'a prop of Blade is gone': { entry: 'blade/modal', change: (one) => (one.api.props = one.api.props.slice(1)) },
   'a required prop is not marked': { entry: 'react/table', change: (one) => delete one.signatures.props.columns.required },

@@ -1,0 +1,65 @@
+{
+  "component": "result",
+  "rows": [
+    {
+      "concept": "The outcome", "kind": "prop", "contract": "status",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`.","source: status = 'info'"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`.","source: status = 'info'"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/result.html: <div class=\"ispa-result ispa-result--success\">"], "note": "A class, and the page writes the icon."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`.","source: status = 'info'"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: 'status' => 'info'"]}
+      }
+    },
+    {
+      "concept": "The title", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/result.html: <h2 class=\"ispa-result__title\">Payment received</h2>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The outcome. The slot `title` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: 'title' => ''"]}
+      }
+    },
+    {
+      "concept": "One line of explanation", "kind": "prop", "contract": "subTitle",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "subTitle", "evidence": ["source: subTitle?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "subTitle", "evidence": ["source: subTitle?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/result.html: <p class=\"ispa-result__subtitle\">The receipt is on its way to your inbox.</p>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "subTitle", "evidence": ["source: One line of explanation. The slot `subTitle` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "subTitle", "evidence": ["source: 'subTitle' => ''"]}
+      }
+    },
+    {
+      "concept": "The actions", "kind": "slot", "contract": "extra",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Actions under the text."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Actions under the text."], "note": "A prop: a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/result.html: <div class=\"ispa-result__extra\">"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: `extra` holds the actions"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: slots default, icon, title, subTitle, extra"]}
+      }
+    },
+    {
+      "concept": "A picture in place of the status icon", "kind": "slot", "contract": "icon",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: In place of the status icon."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: In place of the status icon."], "note": "A prop: a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/result.html: <div class=\"ispa-result__icon ispa-result__icon--success\">"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: The slot `icon` stands in place of the status icon"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "icon", "evidence": ["source: slots default, icon, title, subTitle, extra"]}
+      }
+    },
+    {
+      "concept": "A box under the actions", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: {children"]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: {@render children()}"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: the default slot is a box under them"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default, icon, title, subTitle, extra"]}
+      }
+    }
+  ]
+}

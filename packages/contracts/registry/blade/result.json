@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -31,7 +31,7 @@
   "slots":["default","extra","icon","subTitle","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":["headingLevel"],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -41,6 +41,62 @@
   "slots":{"default":{},"extra":{},"icon":{},"subTitle":{},"title":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The outcome",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"'status' => 'info'"}]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"'title' => ''"}]
+  },
+  {
+   "concept":"One line of explanation",
+   "contract":"subTitle",
+   "status":"equivalent",
+   "name":"subTitle",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"'subTitle' => ''"}]
+  },
+  {
+   "concept":"The actions",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"slots default, icon, title, subTitle, extra"}]
+  },
+  {
+   "concept":"A picture in place of the status icon",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"slots default, icon, title, subTitle, extra"}]
+  },
+  {
+   "concept":"A box under the actions",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/result.blade.php","text":"slots default, icon, title, subTitle, extra"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -68,7 +124,8 @@
   "props":{
    "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
    "title":{"type":"string","default":""},
-   "subTitle":{"type":"string","default":""}
+   "subTitle":{"type":"string","default":""},
+   "headingLevel":{"type":"number","default":2}
   },
   "events":[],
   "slots":["default","icon","title","subTitle","extra"],

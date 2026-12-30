@@ -20,7 +20,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-countdown","class":"ispa-countdown","file":"packages/html/demo/countdown.html"},
  "api":{
   "names_of":"html",

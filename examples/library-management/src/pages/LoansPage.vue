@@ -1,7 +1,8 @@
 <!-- The return desk: find a loan by reader, card, title or ISBN, then return or renew it. -->
 <script setup lang="ts">
 import { IButton, IEmpty, IPagination, ISegmented } from '@ispa-tech/element-vue'
-import { computed, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
+import { useRoute } from 'vue-router'
 import { api } from '../api'
 import LoadError from '../components/LoadError.vue'
 import LoansTable from '../components/LoansTable.vue'
@@ -9,7 +10,6 @@ import PageHeader from '../components/PageHeader.vue'
 import SearchInput from '../components/SearchInput.vue'
 import { PAGE_SIZE, type LoanView } from '../data/api'
 import { useListQuery } from '../use-list-query'
-import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
 const VIEWS = [
@@ -18,15 +18,21 @@ const VIEWS = [
   { value: 'due-today', label: 'Due today' },
   { value: 'returned', label: 'Returned' },
 ]
-const { query, apply, keepInRange } = useListQuery({ q: '', view: 'open' })
-const view = computed(() => (VIEWS.some((v) => v.value === query.value.view) ? query.value.view : 'open') as LoanView)
+const { query, apply, keepInRange } = useListQuery({ q: '', view: 'open' }, { view: VIEWS.map((v) => v.value) })
+const view = computed(() => query.value.view as LoanView)
 const { data, loading, failed, reload } = useLoader(() => JSON.stringify(query.value), () => api.loans({ ...query.value, view: view.value }))
 keepInRange(data)
 
-const region = useTemplateRef<HTMLElement>('region')
-async function changed() {
-  await reload({ quiet: true })
-  keepFocus(() => region.value)
+// The return desk starts in the search, and comes back to it when the loan that was searched for is dealt with, so
+// the next card or ISBN can be scanned at once. A link to a view leads to its list instead.
+const search = useTemplateRef('search')
+const route = useRoute()
+onMounted(() => {
+  if (!Object.keys(route.query).length) search.value?.focus()
+})
+const nextSearch = () => {
+  if (query.value.q) search.value?.focus()
+  return query.value.q ? (document.activeElement as HTMLElement) : undefined
 }
 </script>
 
@@ -34,12 +40,12 @@ async function changed() {
   <PageHeader title="Loans and returns" />
 
   <div role="search" class="mt-6 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-    <SearchInput class="xl:max-w-sm" :value="query.q" label="Search loans" placeholder="Reader, card, title or ISBN" @search="apply({ q: $event }, 'replace')" />
+    <SearchInput ref="search" class="xl:max-w-sm" :value="query.q" label="Search loans" placeholder="Reader, card, title or ISBN" @search="apply({ q: $event }, 'replace')" />
     <i-segmented class="self-start xl:self-auto" aria-label="Show loans" :model-value="view" :options="VIEWS" @update:model-value="apply({ view: String($event) })" />
   </div>
   <p class="mt-3 text-sm text-ink-muted" role="status" data-testid="count">{{ loading ? 'Loading loans' : data ? `${data.total} ${data.total === 1 ? 'loan' : 'loans'}` : '' }}</p>
 
-  <section ref="region" aria-label="Loan list" tabindex="-1" class="mt-3">
+  <section aria-label="Loan list" class="mt-3">
     <LoadError v-if="failed" class="mb-3" message="The loans did not load." @retry="reload()" />
       <LoansTable
         v-if="!failed || data"
@@ -47,7 +53,8 @@ async function changed() {
         :loading="loading"
         show-reader
         :returned-view="view === 'returned'"
-        @changed="changed"
+        :when-empty="nextSearch"
+        @changed="reload({ quiet: true })"
       >
         <template #empty>
           <i-empty v-if="query.q" title="No matching loans" :description="`Nothing in this view matches “${query.q}”.`">

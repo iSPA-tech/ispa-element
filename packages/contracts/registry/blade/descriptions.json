@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -41,6 +41,51 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The pairs",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/descriptions.blade.php","text":"slots default (`<x-ispa::descriptions-item>`s)"}]
+  },
+  {
+   "concept":"Columns in a row",
+   "contract":"column",
+   "status":"partial",
+   "name":"column",
+   "note":"A number stays the same at every width; the contract draws one column under 576px. A map follows the width.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/descriptions.blade.php",
+     "text":"`column` is a number, which draws the same `<table>` as i-descriptions, or a map of screen name"
+    },
+    {"file":"packages/blade/resources/views/components/descriptions.blade.php","text":"which draws a `<dl>` in a CSS grid"}
+   ]
+  },
+  {
+   "concept":"Borders",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/descriptions.blade.php","text":"'bordered' => false"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/descriptions.blade.php","text":"'size' => 'default'"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

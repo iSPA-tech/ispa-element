@@ -36,12 +36,12 @@ export const isDayjs = (v: unknown): v is DayjsLike =>
 const valid = (d: Date): Date | null => (Number.isNaN(d.getTime()) ? null : d)
 
 /** The `Date` a bound value stands for: a dayjs, a `Date`, a number, or a string read with `valueFormat` (else `fallback`). */
-export function readDate(value: unknown, valueFormat: string, fallback: string): Date | null {
+export function readDate(value: unknown, valueFormat: string, fallback: string, locale?: string): Date | null {
   if (value === null || value === undefined || value === '') return null
   if (isDayjs(value)) return value.isValid() ? value.toDate() : null
   if (value instanceof Date) return valid(new Date(value))
   if (typeof value === 'number') return valid(new Date(value))
-  if (typeof value === 'string') return parseDate(value, valueFormat || fallback) ?? (valueFormat ? null : valid(new Date(value)))
+  if (typeof value === 'string') return parseDate(value, valueFormat || fallback, undefined, locale) ?? (valueFormat ? null : valid(new Date(value)))
   return null
 }
 

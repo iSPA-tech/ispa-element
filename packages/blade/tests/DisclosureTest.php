@@ -4,6 +4,7 @@ namespace IspaTech\Element\Blade\Tests;
 
 use DOMElement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 
 /** Collapse, tabs and pagination: what the server renders with no JavaScript. */
 class DisclosureTest extends TestCase
@@ -123,12 +124,12 @@ class DisclosureTest extends TestCase
         $this->assertSame('Page size', $select->getAttribute('aria-label'));
         $this->assertSame('20', $dom->query('.//option[@selected]', $select)->item(0)->getAttribute('value'));
         $this->assertSame('20 / page', trim($dom->query('.//option[@selected]', $select)->item(0)->textContent));
-        // The other query params ride along as hidden inputs, the page too; the size is the select's own.
+        // The other query params ride along as hidden inputs; the size is the select's own, and the page is left out, so a new size goes to page 1.
         $hidden = [];
         foreach ($dom->query('//form//input[@type="hidden"]') as $input) {
             $hidden[$input->getAttribute('name')] = $input->getAttribute('value');
         }
-        $this->assertSame(['q' => 'a', 'page' => '2'], $hidden);
+        $this->assertSame(['q' => 'a'], $hidden);
 
         // The size changer shows by itself above 50 items, and not below.
         $this->assertSame(1, $this->dom($this->render('<x-ispa::pagination :total="95" />'))->query('//select')->length);
@@ -136,6 +137,35 @@ class DisclosureTest extends TestCase
         // A page size outside the list is added to it.
         $dom = $this->dom($this->render('<x-ispa::pagination :total="95" :page-size="25" />'));
         $this->assertSame(['10', '20', '25', '50', '100'], array_map(fn (DOMElement $o) => $o->getAttribute('value'), iterator_to_array($dom->query('//option'))));
+    }
+
+    public function test_pagination_keep_on_resize_names_a_page_that_exists_for_every_size(): void
+    {
+        $form = function (string $uri, string $attributes): array {
+            $this->visit($uri);
+            $dom = $this->dom($this->render("<x-ispa::pagination {$attributes} />"));
+            $page = $dom->query('//form//input[@type="hidden" and @name="page"]');
+            // Without JavaScript the form is sent as it is: page 1.
+            $this->assertSame(1, $page->length);
+            $this->assertSame('1', $page->item(0)->getAttribute('value'));
+            $this->assertSame(1, preg_match("/JSON\\.parse\\('(.+?)'\\)\\[new FormData\\(\\\$el\\)\\.get\\('per_page'\\)\\] \\?\\? 1; \\\$el\\.requestSubmit\\(\\)/", $dom->query('//form')->item(0)->getAttribute('x-on:change'), $found));
+
+            return json_decode(str_replace('\\u0022', '"', $found[1]), true);
+        };
+
+        $this->assertSame([10 => 5, 20 => 3, 50 => 1, 100 => 1], $form('/items?q=a&page=5', ':total="95" keep-on-resize="item"'));
+        $this->assertSame([10 => 5, 20 => 5, 50 => 2, 100 => 1], $form('/items?q=a&page=5', ':total="95" keep-on-resize="page"'));
+        // The last page, a total that shrank under the page of the address, and no items at all.
+        $this->assertSame([10 => 10, 20 => 5, 50 => 2, 100 => 1], $form('/items?page=10', ':total="95" keep-on-resize="page"'));
+        $this->assertSame([10 => 2, 20 => 1, 50 => 1, 100 => 1], $form('/items?page=9', ':total="12" show-size-changer keep-on-resize="item"'));
+        $this->assertSame([10 => 1, 20 => 1, 50 => 1, 100 => 1], $form('/items?page=5', ':total="0" show-size-changer keep-on-resize="page"'));
+        // The table hands the option on.
+        $this->visit('/items?page=5');
+        $rows = array_map(fn (int $id) => ['key' => $id], range(1, 95));
+        $table = Blade::render('<x-ispa::table :columns="[]" :data-source="$rows" :pagination="[\'showSizeChanger\' => true, \'keepOnResize\' => \'item\']" />', ['rows' => $rows]);
+        $this->assertStringContainsString('$refs.page.value', $table);
+        $this->visit('/items?page=5');
+        $this->assertStringNotContainsString('$refs.page', $this->render('<x-ispa::pagination :total="95" keep-on-resize="nonsense" />'));
     }
 
     public function test_pagination_simple_mode_posts_the_typed_page(): void

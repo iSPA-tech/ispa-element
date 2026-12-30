@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::chip-group","file":"packages/blade/resources/views/components/chip-group.blade.php"},
@@ -52,6 +52,91 @@
   },
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value or values",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The choice that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"props modelValue (or its short form value)"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of one box; read the list from the boxes.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"a page reads a change with `x-on:change` on the group"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/chip-group.blade.php",
+     "text":"`options` is a list of ['value' => ..., 'label' => ..., 'count' => ..., 'disabled' => ...]."
+    }
+   ]
+  },
+  {
+   "concept":"Several choices",
+   "contract":"multiple",
+   "status":"equivalent",
+   "name":"multiple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"'multiple' => false"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"'label' => ''"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"the inputs post as `name[]`"}]
+  },
+  {
+   "concept":"A choice submits the form",
+   "contract":"autoSubmit",
+   "status":"equivalent",
+   "name":"autoSubmit",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"`autoSubmit` submits the closest form on a change (needs Alpine)"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"partial",
+   "name":"size",
+   "note":"With a mouse the contract draws `base` 32px and `sm` 28px high; here they are 44px and 36px on every screen.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/chip-group.blade.php","text":"$size === 'sm' ? 'min-h-9 px-3' : 'min-h-11 px-4'"},
+    {"file":"packages/contracts/components/chip-group.md","text":"`base` (32px high, the control height; 44px on a touch screen)"}
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -62,9 +147,12 @@
   ],
   "source":["packages/blade/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/chip-group.blade.php",
+  "code":"<x-ispa::chip-group name=\"kinds\" multiple label=\"Kind of place\" :value=\"['cafe']\" :options=\"[['value' => 'cafe', 'label' => 'Café', 'count' => 12], ['value' => 'park', 'label' => 'Park', 'count' => 4]]\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/chip-group.blade.php"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/chip-group/basic.blade.php"]},
   "documentation":[],
   "missing":false

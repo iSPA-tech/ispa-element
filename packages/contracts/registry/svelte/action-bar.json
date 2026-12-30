@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render","left":["count"]},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -46,6 +46,62 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"partial",
+   "name":"open",
+   "note":"One way: it cannot be bound. The bar never closes itself.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-action-bar.svelte","text":"Whether the bar is shown."},
+    {"file":"packages/svelte/src/components/i-action-bar.svelte","text":"open = false"}
+   ]
+  },
+  {
+   "concept":"Unsaved changes or chosen rows",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-action-bar.svelte","text":"`unsaved` or `bulk`"},
+    {"file":"packages/svelte/src/components/i-action-bar.svelte","text":"variant = 'unsaved'"}
+   ]
+  },
+  {
+   "concept":"How many rows are chosen",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-action-bar.svelte","text":"How many rows are selected; used by `bulk`."}]
+  },
+  {
+   "concept":"Another message",
+   "contract":"message",
+   "status":"different",
+   "name":"children",
+   "note":"What stands in the component, not a prop.",
+   "kind":"prop",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-action-bar.svelte","text":"which message is used when there are no children"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"actions",
+   "status":"equivalent",
+   "name":"actions",
+   "note":"A prop: a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-action-bar.svelte","text":"The buttons at the end."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

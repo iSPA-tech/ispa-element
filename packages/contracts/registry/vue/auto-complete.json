@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -66,10 +66,93 @@
   "exposed":{"blur":"() => void | undefined","focus":"() => void | undefined","input":"HTMLInputElement | null"},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Filter":"boolean | ((input: string, option: Record<string, unknown>) => boolean)","SelectValue":"string | number | boolean"},
-  "importable":{"Filter":false,"SelectValue":false},
+  "importable":{"Filter":false,"SelectValue":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The text",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The text changed",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"change"}]
+  },
+  {
+   "concept":"The person typed",
+   "contract":"search",
+   "status":"equivalent",
+   "name":"search",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"search"}]
+  },
+  {
+   "concept":"A suggestion was chosen",
+   "contract":"select",
+   "status":"equivalent",
+   "name":"select",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"select"}]
+  },
+  {
+   "concept":"The suggestions",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"options"}]
+  },
+  {
+   "concept":"Which suggestions stay while typing",
+   "contract":"filterOption",
+   "status":"equivalent",
+   "name":"filterOption",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"filterOption"}]
+  },
+  {
+   "concept":"A button that clears the text",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"allowClear"}]
+  },
+  {
+   "concept":"The colour of the state",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"status"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/auto-complete.md","text":"size"}]
+  }
+ ],
  "exports":[{"name":"IAutoComplete","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

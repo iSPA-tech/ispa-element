@@ -1,9 +1,11 @@
 {{--
   What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text.
-  How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled, param, sizeParam.
+  How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, keepOnResize, showLessItems, simple, showTotal, disabled, param, sizeParam.
   It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript. The current page is the
   `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size
-  select posts a GET form under `size-param` (default `per_page`), the page and the other params riding along as hidden inputs.
+  select posts a GET form under `size-param` (default `per_page`), the other params riding along as hidden inputs. A new size goes to
+  page 1: the address then has no page. `keep-on-resize="item"` goes to the page of the first item on screen instead, `"page"` keeps the number
+  of the page while it exists; both never go past the last page, and without JavaScript they go to page 1 too.
   `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form.
   Footprint: fluid, height 32px base, 24px xs (32px on a touch device).
   Vue twin: i-pagination.
@@ -15,6 +17,7 @@
     'size' => 'base',
     'showSizeChanger' => null,
     'pageSizeOptions' => ['10', '20', '50', '100'],
+    'keepOnResize' => null,
     'showLessItems' => false,
     'simple' => false,
     'showTotal' => null,
@@ -50,6 +53,11 @@
     $hasNext = $current < $pages && ! $disabled;
     $href = fn (int $page) => request()->url().Panels::query([$param => max(1, min($page, max(1, $pages)))]);
     $t = fn (string $key, array $replace = []) => __('ispa-element::element.'.$key, $replace);
+
+    // The page to go to for each size on offer. The server knows the total, so the browser only looks its size up.
+    $pageOfSize = in_array($keepOnResize, ['item', 'page'], true)
+        ? collect($sizeOptions)->mapWithKeys(fn (array $option) => [$option['value'] => Panels::pageAfterResize($current, $perPage, (int) $option['value'], $total, $keepOnResize)])->all()
+        : null;
 
     // Literal class names, so the Tailwind scanner finds them.
     $item = $size === 'xs' ? 'h-6 min-w-6 pointer-coarse:h-8 pointer-coarse:min-w-8' : 'h-8 min-w-8';
@@ -118,9 +126,12 @@
         </li>
         @if ($changer)
             <li data-part="size-changer">
-                {{-- A GET form: the size posts under `size-param`, the page and the other params ride along. Alpine submits on change; with no JavaScript the button inside <noscript> does. --}}
-                <form method="get" action="{{ request()->url() }}" class="m-0 inline-flex items-center gap-2" x-data x-on:change="$el.requestSubmit()">
-                    @foreach (Panels::hiddenFields([$sizeParam]) as [$name, $value])
+                {{-- A GET form: the size posts under `size-param`, the other params ride along, and the page only with `keepOnResize`. Alpine submits on change; with no JavaScript the button inside <noscript> does. --}}
+                <form method="get" action="{{ request()->url() }}" class="m-0 inline-flex items-center gap-2" x-data x-on:change="@if ($pageOfSize)$refs.page.value = {{ \Illuminate\Support\Js::from($pageOfSize) }}[new FormData($el).get({{ \Illuminate\Support\Js::from($sizeParam) }})] ?? 1; @endif$el.requestSubmit()">
+                    @if ($pageOfSize)
+                        <input type="hidden" name="{{ $param }}" value="1" x-ref="page">
+                    @endif
+                    @foreach (Panels::hiddenFields([$sizeParam, $param]) as [$name, $value])
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
                     <x-ispa::select :class="$size === 'xs' ? 'w-28 pointer-coarse:min-h-8' : 'w-28'" :name="$sizeParam" :value="(string) $perPage" :options="$sizeOptions" :size="$size" :disabled="$disabled" :aria-label="$t('pagination.page_size')" />

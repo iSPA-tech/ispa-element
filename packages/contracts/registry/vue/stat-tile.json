@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 13 concepts, 13 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -100,6 +100,125 @@
   "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The label",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"label"}]
+  },
+  {
+   "concept":"The figure",
+   "contract":"value",
+   "status":"equivalent",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"value"}]
+  },
+  {
+   "concept":"The change in percent",
+   "contract":"delta",
+   "status":"equivalent",
+   "name":"delta",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"delta"}]
+  },
+  {
+   "concept":"The figure of the period before",
+   "contract":"previous",
+   "status":"equivalent",
+   "name":"previous",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"previous"}]
+  },
+  {
+   "concept":"Lower is better",
+   "contract":"reverse",
+   "status":"equivalent",
+   "name":"reverse",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"reverse"}]
+  },
+  {
+   "concept":"Number, currency or percent",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"format"}]
+  },
+  {
+   "concept":"The currency",
+   "contract":"currency",
+   "status":"equivalent",
+   "name":"currency",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"currency"}]
+  },
+  {
+   "concept":"What the colour means",
+   "contract":"tone",
+   "status":"equivalent",
+   "name":"tone",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"tone"}]
+  },
+  {
+   "concept":"The tile is a link",
+   "contract":"to",
+   "status":"equivalent",
+   "name":"to",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"to"}]
+  },
+  {
+   "concept":"The tile is a button",
+   "contract":"as",
+   "status":"equivalent",
+   "name":"as",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"as"}]
+  },
+  {
+   "concept":"A small chart under the figure",
+   "contract":"spark",
+   "status":"equivalent",
+   "name":"spark",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"spark"}]
+  },
+  {
+   "concept":"A block in place of the figure",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"loading"}]
+  },
+  {
+   "concept":"Small text under the figure",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/stat-tile.md","text":"description"}]
+  }
+ ],
  "exports":[{"name":"IStatTile","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

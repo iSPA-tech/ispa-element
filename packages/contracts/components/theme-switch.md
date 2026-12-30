@@ -46,7 +46,7 @@ For the header or footer of a public site.
   resolved theme on `<html data-theme="light|dark">`; the dark tokens answer to `data-theme="dark"`.
 - With `system` the page follows the OS while it is open, and switches when the OS does.
 - Several switches on one page (header and footer) stay in step: each follows `applyTheme` through the window event `ispa-theme`.
-- Event `change` (Vue) carries the choice. Blade raises `change` on the root with the choice in `detail`.
+- Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.
 - Blocked storage is ignored: the theme still changes, but is not remembered.
 
 ## First paint
@@ -58,6 +58,7 @@ visitor who chose dark does not see a light flash:
 - Blade: put `<x-ispa::theme-head />` in `<head>`, before the stylesheet. It prints an inline script (under 400 bytes) that
   only sets `data-theme`. With a Content-Security-Policy pass the nonce: `<x-ispa::theme-head nonce="{{ $nonce }}" />`.
 - Vue: call `applyTheme(readTheme())` (both from `@ispa-tech/element-core`) in the app entry, before `mount`.
+- React: the same two functions in the app entry, before `render`. A page that a server draws needs a script in `<head>` instead.
 
 ## Expressive
 

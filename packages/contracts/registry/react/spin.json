@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -49,6 +49,58 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Loading or not",
+   "contract":"spinning",
+   "status":"equivalent",
+   "name":"spinning",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-spin.tsx","text":"True when left out."},
+    {"file":"packages/react/src/components/i-spin.tsx","text":"spinning = true"}
+   ]
+  },
+  {
+   "concept":"Text under the ring",
+   "contract":"tip",
+   "status":"equivalent",
+   "name":"tip",
+   "note":"Text or React content.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-spin.tsx","text":"tip?: ReactNode"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-spin.tsx","text":"`small`, `default` or `large`."}]
+  },
+  {
+   "concept":"A picture in place of the ring",
+   "contract":"indicator",
+   "status":"equivalent",
+   "name":"indicator",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-spin.tsx","text":"indicator?: ReactNode"}]
+  },
+  {
+   "concept":"The content the ring stands over",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-spin.tsx","text":"The content the ring stands over. Left out, the ring stands alone."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

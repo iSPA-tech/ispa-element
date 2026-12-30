@@ -199,7 +199,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
       commit(null)
       return
     }
-    const date = raw ? parseDate(raw, displayFormat) : null
+    const date = raw ? parseDate(raw, displayFormat, committed[end] ?? undefined, locale) : null
     const next: Pair = [...shownNow()]
     setEdit(null)
     if (!date || blocked(date)) return

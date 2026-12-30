@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"event_signatures":{"by":"types"},"importable":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICheckboxGroup","file":"packages/svelte/src/components/i-checkbox-group.svelte"},
@@ -51,6 +51,69 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen values",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","text":"value = $bindable()"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","text":"onchange?: (value: Array<string | number>) => void"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"partial",
+   "name":"options",
+   "note":"Each option is an object; the contract also takes a list of plain values.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","text":"export interface ICheckboxOption { value: string | number"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","text":"name?: string"}]
+  },
+  {
+   "concept":"Boxes or pills",
+   "contract":"look",
+   "status":"unsupported",
+   "note":"Several pills to choose from are `IChipGroup` with `multiple`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","absent":"chip"}]
+  },
+  {
+   "concept":"The most boxes that can be chosen",
+   "contract":"max",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","absent":"max"}]
+  },
+  {
+   "concept":"All boxes disabled",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-checkbox-group.svelte","text":"disabled?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -60,8 +123,11 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
- "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "example":{
+  "file":"packages/svelte/test/examples/checkbox-group.svelte",
+  "code":"<script lang=\"ts\">\n  import { ICheckboxGroup } from '@ispa-tech/element-svelte'\n  const options = [{ value: 'mon', label: 'Monday' }, { value: 'tue', label: 'Tuesday' }]\n  let days = $state(['mon'])\n</script>\n\n<ICheckboxGroup bind:value={days} options={options} aria-label=\"Days\" />\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/checkbox-group.svelte"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox-group.md",

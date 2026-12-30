@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render","left":["allowClear"]},"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -55,6 +55,78 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The score",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page changes it in `onChange`; it does not keep a score of its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-rate.tsx","text":"value = 0"},
+    {"file":"packages/react/src/components/i-rate.tsx","text":"onChange?: (value: number) => void"}
+   ]
+  },
+  {
+   "concept":"Another score was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-rate.tsx","text":"onChange?: (value: number) => void"}]
+  },
+  {
+   "concept":"The score under the pointer",
+   "contract":"hoverChange",
+   "status":"renamed",
+   "name":"onHoverChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-rate.tsx","text":"The score under the pointer, and undefined when it leaves."}]
+  },
+  {
+   "concept":"How many stars",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-rate.tsx","text":"count = 5"}]
+  },
+  {
+   "concept":"Half stars",
+   "contract":"allowHalf",
+   "status":"equivalent",
+   "name":"allowHalf",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-rate.tsx","text":"allowHalf = false"}]
+  },
+  {
+   "concept":"The same score again clears it",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-rate.tsx","text":"The same score again clears it."},
+    {"file":"packages/react/src/components/i-rate.tsx","text":"allowClear = true"}
+   ]
+  },
+  {
+   "concept":"Shows the score only",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-rate.tsx","text":"Shows the score as an image with a name."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

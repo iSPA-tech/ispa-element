@@ -9,7 +9,7 @@
  "import":"import { IPopconfirm } from '@ispa-tech/element-astro'",
  "use":"<IPopconfirm>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
@@ -18,6 +18,13 @@
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "event_signatures":{"by":"sent","left":["ispa:confirm"]},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types","left":["placement"]},
+  "props":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"IPopconfirm","file":"packages/astro/src/components/i-popconfirm.astro"},
  "api":{

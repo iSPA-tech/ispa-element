@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -40,6 +40,44 @@
   "props":{"current":{"default":"0"},"items":{"default":"[]"},"size":{"default":"'default'"},"status":{"default":"'process'"}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The steps",
+   "contract":"items",
+   "status":"equivalent",
+   "name":"items",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/steps.blade.php","text":"items (`['title' =>, 'subTitle' =>, 'description' =>, 'status' =>]`)"}]
+  },
+  {
+   "concept":"The step being worked on",
+   "contract":"current",
+   "status":"equivalent",
+   "name":"current",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/steps.blade.php","text":"props current (zero based)"}]
+  },
+  {
+   "concept":"The status of that step",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/steps.blade.php","text":"'status' => 'process'"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/steps.blade.php","text":"'size' => 'default'"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

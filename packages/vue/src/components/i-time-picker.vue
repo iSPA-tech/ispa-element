@@ -1,18 +1,19 @@
 <!--
   What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.
-  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
+  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
   Footprint: fluid, min-width 144px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.tech/components/time-picker
 -->
 <script setup lang="ts">
-import { formatDate, parseDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
+import { formatDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { readDate, toStep, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useHeldText } from '../pickers/use-held-text'
 
 // class and style go to the root; every other attribute goes to the input.
 defineOptions({ name: 'ITimePicker', inheritAttrs: false })
@@ -31,11 +32,11 @@ const props = defineProps({
   size: { type: String, default: 'base' },
   status: { type: String, default: '' },
 })
-const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
+const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur', 'textError'])
 
-const { field, locale, t, ready, rootAttrs, inputAttrs, rejected } = usePickerBase(() => null)
+const { field, locale, t, ready, rootAttrs, inputAttrs, parse } = usePickerBase(() => null)
 
-const committed = computed(() => readDate(props.modelValue, props.valueFormat, props.format))
+const committed = computed(() => readDate(props.modelValue, props.valueFormat, props.format, locale.value))
 const input = ref<HTMLInputElement | null>(null)
 const panel = ref<InstanceType<typeof TimePanel> | null>(null)
 const isOpen = ref(false)
@@ -46,13 +47,19 @@ const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) 
 const problem = ref('')
 const off = computed(() => props.disabled || field.disabled())
 watch(
-  [committed, () => props.format, locale],
+  // The time and not the object: a page that makes the value anew at each render would take the text from under the person who types.
+  [() => committed.value?.getTime(), () => props.format, locale],
   ([now], [before]) => {
-    if (now?.getTime() !== before?.getTime()) problem.value = ''
-    if (!problem.value) text.value = show(now)
+    if (now !== before) problem.value = ''
+    if (!problem.value) text.value = show(committed.value)
   },
   { immediate: true },
 )
+
+// The text of a value that was just committed: the page answers with the new value on the next tick.
+let taken: string | null = null
+/** The field holds text that is not the value: it was not read yet, or it was refused. */
+const unread = () => text.value.trim() !== show(committed.value) && text.value.trim() !== taken
 
 function setOpen(next: boolean) {
   if (next === isOpen.value || (next && off.value)) return
@@ -64,7 +71,7 @@ const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
 }
-// Escape and a press outside drop the draft and the typed text.
+// Escape drops the draft and the typed text.
 function cancel() {
   problem.value = ''
   draft.value = committed.value
@@ -74,11 +81,11 @@ const escape = () => {
   cancel()
   close()
 }
-// Tab keeps a time that was chosen and not yet confirmed.
+// A press outside drops a choice that was not confirmed; typed text is read, as when the field is left. Tab keeps such a choice.
 function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') cancel()
   const date = draft.value
-  if (isOpen.value && !changedText() && date && date.getTime() !== committed.value?.getTime()) commit(date)
+  if (reason === 'outside') unread() ? readText() : cancel()
+  else if (isOpen.value && !unread() && date && date.getTime() !== committed.value?.getTime()) commit(date)
   setOpen(false)
 }
 const leave = () => {
@@ -88,12 +95,29 @@ const leave = () => {
 function commit(date: Date | null) {
   problem.value = ''
   draft.value = date // text read while the panel is open: OK must not bring the old draft back
+  text.value = taken = show(date)
+  void nextTick(() => {
+    taken = null
+    if (!problem.value) text.value = show(committed.value)
+  })
   const value = writeDate(date, props.modelValue, props.valueFormat, props.format, locale.value)
   emit('update:modelValue', value)
   emit('change', value, show(date))
   field.onFieldChange()
 }
+/** A choice that waits for OK. It takes the place of text that was typed before it. */
+function choose(date: Date) {
+  cancel()
+  draft.value = date
+}
 function confirm() {
+  // Text that was typed after the last choice is what OK confirms.
+  if (unread()) {
+    readText()
+    if (problem.value) return
+    if (draft.value) emit('ok', draft.value)
+    return close()
+  }
   if (!draft.value) return
   commit(draft.value)
   emit('ok', draft.value)
@@ -103,18 +127,14 @@ function confirm() {
 function readText() {
   const raw = text.value.trim()
   // Emptied text clears the value; without allowClear it goes back.
-  if (raw === '') {
-    if (props.allowClear) commit(null)
-  } else {
-    const date = parseDate(raw, props.format)
-    if (!date) return void (problem.value = rejected(null, props.format, 'timepicker'))
-    problem.value = ''
-    if (date.getTime() !== committed.value?.getTime()) commit(date)
-  }
-  void nextTick(() => (text.value = show(committed.value)))
+  if (raw === '') return props.allowClear && committed.value ? commit(null) : cancel()
+  const date = parse(raw, props.format, committed.value, 'timepicker')
+  if (typeof date === 'string') return void (problem.value = date)
+  if (date.getTime() !== committed.value?.getTime()) return commit(date)
+  problem.value = ''
+  text.value = show(date)
 }
-const now = () => (draft.value = toStep(new Date(), props, props.use12Hours || /a/i.test(props.format)))
-const changedText = () => text.value.trim() !== show(committed.value)
+const now = () => choose(toStep(new Date(), props, props.use12Hours || /a/i.test(props.format)))
 function onKeydown(event: KeyboardEvent) {
   if (off.value || event.isComposing) return
   if (event.key === 'ArrowDown' && !event.altKey) {
@@ -123,13 +143,18 @@ function onKeydown(event: KeyboardEvent) {
     void nextTick().then(() => panel.value?.focus())
   } else if (event.key === 'Enter') {
     event.preventDefault()
-    if (changedText()) readText()
+    if (unread()) readText()
     else setOpen(!isOpen.value)
+  } else if (event.key === 'Escape' && !isOpen.value && unread()) {
+    // With the panel closed: only the text goes back, and a dialog around the field stays open.
+    event.preventDefault()
+    event.stopPropagation()
+    cancel()
   }
 }
 function onBlur(event: FocusEvent) {
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
-  if (!isOpen.value && changedText()) readText()
+  if (!isOpen.value && unread()) readText()
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -137,6 +162,18 @@ function clear() {
   commit(null)
   setOpen(false)
 }
+
+useHeldText({
+  inputs: () => [input.value],
+  problems: () => [problem.value],
+  unread,
+  settle: () => unread() && readText(),
+  cancel,
+  hush: () => (problem.value = ''),
+  texts: () => [text.value],
+  off: () => props.disabled,
+  report: (message) => emit('textError', message),
+})
 
 const state = computed(() => props.status || field.status())
 const placeholder = computed(() => props.placeholder || t('ispa.timepicker.placeholder', 'Select time'))
@@ -194,7 +231,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
       <div v-if="ready" :class="look.body">
-        <TimePanel ref="panel" :value="draft" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="draft = $event" />
+        <TimePanel ref="panel" :value="draft" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="choose($event)" />
         <div :class="look.footer" data-part="footer">
           <button type="button" :class="look.now" data-part="now" @click="now">{{ t('ispa.timepicker.now', 'Now') }}</button>
           <button type="button" :class="look.ok" :disabled="!draft" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>

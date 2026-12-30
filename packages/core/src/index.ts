@@ -13,7 +13,7 @@ export {
   RULE_MESSAGES, cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
   type FormRule, type NamePath, type NameSegment, type RuleResult, type ValidateMessages,
 } from './validate.ts'
-export { pageCount, pageRange, pageWindow, type PageSlot } from './pagination.ts'
+export { pageAfterResize, pageCount, pageRange, pageWindow, type PageSlot } from './pagination.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
 export {
   addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, secondOfDay, startOfDay, weekdayNames, weekStartOf,
@@ -82,7 +82,7 @@ export { resultRecipe } from './recipes/result.ts'
 export { statisticRecipe } from './recipes/statistic.ts'
 export { usageMeterRecipe } from './recipes/usage-meter.ts'
 export { badgeRecipe } from './recipes/badge.ts'
-export { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, buttonRecipe, withoutHover } from './recipes/button.ts'
+export { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_ICON_ONLY, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, buttonRecipe, withoutHover } from './recipes/button.ts'
 export { warnUnknownValue } from './dev-warn.ts'
 export { cardRecipe } from './recipes/card.ts'
 export { countdownRecipe } from './recipes/countdown.ts'
@@ -140,3 +140,6 @@ export { lightboxRecipe } from './recipes/lightbox.ts'
 export { timeRangePickerRecipe } from './recipes/time-range-picker.ts'
 export { toggleButtonRecipe } from './recipes/toggle-button.ts'
 export { editableTextRecipe } from './recipes/editable-text.ts'
+export { toastRecipe } from './recipes/toast.ts'
+export { confirmRecipe } from './recipes/confirm.ts'
+export { themeSwitchRecipe } from './recipes/theme-switch.ts'

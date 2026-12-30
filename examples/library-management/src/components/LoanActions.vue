@@ -8,12 +8,13 @@ import { addDays, formatDay } from '../domain/dates'
 import { LOAN_DAYS } from '../domain/rules'
 
 const props = defineProps<{ loan: LoanRow }>()
-const emit = defineEmits<{ changed: [] }>()
+const emit = defineEmits<{ changed: [action: 'Renew' | 'Return'] }>()
 const busy = ref<'' | 'renew' | 'return'>('')
 
 async function run(kind: 'renew' | 'return') {
   if (busy.value) return
   busy.value = kind
+  const action = kind === 'renew' ? 'Renew' : 'Return'
   try {
     if (kind === 'renew') {
       const next = await api.renew(props.loan.id, props.loan.due)
@@ -22,11 +23,11 @@ async function run(kind: 'renew' | 'return') {
       await api.returnLoan(props.loan.id)
       message.success(`“${props.loan.title}” is back`)
     }
-    emit('changed')
+    emit('changed', action)
   } catch (error) {
     message.error((error as Error).message)
     // The row may be out of date: that can be why it was refused.
-    emit('changed')
+    emit('changed', action)
   } finally {
     busy.value = ''
   }
@@ -38,7 +39,8 @@ async function run(kind: 'renew' | 'return') {
     <i-popconfirm v-if="!loan.renewRefusal" :title="`Renew until ${formatDay(addDays(loan.due, LOAN_DAYS))}?`" ok-text="Renew" placement="top" @confirm="run('renew')">
       <i-button size="sm" :loading="busy === 'renew'" :aria-label="`Renew ${loan.title} for ${loan.reader}`">Renew</i-button>
     </i-popconfirm>
-    <span v-else-if="!loan.overdueDays" class="text-xs text-ink-muted">{{ loan.renewRefusal }}</span>
+    <!-- On a phone the tag beside it already says "late"; the sentence would cost every late loan a line. -->
+    <span v-else class="text-xs text-ink-muted" :class="loan.overdueDays ? 'hidden md:inline' : ''">{{ loan.overdueDays ? 'Too late to renew' : loan.renewRefusal }}</span>
     <i-popconfirm :title="`Take back from ${loan.reader}?`" :description="loan.title" ok-text="Return book" placement="top" @confirm="run('return')">
       <i-button size="sm" variant="primary" :loading="busy === 'return'" :aria-label="`Return ${loan.title} from ${loan.reader}`">Return</i-button>
     </i-popconfirm>

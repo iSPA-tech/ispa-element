@@ -17,8 +17,8 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-chip-group","file":"packages/html/demo/chip-group.html"},
@@ -38,6 +38,70 @@
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
  "signatures":{"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The chosen value or values",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"checked",
+   "note":"On each chosen box, the first choice only.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/chip-group.html","text":"name=\"type[]\" value=\"cafe\" checked>"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of one box; read the list from the boxes.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"The options","contract":"options","status":"unknown","kind":"prop"},
+  {
+   "concept":"Several choices",
+   "contract":"multiple",
+   "status":"different",
+   "name":"type",
+   "note":"The page writes checkboxes or radios.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/chip-group.html","text":"<input type=\"checkbox\" class=\"ispa-chip-group-item__input\""}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"label",
+   "status":"different",
+   "name":"class",
+   "note":"An element of the page.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/chip-group.html","text":"<legend class=\"ispa-chip-group__legend\">Kind of place</legend>"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"different",
+   "name":"name",
+   "note":"On each box; the page writes the `[]`.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/chip-group.html","text":"name=\"type[]\" value=\"cafe\""}]
+  },
+  {"concept":"A choice submits the form","contract":"autoSubmit","status":"unknown","kind":"prop"},
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"different",
+   "name":"class",
+   "note":"A class.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/chip-group.html","text":"<fieldset class=\"ispa-chip-group ispa-chip-group--base ispa-chip-group--wrap\">"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -48,9 +112,12 @@
   ],
   "source":["packages/html/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/chip-group.html",
+  "code":"<fieldset class=\"ispa-chip-group ispa-chip-group--base ispa-chip-group--wrap\">\n  <legend class=\"ispa-chip-group__legend\">Kind of place</legend>\n  <div class=\"ispa-chip-group__list ispa-chip-group__list--base ispa-chip-group__list--wrap\">\n    <label class=\"ispa-chip-group-item ispa-chip-group-item--base\">\n      <input type=\"checkbox\" class=\"ispa-chip-group-item__input\" name=\"type[]\" value=\"cafe\" checked>\n      <span class=\"ispa-chip-group-item__face ispa-chip-group-item__face--base\">\n        <svg class=\"ispa-chip-group-item__tick\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 8.5l3 3 6-6.5\"/></svg>\n        <span class=\"ispa-chip-group-item__label\">Café</span>\n        <span class=\"ispa-chip-group-item__count\">(12)</span>\n      </span>\n    </label>\n    <label class=\"ispa-chip-group-item ispa-chip-group-item--base\">\n      <input type=\"checkbox\" class=\"ispa-chip-group-item__input\" name=\"type[]\" value=\"park\">\n      <span class=\"ispa-chip-group-item__face ispa-chip-group-item__face--base\">\n        <svg class=\"ispa-chip-group-item__tick\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 8.5l3 3 6-6.5\"/></svg>\n        <span class=\"ispa-chip-group-item__label\">Park</span>\n        <span class=\"ispa-chip-group-item__count\">(4)</span>\n      </span>\n    </label>\n  </div>\n</fieldset>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/chip-group.html"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/chip-group/basic.html"]},
   "documentation":[],
   "missing":false

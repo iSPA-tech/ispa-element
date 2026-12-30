@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -40,6 +40,44 @@
   "props":{"label":{"default":"''"},"position":{"default":"'end'"},"progress":{"default":"false"},"threshold":{"default":"400"}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"How far down it appears",
+   "contract":"threshold",
+   "status":"equivalent",
+   "name":"threshold",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/back-to-top.blade.php","text":"'threshold' => 400"}]
+  },
+  {
+   "concept":"A ring for how far the page is read",
+   "contract":"progress",
+   "status":"equivalent",
+   "name":"progress",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/back-to-top.blade.php","text":"'progress' => false"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"position",
+   "status":"equivalent",
+   "name":"position",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/back-to-top.blade.php","text":"'position' => 'end'"}]
+  },
+  {
+   "concept":"Another name",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/back-to-top.blade.php","text":"'label' => ''"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

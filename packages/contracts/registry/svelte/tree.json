@@ -79,7 +79,7 @@
    "contract":"treeData",
    "status":"different",
    "name":"items",
-   "note":"The names of the fields are fixed, and `lazy` marks a node whose children load, where the contract marks a leaf with `isLeaf`.",
+   "note":"A key is always a text: turn a number into one, also in `open`, `selected` and `checked`. The names of the fields are fixed, and `lazy` marks a node whose children load, where the contract marks a leaf with `isLeaf`.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[
@@ -120,7 +120,7 @@
    "contract":"select",
    "status":"partial",
    "name":"onselect",
-   "note":"The keys only, without the node.",
+   "note":"The keys only, as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"onselect?: (keys: string[]) => void"}]
@@ -130,7 +130,7 @@
    "contract":"expand",
    "status":"partial",
    "name":"onexpand",
-   "note":"The keys only, without the node.",
+   "note":"The keys only, as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"onexpand?: (keys: string[]) => void"}]
@@ -140,7 +140,7 @@
    "contract":"check",
    "status":"partial",
    "name":"oncheck",
-   "note":"The keys only, without the node.",
+   "note":"The keys only, as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"oncheck?: (keys: string[]) => void"}]

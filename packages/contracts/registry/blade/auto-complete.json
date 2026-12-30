@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -54,6 +54,98 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The text",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first text; `x-model` on the tag binds the current one, and the form posts it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"'x-modelable' => 'text'"},
+    {"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"The field posts the typed text under `name` with no JavaScript."}
+   ]
+  },
+  {
+   "concept":"The text changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The text is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"(Alpine dispatches `change` and `search` on the root)"}]
+  },
+  {
+   "concept":"The person typed",
+   "contract":"search",
+   "status":"different",
+   "name":"search",
+   "note":"The text is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"(Alpine dispatches `change` and `search` on the root)"}]
+  },
+  {"concept":"A suggestion was chosen","contract":"select","status":"unknown","kind":"event"},
+  {
+   "concept":"The suggestions",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/auto-complete.blade.php",
+     "text":"`options` is a list of plain values or of ['value' => ..., 'label' => ..., 'disabled' => ...]"
+    }
+   ]
+  },
+  {
+   "concept":"Which suggestions stay while typing",
+   "contract":"filterOption",
+   "status":"partial",
+   "name":"filterOption",
+   "note":"True or false, not a function.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/auto-complete.blade.php",
+     "text":"Not supported: filterOption as a function (`false` keeps every suggestion)"
+    }
+   ]
+  },
+  {
+   "concept":"A button that clears the text",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"'allowClear' => false"}]
+  },
+  {
+   "concept":"The colour of the state",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"'status' => ''"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/auto-complete.blade.php","text":"'size' => 'base'"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

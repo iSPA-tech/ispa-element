@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -44,6 +44,41 @@
   "uses":{"imports":["@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"partial",
+   "name":"value",
+   "note":"Left out, the browser starts in the middle of the rail; the contract starts at 0.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-slider.svelte","text":"value = $bindable()"},
+    {"file":"packages/svelte/src/components/i-slider.svelte","text":"type=\"range\""}
+   ]
+  },
+  {
+   "concept":"Each new number, also while the pointer drags",
+   "contract":"change",
+   "status":"different",
+   "name":"onchange",
+   "note":"The native event, and only at the end of a move. Follow `bind:value` for each new number.",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/svelte/src/components/i-slider.svelte","text":"`class` and `style` go to the root; every other attribute goes to the native range."}]
+  },
+  {
+   "concept":"The end of a move",
+   "contract":"afterChange",
+   "status":"different",
+   "name":"onchange",
+   "note":"The native `change` of the range: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[{"file":"packages/svelte/src/components/i-slider.svelte","text":"`class` and `style` go to the root; every other attribute goes to the native range."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

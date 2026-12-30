@@ -9,16 +9,17 @@
  "import":"import { IStatStrip } from '@ispa-tech/element-astro'",
  "use":"<IStatStrip>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 2 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types","left":["items"]},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IStatStrip","file":"packages/astro/src/components/i-stat-strip.astro"},
  "api":{
   "names_of":"astro",
@@ -43,11 +44,43 @@
    "items":{"type":"IStatStripItem[]","required":true},
    "locale":{"type":"string","doc":"BCP 47 locale for the numbers of the tiles; a tile's own wins."}
   },
-  "types":{"IStatStripItem":"any"},
+  "types":{"IStatStripItem":"ComponentProps<typeof IStatTile> & { key?: string; }"},
   "importable":{"IStatStripItem":false},
   "uses":{"components":["stat-tile"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"Columns at the widest breakpoint",
+   "contract":"cols",
+   "status":"partial",
+   "name":"cols",
+   "note":"The contract draws as many columns as tiles when there are fewer; here the page gives that number.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-stat-strip.astro",
+     "text":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."
+    }
+   ]
+  },
+  {
+   "concept":"The tiles",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not tiles in a slot.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-stat-strip.astro",
+     "text":"The tiles come as a list: an Astro component cannot tell the tiles in its slot that they are cells of a band."
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

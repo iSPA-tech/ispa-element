@@ -1,0 +1,5 @@
+---
+import { IChipGroup } from '@ispa-tech/element-astro'
+const options = [{ value: 'cafe', label: 'Café', count: 12 }, { value: 'park', label: 'Park', count: 4 }]
+---
+<IChipGroup name="kinds" value={['cafe']} options={options} multiple label="Kind of place" />

@@ -48,7 +48,7 @@ const look = computed(() =>
   recipeClasses(pickerRecipe, {
     size: size.value,
     // With a message under it, the field keeps the height and the root grows.
-    height: props.multiline || props.errorText ? false : `h-${size.value}`,
+    height: props.multiline || errorShown.value ? false : `h-${size.value}`,
     tone: props.disabled ? 'default' : props.status,
     disabled: props.disabled,
     capped: capped.value,
@@ -56,6 +56,25 @@ const look = computed(() =>
   }),
 )
 const panelLook = recipeClasses(pickerPanelRecipe).root
+
+// The press that leaves the field also makes the message appear. The message moves what is under it, so it waits until the press has ended, or the
+// button would not be under the pointer any more and get no click.
+const errorShown = ref(props.errorText)
+const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
+const onRelease = () => void setTimeout(showError)
+const unwait = () => RELEASES.forEach((type) => document.removeEventListener(type, onRelease, true))
+function showError() {
+  unwait()
+  errorShown.value = props.errorText
+}
+watch(
+  () => props.errorText,
+  (text) => {
+    if (!text || !document.querySelector(':active')) return showError()
+    RELEASES.forEach((type) => document.addEventListener(type, onRelease, true))
+  },
+)
+onBeforeUnmount(unwait)
 
 let stopAnchor: (() => void) | null = null
 const stop = () => {
@@ -110,12 +129,12 @@ defineExpose({ root, panel, panelId })
   <span
     ref="root"
     class="i-picker group/picker"
-    :class="[look.root, multiline ? MIN_HEIGHT[size] : null, errorText ? 'flex-wrap' : null, fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`)]"
+    :class="[look.root, multiline ? MIN_HEIGHT[size] : null, errorShown ? 'flex-wrap' : null, fieldWidth(pageClass, `${width} in-[.ant-form-item]:w-full`)]"
     :data-size="size"
     :data-open="open ? '' : undefined"
   >
     <span
-      :class="[look.parts.field, multiline ? 'flex-wrap self-stretch py-[3px]' : null, errorText && !multiline ? CONTROL_HEIGHT[size] : null]"
+      :class="[look.parts.field, multiline ? 'flex-wrap self-stretch py-[3px]' : null, errorShown && !multiline ? CONTROL_HEIGHT[size] : null]"
       data-part="field"
       data-focus-ring
       :aria-disabled="disabled ? 'true' : undefined"
@@ -143,7 +162,7 @@ defineExpose({ root, panel, panelId })
         </slot>
       </span>
     </span>
-    <span :id="errorId" :class="errorText ? 'basis-full pt-1 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorText }}</span>
+    <span :id="errorId" :class="errorShown ? 'basis-full pt-1 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorShown }}</span>
     <Teleport :to="floatTarget(root)">
       <div
         v-if="open && !disabled"

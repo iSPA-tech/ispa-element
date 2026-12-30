@@ -1,11 +1,15 @@
 import { confirm } from '@ispa-tech/element-vue'
 import { onBeforeUnmount } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 
-/** Asks before typed values are thrown away: on a route change, on reload, and when the caller asks. While `busy`, leaving is refused. */
-export function useUnsaved(dirty: () => boolean, busy: () => boolean = () => false) {
+/**
+ * Guards the typed values of a dialog: asks before they are thrown away by a route change, a reload or the caller.
+ * Back and Forward within the page (another filter or page of the list) close the dialog, so the list never changes
+ * behind it. While `busy`, leaving is refused: a save that is on its way cannot be discarded.
+ */
+export function useUnsaved(options: { dirty: () => boolean; busy: () => boolean; close: () => void }) {
   const mayLeave = () =>
-    !dirty() ||
+    !options.dirty() ||
     new Promise<boolean>((resolve) => {
       confirm({
         title: 'Discard your changes?',
@@ -17,9 +21,12 @@ export function useUnsaved(dirty: () => boolean, busy: () => boolean = () => fal
         onCancel: () => resolve(false),
       })
     })
-  // A save that is on its way cannot be discarded, so there is nothing to ask.
-  onBeforeRouteLeave(() => !busy() && mayLeave())
-  const onUnload = (event: BeforeUnloadEvent) => void (dirty() && event.preventDefault())
+  onBeforeRouteLeave(() => !options.busy() && mayLeave())
+  onBeforeRouteUpdate(async () => {
+    if (options.busy() || !(await mayLeave())) return false
+    options.close()
+  })
+  const onUnload = (event: BeforeUnloadEvent) => void (options.dirty() && event.preventDefault())
   addEventListener('beforeunload', onUnload)
   onBeforeUnmount(() => removeEventListener('beforeunload', onUnload))
   return { mayLeave }

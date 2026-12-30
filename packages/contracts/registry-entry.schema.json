@@ -198,14 +198,16 @@
     ],
     "properties": {
      "by": {
-      "description": "`types`: the compiler calls the text of the entry the same type as the declared one, and required and deprecated props, bindings and exports are those of the declarations. `runtime`: the options of the loaded component. `render`: without the prop the markup is that of the stated default, and another value changes it. `php`: PHP evaluated the `@props` of the view. `script`: the element has the members once the script ran; their types were not compared. `stylesheet`: the packed stylesheet has the class.",
+      "description": "`types`: the compiler calls the text of the entry the same type as the declared one, and required and deprecated props, bindings and exports are those of the declarations. `runtime`: the options of the loaded component. `render`: without the prop the markup is that of the stated default, and another value changes it; a default that the shipped code states is in the entry. `code`: the shipped code states this default where it takes its props apart; nothing was rendered. `sent`: the event was caught as a test ran its script, with these names in its `detail`; the values were not compared. `php`: PHP evaluated the `@props` of the view. `script`: the element has these members and no other once the script ran; their types were not compared. `stylesheet`: the packed stylesheet has the class.",
       "enum": [
        "types",
        "runtime",
        "render",
        "php",
        "script",
-       "stylesheet"
+       "stylesheet",
+       "code",
+       "sent"
       ]
      },
      "left": {

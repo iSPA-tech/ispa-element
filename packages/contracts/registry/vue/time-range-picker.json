@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -50,7 +50,7 @@
    "use12Hours",
    "valueFormat"
   ],
-  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "events":["blur","change","focus","ok","openChange","textError","update:modelValue"],
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
@@ -86,6 +86,7 @@
    "focus":{"calls":["($event)"]},
    "ok":{"calls":["(value: [Date | null, Date | null])"]},
    "openChange":{"calls":["(next: boolean)"]},
+   "textError":{"calls":["(message: string)"]},
    "update:modelValue":{"calls":["(null)","(values: unknown[])"]}
   },
   "slots":{"suffixIcon":{}},
@@ -112,6 +113,15 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/contracts/components/time-range-picker.md","text":"change"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"equivalent",
+   "name":"textError",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/time-range-picker.md","text":"textError"}]
   },
   {
    "concept":"Confirmed with OK",
@@ -209,7 +219,7 @@
   "file":"packages/contracts/components/time-range-picker.md",
   "published":"components/time-range-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Expressive"],
+  "sections":["Draft, commit and cancel","Text that is not accepted","Expressive"],
   "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
   "props":{
    "modelValue":{"type":"array","default":null},
@@ -228,12 +238,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field"
@@ -243,7 +256,9 @@
    {"keys":["Enter","Space"],"action":"choose the focused option"}
   ],
   "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "As in the [date picker](date-picker.md#text-that-is-not-accepted), for each end. In Vue a refused text, an end that is missing beside a typed one (`ispa.timepicker.incomplete`) and a typed end before the start stop the submit. A bound value in that order is only marked: it is the value, and it is sent."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"}]

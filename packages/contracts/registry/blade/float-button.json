@@ -19,7 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
+ "checks":{"defaults":{"by":"php"},"event_signatures":{"by":"sent"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::float-button","file":"packages/blade/resources/views/components/float-button.blade.php"},
  "api":{
   "names_of":"blade",

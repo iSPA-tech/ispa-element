@@ -19,14 +19,35 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"render"},"event_signatures":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
+ "checks":{
+  "defaults":{"by":"render","left":["keepOnResize"]},
+  "event_signatures":{"by":"types"},
+  "models":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
+ },
  "source":{"export":"IPagination","file":"packages/svelte/src/components/i-pagination.svelte"},
  "api":{
   "names_of":"svelte",
   "available":true,
   "sources":["packages/svelte/src/components/i-pagination.svelte"],
   "event_model":"callback",
-  "props":["aria-label","class","current","disabled","href","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
+  "props":[
+   "aria-label",
+   "class",
+   "current",
+   "disabled",
+   "href",
+   "keepOnResize",
+   "pageSize",
+   "pageSizeOptions",
+   "showLessItems",
+   "showSizeChanger",
+   "showTotal",
+   "simple",
+   "size",
+   "total"
+  ],
   "events":["onchange"],
   "slots":[],
   "inherited":[],
@@ -42,6 +63,11 @@
    "current":{"type":"number","default":"1","doc":"The page, from 1."},
    "disabled":{"type":"boolean","default":"false"},
    "href":{"type":"(page: number) => string","doc":"The address of a page. With it the pages are links."},
+   "keepOnResize":{
+    "type":"'item' | 'page'",
+    "default":"'page'",
+    "doc":"What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen."
+   },
    "pageSize":{"type":"number","default":"10","doc":"Items on a page."},
    "pageSizeOptions":{"type":"number[]","default":"[10, 20, 50, 100]"},
    "showLessItems":{"type":"boolean","default":"false","doc":"One page less on each side of the current page, and jumps of three pages."},
@@ -90,13 +116,18 @@
   },
   {
    "concept":"The page after a new size",
-   "contract":null,
+   "contract":"keepOnResize",
    "status":"different",
-   "name":"pageSize",
-   "note":"Not as in Vue: the number of the page stays, not the item.",
-   "kind":"behaviour",
-   "name_kind":"binding",
-   "evidence":[{"file":"packages/svelte/src/components/i-pagination.svelte","text":"The page stays when it still exists; with fewer pages it moves to the last one."}]
+   "name":"keepOnResize",
+   "note":"The same values. Left out it is `page`; in Vue it is `item`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-pagination.svelte",
+     "text":"What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen."
+    }
+   ]
   },
   {
    "concept":"The address of a page",
@@ -168,6 +199,7 @@
    "size":{"type":"string","default":"base","values":["base","xs"]},
    "showSizeChanger":{"type":"boolean"},
    "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "keepOnResize":{"type":"string","values":["item","page"]},
    "showLessItems":{"type":"boolean","default":false},
    "simple":{"type":"boolean","default":false},
    "showTotal":{"type":"function"},
@@ -181,9 +213,7 @@
    {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
-  "adapter_notes":[
-   "**React, Svelte, React Native and Flutter** keep the number of the page, and a number past the new end becomes the last page. The example gives page 5, which starts at item 81. React, Svelte and React Native report both in one `onChange(page, pageSize)`; Flutter calls `onPageSizeChanged`, then `onChanged` if the page changed."
-  ]
+  "adapter_notes":["**React, Svelte and React Native** report both in one `onChange(page, pageSize)`."]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],

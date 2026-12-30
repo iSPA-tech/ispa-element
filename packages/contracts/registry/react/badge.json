@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -54,6 +54,62 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The colour",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"`default`, `secondary`, `primary`, `success`, `warning`, `danger`"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"`sm`, `md` or `lg`; anything else renders as `md`."}]
+  },
+  {
+   "concept":"A dot before the text",
+   "contract":"dot",
+   "status":"equivalent",
+   "name":"dot",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"dot?: boolean"}]
+  },
+  {
+   "concept":"A remove button",
+   "contract":"dismissible",
+   "status":"equivalent",
+   "name":"dismissible",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"End with a remove button."}]
+  },
+  {
+   "concept":"The remove button was pressed; the page takes the badge away",
+   "contract":"dismiss",
+   "status":"renamed",
+   "name":"onDismiss",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"The remove button was pressed. The badge stays until the page takes it away."}]
+  },
+  {
+   "concept":"The text",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-badge.tsx","text":"children"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

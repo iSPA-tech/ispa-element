@@ -191,7 +191,14 @@
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/input.tsx"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/input/basic.tsx"]},
-  "documentation":[],
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-react",
+    "path":"README.md",
+    "language":"tsx",
+    "code":"import { validateValue } from '@ispa-tech/element-core'\n\nconst rules = [{ required: true, message: 'Enter your email' }, { type: 'email' as const, message: 'This is not an email address' }]\nconst { errors } = await validateValue(value, rules, { validateFirst: true })\n\n<IFormItem label=\"Email\" required error={errors[0]}><IInput name=\"email\" /></IFormItem>"
+   }
+  ],
   "missing":false
  },
  "contract":{

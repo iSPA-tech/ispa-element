@@ -230,7 +230,7 @@ const CALLS = {
   ]),
   parseDate: [
     ['2026-12-05', 'YYYY-MM-DD'], ['05/12/2026 14:07', 'DD/MM/YYYY HH:mm'], ['2026-02-31', 'YYYY-MM-DD'], ['10:75', 'HH:mm'], ['12:05 am', 'hh:mm a'], ['12:05 PM', 'hh:mm A'],
-    ['9:05', 'H:mm'], ['Q3 2026', '[Q]Q YYYY'], ['26.1.2', 'YY.M.D'], ['', 'YYYY-MM-DD'], ['2026-12', 'YYYY-MM'], ['2026', 'YYYY'], ['December 5', 'MMMM D'], [' 2026-12-05 ', 'YYYY-MM-DD'],
+    ['9:05', 'H:mm'], ['Q3 2026', '[Q]Q YYYY'], ['26.1.2', 'YY.M.D'], ['', 'YYYY-MM-DD'], ['2026-12', 'YYYY-MM'], ['2026', 'YYYY'], ['December 5', 'MMMM D'], ['5 dec 2026', 'D MMM YYYY'], ['DECEMBER 05, 2026 9:05 PM', 'MMMM DD, YYYY h:mm A'], ['5 Dez 2026', 'D MMM YYYY'], ['12 December', 'MM MMMM'], ['11 December', 'MM MMMM'], ['111 2026', 'DM YYYY'], ['3112 2026', 'DM YYYY'], [' 2026-12-05 ', 'YYYY-MM-DD'],
   ].map((args) => [...args, day(2026, 7, 8, 9, 10)]),
   countdownParts: [
     [183_845_000, 0, ['days', 'hours', 'minutes', 'seconds']], [183_845_000, 0, ['hours', 'minutes']], [1000, 2000, ['days', 'hours']], [NaN, 0, ['minutes']], [59_999, 0, ['seconds']], [86_400_000, 0, ['seconds', 'days']],
@@ -245,6 +245,7 @@ const CALLS = {
     [null, 1, 1, 1, LIMITS], [null, -1, 1, 1, LIMITS], [0.1, 1, 0.2, 1, LIMITS], [99, 1, 5, 1, LIMITS], [5, 1, 1, 10, LIMITS], [null, 1, 1, 1, { min: -1e21, max: 1e21, precision: null }], [1.25, -1, 0.5, 1, { ...LIMITS, precision: 1 }],
   ],
   pageCount: [[0, 10], [1, 10], [10, 10], [11, 10], [5, 0]],
+  pageAfterResize: ['item', 'page'].flatMap((keep) => [[5, 10, 20, 95, keep], [5, 10, 50, 95, keep], [10, 10, 20, 95, keep], [3, 20, 10, 95, keep], [3, 20, 5, 95, keep], [1, 10, 20, 0, keep], [2, 10, 100, 12, keep]]),
   pageRange: [[1, 10, 0], [1, 10, 95], [10, 10, 95]],
   pageWindow: [1, 3, 4, 5, 10, 18, 20].flatMap((current) => [[current, 20, false], [current, 20, true]]).concat([[1, 7, false], [2, 5, true], [1, 0, false]]),
   clampPercent: [[-5], [150], [33.3], [NaN], ['40'], ['x'], [null, 0]],

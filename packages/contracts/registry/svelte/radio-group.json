@@ -17,7 +17,7 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"render","left":["cols","name"]},
@@ -145,9 +145,12 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/radio-group.svelte",
+  "code":"<script lang=\"ts\">\n  import { IRadioGroup } from '@ispa-tech/element-svelte'\n  const options = [{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]\n  let status = $state('draft')\n</script>\n\n<IRadioGroup bind:value={status} options={options} aria-label=\"Status\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/radio-group.svelte"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

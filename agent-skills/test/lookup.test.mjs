@@ -65,7 +65,7 @@ test('new registry: show prints the types the adapter itself has', () => {
 test('show keeps the Vue-style contract apart: it is printed only on request and names its source', () => {
   const own = ok(react, 'show', 'modal')
   assert.ok(!own.includes('CONTRACT') && !own.includes('key Escape'), own)
-  assert.match(own, /contract \(Vue-style, separate\): --contract \(keys\); --notes/)
+  assert.match(own, /contract \(Vue-style, separate\): --contract \(allowed values of okType, keys\); --notes/)
   const asked = ok(react, 'show', 'modal', '--contract')
   assert.match(asked, /^CONTRACT .*modal\.md \(Vue-style API shared by all adapters; NOT the declarations of react\):/m)
   assert.match(asked, /key Escape/)
@@ -178,7 +178,7 @@ test('a native handler is never listed as a component event, and check does not 
 
 test('the programmatic API is printed, and its names are found through lookup.json', () => {
   const out = ok(vue, 'show', 'useToast')
-  assert.match(out, /^useToast: function of toast in vue$/m)
+  assert.match(out, /^useToast: function of toast in vue react$/m)
   assert.match(out, /^  useToast: \(\) => MessageApi$/m)
   assert.match(ok(vue, 'show', 'confirm'), /^  confirm: \(config: ConfirmConfig\) => ConfirmHandle$/m)
 })
@@ -187,7 +187,7 @@ test('map answers from the mapping of the registry and never from a similar name
   assert.match(ok(vue, 'map', 'modal', 'modelValue', '--from', 'vue', '--to', 'react'), /^modelValue \[Open or closed\] -> open \(prop\), different/m)
   assert.match(ok(vue, 'map', 'select', 'onChange', '--from', 'react', '--to', 'blade'), /-> change \(event\), different/)
   assert.match(ok(vue, 'map', 'modal', 'modelVal', '--from', 'vue', '--to', 'react'), /^unknown: the mapping of vue has no row for "modelVal"/m)
-  assert.match(ok(vue, 'map', 'avatar', 'src', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of avatar/m)
+  assert.match(ok(vue, 'map', 'divider', 'dashed', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of divider/m)
   assert.match(ok(vue, 'map', 'modal', '--from', 'react', '--to', 'vue'), /onOk \[OK was pressed\] -> ok/)
   assert.equal(lookup(vue, 'map', 'modal', '--from', 'react').code, 2)
   const old = project({ adapters: { vue: publishedVersion }, contracts: published })

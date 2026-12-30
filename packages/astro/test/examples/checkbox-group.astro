@@ -1,0 +1,5 @@
+---
+import { ICheckboxGroup } from '@ispa-tech/element-astro'
+const options = [{ value: 'mon', label: 'Monday' }, { value: 'tue', label: 'Tuesday' }]
+---
+<ICheckboxGroup name="days" value={['mon']} options={options} aria-label="Days" />

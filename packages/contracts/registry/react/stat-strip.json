@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 2 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -45,6 +45,29 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Columns at the widest breakpoint",
+   "contract":"cols",
+   "status":"partial",
+   "name":"cols",
+   "note":"The contract draws as many columns as tiles when there are fewer; here the page gives that number.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-stat-strip.tsx","text":"Columns at the widest breakpoint (2-6); match the number of tiles so no empty cell shows."}
+   ]
+  },
+  {
+   "concept":"The tiles",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-stat-strip.tsx","text":"The tiles one by one, those inside fragments too, because the grid counts each of them."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"render"},
@@ -62,6 +62,88 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value or values",
+   "contract":"modelValue",
+   "status":"partial",
+   "name":"value",
+   "note":"A number and the same number as a text are two values here; the contract compares them as text.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","text":"value = $bindable()"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","text":"onchange?: (value: Value | Value[]) => void"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-chip-group.svelte",
+     "text":"export interface IChipOption { value: string | number label: string count?: number disabled?: boolean"
+    }
+   ]
+  },
+  {
+   "concept":"Several choices",
+   "contract":"multiple",
+   "status":"equivalent",
+   "name":"multiple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-chip-group.svelte","text":"Checkboxes and a list value instead of radios and one value."},
+    {"file":"packages/svelte/src/components/i-chip-group.svelte","text":"multiple = false"}
+   ]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","text":"The name of the group."}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","text":"The form field name; `name[]` in multiple mode."}]
+  },
+  {
+   "concept":"A choice submits the form",
+   "contract":"autoSubmit",
+   "status":"unsupported",
+   "note":"Submit the form in `onchange`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","absent":"autoSubmit"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-chip-group.svelte","text":"`base`"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -71,9 +153,12 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/chip-group.svelte",
+  "code":"<script lang=\"ts\">\n  import { IChipGroup } from '@ispa-tech/element-svelte'\n  const options = [{ value: 'cafe', label: 'Café', count: 12 }, { value: 'park', label: 'Park', count: 4 }]\n  let kinds = $state(['cafe'])\n</script>\n\n<IChipGroup bind:value={kinds} options={options} multiple label=\"Kind of place\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/chip-group.svelte"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/chip-group/basic.svelte"]},
   "documentation":[],
   "missing":false

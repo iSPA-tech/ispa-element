@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ispa_element/ispa_element.dart';
 
+import '../examples/pagination.dart';
 import '../gallery.dart';
 
 const _delivery = [
@@ -25,20 +26,7 @@ const _categories = [
 
 final choicesEntries = <GalleryEntry>[
   GalleryEntry('Pagination', (context) => Holds(3, (context, page, set) => IPagination(current: page, total: 48, onChanged: set))),
-  GalleryEntry(
-    'Pagination with a total and a page size',
-    (context) => Holds(
-      (page: 6, size: 20),
-      (context, value, set) => IPagination(
-        current: value.page,
-        pageSize: value.size,
-        total: 385,
-        showTotal: (total, range) => '${range.first}-${range.last} of $total orders',
-        onChanged: (page) => set((page: page, size: value.size)),
-        onPageSizeChanged: (size) => set((page: 1, size: size)),
-      ),
-    ),
-  ),
+  GalleryEntry('Pagination with a total and a page size', (context) => const PaginationExample()),
   GalleryEntry(
     'Simple pagination',
     (context) => Holds(2, (context, page, set) => IPagination(current: page, total: 90, simple: true, onChanged: set)),

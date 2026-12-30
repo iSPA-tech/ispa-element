@@ -1,0 +1,45 @@
+{
+  "component": "steps",
+  "rows": [
+    {
+      "concept": "The steps", "kind": "prop", "contract": "items",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "items", "evidence": ["source: export interface IStep { key?: string title?: ReactNode subTitle?: ReactNode description?: ReactNode"], "note": "The texts take React content too."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "items", "evidence": ["source: export interface IStep { key?: string title?: string | Snippet subTitle?: string | Snippet description?: string | Snippet"], "note": "The texts take a snippet too."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/steps.html: <li class=\"ispa-step ispa-step--finish ispa-step--default\">"], "note": "The page writes the list."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "items", "evidence": ["source: items?: IStep[]","source: The slot of this name takes a description with markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "items", "evidence": ["source: items (`['title' =>, 'subTitle' =>, 'description' =>, 'status' =>]`)"]}
+      }
+    },
+    {
+      "concept": "The step being worked on", "kind": "prop", "contract": "current",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "current", "evidence": ["source: The zero based step being worked on.","source: current = 0"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "current", "evidence": ["source: The zero based step being worked on.","source: current = 0"]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-current", "evidence": ["packages/html/demo/steps.html: aria-current=\"step\""], "note": "The page writes it on the step, and the classes of each step."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "current", "evidence": ["source: The zero based step being worked on.","source: current = 0"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "current", "evidence": ["source: props current (zero based)"]}
+      }
+    },
+    {
+      "concept": "The status of that step", "kind": "prop", "contract": "status",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: The status of the current step.","source: status = 'process'"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: The status of the current step.","source: status = 'process'"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/steps.html: <li class=\"ispa-step ispa-step--finish ispa-step--default\">"], "note": "A class for each step."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: The status of the current step.","source: status = 'process'"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: 'status' => 'process'"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/steps.html: <li class=\"ispa-step ispa-step--finish ispa-step--default\">"], "note": "A class for each step."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    }
+  ]
+}

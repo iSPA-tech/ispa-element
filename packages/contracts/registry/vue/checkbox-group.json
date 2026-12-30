@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"runtime"},
@@ -66,10 +66,75 @@
    "ChoiceOption":"ChoiceValue | { label?: string; value: ChoiceValue; disabled?: boolean; description?: string; extra?: string; }",
    "ChoiceValue":"string | number | boolean"
   },
-  "importable":{"ChoiceOption":false,"ChoiceValue":false},
+  "importable":{"ChoiceOption":true,"ChoiceValue":false},
   "uses":{"components":["checkbox"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen values",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"modelValue"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"change"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"options"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"name"}]
+  },
+  {
+   "concept":"Boxes or pills",
+   "contract":"look",
+   "status":"equivalent",
+   "name":"look",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"look"}]
+  },
+  {
+   "concept":"The most boxes that can be chosen",
+   "contract":"max",
+   "status":"equivalent",
+   "name":"max",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"max"}]
+  },
+  {
+   "concept":"All boxes disabled",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/checkbox-group.md","text":"disabled"}]
+  }
+ ],
  "exports":[{"name":"ICheckboxGroup","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
@@ -81,9 +146,12 @@
   "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
   "source":["packages/vue/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/checkbox-group.vue",
+  "code":"<script setup lang=\"ts\">\nimport { ICheckboxGroup } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst days = ref(['mon'])\nconst options = [{ value: 'mon', label: 'Monday' }, { value: 'tue', label: 'Tuesday' }]\n</script>\n\n<template>\n  <ICheckboxGroup v-model=\"days\" :options=\"options\" aria-label=\"Days\" />\n</template>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/checkbox-group.vue"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/checkbox-group/chip.vue"]},
   "documentation":[],
   "missing":false

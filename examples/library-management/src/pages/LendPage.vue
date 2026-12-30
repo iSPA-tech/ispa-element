@@ -2,18 +2,21 @@
 <script setup lang="ts">
 import { IAlert, IButton, ICard, IDatePicker, IEmpty, IForm, IFormItem, ISelect, message, type ValidateErrorInfo } from '@ispa-tech/element-vue'
 import dayjs, { type Dayjs } from 'dayjs'
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
 import DueDate from '../components/DueDate.vue'
 import LoadError from '../components/LoadError.vue'
 import LoanActions from '../components/LoanActions.vue'
 import PageHeader from '../components/PageHeader.vue'
-import { FieldError } from '../data/api'
+import ReaderDialog from '../components/ReaderDialog.vue'
+import type { ReaderRow } from '../data/api'
 import { formatDay, today } from '../domain/dates'
 import { borrowDateRefusal, dueDateFor, dueDateRefusal, LOAN_DAYS, LOAN_LIMIT } from '../domain/rules'
+import { PlusIcon } from '../icons'
 import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
+import { useServerErrors } from '../use-server-errors'
 import { currentDay } from '../use-today'
 
 const route = useRoute()
@@ -37,6 +40,18 @@ const readers = useLoader(() => readerText.value, () => api.readers({ q: readerT
 const books = useLoader(() => bookText.value, () => api.books({ q: bookText.value, category: '', availability: '', page: 1 }))
 const reader = useLoader(() => model.readerId ?? '', () => (model.readerId ? api.reader(model.readerId) : Promise.resolve(null)))
 const book = useLoader(() => model.bookId ?? '', () => (model.bookId ? api.book(model.bookId) : Promise.resolve(null)))
+
+// An address can name a record that is gone. The raw id would stand in the field like a name.
+watch(reader.data, (found) => {
+  if (found !== null || !model.readerId) return
+  model.readerId = undefined
+  message.warning('That reader is not in the library')
+})
+watch(book.data, (found) => {
+  if (found !== null || !model.bookId) return
+  model.bookId = undefined
+  message.warning('That book is not in the library')
+})
 
 // Only the loaded record of the chosen value counts, not the one chosen before.
 const chosenReader = computed(() => (reader.data.value?.reader.id === model.readerId ? reader.data.value : null))
@@ -91,10 +106,27 @@ const summary = computed(() => {
 
 const saving = ref(false)
 const saveError = ref('')
-const refused = ref<Record<string, string>>({})
 const form = ref<HTMLElement>()
 let sending = false
-for (const key of ['readerId', 'bookId', 'borrowed', 'due'] as const) watch(() => model[key], () => delete refused.value[key])
+const { field, take, clear } = useServerErrors('lend', model, ['readerId', 'bookId', 'borrowed', 'due'], () => form.value)
+
+/** The desk goes on at the first field that is still open. */
+const goTo = (name: 'readerId' | 'bookId') => form.value?.querySelector<HTMLElement>(`#lend_${name}`)?.focus()
+onMounted(() => {
+  if (!model.readerId) goTo('readerId')
+  else if (!model.bookId) goTo('bookId')
+})
+
+/** Someone without a card yet: the new reader is chosen at once. */
+const adding = ref(false)
+function added(created: ReaderRow) {
+  adding.value = false
+  message.success(`Added ${created.name}, card ${created.card}`)
+  model.readerId = created.id
+  void readers.reload({ quiet: true })
+  // After the dialog has closed and given the focus back to its button.
+  setTimeout(() => goTo('bookId'))
+}
 
 async function lend(values: Record<string, unknown>) {
   if (sending) return
@@ -108,7 +140,7 @@ async function lend(values: Record<string, unknown>) {
     return
   }
   saving.value = true
-  refused.value = {}
+  clear()
   const input = values as { readerId: string; bookId: string; borrowed: string; due: string }
   const title = chosenBook.value?.title
   const name = chosenReader.value?.reader.name
@@ -124,13 +156,9 @@ async function lend(values: Record<string, unknown>) {
     }
     await Promise.all([reader.reload({ quiet: true }), books.reload({ quiet: true }), readers.reload({ quiet: true })])
     await nextTick()
-    if (next) form.value?.querySelector<HTMLElement>('#lend_bookId')?.focus()
+    if (next) goTo('bookId')
   } catch (error) {
-    if (error instanceof FieldError) {
-      refused.value = { ...error.fields }
-      await nextTick()
-      form.value?.querySelector<HTMLElement>(`#lend_${Object.keys(error.fields)[0]}`)?.focus()
-    } else saveError.value = (error as Error).message
+    if (!(await take(error))) saveError.value = (error as Error).message
   } finally {
     sending = saving.value = false
   }
@@ -149,7 +177,9 @@ async function returnedFromPanel() {
 </script>
 
 <template>
-  <PageHeader title="Lend a book" />
+  <PageHeader title="Lend a book">
+    <i-button :icon="PlusIcon" @click="adding = true">Add reader</i-button>
+  </PageHeader>
 
   <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <i-card>
@@ -157,7 +187,7 @@ async function returnedFromPanel() {
         <LoadError v-if="readers.failed.value || books.failed.value" class="mb-4" message="The lists did not load." @retry="readers.reload(), books.reload()" />
         <i-form name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
           <i-alert v-if="saveError" variant="danger" :message="saveError" class="mb-4" />
-          <i-form-item label="Reader" name="readerId" required :help="refused.readerId ?? chosenReader?.refusal ?? undefined" :validate-status="refused.readerId || chosenReader?.refusal ? 'error' : undefined">
+          <i-form-item label="Reader" name="readerId" required v-bind="field('readerId', chosenReader?.refusal)">
             <i-select
               v-model="model.readerId"
               show-search
@@ -171,7 +201,7 @@ async function returnedFromPanel() {
               @dropdown-visible-change="!$event && (readerText = '')"
             />
           </i-form-item>
-          <i-form-item label="Book" name="bookId" required :help="refused.bookId ?? bookTaken" :validate-status="refused.bookId || bookTaken ? 'error' : undefined">
+          <i-form-item label="Book" name="bookId" required v-bind="field('bookId', bookTaken)">
             <i-select
               v-model="model.bookId"
               show-search
@@ -186,10 +216,10 @@ async function returnedFromPanel() {
             />
           </i-form-item>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            <i-form-item label="Borrow date" name="borrowed" required :help="refused.borrowed" :validate-status="refused.borrowed ? 'error' : undefined">
+            <i-form-item label="Borrow date" name="borrowed" required v-bind="field('borrowed')">
               <i-date-picker v-model="model.borrowed" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="borrowedDisabled" />
             </i-form-item>
-            <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`" :help="refused.due" :validate-status="refused.due ? 'error' : undefined">
+            <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`" v-bind="field('due')">
               <i-date-picker v-model="model.due" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="dueDisabled" />
             </i-form-item>
           </div>
@@ -224,4 +254,6 @@ async function returnedFromPanel() {
       </i-card>
     </section>
   </div>
+
+  <ReaderDialog v-if="adding" :reader-id="null" @saved="added" @close="adding = false" />
 </template>

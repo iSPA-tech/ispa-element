@@ -101,9 +101,13 @@
    "contract":"treeData",
    "status":"equivalent",
    "name":"treeData",
+   "note":"A key is a number or a text, and the events give back the same kind, as in Vue.",
    "kind":"prop",
    "name_kind":"prop",
-   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}]
+   "evidence":[
+    {"file":"packages/react/src/components/i-tree.tsx","text":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."},
+    {"file":"packages/core/src/tree.ts","text":"export type TreeKey = string | number"}
+   ]
   },
   {
    "concept":"The open nodes",
