@@ -139,6 +139,15 @@ describe('ispaTimePicker', () => {
     expect(hidden(host).map((el) => [el.name, el.value])).toEqual([['open[0]', '09:30'], ['open[1]', '18:00']])
   })
 
+  it('a typed time keeps the day of the value', async () => {
+    const host = await mount(single({ format: 'HH:mm', valueFormat: 'YYYY-MM-DD HH:mm', value: '2024-05-05 10:30' }, '10:30'))
+    const input = host.querySelector<HTMLInputElement>('input')!
+    input.value = '07:45'
+    key(input, 'Enter')
+    await flush()
+    expect(hidden(host)[0]!.value).toBe('2024-05-05 07:45')
+  })
+
   it('typing a time commits it and text that does not fit goes back', async () => {
     const host = await mount(single({ format: 'HH:mm', valueFormat: 'HH:mm' }, '10:30'))
     const input = host.querySelector<HTMLInputElement>('input')!

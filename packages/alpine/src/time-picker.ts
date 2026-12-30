@@ -147,7 +147,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         return
       }
     } else {
-      const date = readFormatted(raw, format, locale)
+      const date = readFormatted(raw, format, locale, committed[i])
       if (date) {
         const next: Pair = [...shown()]
         next[i] = date

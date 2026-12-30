@@ -381,7 +381,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         return
       }
     } else {
-      const date = readFormatted(raw, format, locale)
+      const date = readFormatted(raw, format, locale, committed[i])
       if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
         const next: Pair = [...shown()]
         next[i] = date

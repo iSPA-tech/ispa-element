@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"event_signatures":{"by":"sent"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
@@ -65,6 +65,14 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-time-picker.astro","absent":"textError"}]
   },
   {"concept":"Confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},

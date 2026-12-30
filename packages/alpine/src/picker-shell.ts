@@ -10,8 +10,8 @@ import { onEscape, openLayer } from './layers.ts'
 export const pageLocale = (): string => document.documentElement.lang || (typeof navigator === 'undefined' ? '' : navigator.language) || 'en-US'
 export { weekStartOf }
 
-/** Read `text` written in `format`, with the month names of `locale`; null when it is no text or does not fit. */
-export const readFormatted = (text: unknown, format: string, locale: string): Date | null => (typeof text === 'string' ? parseDate(text, format, undefined, locale) : null)
+/** Read `text` written in `format`, with the month names of `locale`; null when it is no text or does not fit. `base` gives what the format does not show, such as the year. */
+export const readFormatted = (text: unknown, format: string, locale: string, base?: Date | null): Date | null => (typeof text === 'string' ? parseDate(text, format, base ?? undefined, locale) : null)
 
 const split = (classes: string | undefined) => (classes ?? '').split(/\s+/).filter(Boolean)
 

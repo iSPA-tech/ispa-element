@@ -19,9 +19,9 @@ read by the generator alone, however complete it looks. A fact that was compared
 | With code in the documentation of a package | 17 | 5 | 8 | 4 | 10 | 3 |
 | Without any example | 14 | 2 | 3 | 2 | 38 | 13 |
 | Mapped to the other adapters | 53 | 46 | 47 | 46 | 47 | 53 |
-| Mapped concepts | 363 | 314 | 321 | 319 | 321 | 363 |
+| Mapped concepts | 367 | 318 | 325 | 323 | 325 | 367 |
 | ... of them unknown | 2 | 1 | 3 | 145 | 28 | 7 |
-| ... of them unsupported | 4 | 36 | 63 | 4 | 65 | 19 |
+| ... of them unsupported | 4 | 40 | 67 | 8 | 69 | 23 |
 | With something not read in the source | 1 | 0 | 0 | 15 | 6 | 115 |
 | With a name of the contract that is unknown here | 0 | 6 | 16 | 29 | 33 | 27 |
 
@@ -263,22 +263,22 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | checkbox | 4 | 8 | 5 |  | 4 | 1 | 2 |
 | checkbox-group | 7 | 10 | 3 | 7 | 5 | 6 | 4 |
 | chip-group | 8 | 21 | 2 | 5 | 8 | 2 | 2 |
-| date-picker | 10 | 10 | 4 | 2 | 18 | 9 | 7 |
+| date-picker | 11 | 10 | 4 | 2 | 18 | 14 | 7 |
 | form | 7 | 3 |  |  | 6 | 10 | 9 |
 | form-item | 6 | 7 | 3 | 6 | 4 | 5 | 5 |
 | input | 8 | 14 | 4 | 2 | 8 | 3 | 9 |
 | input-number | 9 | 15 | 4 |  | 11 | 7 | 8 |
 | radio | 3 | 6 | 4 |  | 2 |  | 3 |
 | radio-group | 7 | 12 | 1 | 9 | 6 | 3 | 4 |
-| range-picker | 8 | 7 | 3 |  | 14 | 8 | 8 |
+| range-picker | 9 | 7 | 3 |  | 14 | 13 | 8 |
 | rate | 7 | 15 | 4 | 3 | 4 | 4 | 5 |
 | segmented | 5 | 12 | 3 | 3 | 7 |  |  |
 | select | 9 | 8 | 7 | 4 | 9 | 10 | 7 |
 | slider | 3 |  | 1 | 2 | 12 |  |  |
 | switch | 7 | 9 | 3 |  | 11 | 8 | 4 |
 | textarea | 7 | 14 | 3 |  | 9 | 3 | 6 |
-| time-picker | 8 | 6 | 2 |  | 14 | 10 | 8 |
-| time-range-picker | 10 | 11 | 2 | 5 | 14 | 10 | 8 |
+| time-picker | 9 | 6 | 2 |  | 14 | 15 | 8 |
+| time-range-picker | 11 | 11 | 2 | 5 | 14 | 15 | 8 |
 | upload | 10 | 3 |  | 2 | 4 | 1 |  |
 | back-to-top | 4 | 4 |  |  |  |  |  |
 | breadcrumb | 6 | 10 |  | 4 | 4 | 8 | 4 |
@@ -312,12 +312,12 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | skeleton | 5 | 11 |  |  | 2 | 9 | 3 |
 | spin | 5 | 18 | 2 |  | 3 |  | 2 |
 | button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
-| **Total** | 363 | 612 | 128 | 124 | 403 | 187 | 184 |
-| in react |  | 147 | 63 | 23 | 44 | 36 | 1 |
-| in svelte |  | 118 | 46 | 33 | 58 | 63 | 3 |
-| in html |  | 8 | 9 | 14 | 139 | 4 | 145 |
-| in astro |  | 120 | 7 | 27 | 74 | 65 | 28 |
-| in blade |  | 219 | 3 | 27 | 88 | 19 | 7 |
+| **Total** | 367 | 612 | 128 | 124 | 403 | 207 | 184 |
+| in react |  | 147 | 63 | 23 | 44 | 40 | 1 |
+| in svelte |  | 118 | 46 | 33 | 58 | 67 | 3 |
+| in html |  | 8 | 9 | 14 | 139 | 8 | 145 |
+| in astro |  | 120 | 7 | 27 | 74 | 69 | 28 |
+| in blade |  | 219 | 3 | 27 | 88 | 23 | 7 |
 
 Without a mapping: 65 components.
 

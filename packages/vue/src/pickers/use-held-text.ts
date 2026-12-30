@@ -26,8 +26,15 @@ function onSubmit(event: SubmitEvent) {
   let read: Member[] = []
   if (!state.again) {
     state.waits = { by: event.submitter }
-    read = members.filter((member) => member.typing())
-    read.forEach((member) => member.settle())
+    try {
+      read = members.filter((member) => member.typing())
+      read.forEach((member) => member.settle())
+    } catch (error) {
+      // A function of the page threw, such as `disabledDate`: the old value is not sent, and the next submit starts again.
+      state.waits = undefined
+      stop()
+      throw error
+    }
   }
   const waits = state.waits
   state.waits = undefined

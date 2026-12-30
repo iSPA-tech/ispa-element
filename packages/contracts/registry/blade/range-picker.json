@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -120,6 +120,14 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/alpine/src/date-picker.ts","text":"new CustomEvent('change', { bubbles: true, detail: model })"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/range-picker.blade.php","absent":"text-error"}]
   },
   {
    "concept":"A range with a time was confirmed with OK",

@@ -364,6 +364,27 @@ describe('a form that the browser sends', () => {
     expect(f.seen).toEqual([{ due: ['2026-01-16'], by }])
   })
 
+  it('a function of the page that throws while the text is read: nothing is sent, and the next submit works', async () => {
+    let broken = true
+    const blocked = () => {
+      if (broken) throw new Error('page')
+      return false
+    }
+    const f = page(`<IDatePicker v-model="model.due" ${DATE} :disabled-date="blocked" />`, { blocked })
+    await f.field().setValue('16/01/2026')
+    const thrown = vi.fn((event: ErrorEvent) => event.preventDefault())
+    window.addEventListener('error', thrown)
+    f.form.requestSubmit()
+    await flushPromises()
+    window.removeEventListener('error', thrown)
+    expect(thrown).toHaveBeenCalledOnce()
+    expect(f.seen).toEqual([])
+    broken = false
+    f.form.requestSubmit()
+    await flushPromises()
+    expect(f.seen).toEqual([{ due: ['2026-01-16'], by: undefined }])
+  })
+
   it('a time chosen in the open panel of a range is sent as the fields show it', async () => {
     const f = page('<ITimeRangePicker v-model="model.due" value-format="HH:mm" format="HH:mm" />')
     f.model.due = ['08:00', '17:00']

@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -79,6 +79,14 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/html/demo/date-picker.html","absent":"text-error"}]
   },
   {"concept":"A time was confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},

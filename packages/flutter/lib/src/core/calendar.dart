@@ -146,6 +146,7 @@ String _fold(String text) => text.replaceAll(RegExp('[\u00a0\u202f]'), ' ').toLo
 /// Read a text written in [format] (no week). A month name is read as [formatDate] writes it in [locale], in upper or lower case. Null when the
 /// text does not fit, when more than one date fits it, or when it names a day or time that does not exist.
 /// A format with no date part takes the day from [base]; a missing month or day is 1, a missing time part is 0.
+/// Unlike the web packages, it does not normalise accents and has no lower case by language: the Turkish `KASIM` is refused.
 DateTime? parseDate(String text, String format, [DateTime? base, String locale = 'en-US']) {
   final from = base ?? DateTime.now();
   final tokens = _tokens.allMatches(format).toList();

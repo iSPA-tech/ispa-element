@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"code"},"event_signatures":{"by":"sent"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
@@ -96,6 +96,14 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-date-picker.astro","absent":"textError"}]
   },
   {"concept":"A time was confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
@@ -190,6 +198,7 @@
   },
   "adapter_notes":[
    "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.",
+   "What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. This holds in React, HTML, Astro, Svelte and Blade too. A day needs no time in its text, so a new day has the time 00:00.",
    "React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message."
   ]
  },

@@ -302,6 +302,16 @@ describe('the keyboard through the panel, and typed text', () => {
     document.documentElement.lang = ''
   })
 
+  it('keeps the part of the value that the format does not show', async () => {
+    const host = await mount(single({ format: 'D MMM', value: '2024-05-05' }, '5 May'))
+    const input = visible(host)
+    input.focus()
+    input.value = '6 May'
+    press('Enter')
+    await flush()
+    expect(host.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('2024-05-06')
+  })
+
   it('text typed while the panel is open is read when the field is left, by Tab or by a press outside', async () => {
     for (const away of [() => press('Tab'), outside]) {
       const host = await mount(single({}, '2026-12-14'))

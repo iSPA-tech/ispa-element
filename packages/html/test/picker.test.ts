@@ -101,6 +101,16 @@ describe('<ispa-picker>', () => {
     expect(native.value).toBe('2026-01-16')
   })
 
+  it('keeps the part of the value that the format does not show, at each end', () => {
+    const { input, native } = make('<input type="date" value="2024-05-05">', 'format="D MMM"')
+    type(input, '6 May')
+    expect(native.value).toBe('2024-05-06')
+    const range = make('<input type="date" value="2023-05-05"><input type="date" value="2024-05-05">', 'format="D MMM"')
+    type(range.input, '6 May')
+    type(range.end, '7 May')
+    expect([range.native.value, range.last.value]).toEqual(['2023-05-06', '2024-05-07'])
+  })
+
   it('reads typed text on Enter and on leaving the field; what is no date goes back', () => {
     const { input, native } = make('<input type="date" value="2026-12-14">', 'format="DD/MM/YYYY"')
     type(input, '01/02/2027')
