@@ -3,6 +3,8 @@
   "version": "2026.12.25",
   "description": "iSPA Element codemod: inventory of Ant Design Vue usage and rewrite to element components, driven by its mappings.",
   "license": "MIT",
+  "homepage": "https://element.ispa.tech",
+  "bugs": "https://github.com/iSPA-tech/ispa-element/issues",
   "type": "module",
   "files": [
     "dist",
