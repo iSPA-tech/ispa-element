@@ -55,6 +55,8 @@ type Pagination = {
   defaultPageSize?: number
   showSizeChanger?: boolean
   pageSizeOptions?: Array<string | number>
+  /** What stays after a new page size: `item` (the default), the first record on screen, or `page`, the number of the page. */
+  keepOnResize?: 'item' | 'page'
   showTotal?: (total: number, range: [number, number]) => string
   showLessItems?: boolean
   hideOnSinglePage?: boolean
@@ -753,6 +755,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
       :size="paginationSize"
       :show-size-changer="pageState.showSizeChanger"
       :page-size-options="pageState.pageSizeOptions"
+      :keep-on-resize="pageState.keepOnResize"
       :show-total="pageState.showTotal"
       :show-less-items="pageState.showLessItems"
       :simple="pageState.simple"

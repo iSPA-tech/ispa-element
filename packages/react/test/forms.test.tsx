@@ -382,6 +382,48 @@ describe('ITabs', () => {
 })
 
 describe('IPagination', () => {
+  it('keeps the page after a new size, or with `keepOnResize="item"` the first item on screen', () => {
+    const onChange = vi.fn()
+    const resize = (keepOnResize: 'item' | 'page' | undefined, to: string) => {
+      const { unmount } = render(<IPagination defaultCurrent={5} total={95} keepOnResize={keepOnResize} onChange={onChange} />)
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      fireEvent.click(screen.getByText(`${to} / page`))
+      unmount()
+      return onChange.mock.lastCall
+    }
+    expect(resize(undefined, '20')).toEqual([5, 20])
+    expect(resize(undefined, '50')).toEqual([2, 50])
+    expect(resize('item', '20')).toEqual([3, 20])
+    expect(resize('item', '50')).toEqual([1, 50])
+  })
+
+  it('never goes past the end, and reports a new size once and the size that is on not at all', () => {
+    const resize = (current: number, total: number, keepOnResize: 'item' | 'page', to: string) => {
+      const onChange = vi.fn()
+      const { unmount } = render(<IPagination current={current} pageSize={10} total={total} showSizeChanger keepOnResize={keepOnResize} onChange={onChange} />)
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      fireEvent.click(screen.getAllByText(`${to} / page`).at(-1)!)
+      unmount()
+      return onChange.mock.calls
+    }
+    for (const keep of ['item', 'page'] as const) {
+      expect(resize(10, 95, keep, '20')).toEqual([[5, 20]])
+      expect(resize(9, 12, keep, '20')).toEqual([[1, 20]])
+      expect(resize(5, 0, keep, '20')).toEqual([[1, 20]])
+      expect(resize(5, 95, keep, '10')).toEqual([])
+    }
+  })
+
+  it('takes `keepOnResize` from the pagination of a table', () => {
+    const onChange = vi.fn()
+    const rows = Array.from({ length: 95 }, (_, i) => ({ key: i, name: `Row ${i + 1}` }))
+    render(<ITable columns={[{ title: 'Name', dataIndex: 'name' }]} dataSource={rows} pagination={{ defaultCurrent: 5, keepOnResize: 'item' }} onChange={onChange} />)
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+    fireEvent.click(screen.getByText('20 / page'))
+    expect(onChange.mock.calls.map(([pagination]) => pagination)).toEqual([{ current: 3, pageSize: 20, total: 95 }])
+    expect(screen.getByText('Row 41')).toBeTruthy()
+  })
+
   it('pages uncontrolled, and renders links with getHref', () => {
     const onChange = vi.fn()
     const { unmount } = render(<IPagination total={30} onChange={onChange} />)

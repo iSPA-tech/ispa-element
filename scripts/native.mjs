@@ -245,6 +245,7 @@ const CALLS = {
     [null, 1, 1, 1, LIMITS], [null, -1, 1, 1, LIMITS], [0.1, 1, 0.2, 1, LIMITS], [99, 1, 5, 1, LIMITS], [5, 1, 1, 10, LIMITS], [null, 1, 1, 1, { min: -1e21, max: 1e21, precision: null }], [1.25, -1, 0.5, 1, { ...LIMITS, precision: 1 }],
   ],
   pageCount: [[0, 10], [1, 10], [10, 10], [11, 10], [5, 0]],
+  pageAfterResize: ['item', 'page'].flatMap((keep) => [[5, 10, 20, 95, keep], [5, 10, 50, 95, keep], [10, 10, 20, 95, keep], [3, 20, 10, 95, keep], [3, 20, 5, 95, keep], [1, 10, 20, 0, keep], [2, 10, 100, 12, keep]]),
   pageRange: [[1, 10, 0], [1, 10, 95], [10, 10, 95]],
   pageWindow: [1, 3, 4, 5, 10, 18, 20].flatMap((current) => [[current, 20, false], [current, 20, true]]).concat([[1, 7, false], [2, 5, true], [1, 0, false]]),
   clampPercent: [[-5], [150], [33.3], [NaN], ['40'], ['x'], [null, 0]],

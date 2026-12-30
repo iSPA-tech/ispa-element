@@ -6,7 +6,7 @@
   import '../base.ts'
   import '@ispa-tech/element-css/input.css'
   import '@ispa-tech/element-css/pagination.css'
-  import { bemClasses, inputRecipe, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
+  import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
   import { getTexts } from '../texts.ts'
   import ISelect from './i-select.svelte'
@@ -25,6 +25,8 @@
     /** Left out, the page size list shows when there are more than 50 items. */
     showSizeChanger?: boolean
     pageSizeOptions?: number[]
+    /** What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen. */
+    keepOnResize?: 'item' | 'page'
     /** Previous, a page field and next, nothing else. */
     simple?: boolean
     /** One page less on each side of the current page, and jumps of three pages. */
@@ -34,7 +36,7 @@
     disabled?: boolean
   }
   let {
-    current = $bindable(1), pageSize = $bindable(10), total = 0, onchange, href, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100], simple, showLessItems = false, size, disabled = false, class: className, 'aria-label': named, ...rest
+    current = $bindable(1), pageSize = $bindable(10), total = 0, onchange, href, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100], keepOnResize = 'page', simple, showLessItems = false, size, disabled = false, class: className, 'aria-label': named, ...rest
   }: Props = $props()
   const text = getTexts()
   const pages = $derived(pageCount(total, pageSize))
@@ -54,8 +56,7 @@
   function resize(next: number) {
     if (next === pageSize) return
     // The page stays when it still exists; with fewer pages it moves to the last one.
-    const most = pageCount(total, next)
-    const kept = most > 0 ? Math.min(page, most) : page
+    const kept = pageAfterResize(page, pageSize, next, total, keepOnResize)
     pageSize = next
     current = kept
     onchange?.(kept, next)
