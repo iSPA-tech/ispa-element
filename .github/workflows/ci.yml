@@ -71,15 +71,17 @@ jobs:
       - *pnpm
       - *node
       - *install
-      # The browsers of Playwright, by the version in the lockfile. The install below still runs: it adds the system packages.
+      # The browsers of Playwright, by the version in the lockfile. The install below downloads one only when the cache has none.
       - &browsers
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       # Chromium for the unit tests too: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
+      # Without `--with-deps`: the machine has the libraries already, because Chrome is installed on it. The option only added fonts for other
+      # scripts, from a mirror that once needed ten minutes for them.
       - &chromium
-        run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
+        run: pnpm --filter @ispa-tech/element-gate exec playwright install chromium
       # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
       - *build
       - *php
