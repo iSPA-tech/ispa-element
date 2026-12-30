@@ -10,7 +10,7 @@ const SPECS: Record<string, string[]> = {
   shopify: ['shopify.spec.ts'],
   behaviour: ['behaviour.spec.ts', 'server-search.spec.ts', 'shared-state.spec.ts', 'select-toast-a11y.spec.ts', 'typed-tags.spec.ts', 'table-fixed.spec.ts'],
   'blade-forms': ['blade-forms.spec.ts'],
-  'data-integrity': ['data-integrity.spec.ts'],
+  'data-integrity': ['data-integrity.spec.ts', 'tree-lazy.spec.ts'],
   'embed-privacy': ['embed-privacy.spec.ts'],
   'forced-colors': ['forced-colors.spec.ts'],
   'stacked-modal': ['stacked-modal.spec.ts', 'focus-return.spec.ts', 'dialog-stack.spec.ts', 'escape-order.spec.ts', 'modal-inert.spec.ts'],
@@ -22,7 +22,7 @@ export default defineConfig({
   // every adapter in one run and outside the matrix of the examples. `forced-colors` is the page of states under Windows forced colours.
   // `stacked-modal` is a modal over a modal, in every adapter, and where the focus goes when the button that opened a dialog is gone or loading, and the order Escape closes in.
   // `blade-forms` is the Blade forms against a Laravel application: what the server receives, and the page after a refused request.
-  // `data-integrity` is what a form sends: old, half typed, late and doubled values, in every adapter.
+  // `data-integrity` is what a form sends: old, half typed, late and doubled values, in every adapter, and the rights in a tree whose children load later.
   // `embed-privacy` is what the Blade embed asks of third parties, on the network.
   testMatch: SPECS[process.env.GATE_ADAPTER ?? ''] ?? 'gate.spec.ts',
   outputDir: 'output/results',

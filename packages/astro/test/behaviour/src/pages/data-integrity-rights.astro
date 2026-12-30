@@ -1,0 +1,25 @@
+---
+// A page for packages/gate/src/tree-lazy.spec.ts: saved keys of nodes that load later, with and without their parents.
+import { ITree } from '../../../../src/index.ts'
+const items = [{ key: 'books', title: 'Books', lazy: true }, { key: 'pages', title: 'Pages' }]
+const checked = ['write', 'old']
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element tree page (Astro)</title>
+  </head>
+  <body>
+    <main>
+      <form action="/data-integrity-sent" method="post" target="sink" aria-label="Role">
+        <p><button type="submit">Save</button> <button type="reset">Reset</button></p>
+        <ITree items={items} checked={checked} parentKeys={{ write: 'books' }} name="rights" checkable aria-label="Rights" data-name="rights" />
+        <ITree items={items} checked={checked} name="unknown" checkable aria-label="Unknown" data-name="unknown" />
+      </form>
+    </main>
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+    <script is:inline type="module" src="/src/data-integrity/record.ts"></script>
+    <script is:inline type="module" src="/src/data-integrity/rights-load.ts"></script>
+  </body>
+</html>

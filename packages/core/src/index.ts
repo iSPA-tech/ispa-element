@@ -30,7 +30,7 @@ export {
 } from './cascader.ts'
 export {
   allExpandableKeys, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate,
-  type TreeFieldNames, type TreeKey, type TreeNode, type TreeRow,
+  type TreeFieldNames, type TreeKey, type TreeNode, type TreeParents, type TreeRow, unloadedKeys,
 } from './tree.ts'
 export { ratioOf, sliderKey, snapToStep, valueAtRatio } from './slider.ts'
 export { acceptsFile, sendFile, type SendOptions, type UploadFailure, type UploadResult } from './upload.ts'

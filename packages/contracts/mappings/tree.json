@@ -82,6 +82,16 @@
       }
     },
     {
+      "concept": "The parents of checked keys that are not loaded", "kind": "prop", "contract": "parentKeys",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "parentKeys", "evidence": ["source: parentKeys?: TreeParents"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "parentKeys", "evidence": ["source: parentKeys?: TreeParents"]},
+        "html": {"status": "different", "kind": "attribute", "name": "data-part", "evidence": ["packages/html/src/tree.ts: input[data-part=\"unloaded\"]"], "note": "The page writes a hidden input for each such key, in the item it stands under."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "parentKeys", "evidence": ["source: parentKeys?: TreeParents"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "parentKeys", "evidence": ["source: 'parentKeys' => null"], "note": "An array or a collection, such as `pluck('parent_id', 'id')`."}
+      }
+    },
+    {
       "concept": "Boxes", "kind": "prop", "contract": "checkable",
       "adapters": {
         "react": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: checkable?: boolean"]},

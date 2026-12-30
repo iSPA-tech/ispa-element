@@ -263,6 +263,23 @@ describe('ispaTree', () => {
       expect(sent()).toEqual(['p1-1', 'p2-9'])
     })
 
+    it('parentKeys: a saved key goes when its parent is cleared, also when Alpine starts again, and a reset brings it back', async () => {
+      const markup = lazy.replaceAll('tabindex', 'aria-checked="false" tabindex').replace('ispaTree({', "ispaTree({ parentKeys: { 'p1-1': 'p1' },")
+      const host = await mount(`<form>${markup}</form>`.replace('<template', '<input type="hidden" name="paths[]" value="p1-1" data-part="unloaded" disabled><input type="hidden" name="paths[]" value="p2-9" data-part="unloaded" disabled><template'))
+      const root = host.querySelector<HTMLElement>('[role="tree"]')!
+      const sent = () => new FormData(host.querySelector('form')!).getAll('paths[]').sort()
+      expect([byKey(root, 'p1').getAttribute('aria-checked'), root.dataset.unplaced]).toEqual(['mixed', '1'])
+      press(byKey(root, 'p1'), ' ')
+      press(byKey(root, 'p1'), ' ')
+      expect(sent()).toEqual(['p2-9'])
+      Alpine.destroyTree(root)
+      Alpine.initTree(root)
+      expect(sent()).toEqual(['p2-9'])
+      host.querySelector('form')!.reset()
+      await flush()
+      expect(sent()).toEqual(['p1-1', 'p2-9'])
+    })
+
     it('a reset goes back to the first keys also after Alpine started again on the same tree', async () => {
       const host = await mount(`<form>${lazy.replaceAll('tabindex', 'aria-checked="false" tabindex')}</form>`)
       const root = host.querySelector<HTMLElement>('[role="tree"]')!

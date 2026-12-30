@@ -1,12 +1,12 @@
 <!--
   What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
-  How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, expandedKeys, selectedKeys, checkedKeys, checkable, selectable, loadData; slots title, empty; events update:expandedKeys, update:selectedKeys, update:checkedKeys, expand, select, check.
+  How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, expandedKeys, selectedKeys, checkedKeys, checkable, selectable, loadData, parentKeys; slots title, empty; events update:expandedKeys, update:selectedKeys, update:checkedKeys, expand, select, check.
   Footprint: fluid, height rows of 24px, 32px with block nodes.
   Needs: none.
   Docs: https://element.ispa.tech/components/tree
 -->
 <script setup lang="ts">
-import { allExpandableKeys, buildTree, checkInfo, flattenTree, recipeClasses, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { allExpandableKeys, buildTree, checkInfo, flattenTree, recipeClasses, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeFieldNames, type TreeKey, type TreeNode, type TreeParents, unloadedKeys } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
@@ -28,6 +28,8 @@ const props = defineProps({
   /** `false`: nothing is selected, and in a checkable tree a click on a row checks it. */
   selectable: { type: Boolean, default: true },
   loadData: { type: Function as PropType<((node: DataNode) => Promise<unknown> | void) | null>, default: null },
+  /** The parent of each checked key whose node is not loaded: with it, such a key goes when the parent is unchecked. */
+  parentKeys: { type: Object as PropType<TreeParents | null>, default: null },
 })
 const emit = defineEmits(['update:expandedKeys', 'update:selectedKeys', 'update:checkedKeys', 'expand', 'select', 'check'])
 
@@ -50,7 +52,10 @@ const selectedList = computed(() => props.selectedKeys ?? selectedInner.value)
 const checkedList = computed(() => props.checkedKeys ?? checkedInner.value)
 const expandedSet = computed(() => new Set(expandedList.value))
 const selectedSet = computed(() => new Set(selectedList.value))
-const checks = computed(() => checkInfo(tree.value, checkedList.value))
+const checks = computed(() => checkInfo(tree.value, checkedList.value, props.parentKeys ?? undefined))
+/** The checked keys of which nothing tells under which node they stand. */
+const unplaced = (keys: readonly TreeKey[]) => [...unloadedKeys(tree.value, keys, props.parentKeys ?? undefined)].filter(([, node]) => !node).map(([key]) => key)
+const unplacedCount = computed(() => (props.checkable && unplaced(checkedList.value).length) || undefined)
 
 // `defaultExpandAll` applies once, to the first data the tree gets.
 let appliedDefault = false
@@ -122,10 +127,10 @@ function select(node: TreeNode, event: Event) {
 }
 function check(node: TreeNode, event: Event) {
   if (node.disabled) return
-  const next = toggleCheck(tree.value, checkedList.value, node)
+  const next = toggleCheck(tree.value, checkedList.value, node, props.parentKeys ?? undefined)
   checkedInner.value = next
   emit('update:checkedKeys', next)
-  emit('check', next, { checked: next.includes(node.key), node: nodeInfo(node), checkedNodes: nodesOf(next), event })
+  emit('check', next, { checked: next.includes(node.key), node: nodeInfo(node), checkedNodes: nodesOf(next), unplacedKeys: unplaced(next), event })
 }
 
 function press(node: TreeNode, event: Event) {
@@ -179,7 +184,7 @@ const views = computed(() =>
 
 <template>
   <div v-if="!views.length" class="i-tree px-1 py-2 text-sm text-ink-muted" data-part="empty"><slot name="empty">{{ config.t('ispa.tree.empty', 'No data') }}</slot></div>
-  <div v-else ref="root" class="i-tree" role="tree" :data-block="blockNode ? 'true' : undefined" @keydown="onKeydown">
+  <div v-else ref="root" class="i-tree" role="tree" :data-block="blockNode ? 'true' : undefined" :data-unplaced="unplacedCount" @keydown="onKeydown">
     <div
       v-for="row in views"
       :key="String(row.node.key)"

@@ -7,7 +7,7 @@
 import '../base.ts'
 import '@ispa-tech/element-css/tree.css'
 import '@ispa-tech/element-css/tree-node.css'
-import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
+import { bemClasses, buildTree, treeRecipe, unloadedKeys, type TreeParents } from '@ispa-tech/element-core'
 import type { HTMLAttributes } from 'astro/types'
 import { textOf } from '../page.ts'
 import Script from '../script.astro'
@@ -22,12 +22,14 @@ interface Props extends HTMLAttributes<'div'> {
   /** A box in each node. The boxes are sent with a form under `name`. */
   checkable?: boolean
   name?: string
+  /** The parent of each ticked key whose node is not in `items`: with it, such a key goes when the parent is unticked. */
+  parentKeys?: TreeParents
   /** Lines that connect the levels. */
   lines?: boolean
   /** A node takes the whole row. */
   block?: boolean
 }
-const { items, open = [], selected = [], checked = [], checkable = false, name, lines, block, class: className, ...rest } = Astro.props
+const { items, open = [], selected = [], checked = [], checkable = false, name, parentKeys, lines, block, class: className, ...rest } = Astro.props
 const { root, parts } = bemClasses(treeRecipe)
 const titles = new Map<string, string>()
 async function collect(list: ITreeItem[]) {
@@ -37,12 +39,16 @@ async function collect(list: ITreeItem[]) {
   }
 }
 await collect(items)
+// A ticked key without a node (it loads later) is sent by an input of its own, in the node it stands under as far as `parentKeys` says.
+const places = [...unloadedKeys(buildTree(items), checkable ? checked : [], parentKeys)]
+const unloaded = (parent?: string) => places.filter(([, node]) => node?.key === parent).map(([key]) => String(key))
 ---
 {items.length ? (
   <ispa-tree {...rest} class:list={[root, className]} lines={lines ? '' : undefined} block={block ? '' : undefined}>
-    <TreeLevel items={items} titles={titles} open={open} selected={selected} checked={checked} checkable={checkable} name={name} />
+    {unloaded().map((key) => <input type="hidden" data-part="unloaded" name={name} value={key} />)}
+    <TreeLevel items={items} titles={titles} open={open} selected={selected} checked={checked} checkable={checkable} name={name} unloaded={unloaded} />
     <Script />
   </ispa-tree>
 ) : (
-  <div {...rest} class:list={[parts.empty, className]} data-part="empty"><slot name="empty">{textOf(Astro, 'ispa.tree.empty', 'No data')}</slot></div>
+  <div {...rest} class:list={[parts.empty, className]} data-part="empty">{name && unloaded().map((key) => <input type="hidden" name={name} value={key} />)}<slot name="empty">{textOf(Astro, 'ispa.tree.empty', 'No data')}</slot></div>
 )}

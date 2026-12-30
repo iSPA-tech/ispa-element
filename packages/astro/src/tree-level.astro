@@ -16,9 +16,11 @@ interface Props {
   checked: string[]
   checkable: boolean
   name?: string
+  /** The ticked keys without a node that stand under a node. */
+  unloaded: (parent: string) => string[]
 }
 const { items, ...state } = Astro.props
-const { titles, open, selected, checked, checkable, name } = state
+const { titles, open, selected, checked, checkable, name, unloaded } = state
 ---
 <ul>
   {items.map((item) => (
@@ -26,6 +28,7 @@ const { titles, open, selected, checked, checkable, name } = state
       {checkable ? (
         <label><input type="checkbox" name={name} value={item.key} checked={checked.includes(item.key)} disabled={item.disabled} /> {titles.has(item.key) ? <Fragment set:html={titles.get(item.key)} /> : item.title}</label>
       ) : titles.has(item.key) ? <Fragment set:html={titles.get(item.key)} /> : item.title}
+      {unloaded(item.key).map((key) => <input type="hidden" data-part="unloaded" name={name} value={key} />)}
       {item.children?.length ? <Astro.self items={item.children} {...state} /> : null}
     </li>
   ))}
