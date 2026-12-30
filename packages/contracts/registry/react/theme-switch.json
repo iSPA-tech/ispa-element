@@ -42,11 +42,19 @@
    "variant":{"type":"string","doc":"`segmented` (Light, Dark, System) or `toggle` (one button for light and dark)."}
   },
   "events":{"onChange":{"type":"(choice: ThemeChoice) => void","doc":"The person chose another theme. It is applied and remembered already."}},
+  "functions":{
+   "applyTheme":{
+    "type":"(choice: ThemeChoice) => void",
+    "doc":"Put the resolved theme on `<html data-theme>` and remember the choice. The choice is written only when it differs from what is stored, so `applyTheme(readTheme())` at start-up writes nothing. Blocked storage is ignored."
+   },
+   "readTheme":{"type":"() => ThemeChoice","doc":"The visitor's choice from `localStorage['ispa.theme']`; `system` when nothing valid is stored or storage is blocked."}
+  },
   "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
   "importable":{"ThemeChoice":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "exports":[{"name":"applyTheme","kind":"function","unverified":true},{"name":"IThemeSwitch","kind":"component"},{"name":"readTheme","kind":"function","unverified":true}],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

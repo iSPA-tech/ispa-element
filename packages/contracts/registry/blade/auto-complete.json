@@ -200,9 +200,7 @@
    "item_role":"option",
    "attributes":["aria-expanded","aria-controls","aria-activedescendant","aria-autocomplete","aria-haspopup","aria-invalid","aria-describedby","aria-selected","aria-label"]
   },
-  "adapter_notes":[
-   "While an input method composes (Vietnamese Telex, pinyin) the text filters the suggestions, and its keys take none. `search` carries the text when the composition ends or has paused for 400 ms, once for each text, as in the [select](select.md#text-of-an-input-method). In Vue `update:modelValue` and `change` come with it; in Blade `change` carries each step."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[]

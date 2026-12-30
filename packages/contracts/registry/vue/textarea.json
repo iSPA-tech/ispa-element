@@ -179,7 +179,9 @@
   "slots":[],
   "keyboard":[{"keys":["Enter"],"action":"add a line and emit pressEnter"}],
   "aria":{"attributes":["aria-invalid","aria-describedby","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "`change` and `input` carry the native event on every keystroke. Nothing is emitted while an input method composes, and a render in that time keeps the text being composed. A field that loses the focus in the middle of a word emits the text as it is. Limit in Vue: a submit in the middle of a composition with the focus still in the field, as by `requestSubmit()` in a script, sends the text from before it."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

@@ -79,7 +79,7 @@
    "renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}
   },
   "types":{
-   "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; /** The checked keys without a node, of which `parentKeys` does not say where they stand. They stay checked whatever is unchecked. */ unplacedKeys: TreeKey[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
+   "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; /** The checked keys without a node, of which `parentKeys` does not say where they stand. They stay checked whatever is unchecked. */ unplacedKeys?: TreeKey[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
    "ITreeExpandInfo":"{ expanded: boolean; node: ITreeNodeInfo; }",
    "ITreeNodeInfo":"{ [field: string]: any; key: TreeKey; title: any; dataRef: any; expanded: boolean; selected: boolean; checked: boolean; loading: boolean; }",
    "ITreeSelectInfo":"{ selected: boolean; node: ITreeNodeInfo; selectedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>; }",
