@@ -28,6 +28,21 @@ describe('a reset of the form', () => {
     expect(host.querySelector('button')!.getAttribute('aria-checked')).toBe('true')
   })
 
+  it('leaves a switch that is loading: its value is being saved', async () => {
+    const host = await mount(page())
+    const button = host.querySelector('button')!
+    button.click()
+    await flush()
+    button.setAttribute('aria-busy', 'true')
+    host.querySelector('form')!.reset()
+    await flush()
+    expect([sent(host), button.getAttribute('aria-checked')]).toEqual(['0', 'false'])
+    button.removeAttribute('aria-busy')
+    host.querySelector('form')!.reset()
+    await flush()
+    expect([sent(host), button.getAttribute('aria-checked')]).toEqual(['1', 'true'])
+  })
+
   it('leaves the value when the page prevents the reset, and when another form is reset', async () => {
     const host = await mount(page('x-data x-on:reset.prevent') + '<form id="other"></form>')
     host.querySelector('button')!.click()

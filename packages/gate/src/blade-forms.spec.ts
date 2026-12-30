@@ -6,6 +6,9 @@ import { chromium, expect, test, type Locator, type Page } from '@playwright/tes
 // The forms of the Blade package against a real Laravel application (packages/blade/tests/Laravel): how many requests arrive, what is in them, and
 // what the page shows after a refused one. Build packages/alpine first; it runs with `gate:blade-forms`.
 
+// A trace (on CI) takes a snapshot of the page after each step, and that waits for the answer to the first submit: the second one would come too late.
+test.use({ trace: 'off' })
+
 let server: ChildProcess
 let base = ''
 

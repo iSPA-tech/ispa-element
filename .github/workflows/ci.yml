@@ -113,6 +113,8 @@ jobs:
           - { adapter: react, script: 'gate:react', part: 2/2 }
           - { adapter: blade, script: 'gate:blade', part: 1/2 }
           - { adapter: blade, script: 'gate:blade', part: 2/2 }
+          - { adapter: html, script: 'gate:html', part: 1/1 }
+          - { adapter: svelte, script: 'gate:svelte', part: 1/1 }
           - { adapter: behaviour, script: 'gate:behaviour', part: 1/1 }
           - { adapter: forced-colors, script: 'gate:forced-colors', part: 1/1 }
           - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 1/4 }

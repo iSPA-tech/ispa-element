@@ -25,9 +25,9 @@ export function firstOf<Value>(root: HTMLElement, value: Value): Value {
 /**
  * The data component `factory`, whose value stands in the property `key`: a reset gives it the value it started with, unless the page wrote
  * another one in its own `reset` handler. The browser has put the native field back to the markup, so `repaint` writes the value to it again
- * even when it is the one that was held.
+ * even when it is the one that was held. While `busy` says so, the value is being saved and stays.
  */
-export function resettable<Args extends unknown[], Data extends { repaint: () => void }>(key: string, factory: (...args: Args) => Data): (...args: Args) => Data {
+export function resettable<Args extends unknown[], Data extends { repaint: () => void; busy?: () => boolean }>(key: string, factory: (...args: Args) => Data): (...args: Args) => Data {
   return (...args) => {
     const data = factory(...args) as Data & { init?: () => void; destroy?: () => void }
     const { init, destroy } = data
@@ -44,7 +44,7 @@ export function resettable<Args extends unknown[], Data extends { repaint: () =>
         stop = onFormReset(
           this.$el,
           () => {
-            if (now() === held) this[key] = copy(first)
+            if (now() === held && !data.busy?.call(this as unknown as Data)) this[key] = copy(first)
             data.repaint.call(this as unknown as Data)
           },
           () => (held = now()),
