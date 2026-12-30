@@ -28,4 +28,16 @@
   <div data-control="times"><x-ispa::time-range-picker name="times" format="HH:mm" value-format="HH:mm" :model-value="['08:00', '17:30']" /></div>
   <div data-control="upload"><x-ispa::upload name="upload" aria-label="Upload"><button type="button">Choose a file</button></x-ispa::upload></div>
   <div data-control="order"><x-ispa::sortable-list name="order"><x-ispa::sortable-list.item value="1" label="First">First</x-ispa::sortable-list.item><x-ispa::sortable-list.item value="2" label="Second">Second</x-ispa::sortable-list.item></x-ispa::sortable-list></div>
+  {{-- The page holds these: the markup has no value, or another one. --}}
+  <div x-data="{ number: 5, slider: 40, complete: 'old', lent: true, select: 'b', date: '2026-01-15', range: ['2026-01-10', '2026-01-20'], time: '09:00', times: ['08:00', '17:30'] }">
+    <div data-control="held_number"><x-ispa::input-number name="held_number" aria-label="Held number" x-model="number" /></div>
+    <div data-control="held_slider"><x-ispa::slider name="held_slider" aria-label="Held slider" :value="20" x-model="slider" /></div>
+    <div data-control="held_complete"><x-ispa::auto-complete name="held_complete" aria-label="Held complete" :options="['old', 'new']" x-model="complete" /></div>
+    <div data-control="held_switch"><x-ispa::switch name="held_switch" aria-label="Held switch" x-model="lent" /></div>
+    <div data-control="held_select"><x-ispa::select name="held_select" aria-label="Held select" :options="$options" show-search option-filter-prop="label" x-model="select" /></div>
+    <div data-control="held_date"><x-ispa::date-picker name="held_date" aria-label="Held date" format="DD/MM/YYYY" value-format="YYYY-MM-DD" x-model="date" /></div>
+    <div data-control="held_range"><x-ispa::range-picker name="held_range" format="DD/MM/YYYY" value-format="YYYY-MM-DD" x-model="range" /></div>
+    <div data-control="held_time"><x-ispa::time-picker name="held_time" aria-label="Held time" format="HH:mm" value-format="HH:mm" x-model="time" /></div>
+    <div data-control="held_times"><x-ispa::time-range-picker name="held_times" format="HH:mm" value-format="HH:mm" x-model="times" /></div>
+  </div>
 </x-ispa::form>

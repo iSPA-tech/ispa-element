@@ -52,6 +52,7 @@ final class Support
         'upload.error' => 'ispa-element::element.upload.error',
         'upload.error_detail' => 'ispa-element::element.upload.error_detail',
         'upload.failed' => 'ispa-element::element.upload.failed',
+        'upload.wait' => 'ispa-element::element.upload.wait',
     ];
 
     // The shared look of the form controls, from `packages/vue/src/control-size.ts` (literal class names so the Tailwind scanner finds them).

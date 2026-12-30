@@ -197,12 +197,12 @@ export type HeldDraft = PickerDraft & {
 }
 
 /**
- * The draft of a picker (`createPickerDraft`) on the shell: the fields show it, a form asks it, and a reset drops it. The reasons come from
+ * The draft of a picker (`createPickerDraft`) on the shell: the fields show it, and a form asks it. The reasons come from
  * `data-part="error"` in the root: `data-label-invalid` (with `{format}`), `-blocked`, `-choose`, `-incomplete` and `-order`, with the classes of
  * the line in `data-cls-on` and `data-cls-off`. The root has `data-noted` while the line says something. `text-error` is sent with the reason, and
  * with an empty string when it is over.
  */
-export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options: (text: (key: string, fallback: string) => string) => PickerDraftOptions, reset: () => void): HeldDraft {
+export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options: (text: (key: string, fallback: string) => string) => PickerDraftOptions): HeldDraft {
   const { inputs } = shell
   const line = root.querySelector<HTMLElement>('[data-part="error"]')
   const own = inputs.map((input) => [input.getAttribute('aria-invalid'), input.getAttribute('aria-describedby')] as const)
@@ -270,12 +270,6 @@ export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options
       return '_x_model' in root ? () => new Promise<void>((done) => self.$nextTick(() => done())) : undefined
     },
   })
-  // The browser puts the text of the server back into the fields, and leaves the hidden inputs as they are.
-  const onReset = () => setTimeout(() => {
-    if (!('_x_model' in root)) reset()
-    draft.cancel()
-  })
-  form?.addEventListener('reset', onReset)
   return {
     ...draft, readTyping, paint,
     submit() {
@@ -284,7 +278,6 @@ export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options
     },
     destroy() {
       free?.()
-      form?.removeEventListener('reset', onReset)
       later()
       markRefused(inputs, [])
       if (told) tell('')

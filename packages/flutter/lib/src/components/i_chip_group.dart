@@ -63,7 +63,7 @@ class IChipGroup<T> extends StatelessWidget {
   /// Null disables every chip.
   final ValueChanged<T>? onChanged;
 
-  /// The chosen values of a [IChipGroup.multiple] group. They are given back in the order of [options].
+  /// The chosen values of a [IChipGroup.multiple] group. They are given back in the order of [options], after those that have no option yet.
   final List<T> values;
   final ValueChanged<List<T>>? onValuesChanged;
 
@@ -99,6 +99,9 @@ class IChipGroup<T> extends StatelessWidget {
                     return;
                   }
                   onValuesChanged!([
+                    // A value without a chip (its option is not loaded yet) stays, first in the list.
+                    for (final value in values)
+                      if (!options.any((o) => o.value == value)) value,
                     for (final o in options)
                       if (values.contains(o.value) != (o.value == option.value)) o.value,
                   ]);

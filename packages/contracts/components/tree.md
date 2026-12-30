@@ -70,6 +70,8 @@ A WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows c
   checked when all its children are, and half checked when only some are. A disabled node, and everything under it, keeps
   its state when a parent is clicked; such a parent stays half checked until the disabled node is checked too, and a second
   click clears the nodes the first one set. A checked key that is not in `treeData` (its node is not loaded yet) stays in the list.
+  A key that the server has deleted never gets a node, and the person cannot take it away. When the server refuses such keys, drop them when everything is loaded:
+  `checkedKeys = checkedKeys.filter((key) => allKeys.has(key))`.
 - `expand(expandedKeys, { expanded, node })`.
 - `node` is the data node wrapped: its fields, `key`, `title` and `dataRef` (the data node itself, which
   a page can change).
@@ -80,6 +82,10 @@ With `loadData(node)`, a node that has no children and is not `isLeaf: true` can
 `aria-busy`, and `loadData` is called once for it. The page puts the children into `treeData` when it has them. A node that
 already has children is not loaded. If the promise is rejected the node closes again and its row shows "Could not load" with a Retry button. A node that loses its children when
 the data is refreshed loads again.
+
+In Blade, with `load-url` and a `name`, a key of `checked-keys` whose node is not loaded yet is posted from the start, also without a script; when the
+node arrives, its own box decides. The tree cannot know under which node such a key belongs, in any package: clearing a parent that is not loaded
+leaves the saved keys under it checked. Open the node first, or let the server drop them. Without `load-url` a key without a node is not posted.
 
 ## Keyboard
 

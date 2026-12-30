@@ -81,6 +81,7 @@ Through a template ref:
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
   In Vue a date or time picker with [text that it did not accept](date-picker.md#text-that-is-not-accepted) makes it reject, because the model still holds the old value. A picker in an item without a
   name, or in none, is asked by a call without `names` only, and its entry in `errorFields` has the name `[]`. A picker that `v-if` took away is not asked: call `validate()` before a wizard changes the step.
+  In Vue a call leaves the text of a number or colour field that has the focus as it is typed, and checks the value that the model holds; a submit reads that text first.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.
@@ -92,7 +93,10 @@ A name is a string or a path (`['address', 'city']`); a list of names is an arra
 ## Submit
 
 The form handles its native `submit`: it emits `submit(event)`, validates every field, then emits `finish(values)`
-or `finishFailed(info)` and moves the focus to the first field in error, in Vue the first in the order of the page that can take it. The focus goes to the control with the field's id, else
+or `finishFailed(info)` and moves the focus to the first field in error, in Vue the first in the order of the page that can take it. When
+all of them are in a closed `collapse` panel or an inactive tab, the first one is shown, in the way of the links of the error summary, and gets the focus. The panel or
+tab raises its own change event for that, as if the person had opened it. When the page refuses that change, the form goes on with the next field in
+error; when the page opens the panel later, it moves the focus itself. The focus goes to the control with the field's id, else
 to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
 as an input does.
 

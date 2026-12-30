@@ -1,5 +1,5 @@
 import { sortableIdle, sortableKeys, startPointerSort, type SortableNote, type SortableState } from '@ispa-tech/element-core'
-import { onFormReset } from './form-reset.ts'
+import { firstOf, onFormReset } from './form-reset.ts'
 
 /** The announcements, with `{label}`, `{position}` and `{total}` in them. Missing ones use the English text. */
 export type SortableListOptions = Partial<Record<SortableNote, string>>
@@ -134,7 +134,7 @@ export function ispaSortableList(options: SortableListOptions = {}) {
   return {
     init(this: { $el: HTMLElement }) {
       root = this.$el
-      const first = rows()
+      const first = firstOf(root, rows())
       stopReset = onFormReset(root, () => {
         mark(held, false)
         held = null

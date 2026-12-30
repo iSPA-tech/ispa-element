@@ -141,7 +141,8 @@ useHeldText({
   inputs: () => [input.value],
   problems: () => [''],
   unread,
-  settle: () => unread() && settle(),
+  // Only the field that has the focus is unread.
+  settle: (leaveFocused?: boolean) => !leaveFocused && unread() && settle(),
   cancel: () => (text.value = display(current.value)),
   hush: () => {},
   texts: () => [text.value],

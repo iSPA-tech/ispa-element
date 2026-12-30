@@ -136,7 +136,11 @@ List<K> toggleCheck<K>(List<IspaTreeNode<K>> roots, Iterable<K> keys, IspaTreeNo
   }
 
   roots.forEach(settle);
+  // A key without a node (its node is not loaded yet) stays: nobody could see it to clear it.
+  final known = {for (final each in _all(roots)) each.key};
   return [
+    for (final key in keys)
+      if (!known.contains(key)) key,
     for (final each in _all(roots))
       if (checked.contains(each.key)) each.key,
   ];

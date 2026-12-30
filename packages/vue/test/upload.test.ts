@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { IUpload, IspaElement } from '../src/index.ts'
+import { reactive, ref } from 'vue'
+import { IForm, IFormItem, IUpload, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 type Handler = ((event?: unknown) => void) | null
@@ -399,6 +399,58 @@ describe('checks of beforeUpload that answer late', () => {
     answer['a.txt']!()
     await flushPromises()
     expect(FakeXhr.all).toHaveLength(0)
+  })
+
+  it('a file does not come into the list of another record that the page opened meanwhile', async () => {
+    stub()
+    for (const record of [[{ uid: 'b', name: 'b.txt', status: 'done' }], []]) {
+      const { answer, before } = held()
+      const list = ref<unknown[]>([{ uid: 'a', name: 'a.txt', status: 'done' }])
+      const w = mountWith('<IUpload v-model:file-list="list" action="/up" :max-count="1" :before-upload="before"><button>Choose</button></IUpload>', { before, list })
+      await choose(w, pick('forA.txt'))
+      list.value = record
+      await flushPromises()
+      answer['forA.txt']!()
+      await flushPromises()
+      expect(names(w)).toEqual(record.map((f) => f.name))
+      expect(FakeXhr.all).toHaveLength(0)
+      // The next choice is for the list that is there now.
+      await choose(w, pick('next.txt'))
+      answer['next.txt']!()
+      await flushPromises()
+      expect(names(w)).toEqual(['next.txt'])
+      FakeXhr.all = []
+    }
+  })
+
+  it.each(['the form item', 'the native form'])('a reset of %s ends the check, also when the list was empty', async (kind) => {
+    const { answer, before } = held()
+    const form = ref<{ resetFields: () => void }>()
+    const model = reactive({ files: [] as unknown[] })
+    const upload = '<IUpload v-model:file-list="model.files" :before-upload="before"><button type="button">Choose</button></IUpload>'
+    const w = mount({ components: { IUpload, IForm, IFormItem }, setup: () => ({ before, form, model }), template: kind === 'the form item' ? `<IForm ref="form" :model="model"><IFormItem name="files">${upload}</IFormItem></IForm>` : `<form>${upload}</form>` }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+    wrappers.push(w)
+    await choose(w, pick('a.txt'))
+    if (form.value) form.value.resetFields()
+    else w.get<HTMLFormElement>('form').element.reset()
+    await flushPromises()
+    answer['a.txt']!()
+    await flushPromises()
+    expect(model.files).toEqual([])
+  })
+
+  it('a page that changes the list as the files come in, or writes the same empty list again, loses none of them', async () => {
+    const { answer, before } = held()
+    const list = ref<Array<{ name: string }>>()
+    const w = mountWith('<IUpload multiple :file-list="list ?? []" :data-tick="tick" :before-upload="before" @update:file-list="keep"><button>Choose</button></IUpload>', { before, list, tick: ref(0), keep: (next: Array<{ name: string }>) => (list.value = next.filter((f) => f.name !== 'a.txt')) })
+    await choose(w, pick('a.txt'), pick('b.txt'), pick('c.txt'))
+    list.value = undefined
+    await flushPromises()
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) {
+      answer[name]!()
+      await flushPromises()
+    }
+    expect(names(w)).toEqual(['b.txt', 'c.txt'])
   })
 })
 

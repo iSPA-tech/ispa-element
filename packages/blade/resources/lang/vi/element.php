@@ -4,7 +4,7 @@
 return [
     'alert' => ['dismiss' => 'Đóng'],
     'badge' => ['remove' => 'Gỡ thẻ'],
-    'toast' => ['dismiss' => 'Đóng thông báo'],
+    'toast' => ['label' => 'Thông báo', 'dismiss' => 'Đóng thông báo'],
     'breadcrumb' => ['label' => 'Đường dẫn'],
     'image' => ['error' => 'Không tải được ảnh'],
     'text_effect' => ['pause' => 'Tạm dừng từ đang đổi'],
@@ -69,7 +69,7 @@ return [
     'rangepicker' => ['start' => 'Ngày bắt đầu', 'end' => 'Ngày kết thúc', 'incomplete' => 'Nhập đủ ngày bắt đầu và ngày kết thúc'],
     'timepicker' => ['placeholder' => 'Chọn giờ', 'clear' => 'Xóa giờ', 'hour' => 'Giờ', 'minute' => 'Phút', 'second' => 'Giây', 'period' => 'Sáng hoặc chiều', 'now' => 'Bây giờ', 'start' => 'Giờ bắt đầu', 'end' => 'Giờ kết thúc', 'next_day' => 'Hôm sau', 'swapped' => 'Đã đổi thứ tự hai giờ', 'end_before_start' => 'Giờ kết thúc sớm hơn giờ bắt đầu', 'incomplete' => 'Nhập đủ giờ bắt đầu và giờ kết thúc', 'invalid' => 'Nhập theo định dạng {format}'],
     'cascader' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
-    'upload' => ['files' => 'Tệp', 'remove' => 'Gỡ :name', 'uploading' => ':name: đang tải lên', 'progress' => ':name: :percent%', 'done' => ':name: đã tải lên', 'error' => ':name: tải lên không được', 'error_detail' => ':name: tải lên không được, :message', 'failed' => 'Tải lên không được'],
+    'upload' => ['files' => 'Tệp', 'remove' => 'Gỡ :name', 'uploading' => ':name: đang tải lên', 'progress' => ':name: :percent%', 'done' => ':name: đã tải lên', 'error' => ':name: tải lên không được', 'error_detail' => ':name: tải lên không được, :message', 'failed' => 'Tải lên không được', 'wait' => 'Đang tải lên: :name. Vui lòng đợi tải xong hoặc gỡ tệp.', 'cancel' => 'Hủy tải lên'],
     'skeleton' => ['loading' => 'Đang tải…'],
     'pricing' => [
         'cycle' => 'Chu kỳ thanh toán',

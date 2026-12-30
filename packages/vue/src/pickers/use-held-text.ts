@@ -1,4 +1,4 @@
-import { focusRefused, holdSubmit, markRefused } from '@ispa-tech/element-core'
+import { focusRefused, holdSubmit, markRefused, type HeldText as CoreHeldText } from '@ispa-tech/element-core'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { FORM, FORM_ITEM, heldTexts, type HeldText } from '../form-context'
 
@@ -35,7 +35,7 @@ export function useHeldText(options: {
   const key = Symbol()
   let form: HTMLFormElement | null | undefined
   let leave: (() => void) | undefined
-  const member: HeldText & { asked: () => boolean } = {
+  const member: HeldText & CoreHeldText & { asked: () => boolean } = {
     message: () => message.value,
     typing: () => !options.off() && options.unread(),
     settle, cancel, hush, asked,

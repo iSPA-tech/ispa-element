@@ -647,6 +647,13 @@ void main() {
       expect(given, [1, 2]);
     });
 
+    testWidgets('multiple keeps a value whose option is not there yet', (tester) async {
+      List<int>? given;
+      await pumpIspa(tester, IChipGroup<int>.multiple(label: 'Drinks', options: options, values: const [9, 2], onChanged: (v) => given = v));
+      await tester.tap(find.text('Coffee'));
+      expect(given, [9, 1, 2]);
+    });
+
     testWidgets('is accessible', (tester) async {
       await expectAccessible(
         tester,

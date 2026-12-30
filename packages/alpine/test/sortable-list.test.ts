@@ -1,3 +1,4 @@
+import Alpine from 'alpinejs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { flush, mount } from './alpine.ts'
 
@@ -95,5 +96,19 @@ describe('ispaSortableList', () => {
     tap(2)
     expect(live(host)).toBe('Mass times dropped at position 3 of 3.')
     expect(handles(host)[2]!.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('a reset goes back to the first order also after Alpine started again on the same list', async () => {
+    const host = await mount(`<form>${html()}</form>`)
+    const order = () => [...host.querySelectorAll('li')].map((row) => row.textContent)
+    const first = order()
+    const list = host.querySelector('ul, ol')!
+    list.append(host.querySelector('li')!)
+    const root = host.querySelector<HTMLElement>('[x-data]')!
+    Alpine.destroyTree(root)
+    Alpine.initTree(root)
+    host.querySelector('form')!.reset()
+    await flush()
+    expect(order()).toEqual(first)
   })
 })

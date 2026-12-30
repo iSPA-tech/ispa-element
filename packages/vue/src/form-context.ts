@@ -30,8 +30,8 @@ export type FormFieldEntry = {
   cancel?: () => void
   /** Why text that was typed into a control of the item is not its value; empty when there is none. The model still holds the value before it. */
   heldText?: () => string
-  /** Reads the text that is still being typed, before the value is checked. */
-  settle?: () => void
+  /** Reads the text that is still being typed, before the value is checked. `leaveFocused`: not in the input that has the focus, because the next key follows. */
+  settle?: (leaveFocused?: boolean) => void
   /** Focuses the input that holds refused text. False when there is none. */
   focusHeld?: () => boolean
   /** A control of the item holds text that is not its value: somebody types it, or it was refused. */
@@ -113,7 +113,7 @@ export type LoneItem = {
 export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
 
 /** Text in a control that is not its value, because the control could not accept it: a date that does not exist. `focus` says whether the control took it, `typing` whether there is text that is not the value. See `useHeldText`. */
-export type HeldText = CoreHeldText & { cancel: () => void; hush: () => void }
+export type HeldText = Omit<CoreHeldText, 'settle' | 'report'> & { settle: (leaveFocused?: boolean) => void; cancel: () => void; hush: () => void }
 /**
  * Where a control tells its form item of such text. `asked`: the form asks the item before it hands a value over; otherwise the control has to
  * stop the submit itself. Kept beside the context, because the context is public.

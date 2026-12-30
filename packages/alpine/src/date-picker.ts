@@ -368,7 +368,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
 
   return {
     model: (options.value ?? null) as Value,
-    init(this: Self) {
+    init(this: Self & { repaint(): void }) {
       self = this
       root = this.$el
       locale = pageLocale()
@@ -395,7 +395,6 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       grid = gridEl
       cls = clsOf(shell.panel)
 
-      const initial = committed
       held = heldDraft(this, root, shell, (text) => ({
         count,
         isOpen,
@@ -411,10 +410,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         awaits: (pair, end) => awaitsOtherEnd(pair, committed, end),
         commit,
         changed: () => held && repaint(),
-      }), () => {
-        committed = initial
-        self.model = modelOf(initial)
-      })
+      }))
 
       const host = part('time')
       if (host && time) columns = timeColumns(host, shell.panel, time, (date) => {
@@ -570,6 +566,11 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         committed = toPair(value)
         repaint()
       })
+    },
+    /** Show the value, and drop what was typed. */
+    repaint(this: { model: unknown }) {
+      committed = toPair(this.model)
+      held?.cancel()
     },
     destroy() {
       for (const stop of stopListening) stop()

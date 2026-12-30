@@ -4,7 +4,8 @@
   selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text "No data" without it). `treeData` is a list of
   ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them).
   The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children
-  checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked. Alpine (`ispaTree`)
+  checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked, and one
+  per checked key whose node comes later with `load-url`. Alpine (`ispaTree`)
   adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load
   from `load-url` (GET `?key=<node key>`, a JSON list of child nodes).
   Footprint: fluid, height rows of 24px, 32px with block nodes.
@@ -164,10 +165,14 @@
         'loadUrl' => filled($loadUrl) ? (string) $loadUrl : '',
     ]);
     $showLines = $showLine !== false;
+
+    // A checked key whose node loads later is posted by an input of its own, which Alpine takes away when the node is there. The input is disabled until
+    // Alpine knows it: a script from before it would go on to post a key that was unticked. Without scripts, and without nodes, nothing can be unticked.
+    $unloaded = $checkable && filled($postName) && filled($loadUrl) ? array_values(array_unique(array_diff($given, array_column($rows, 'key')))) : [];
 @endphp
 {{-- A tree role without tree items is an error for a screen reader, so the text stands alone. --}}
 @if ($nodes === [])
-<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}</div>
+<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}@foreach ($unloaded as $key)<input type="hidden" name="{{ $postName }}" value="{{ $key }}">@endforeach</div>
 @else
 <div {{ $attributes->class('i-tree')->merge([
     'id' => $id,
@@ -176,6 +181,10 @@
     'aria-multiselectable' => null,
     'x-data' => "ispaTree({$config})",
 ]) }}>
+@foreach ($unloaded as $key)
+<input type="hidden" name="{{ $postName }}" value="{{ $key }}" data-part="unloaded" disabled>
+<noscript><input type="hidden" name="{{ $postName }}" value="{{ $key }}"></noscript>
+@endforeach
 @foreach ($rows as $row)
 @for ($i = 0; $i < $row['close']; $i++)
 </div></div>

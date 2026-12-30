@@ -1,5 +1,5 @@
 import { buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
-import { onFormReset } from './form-reset.ts'
+import { firstOf, onFormReset } from './form-reset.ts'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
 
@@ -17,6 +17,7 @@ type Data = { key: string; title: string; isLeaf: boolean; disabled: boolean; ch
  * `[role="treeitem"]` elements (own `[data-part="row"]`, then a `[role="group"]` of children). Mirrors `i-tree`:
  * one tab stop, the WAI-ARIA treeview keys (core `treeNavigate`), Enter selects, Space checks in a checkable tree
  * (selects otherwise), checking cascades (core `toggleCheck`) and the hidden `name[]` inputs follow the checks.
+ * An `input[data-part="unloaded"]` in the root posts a checked key whose node is not loaded yet.
  * With `loadUrl` a node without children loads them once when it first opens. `select`, `check` and `expand`
  * events carry the new key list in `detail`.
  */
@@ -70,9 +71,13 @@ export function ispaTree(options: TreeOptions = {}) {
     return selected.find((k) => visible.includes(k)) ?? visible[0]
   }
 
+  /** The keys that were checked on the server and whose nodes load later. Each has a hidden input of its own, until its node posts it. */
+  const unloaded = () => Array.from(root?.querySelectorAll<HTMLInputElement>(':scope > input[data-part="unloaded"]') ?? [])
+
   /** Write the state to the markup. */
   function sync() {
     if (!root) return
+    unloaded().forEach((input) => find(input.value) && input.remove())
     const info = checkInfo(tree, checked)
     const tab = tabKey()
     for (const el of allItems()) {
@@ -234,9 +239,12 @@ export function ispaTree(options: TreeOptions = {}) {
       rebuild()
       expanded = new Set(allItems().filter((i) => i.getAttribute('aria-expanded') === 'true').map((i) => i.dataset.key ?? ''))
       selected = allItems().filter((i) => i.getAttribute('aria-selected') === 'true').map((i) => i.dataset.key ?? '')
-      checked = allItems().filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.dataset.key ?? '')
+      // They wait for this script. Those without scripts have others, which some parsers put on the page too.
+      unloaded().forEach((input) => (input.disabled = false))
+      el.querySelectorAll(':scope > noscript').forEach((copy) => copy.remove())
+      checked = [...unloaded().map((input) => input.value), ...allItems().filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.dataset.key ?? '')]
 
-      const first = checked
+      const first = firstOf(el, checked)
       stopReset = onFormReset(el, () => {
         checked = first
         sync()

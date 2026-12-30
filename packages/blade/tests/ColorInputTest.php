@@ -139,7 +139,7 @@ class ColorInputTest extends TestCase
 
         $this->assertStringContainsString('ispaColorInput(', $this->root($html)->getAttribute('x-data'));
         $this->assertStringContainsString('#ffffff', $this->root($html)->getAttribute('x-data'));
-        $this->assertStringContainsString('Chưa đạt AA', html_entity_decode($this->root($html)->getAttribute('x-data')));
+        $this->assertStringContainsString('Chưa đạt AA', $this->letters($this->root($html)->getAttribute('x-data')));
         $this->assertSame('Độ tương phản 8.88:1 · Đạt AA', $this->text($dom, '//*[@data-part="contrast"]'));
         $this->assertSame('Chọn màu', $dom->query('//*[@data-part="swatch"]')->item(0)->getAttribute('aria-label'));
     }

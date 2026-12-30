@@ -73,6 +73,8 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 - A drop follows the dialog: without `multiple` (or a `maxCount` above 1) it takes the first file only.
 - Checks that run at the same time keep to the rules: with a `maxCount` of 1 an older choice never replaces a newer one, a larger
   `maxCount` is counted again when the check answers (`reject` with `count`), and nothing is sent once the control has left the page.
+  A check that began before the page put the files of another record in the list, emptied it, or reset the form drops its file. Two records without a file look the same:
+  give the upload a `:key` with the id of the record.
 - A `fileList` that the page sets to `null` or `undefined` is an empty list. A file that the page adds or takes away in place (`push`, `splice`) is seen too.
 - `beforeUpload` may resolve with a Blob to send in place of the file; it is sent under the name of the chosen file.
 - `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. Refused files are never listed: a line under
@@ -80,6 +82,14 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 - `data` is an object, or a function of the file that returns one. The file is sent as multipart form data under `name`,
   with `headers`, and `withCredentials` for cookies.
 - `remove` fires before a file leaves the list. A file that is still uploading is aborted.
+
+## Sent with the form in Blade
+
+With an `action` the form posts the answer of the server for each finished file. While a file still goes up the form is refused: the reason
+stands under the list and names the files, and the focus goes to the button or the drop zone. The end of the upload, or removing the file, opens
+the way. Without a list (`:show-upload-list="false"`) a button beside the reason cancels the uploads. A closed panel or a tab around the upload opens to show the reason. `novalidate` on the form does not matter; a button with `formnovalidate` sends the form as it is, without the file. A file whose upload
+failed does not hold the form: it stays in the list with its reason and is **not posted**, and so is one whose answer has no `path`, `url` or `id`.
+`form.submit()` in a script asks nothing and is not refused. In Vue the states are in `fileList`, and the page decides.
 
 ## Without an action in Blade
 

@@ -39,6 +39,8 @@ import { IspaElement } from '@ispa-tech/element-vue'
 createApp(App).use(IspaElement, { locale: () => 'en-US' })
 ```
 
+With several Vue apps on one page, give each its own `app.config.idPrefix`: otherwise their ids and the names of their radio groups are the same, and choosing in one group clears the other.
+
 Both ways need the [Tailwind setup](#tailwind-setup) below. To give options such as `locale` without the plugin, see [Bundle size](#bundle-size).
 
 ## Texts

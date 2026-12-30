@@ -145,7 +145,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
 
   return {
     model: (options.value ?? null) as string | null | Array<string | null>,
-    init(this: Self) {
+    init(this: Self & { repaint(): void }) {
       self = this
       root = this.$el
       locale = pageLocale()
@@ -176,7 +176,6 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       shell = created
       // The server marks a pair in the wrong order; the script does it from here on.
       if (refused(committed)) shell.inputs[1]?.removeAttribute('aria-invalid')
-      const initial = committed
       held = heldDraft(this, root, shell, (text) => {
         orderText = text('order', 'The end is before the start')
         return {
@@ -195,9 +194,6 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
           commit,
           changed: () => held && paint(),
         }
-      }, () => {
-        committed = initial
-        self.model = modelOf(initial)
       })
       const take = (date: Date) => {
         held.readTyping()
@@ -268,6 +264,11 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         committed = toPair(value)
         paint()
       })
+    },
+    /** Show the value, and drop what was typed. */
+    repaint(this: { model: unknown }) {
+      committed = toPair(this.model)
+      held?.cancel()
     },
     destroy() {
       for (const stop of stopListening) stop()

@@ -37,6 +37,10 @@ export function ispaSwitch(options: SwitchOptions = {}) {
       this.$watch('value', () => this.sync())
     },
 
+    repaint(this: { sync(): void }) {
+      this.sync()
+    },
+
     /** Write the state to the markup. */
     sync(this: Magics & { value: Value }) {
       const checked = this.value === on

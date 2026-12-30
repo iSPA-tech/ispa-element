@@ -73,6 +73,28 @@ describe('ISortableList', () => {
       expect(f.shown()).toEqual(['a', 'c', 'd'])
     })
 
+    it('while an item is in the hand: rows that have no key yet are each kept once, in their order', async () => {
+      const f = live()
+      const [n1, n2] = [{ id: null, label: 'n1' }, { id: null, label: 'n2' }] as unknown as Array<ReturnType<typeof row>>
+      f.rows.value = [row('a'), n1!, n2!]
+      await nextTick()
+      const labels = () => f.rows.value.map((item) => item.label)
+      await f.press(0, ' ')
+      await f.press(0, 'ArrowDown')
+      f.rows.value.push(row('z', 'z'))
+      await nextTick()
+      await f.press(1, ' ')
+      expect(labels()).toEqual(['n1', row('a').label, 'n2', 'z'])
+      // A row without a key is the one that moves.
+      await f.press(2, ' ')
+      await f.press(2, 'ArrowUp')
+      f.rows.value.push(row('y', 'y'))
+      await nextTick()
+      await f.press(1, ' ')
+      expect(labels()).toEqual(['n1', 'n2', row('a').label, 'z', 'y'])
+      expect(f.change).toHaveBeenLastCalledWith(expect.objectContaining({ from: 2, to: 1 }))
+    })
+
     it('while an item is in the hand: Escape shows the list of the page, and an item that is gone is not dropped', async () => {
       const f = live()
       await f.press(0, ' ')

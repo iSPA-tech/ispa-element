@@ -36,6 +36,8 @@ Alpine.plugin(IspaAlpine)
 Alpine.start()
 ```
 
+Update the Composer package and `@ispa-tech/element-alpine` together, to releases of the same day: the markup of one release is written for the script of that release.
+
 ## Components
 
 Every element component except `chart` (run `php bin/check-parity.php` to list each contract with its Blade tag and example):

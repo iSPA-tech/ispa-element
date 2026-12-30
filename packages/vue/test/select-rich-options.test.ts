@@ -51,7 +51,10 @@ describe('ISelect options with an avatar and a second line', () => {
     await w.get('input').trigger('keydown', { key: 'ArrowDown' })
     await flushPromises()
     const activeId = w.get('input').attributes('aria-activedescendant')!
-    expect(document.getElementById(activeId)!.getAttribute('aria-label')).toBe('Nguyễn Văn An, an.nguyen')
+    const option = document.getElementById(activeId)!
+    // Named by its two lines: a name of its own would not match the text on the screen.
+    expect(option.hasAttribute('aria-label')).toBe(false)
+    expect([...option.querySelectorAll('[data-part="option-label"], [data-part="option-description"]')].map((el) => el.textContent)).toEqual(['Nguyễn Văn An', 'an.nguyen'])
   })
 
   it('finds a person by the username in the description, and by the name', async () => {

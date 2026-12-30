@@ -1,6 +1,6 @@
 <!--
   What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists.
-  How to use it: props modelValue, options, fieldNames, mode, placeholder, disabled, allowClear, showSearch, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators, size, status; slots default, option, tagRender, notFoundContent; events update:modelValue, change, search, select, deselect, clear, dropdownVisibleChange, focus, blur.
+  How to use it: props modelValue, options, fieldNames, mode, placeholder, disabled, allowClear, showSearch, filterOption, optionFilterProp, optionsFor, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators, size, status; slots default, option, tagRender, notFoundContent; events update:modelValue, change, search, select, deselect, clear, dropdownVisibleChange, focus, blur.
   Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Needs: select-option, select-opt-group.
   Docs: https://element.ispa.tech/components/select
@@ -8,12 +8,13 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
-import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
+import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
+import { useHeldText } from '../pickers/use-held-text'
 import { entriesFromData, entriesFromSlot, entryAvatar, entryDescription, initialsOf, isRichEntry, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
 import ISelectOptGroup from './i-select-opt-group.vue'
 import ISelectOption from './i-select-option.vue'
@@ -42,6 +43,11 @@ const props = defineProps({
   filterOption: { type: [Boolean, Function] as PropType<Filter>, default: true },
   /** The option field the default filter reads. `children` is the text of an `i-select-option`. */
   optionFilterProp: { type: String, default: 'value' },
+  /**
+   * With `filterOption` false: the text that `options` answer. Set it together with them. While another text is typed, the options are shown as
+   * disabled, so that nobody takes a result of the older search for one of the new.
+   */
+  optionsFor: { type: String as PropType<string | null>, default: null },
   loading: { type: Boolean, default: false },
   /** Text shown when there is no option. The string `ispa.select.empty` by default; the `notFoundContent` slot overrides it. */
   notFoundContent: { type: String as PropType<string | null>, default: '' },
@@ -112,9 +118,17 @@ const carried = computed(() => {
   for (const item of Array.isArray(model) ? model : [model]) if (item !== null && typeof item === 'object' && item.label !== undefined) map.set(item.value, String(item.label))
   return map
 })
+/** The options of the chosen values as they were last listed: a search on a server brings a list without them, and the field keeps their labels. */
+let known = new Map<SelectValue, SelectEntry>()
+/** A choice adds to them: the page can refuse it and keep the old value. */
+function remember(list: SelectEntry[], before: Iterable<[SelectValue, SelectEntry]> = []) {
+  if (props.filterOption === false) known = new Map([...before, ...list.map((entry): [SelectValue, SelectEntry] => [entry.value, entry])])
+}
+const knownEntry = (value: SelectValue) => (carried.value.has(value) ? undefined : known.get(value))
 /** The entry of a value: its option, or a stand-in that shows the value itself. */
-const entryOf = (value: SelectValue): SelectEntry => byValue.value.get(value) ?? { value, label: carried.value.get(value) ?? String(value), disabled: false, group: '', raw: { value, label: carried.value.get(value) ?? String(value) }, slot: null }
+const entryOf = (value: SelectValue): SelectEntry => byValue.value.get(value) ?? knownEntry(value) ?? { value, label: carried.value.get(value) ?? String(value), disabled: false, group: '', raw: { value, label: carried.value.get(value) ?? String(value) }, slot: null }
 const selected = computed(() => chosen.value.map(entryOf))
+watch([chosen, byValue], () => remember(chosen.value.flatMap((value) => byValue.value.get(value) ?? known.get(value) ?? [])), { immediate: true })
 
 const matches = (entry: SelectEntry, text: string) => {
   if (typeof props.filterOption === 'function') return props.filterOption(text, entry.raw)
@@ -135,6 +149,33 @@ const visible = computed<SelectEntry[]>(() => {
   }
   return list
 })
+
+// ---- a search on a server --------------------------------------------------------------------------------------
+
+/** The last text of a `search` event, and the options at that moment. */
+const asked = ref('')
+const askedWith = shallowRef<SelectEntry[] | null>(null)
+const oldAnswer = computed(
+  () =>
+    props.filterOption === false &&
+    isOldAnswer({ optionsFor: props.optionsFor, typed: search.value, asked: asked.value, loading: props.loading, before: askedWith.value?.map((entry) => entry.value), now: entries.value.map((entry) => entry.value) }),
+)
+// Once other options have come, the noted ones say nothing more: the page can list them again, as it does after a choice.
+watch(entries, (now) => {
+  if (askedWith.value && !sameValues(askedWith.value.map((entry) => entry.value), now.map((entry) => entry.value))) askedWith.value = null
+})
+/** In tags mode: what the person typed, as a new tag or as the option of that very name. It needs no answer. */
+const isTyped = (entry: SelectEntry) => tags.value && (entry.created || String(entry.value) === search.value.trim() || entry.label === search.value.trim())
+/** Not to be chosen: a disabled option, or one of an older search. */
+const isOff = (entry: SelectEntry) => entry.disabled || (oldAnswer.value && !isTyped(entry))
+/**
+ * The first option to offer under typed text. As long as nothing came after the text, Enter must not take what was listed before it, also in a page that
+ * tells nothing: only the arrows and the pointer choose there. With `optionsFor` the text alone decides, since the answer can be the same array.
+ */
+const firstMatch = () => {
+  const waiting = props.filterOption === false && (props.optionsFor === null ? askedWith.value === entries.value : oldAnswer.value)
+  return visible.value.findIndex((entry) => !isOff(entry) && (!waiting || isTyped(entry)))
+}
 
 type Row = { kind: 'group'; label: string; key: string } | { kind: 'option'; entry: SelectEntry; index: number; key: string }
 /** The list as rows: a heading before the first option of each group. */
@@ -160,7 +201,7 @@ const rowOfOption = computed(() => {
 
 const listbox = createListbox({
   count: () => visible.value.length,
-  isDisabled: (index) => visible.value[index]?.disabled === true,
+  isDisabled: (index) => !visible.value[index] || isOff(visible.value[index]),
   label: (index) => visible.value[index]?.label ?? '',
   onSelect: (index) => choose(visible.value[index]!),
 })
@@ -196,7 +237,7 @@ let stopAnchor: (() => void) | null = null
 const onOutside = (event: Event) => {
   const target = event.target as Node
   if (root.value?.contains(target) || panel.value?.contains(target)) return
-  close()
+  leave(true)
 }
 
 function open() {
@@ -209,13 +250,19 @@ function close() {
   isOpen.value = false
   emit('dropdownVisibleChange', false)
 }
+/** The person goes on elsewhere: a tag that was typed and not entered is taken. Closing alone, as Escape does, drops the text. */
+function leave(pressed = false) {
+  if (pressed && typedTag()) holdTags()
+  takeText()
+  close()
+}
 
 watch(isOpen, (now) => {
   if (now) {
     document.addEventListener('pointerdown', onOutside, true)
     // Start on the chosen option, so the list opens where the value is.
     // With text already typed (typing opened the list) it starts on the first match instead.
-    const at = search.value.trim() ? visible.value.findIndex((entry) => !entry.disabled) : multiple.value ? -1 : visible.value.findIndex((entry) => isChosen(entry) && !entry.disabled)
+    const at = search.value.trim() ? firstMatch() : multiple.value ? -1 : visible.value.findIndex((entry) => isChosen(entry) && !isOff(entry))
     listbox.setActive(at)
     active.value = listbox.active
     scrollTop.value = virtual.value && at >= 0 ? Math.max(0, (rowOfOption.value.get(at) ?? 0) * ROW.value - VIEWPORT / 2) : 0
@@ -243,15 +290,19 @@ watch(
 // The list changed under the active option. New text starts again at the first match; new data for the same text (a
 // page that builds `options` on every render) keeps the active option while it is still there.
 let listedFor = ''
-watch(visible, (now, before) => {
-  const sameText = search.value === listedFor
+watch([visible, entries, search, oldAnswer], ([now], [before]) => {
+  const remote = props.filterOption === false
+  // The other sources tell something only of a search on a server.
+  if (!remote && now === before) return
+  // For a server a space is no other text. A filter of our own has just listed its matches anew.
+  const sameText = remote ? search.value.trim() === listedFor.trim() : search.value === listedFor
   listedFor = search.value
   if (!isOpen.value) return
   const old = before[active.value]
-  const at = old && sameText ? now.findIndex((entry) => entry.value === old.value && !entry.disabled) : -1
+  const at = old && sameText ? now.findIndex((entry) => entry.value === old.value && !isOff(entry)) : -1
   if (at >= 0) return listbox.setActive(at)
   listbox.setActive(-1)
-  if (search.value.trim() || old) listbox.onKeydown(new KeyboardEvent('keydown', { key: 'Home' }))
+  if (search.value.trim() || old) listbox.setActive(firstMatch())
 })
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
@@ -263,6 +314,7 @@ onBeforeUnmount(() => {
 
 const pack = (entry: SelectEntry) => (props.labelInValue ? { value: entry.value, label: entry.label } : entry.value)
 function commit(next: SelectEntry[] | SelectEntry | undefined) {
+  remember(next === undefined ? [] : Array.isArray(next) ? next : [next], known)
   const value = next === undefined ? undefined : Array.isArray(next) ? next.map(pack) : pack(next)
   const option = next === undefined ? undefined : Array.isArray(next) ? next.map((entry) => entry.raw) : next.raw
   emit('update:modelValue', value)
@@ -271,7 +323,7 @@ function commit(next: SelectEntry[] | SelectEntry | undefined) {
 }
 
 function choose(entry: SelectEntry) {
-  if (entry.disabled || off.value) return
+  if (isOff(entry) || off.value) return
   if (!multiple.value) {
     emit('select', entry.value, entry.raw)
     if (!isChosen(entry)) commit(entry)
@@ -301,8 +353,14 @@ function clear() {
 
 function setSearch(text: string, notify: boolean) {
   if (search.value === text) return
+  const sameText = search.value.trim() === text.trim()
   search.value = text
-  if (notify) emit('search', text)
+  if (notify) {
+    // Before the event: a page can answer at once.
+    asked.value = text
+    if (!sameText) askedWith.value = entries.value
+    emit('search', text)
+  } else if (props.filterOption === false) listedFor = text
 }
 
 /** In tags mode a separator ends a tag: "mango, lime," becomes two tags at once. */
@@ -322,6 +380,44 @@ function splitTokens(text: string): string | null {
   }
   return rest.trim() ? rest : ''
 }
+
+const typedTag = () => (tags.value && !off.value ? search.value.trim() : '')
+// A new tag can make the field higher and move what is under it. With the press that leaves the field the value changes at once, and the tag is drawn
+// when the press has ended: a button would not be under the pointer any more and get no click.
+const heldTags = shallowRef<SelectEntry[] | null>(null)
+const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
+const onRelease = () => void setTimeout(drawTags)
+function holdTags() {
+  heldTags.value = selected.value
+  RELEASES.forEach((type) => document.addEventListener(type, onRelease, true))
+}
+function drawTags() {
+  RELEASES.forEach((type) => document.removeEventListener(type, onRelease, true))
+  heldTags.value = null
+}
+onBeforeUnmount(drawTags)
+/** In tags mode: the typed text becomes a tag, as with Enter. One that is there already, or names a disabled option, is dropped. */
+function takeText() {
+  const text = typedTag()
+  if (!text) return
+  setSearch('', false)
+  const entry = entries.value.find((item) => item.label === text || String(item.value) === text) ?? entryOf(text)
+  if (entry.disabled || isChosen(entry)) return
+  emit('select', entry.value, entry.raw)
+  commit([...selected.value, entry])
+}
+// A submit that leaves the focus in the field takes it too. No text is refused here.
+useHeldText({
+  inputs: () => [input.value],
+  problems: () => [''],
+  unread: () => typedTag() !== '',
+  settle: takeText,
+  cancel: () => tags.value && setSearch('', false),
+  hush: () => {},
+  texts: () => [search.value],
+  off: () => props.disabled,
+  report: () => {},
+})
 
 function onInput(event: Event) {
   if (!searchable.value) return
@@ -354,7 +450,7 @@ function onKeydown(event: KeyboardEvent) {
     close()
     return
   }
-  if (key === 'Tab') return close()
+  if (key === 'Tab') return leave()
   if (key === 'Backspace') return removeLast()
   if (key === 'Enter' && active.value < 0) {
     event.preventDefault()
@@ -386,7 +482,8 @@ function onFocus(event: FocusEvent) {
 }
 function onBlur(event: FocusEvent) {
   focused.value = false
-  close()
+  // Another window came to the front: the field still has the focus of this page, and a tag that is half typed stays as it is.
+  if (!typedTag() || document.activeElement !== input.value) leave()
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -401,8 +498,9 @@ const OptionContent: FunctionalComponent<{ entry: SelectEntry; row?: boolean }> 
 }
 OptionContent.props = ['entry', 'row']
 
-const shownTags = computed(() => (props.maxTagCount === null ? selected.value : selected.value.slice(0, props.maxTagCount)))
-const restCount = computed(() => selected.value.length - shownTags.value.length)
+const drawnTags = computed(() => heldTags.value ?? selected.value)
+const shownTags = computed(() => (props.maxTagCount === null ? drawnTags.value : drawnTags.value.slice(0, props.maxTagCount)))
+const restCount = computed(() => drawnTags.value.length - shownTags.value.length)
 const hasValue = computed(() => chosen.value.length > 0)
 const canClear = computed(() => props.allowClear && hasValue.value && !off.value)
 const emptyText = computed(() => props.notFoundContent || config.t('ispa.select.empty', 'No data'))
@@ -552,17 +650,16 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
               class="flex cursor-pointer items-center gap-2 rounded-md px-3"
               :class="[
                 rich ? 'h-12' : 'h-8',
-                row.entry.disabled ? 'cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]' : null,
-                row.index === active && !row.entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : null,
+                isOff(row.entry) ? 'cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]' : null,
+                row.index === active && !isOff(row.entry) ? 'bg-surface-sunken inset-ring-2 inset-ring-focus forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]' : null,
                 isChosen(row.entry) ? 'bg-primary-soft font-semibold' : null,
                 row.entry.group ? 'pl-6' : null,
                 row.index < STAGGER_LIMIT ? OPTION_STAGGER : null,
               ]"
               :style="row.index < STAGGER_LIMIT ? { '--i': row.index } : undefined"
               role="option"
-              :aria-label="isRichEntry(row.entry) && !slots.option && entryDescription(row.entry) ? `${row.entry.label}, ${entryDescription(row.entry)}` : undefined"
               :aria-selected="isChosen(row.entry) ? 'true' : 'false'"
-              :aria-disabled="row.entry.disabled ? 'true' : undefined"
+              :aria-disabled="isOff(row.entry) ? 'true' : undefined"
               :aria-setsize="virtual ? visible.length : undefined"
               :aria-posinset="virtual ? row.index + 1 : undefined"
               @mousemove="listbox.setActive(row.index)"

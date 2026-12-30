@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { reactive } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { IColorInput, IForm, IFormItem, IInputNumber, IspaElement } from '../src/index.ts'
 
 // Text that a colour or a number field shows and that is not its value, at the moment a form is submitted without the field being left.
@@ -110,5 +110,39 @@ describe('a number that is typed when the form is submitted', () => {
     expect(g.finish).toHaveBeenCalledTimes(1)
     expect(g.finish).toHaveBeenCalledWith({ color: '#112233', copies })
     expect(g.box('copies').element.value).toBe(shown)
+  })
+})
+
+describe('a validate() that is no submit, while somebody types', () => {
+  // The next key comes to the text as the person left it, in an item of the form and beside one.
+  const place = (named: boolean, field: string) => `<IForm ref="form" :model="model">${named ? `<IFormItem name="x">${field}</IFormItem>` : field}</IForm>`
+  async function typing(field: string, named: boolean, keys: string[], each: boolean) {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const model = reactive<Record<string, unknown>>({ color: '', copies: null })
+    const w = mount({ components: { IColorInput, IForm, IFormItem, IInputNumber }, setup: () => ({ form, model }), template: place(named, field) }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+    wrappers.push(w)
+    if (each) watch(model, () => void form.value!.validate().catch(() => {}))
+    const box = w.get<HTMLInputElement>('input[name="x"]')
+    box.element.focus()
+    for (const key of keys) {
+      await box.setValue(box.element.value + key)
+      if (!each) await form.value!.validate().catch(() => {})
+      await flushPromises()
+    }
+    return { box, model, leave: async () => (box.element.blur(), await flushPromises()) }
+  }
+
+  it.each([true, false])('leaves a number as it is typed (in a named item: %s)', async (named) => {
+    const places = await typing('<IInputNumber v-model="model.copies" name="x" :precision="2" />', named, ['7', '5'], true)
+    expect([places.box.element.value, places.model.copies]).toEqual(['75', 75])
+    const limited = await typing('<IInputNumber v-model="model.copies" name="x" :min="10" />', named, ['1', '5'], false)
+    expect([limited.box.element.value, limited.model.copies]).toEqual(['15', 15])
+  })
+
+  it.each([true, false])('leaves a colour as it is typed (in a named item: %s)', async (named) => {
+    const f = await typing('<IColorInput v-model="model.color" name="x" />', named, ['#abc', 'def'], false)
+    expect([f.box.element.value, f.model.color]).toEqual(['#abcdef', ''])
+    await f.leave()
+    expect(f.model.color).toBe('#abcdef')
   })
 })
