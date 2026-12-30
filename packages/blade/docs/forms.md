@@ -119,6 +119,16 @@ What belongs to the form and stands around it, such as its dialog, can ask too:
 
 For a cell in a file of its own, include it (`@include('requests.actions')` sees the same variables), or give the `cells` prop a function that returns a view: `fn ($record) => view('requests.actions', ['request' => $record])`.
 
+## Reset and "clear the filters"
+
+`<button type="reset">` puts every control back to the value it started with: the one of the server, or the one that the page gave with `x-model`. A `reset` handler of the page goes first, and what it writes stays:
+
+```blade
+<form x-data="{ due: '2026-01-15', state: 'open' }" x-on:reset="due = ''; state = ''">
+```
+
+The control sees such a write only when the value changes by it. If the person has emptied `due` before, `due = ''` changes nothing, and the reset brings the first value back. So a button that clears the filters whatever they hold is no reset: `<x-ispa::button x-on:click="due = ''; state = ''">`.
+
 ## Limits of a number that the server has to report
 
 `<x-ispa::input-number :min="1" :max="12">` corrects what was typed when the field is left: 40 becomes 12, and the server never sees 40. When the person should read why 40 is refused, leave `min` and `max` out, say the limits in the `extra` line of the form item, and let the server validate.

@@ -315,6 +315,12 @@ export function ispaSelect(options: SelectOptions = {}) {
   return {
     model: (options.value ?? (multiple ? [] : null)) as string | string[] | null,
 
+    /** Show the value, and drop what was typed. */
+    repaint() {
+      setSearch('', false)
+      sync()
+    },
+
     init(this: Magics & { model: string | string[] | null }) {
       root = this.$el
       const self = this as Magics & { model: string | string[] | null }

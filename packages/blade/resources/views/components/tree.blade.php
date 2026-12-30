@@ -166,12 +166,13 @@
     ]);
     $showLines = $showLine !== false;
 
-    // A checked key whose node loads later is posted by an input of its own, which Alpine takes away when the node is there.
+    // A checked key whose node loads later is posted by an input of its own, which Alpine takes away when the node is there. The input is disabled until
+    // Alpine knows it: a script from before it would go on to post a key that was unticked. Without scripts, and without nodes, nothing can be unticked.
     $unloaded = $checkable && filled($postName) && filled($loadUrl) ? array_values(array_unique(array_diff($given, array_column($rows, 'key')))) : [];
 @endphp
 {{-- A tree role without tree items is an error for a screen reader, so the text stands alone. --}}
 @if ($nodes === [])
-<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}</div>
+<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}@foreach ($unloaded as $key)<input type="hidden" name="{{ $postName }}" value="{{ $key }}">@endforeach</div>
 @else
 <div {{ $attributes->class('i-tree')->merge([
     'id' => $id,
@@ -181,7 +182,8 @@
     'x-data' => "ispaTree({$config})",
 ]) }}>
 @foreach ($unloaded as $key)
-<input type="hidden" name="{{ $postName }}" value="{{ $key }}" data-part="unloaded">
+<input type="hidden" name="{{ $postName }}" value="{{ $key }}" data-part="unloaded" disabled>
+<noscript><input type="hidden" name="{{ $postName }}" value="{{ $key }}"></noscript>
 @endforeach
 @foreach ($rows as $row)
 @for ($i = 0; $i < $row['close']; $i++)

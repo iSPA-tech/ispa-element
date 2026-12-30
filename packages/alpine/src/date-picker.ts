@@ -422,7 +422,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
 
   return {
     model: (options.value ?? null) as Value,
-    init(this: Self) {
+    init(this: Self & { repaint(): void }) {
       self = this
       root = this.$el
       locale = pageLocale()
@@ -592,14 +592,17 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       started = true
       // A value set from outside (`x-model`) shows the same way as one chosen here.
       this.$watch('model', (value) => {
-        if (sameModel(value, modelOf(committed))) return
-        committed = toPair(value)
-        pending = [...committed]
-        typed = null
-        draft = committed[0]
-        paintFields()
-        if (isOpen()) render()
+        if (!sameModel(value, modelOf(committed))) this.repaint()
       })
+    },
+    /** Show the value, and drop what was typed. */
+    repaint(this: { model: unknown }) {
+      committed = toPair(this.model)
+      pending = [...committed]
+      typed = null
+      draft = committed[0]
+      paintFields()
+      if (isOpen()) render()
     },
     destroy() {
       for (const stop of stopListening) stop()

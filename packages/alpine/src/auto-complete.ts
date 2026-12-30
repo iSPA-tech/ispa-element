@@ -91,9 +91,9 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
   return {
     text: options.value ?? '',
 
-    init(this: Magics & { text: string }) {
+    init(this: Magics & { text: string; repaint(): void }) {
       root = this.$el
-      const self = this as Magics & { text: string }
+      const self = this
       input = root.querySelector<HTMLInputElement>('[data-part="input"]')
       panel = root.querySelector<HTMLElement>('[role="listbox"]')
       clearButton = root.querySelector<HTMLElement>('[data-part="clear"]')
@@ -204,11 +204,13 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       }
 
       // A text set from outside (`x-model`) shows in the field.
-      this.$watch('text', (value) => {
-        const next = String(value ?? '')
-        if (input && input.value !== next) input.value = next
-        if (clearButton) clearButton.hidden = next === ''
-      })
+      this.$watch('text', () => self.repaint())
+    },
+
+    repaint(this: { text: string }) {
+      const next = String(this.text ?? '')
+      if (input && input.value !== next) input.value = next
+      if (clearButton) clearButton.hidden = next === ''
     },
 
     destroy() {

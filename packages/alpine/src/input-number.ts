@@ -67,7 +67,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
     return Number.isFinite(n) ? n : null
   }
 
-  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
+  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; repaint(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
 
   return {
     value: toNumber(options.value),
@@ -131,12 +131,17 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       // A value that the page changes from outside (x-model) shows in the field. While a person types, the text stays
       // when it already says the new value (this also runs for the value typed here).
       this.$watch('value', () => {
-        const next = toNumber(this.value)
         const typed = parse(field.value)
-        if (focused && (typed === null ? null : fix(typed)) === next) return this.refresh()
-        if (field.value !== plain(next)) field.value = plain(next)
-        this.refresh()
+        if (focused && (typed === null ? null : fix(typed)) === toNumber(this.value)) return this.refresh()
+        this.repaint()
       })
+      this.refresh()
+    },
+
+    /** Write the value to the field and the markup. */
+    repaint(this: Ctx) {
+      const text = plain(toNumber(this.value))
+      if (input && input.value !== text) input.value = text
       this.refresh()
     },
 

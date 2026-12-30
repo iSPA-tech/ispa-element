@@ -192,7 +192,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
 
   return {
     model: (options.value ?? null) as string | null | Array<string | null>,
-    init(this: Self) {
+    init(this: Self & { repaint(): void }) {
       self = this
       root = this.$el
       locale = pageLocale()
@@ -273,12 +273,15 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       paint()
       // A value set from outside (`x-model`) shows the same way as one chosen here.
       this.$watch('model', (value) => {
-        if (sameModel(value, modelOf(committed))) return
-        committed = toPair(value)
-        pending = [...committed]
-        typed = null
-        paint()
+        if (!sameModel(value, modelOf(committed))) this.repaint()
       })
+    },
+    /** Show the value, and drop what was typed. */
+    repaint(this: { model: unknown }) {
+      committed = toPair(this.model)
+      pending = [...committed]
+      typed = null
+      paint()
     },
     destroy() {
       for (const stop of stopListening) stop()

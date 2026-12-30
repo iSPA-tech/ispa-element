@@ -243,7 +243,7 @@ describe('ispaTree', () => {
 
     it('a saved key whose node is not loaded yet is posted until its own node posts it', async () => {
       vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [{ uuid: 'p1-1', name: 'One', isLeaf: true }, { uuid: 'p1-2', name: 'Two', isLeaf: true }] })))
-      const host = await mount(`<form>${lazy.replaceAll('tabindex', 'aria-checked="false" tabindex')}</form>`.replace('<template', '<input type="hidden" name="paths[]" value="p1-1" data-part="unloaded"><input type="hidden" name="paths[]" value="p2-9" data-part="unloaded"><template'))
+      const host = await mount(`<form>${lazy.replaceAll('tabindex', 'aria-checked="false" tabindex')}</form>`.replace('<template', '<input type="hidden" name="paths[]" value="p1-1" data-part="unloaded" disabled><input type="hidden" name="paths[]" value="p2-9" data-part="unloaded" disabled><template'))
       const root = host.querySelector<HTMLElement>('[role="tree"]')!
       const sent = () => new FormData(host.querySelector('form')!).getAll('paths[]').sort()
       expect(sent()).toEqual(['p1-1', 'p2-9'])
@@ -261,6 +261,19 @@ describe('ispaTree', () => {
       host.querySelector('form')!.reset()
       await flush()
       expect(sent()).toEqual(['p1-1', 'p2-9'])
+    })
+
+    it('a reset goes back to the first keys also after Alpine started again on the same tree', async () => {
+      const host = await mount(`<form>${lazy.replaceAll('tabindex', 'aria-checked="false" tabindex')}</form>`)
+      const root = host.querySelector<HTMLElement>('[role="tree"]')!
+      press(byKey(root, 'p2'), ' ')
+      await flush()
+      Alpine.destroyTree(root)
+      Alpine.initTree(root)
+      expect(byKey(root, 'p2').getAttribute('aria-checked')).toBe('true')
+      host.querySelector('form')!.reset()
+      await flush()
+      expect(byKey(root, 'p2').getAttribute('aria-checked')).toBe('false')
     })
 
     it('a failed load shows the error, closes the node and tries again on the next open', async () => {
