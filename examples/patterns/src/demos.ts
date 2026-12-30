@@ -11,13 +11,16 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     react: 'PeopleEditor.tsx',
     props: () => [
       {
-        list: () => sleepy('list', null, () => first(4)),
+        // The list of the people of example.test: a record that gets another address leaves it.
+        list: () => sleepy('list', null, () => rows.filter((p) => p.email.endsWith('@example.test')).slice(0, 4)),
         load: (id: number) => sleepy('load', id, () => rows.find((p) => p.id === id)!),
-        save: (person: Person) =>
-          sleepy('save', person, () => {
+        save: (person: Person) => {
+          if (person.email.startsWith('taken@')) fake.fail.save = { errors: { email: ['This email is already used.'], plan: ['Your plan is full.'] } }
+          return sleepy('save', person, () => {
             if (person.id) rows = rows.map((p) => (p.id === person.id ? { ...p, ...person } : p))
             else rows = [{ ...person, id: rows.length + 100, status: 'invited', joined: '2026-12-01' }, ...rows]
-          }),
+          })
+        },
       },
     ],
   },
@@ -229,6 +232,17 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  // `&file=TableOrCards` shows the other one.
+  'responsive-table': {
+    vue: 'ScrollTable.vue',
+    react: 'ScrollTable.tsx',
+    props: () => [
+      {
+        rows: new URLSearchParams(location.search).has('none') ? [] : first(5).map((p, i) => (i === 2 ? longPerson : p)),
+        edit: (person: Person) => void fake.calls.push({ name: 'edit', args: person.id }),
+      },
+    ],
+  },
   'record-detail': {
     vue: 'PeopleRecords.vue',
     react: 'PeopleRecords.tsx',
@@ -242,6 +256,9 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
   },
 }
 
+/** A name and an address that do not fit in a column. */
+const longPerson: Person = { ...people[2]!, name: 'Cedar Sample-Featherstonehaugh', email: 'cedar.sample-featherstonehaugh.of.the.northern.valleys@example.test' }
+
 /** Newest first, at noon UTC so that the local day is the same in most time zones. */
 const history = [20, 20, 19, 19, 18].map((dayOfMonth, i) => ({
   id: 100 - i,
@@ -254,7 +271,8 @@ const history = [20, 20, 19, 19, 18].map((dayOfMonth, i) => ({
 export function demo(adapter: 'vue' | 'react') {
   const id = new URLSearchParams(location.search).get('pattern') ?? ''
   const found = demos[id]
-  const file = found?.[adapter]
+  const other = new URLSearchParams(location.search).get('file')
+  const file = other ? `${other}.${adapter === 'vue' ? 'vue' : 'tsx'}` : found?.[adapter]
   if (!file) throw new Error(`no ${adapter} demo for "${id}"`)
   return { file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
 }

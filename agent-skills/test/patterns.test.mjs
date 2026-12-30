@@ -48,7 +48,7 @@ test('`check` finds no error and no warning in any pattern file', () => {
   // The stand-in packages of the tests export a few names only: these export what the registry has.
   for (const adapter of ['vue', 'react']) {
     const names = json(join(current, 'registry/index.json')).components.map((c) => `I${c.name.replace(/(^|-)([a-z])/g, (_, __, l) => l.toUpperCase())}`)
-    put(root, `node_modules/@ispa-tech/element-${adapter}/dist/index.d.ts`, `export { ${names.join(', ')}, type ITableColumn } from './components';\n`)
+    put(root, `node_modules/@ispa-tech/element-${adapter}/dist/index.d.ts`, `export { ${names.join(', ')}, type ITableColumn, type TableColumn } from './components';\n`)
   }
   for (const { id, adapter, files } of each()) for (const file of files) {
     const out = lookup(root, 'check', join(folder, id, file), '--adapter', adapter, '--scan')
@@ -71,6 +71,7 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'phân trang': 'server-pagination', 'tìm kiếm và lọc': 'search-filters-url', 'async select': 'remote-select', 'bulk actions': 'bulk-selection',
     'chon nhieu dong': 'bulk-selection', 'empty state': 'list-states', 'status badge': 'status-badge', 'chọn khoảng ngày': 'date-range-filter',
     'tải tệp lên': 'file-upload',
+    'responsive table': 'responsive-table', 'bảng trên điện thoại': 'responsive-table', 'table as cards': 'responsive-table',
     'inline edit': 'editable-cell', 'sửa trực tiếp trong bảng': 'editable-cell',
     'dependent select': 'cascading-select', 'chọn tỉnh thành quận huyện': 'cascading-select',
     wizard: 'multi-step-form', 'form nhiều bước': 'multi-step-form',
@@ -92,7 +93,6 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'invalid date': 'date-validation', 'ngay khong hop le': 'date-validation',
     'range draft at submit': 'range-draft', 'khoảng ngày đang chọn dở': 'range-draft',
     'table action': 'table-cell', 'component trong ô bảng': 'table-cell',
-    'responsive table': 'responsive-table', 'bảng trên điện thoại': 'responsive-table',
     'edit dialog': 'create-edit-dialog', 'thêm sửa bản ghi': 'create-edit-dialog',
     'focus after reload': 'focus-after-reload', 'focus sau khi tai lai trang': 'focus-after-reload',
     'number input': 'number-limits', 'giới hạn số': 'number-limits',

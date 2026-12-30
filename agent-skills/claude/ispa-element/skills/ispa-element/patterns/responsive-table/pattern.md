@@ -1,24 +1,45 @@
 ---
 title: A table that works on a phone
-summary: Scroll with a fixed action column, or a list.
-en: [responsive table, mobile table, table on a phone, wide table, horizontal scroll table, fixed action column]
-vi: [bảng trên điện thoại, bảng responsive, cuộn ngang bảng, bảng rộng]
+summary: Scroll with a fixed action, or cards on a phone.
+en: [responsive table, mobile table, table on a phone, table as cards, card list, horizontal scroll table, fixed action column, sticky column, wide table]
+vi: [bảng trên điện thoại, bảng responsive, bảng dạng thẻ, cuộn ngang bảng, cố định cột thao tác, bảng rộng]
+vue: [button, table, tag]
+react: [button, table, tag]
+blade: [button, table, tag]
 ---
 
 ## Dependencies
 
-- `lookup show table` for `scroll` and `fixed`: React's `ITable` has neither.
+- Props: `rows` and `edit(person)`. Blade: `edit` is a function that returns the address of the page.
+- React `ITable` has no `scroll`, `fixed` or `responsive`: `ScrollTable.tsx` holds the last column with Tailwind utilities.
+- Blade: sorting is a link (`?sort=joined&order=ascend`), so the controller sorts.
+
+## Which one
+
+| Choose | When |
+|---|---|
+| `ScrollTable` | People compare rows, sort, or select many. Columns have to stay in line. One short action, or a menu, fits in the fixed column. |
+| `TableOrCards` | People look for one record, read it and act on it. Two to six fields. Two or three actions, or long text. |
+| Fewer columns | The left out ones are on the page of the record. In Vue and Blade a column takes `responsive` (Blade: `className` with `max-md:hidden`). |
+
+At 360 px a fixed column of 84 px leaves about 240 px for the others. Two fixed buttons leave half of that: choose cards or a menu.
 
 ## Behaviour
 
-- A table scrolls sideways inside its box only with `scroll.x`; without it a wide table runs out.
-- `['key' => 'actions', 'fixed' => 'right', 'width' => 96]` with `:scroll="['x' => 640]"` (Blade) keeps the action in sight. Give the other columns a width.
-- On 375 px one button or a menu fits in the fixed column. For two or three actions use a list of cards on a phone.
+- `ScrollTable`: the table scrolls inside its box and the page does not. The fixed column stays at the end.
+- `TableOrCards`: table and cards show the same rows and the same `fields`. CSS shows one of them, at `md` (768 px).
+- Cards have no header to sort by. When order matters on a phone, put a select with the orders above the list.
 
 ## Accessibility
 
-- Every action has the name of its record.
+- Every button has the name of its record, in the table and on the card.
+- The hidden one has `display: none`: it is not read and takes no focus.
+- `ScrollTable`: `scroll-padding` keeps a focused header clear of the fixed column. The table scrolls with the arrow keys once a control in it has the focus.
+- Cards are a list, so a screen reader says how many there are; the buttons are large.
 
 ## Common mistakes
 
-- `overflow-x-auto` around the whole page.
+- `fixed` without a width on every column, or without `scroll.x`: the columns shrink, or the table runs out of its box.
+- An `id` in a row of `TableOrCards`: it is in the page twice.
+- A table with one column on a phone that repeats the others as text: a screen reader then reads "row 3, column 1" for what is a list.
+- `overflow-x-auto` around the page: headers and dialogs then move with it.

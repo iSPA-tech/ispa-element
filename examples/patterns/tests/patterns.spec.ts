@@ -92,6 +92,54 @@ for (const adapter of ['vue', 'react']) {
       expect(errors).toEqual([])
     })
 
+    test('create-edit-dialog: load, retry, and what the server refuses', async ({ page }) => {
+      const errors = await open(page, adapter, 'create-edit-dialog')
+      const trigger = page.getByRole('button', { name: 'Edit Briar Sample' })
+      await expect(trigger).toBeVisible()
+      await failNext(page, 'load')
+      await trigger.press('Enter')
+      const dialog = page.getByRole('dialog', { name: 'Edit person' })
+      await expect(dialog.getByText('The record did not load.')).toBeVisible()
+      await axe(page)
+      await dialog.getByRole('button', { name: 'Retry' }).press('Enter')
+      const email = dialog.getByRole('textbox', { name: 'Email' })
+      await expect(email).toHaveValue('person2@example.test')
+      await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeFocused()
+      await email.fill('taken@example.test')
+      await email.press('Enter')
+      await expect(email).toBeFocused()
+      await expect(email).toHaveAttribute('aria-invalid', 'true')
+      await expect(email).toHaveAccessibleDescription(/This email is already used/)
+      await expect(dialog.getByRole('alert').filter({ hasText: 'Check the marked fields. Your plan is full.' })).toBeVisible()
+      await axe(page)
+      // An edited value takes the message with it.
+      await email.fill('free@example.test')
+      await expect(email).not.toHaveAttribute('aria-invalid', 'true')
+      await email.press('Enter')
+      await expect(dialog).toBeHidden()
+      await expect(trigger).toBeFocused()
+      expect(await calls(page, 'save')).toHaveLength(2)
+      expect(errors).toEqual([])
+    })
+
+    for (const ms of [0, 60, 900]) {
+      test(`create-edit-dialog: the focus after the row is gone, the list answers after ${ms} ms`, async ({ page }) => {
+        const errors = await open(page, adapter, 'create-edit-dialog')
+        const leave = async (name: string) => {
+          await page.getByRole('button', { name: `Edit ${name}` }).press('Enter')
+          const email = page.getByRole('dialog', { name: 'Edit person' }).getByRole('textbox', { name: 'Email' })
+          await email.fill('someone@elsewhere.test')
+          await delayNext(page, 'list', ms)
+          await email.press('Enter')
+          await expect(page.getByRole('button', { name: `Edit ${name}` })).toHaveCount(0)
+          await expect(page.getByRole('dialog')).toHaveCount(0)
+        }
+        await leave('Briar Sample')
+        await expect(page.getByRole('button', { name: 'Edit Cedar Sample' })).toBeFocused()
+        expect(errors).toEqual([])
+      })
+    }
+
     test('search-filters-url', async ({ page }) => {
       const errors = await open(page, adapter, 'search-filters-url', '&status=blocked&keep=1')
       // The address is read on the first load.

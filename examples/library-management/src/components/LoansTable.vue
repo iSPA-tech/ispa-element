@@ -3,7 +3,7 @@
   the title, so nothing is lost and the page never scrolls sideways.
 -->
 <script setup lang="ts">
-import { ITable } from '@ispa-tech/element-vue'
+import { ITable, type TableColumn } from '@ispa-tech/element-vue'
 import { computed, useTemplateRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { LoanRow } from '../data/api'
@@ -41,15 +41,16 @@ watch(
   { flush: 'post' },
 )
 
-const columns = computed(() => [
-  { title: 'Book', key: 'book' },
-  ...(props.showReader ? [{ title: 'Reader', key: 'reader', responsive: ['md' as const] }] : []),
-  { title: 'Borrowed', key: 'borrowed', responsive: ['xl' as const] },
-  { title: 'Due', key: 'due', responsive: ['md' as const] },
-  props.returnedView
-    ? { title: 'Returned', key: 'returned', responsive: ['md' as const] }
-    : { title: 'Actions', key: 'actions', align: 'right' as const, responsive: ['md' as const] },
-])
+const columns = computed(() => {
+  const all: TableColumn[] = [
+    { title: 'Book', key: 'book' },
+    { title: 'Reader', key: 'reader', responsive: ['md'] },
+    { title: 'Borrowed', key: 'borrowed', responsive: ['xl'] },
+    { title: 'Due', key: 'due', responsive: ['md'] },
+    props.returnedView ? { title: 'Returned', key: 'returned', responsive: ['md'] } : { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
+  ]
+  return all.filter((column) => props.showReader || column.key !== 'reader')
+})
 const loanOf = (record: unknown) => record as LoanRow
 </script>
 

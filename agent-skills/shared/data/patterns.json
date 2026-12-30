@@ -193,7 +193,7 @@
   {
    "id": "create-edit-dialog",
    "title": "Create or edit a record in a dialog",
-   "summary": "One dialog for new and existing records, which never drops unsaved input without asking.",
+   "summary": "One dialog to add and edit; asks before input is lost.",
    "en": [
     "create edit record",
     "edit dialog",
@@ -201,7 +201,8 @@
     "create record",
     "update record",
     "unsaved changes",
-    "form in a modal"
+    "form in a modal",
+    "server errors in a dialog"
    ],
    "vi": [
     "thêm sửa bản ghi",
@@ -909,22 +910,61 @@
   {
    "id": "responsive-table",
    "title": "A table that works on a phone",
-   "summary": "Scroll with a fixed action column, or a list.",
+   "summary": "Scroll with a fixed action, or cards on a phone.",
    "en": [
     "responsive table",
     "mobile table",
     "table on a phone",
-    "wide table",
+    "table as cards",
+    "card list",
     "horizontal scroll table",
-    "fixed action column"
+    "fixed action column",
+    "sticky column",
+    "wide table"
    ],
    "vi": [
     "bảng trên điện thoại",
     "bảng responsive",
+    "bảng dạng thẻ",
     "cuộn ngang bảng",
+    "cố định cột thao tác",
     "bảng rộng"
    ],
-   "adapters": {},
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ScrollTable.vue",
+      "vue/TableOrCards.vue"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ScrollTable.tsx",
+      "react/TableOrCards.tsx"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/scroll-table.blade.php",
+      "blade/table-or-cards.blade.php"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    }
+   },
    "unavailable": {}
   },
   {

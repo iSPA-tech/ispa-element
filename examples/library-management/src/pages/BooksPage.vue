@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, confirm, message } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, confirm, message, type TableColumn } from '@ispa-tech/element-vue'
 import { ref, useTemplateRef } from 'vue'
 import { api } from '../api'
 import BookActions from '../components/BookActions.vue'
@@ -52,13 +52,14 @@ function remove(book: BookRow) {
     })
     return
   }
+  let deleted: { id: string; index: number } | undefined
   confirm({
     title: `Delete “${book.title}”?`,
     content: 'This cannot be undone. The loan history keeps the entry as a removed book.',
     okText: 'Delete',
     okType: 'danger',
     onOk: async () => {
-      const record = { id: book.id, index: indexOf(book.id) }
+      const place = { id: book.id, index: indexOf(book.id) }
       try {
         await api.removeBook(book.id)
       } catch (error) {
@@ -66,18 +67,24 @@ function remove(book: BookRow) {
         throw error // the question stays open
       }
       message.success('Book deleted')
-      // Not awaited: the question closes first and gives the focus back to the button, which then leaves with its row.
-      void reload({ quiet: true }).then(() => keepFocus(() => rowButton(region.value, record, 'Delete') ?? region.value))
+      deleted = place
+    },
+    // The question has closed and has given the focus back to the button, which now leaves with its row.
+    afterClose: async () => {
+      const place = deleted
+      if (!place) return
+      await reload({ quiet: true })
+      keepFocus(() => rowButton(region.value, place, 'Delete') ?? region.value)
     },
   })
 }
 
-const columns = [
+const columns: TableColumn[] = [
   { title: 'Book', key: 'book' },
-  { title: 'Category', dataIndex: 'category', key: 'category', responsive: ['xl' as const] },
-  { title: 'ISBN', dataIndex: 'isbn', key: 'isbn', responsive: ['xl' as const] },
-  { title: 'On the shelf', key: 'copies', responsive: ['md' as const] },
-  { title: 'Actions', key: 'actions', align: 'right' as const, responsive: ['md' as const] },
+  { title: 'Category', dataIndex: 'category', key: 'category', responsive: ['xl'] },
+  { title: 'ISBN', dataIndex: 'isbn', key: 'isbn', responsive: ['xl'] },
+  { title: 'On the shelf', key: 'copies', responsive: ['md'] },
+  { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
 ]
 const bookOf = (record: unknown) => record as BookRow
 </script>
@@ -99,7 +106,7 @@ const bookOf = (record: unknown) => record as BookRow
     <TablePanel v-if="!failed || data">
       <i-table
         :columns="columns"
-        :data-source="((data?.rows ?? []) as unknown as Record<string, unknown>[])"
+        :data-source="data?.rows ?? []"
         row-key="id"
         size="small"
         :loading="loading"
