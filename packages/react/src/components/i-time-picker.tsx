@@ -6,12 +6,13 @@
  * and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-picker
  */
-import { bemClasses, formatDate, parseDate, pickerRecipe, timePickerRecipe } from '@ispa-tech/element-core'
-import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
+import { bemClasses, formatDate, pickerRecipe, readPickerText, timePickerRecipe } from '@ispa-tech/element-core'
+import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
+import { usePickerDraft } from '../pickers/use-picker-draft'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disabled' | 'readOnly' | 'placeholder' | 'onFocus' | 'onBlur' | 'className' | 'style'
 
@@ -36,6 +37,8 @@ export interface ITimePickerProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onOpenChange?: (open: boolean) => void
   /** The time was confirmed with OK. */
   onOk?: (value: Date) => void
+  /** Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form. */
+  onTextError?: (message: string) => void
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void
   className?: string
@@ -46,7 +49,7 @@ const valid = (date: Date | null | undefined): Date | null => (date && !Number.i
 
 export const ITimePicker = forwardRef(function ITimePicker({
   value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, disabled = false,
-  readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+  readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: ITimePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
@@ -54,27 +57,27 @@ export const ITimePicker = forwardRef(function ITimePicker({
   const [input, setInput] = useForwarded(ref)
   const committed = valid(value)
   const show = (date: Date | null) => (date ? formatDate(date, format, locale) : '')
-  const shown = show(committed)
 
-  const [isOpen, setIsOpen] = useState(false)
-  // Handlers that run one after another must see that it was just closed, before the next render.
-  const openNow = useRef(false)
-  const [draft, setDraft] = useState<Date | null>(null)
+  const draft = usePickerDraft({
+    count: 1,
+    inputs: () => [input.current],
+    off: disabled || readOnly,
+    onTextError,
+    errorId: `${panelId}-error`,
+    value: () => [committed, null],
+    show,
+    read: (raw) => readPickerText(raw, { format, kind: 'timepicker', current: committed, locale, text: t }),
+    allowClear: () => allowClear,
+    commit: ([date]) => onChange?.(date),
+  })
+  const { isOpen, openNow } = draft
+  // What the open panel works on. OK confirms it.
+  const [pending] = draft.pending()
   const [focusRequest, setFocusRequest] = useState(0)
 
-  // The typed text stays until the value, the format or the locale changes.
-  const key = `${committed?.getTime()}|${format}|${locale}`
-  const [typed, setTyped] = useState({ key, text: shown })
-  if (typed.key !== key) setTyped({ key, text: shown })
-  const text = typed.key === key ? typed.text : shown
-  const setText = (next: string) => setTyped({ key, text: next })
-
   function setOpen(next: boolean) {
-    if (next === openNow.current || (next && (disabled || readOnly))) return
-    openNow.current = next
-    setIsOpen(next)
+    if ((next && (disabled || readOnly)) || !draft.setOpen(next)) return
     if (next) {
-      setDraft(committed)
       setFocusRequest(0)
     }
     onOpenChange?.(next)
@@ -83,31 +86,17 @@ export const ITimePicker = forwardRef(function ITimePicker({
     setOpen(false)
     input.current?.focus()
   }
-  // Escape drops the typed text, so that leaving the field afterwards does not read it. The draft starts over at the next opening.
+  // Escape drops the choice and the typed text, so that leaving the field afterwards does not read them.
   const escape = () => {
-    setText(shown)
+    draft.cancel()
     close()
   }
-  function commit(date: Date | null) {
-    setDraft(date) // text read while the panel is open: OK must not bring the old draft back
-    onChange?.(date)
-  }
+  const setDraft = (date: Date) => draft.take(0, () => [date, null])
   function confirm() {
-    if (!draft) return
-    commit(draft)
-    onOk?.(draft)
+    const [date] = draft.confirm() ?? []
+    if (!date) return
+    onOk?.(date)
     close()
-  }
-
-  // Typing: Enter and leaving the field read the text; anything that does not fit goes back to the value.
-  function readText() {
-    const raw = text.trim()
-    // Emptied text clears the value; without allowClear it goes back.
-    if (raw === '' && allowClear) return commit(null)
-    const date = raw === '' ? null : parseDate(raw, format, committed ?? undefined, locale)
-    if (date && date.getTime() !== committed?.getTime()) commit(date)
-    // A value that the page does not change leaves the text as typed, so the value shows again.
-    setText(shown)
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
@@ -118,13 +107,21 @@ export const ITimePicker = forwardRef(function ITimePicker({
       setFocusRequest((n) => n + 1)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      if (!readOnly && text.trim() !== shown) readText()
-      else setOpen(!openNow.current)
+      if (!readOnly && draft.unread(0)) draft.read(0)
+      else if (draft.chosen()) {
+        draft.submit()
+        if (!draft.message()) setOpen(false)
+      } else setOpen(!openNow.current)
+    } else if (event.key === 'Escape' && !openNow.current && draft.ahead()) {
+      // With the panel closed: only the text goes back, and a dialog around the field stays open.
+      event.preventDefault()
+      event.stopPropagation()
+      draft.cancel()
     }
   }
   function blur(event: FocusEvent<HTMLInputElement>) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!openNow.current && !readOnly && text.trim() !== shown) readText()
+    if (!openNow.current && !readOnly) draft.settle()
     onBlur?.(event)
   }
 
@@ -133,7 +130,8 @@ export const ITimePicker = forwardRef(function ITimePicker({
     <PickerShell
       open={isOpen && !disabled && !readOnly}
       size={size}
-      status={field.status}
+      status={draft.invalid ? 'error' : field.status}
+      {...draft.shell}
       disabled={disabled}
       extraClass={bemClasses(timePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -143,17 +141,23 @@ export const ITimePicker = forwardRef(function ITimePicker({
       clearLabel={t('ispa.timepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.timepicker.panel', 'Time')}
-      onClose={() => setOpen(false)}
+      onClose={(how) => {
+        draft.leave(how !== 'outside')
+        setOpen(false)
+      }}
       onEscape={escape}
-      onLeave={close}
+      onLeave={() => {
+        draft.submit()
+        close()
+      }}
       onClear={() => {
-        commit(null)
+        draft.commit([null, null])
         setOpen(false)
       }}
       panel={
         <div className={look.body}>
           <TimePanel
-            value={draft}
+            value={pending}
             format={format}
             use12Hours={use12Hours}
             hourStep={hourStep}
@@ -166,7 +170,7 @@ export const ITimePicker = forwardRef(function ITimePicker({
             <button type="button" className={look.now} data-part="now" onClick={() => setDraft(new Date())}>
               {t('ispa.timepicker.now', 'Now')}
             </button>
-            <button type="button" className={look.ok} disabled={!draft} data-part="ok" onClick={confirm}>
+            <button type="button" className={look.ok} disabled={!pending} data-part="ok" onClick={confirm}>
               {t('ispa.datepicker.ok', 'OK')}
             </button>
           </div>
@@ -176,9 +180,10 @@ export const ITimePicker = forwardRef(function ITimePicker({
       <input
         {...rest}
         {...field.aria}
+        {...draft.aria(0, field.aria['aria-describedby'])}
         ref={setInput}
         className={bemClasses(pickerRecipe).parts.input}
-        value={text}
+        value={draft.text(0)}
         type="text"
         role="combobox"
         autoComplete="off"
@@ -189,7 +194,7 @@ export const ITimePicker = forwardRef(function ITimePicker({
         disabled={disabled}
         readOnly={readOnly}
         data-part="input"
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => draft.input(0, event.target.value)}
         onClick={(event) => {
           onClick?.(event)
           setOpen(true)

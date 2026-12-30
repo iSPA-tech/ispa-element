@@ -135,9 +135,14 @@ const fold = (text: string, locale: string) => text.normalize('NFC').replace(/[\
 /**
  * Read a text written in `format` (the tokens of `formatDate` without the week). A month name is read as `formatDate` writes it in `locale`, in
  * upper or lower case. Returns null when the text does not fit, when more than one date fits it, or when it names a day or a time that does not
- * exist (`2026-02-31`, `10:75`). A format with no date part takes the day from `base`; a missing month or day is 1, a missing time part is 0.
+ * exist (`2026-02-31`, `10:75`). A time that the change to summer time skips becomes the one after it, as with `Date`. A format with no date part takes the day from `base`; a missing month or day is 1, a missing time part is 0.
  */
 export function parseDate(text: string, format: string, base: Date = new Date(), locale = 'en-US'): Date | null {
+  return readDateText(text, format, base, locale)?.date ?? null
+}
+
+/** As `parseDate`, and what `Date` made of the text without a word. `skipped`: the clocks skip that time on that day. `halves`: it says `10:00 PM` in `HH:mm A`. */
+export function readDateText(text: string, format: string, base: Date, locale: string): { date: Date; skipped: boolean; halves: boolean } | null {
   const tokens = [...format.matchAll(TOKENS)]
   const named = tokens.some(([token]) => token === 'MMMM' || token === 'MMM')
   const plain = (part: string) => escapeRe(named ? fold(part, locale) : part)
@@ -205,8 +210,14 @@ export function parseDate(text: string, format: string, base: Date = new Date(),
     hour = (h12 % 12) + (pm ? 12 : 0)
   }
   const out = new Date(year, month - 1, day, hour ?? 0, minute, second)
-  const exact = out.getFullYear() === year && out.getMonth() === month - 1 && out.getDate() === day
-  return exact && !Number.isNaN(out.getTime()) ? out : null
+  const sameDay = out.getFullYear() === year && out.getMonth() === month - 1 && out.getDate() === day
+  if (!sameDay || Number.isNaN(out.getTime())) return null
+  const half = v.A ?? v.a
+  return {
+    date: out,
+    skipped: out.getHours() !== (hour ?? 0) || out.getMinutes() !== minute,
+    halves: half !== undefined && (String(half).toLowerCase() === 'pm') !== (hour ?? 0) >= 12,
+  }
 }
 
 /** The second of the day, to put two times in order whatever their dates. */

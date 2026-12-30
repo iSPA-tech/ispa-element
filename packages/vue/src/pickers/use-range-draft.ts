@@ -8,8 +8,8 @@ const ENDS = [0, 1] as const
 
 /**
  * The draft of a two-field picker. `pending` is what the open panel works on; `typed` is a draft that stays in the fields after
- * the panel closed. Escape drops both; a press outside drops what was only chosen in the panel. A complete draft is committed when the focus
- * leaves the control. Text that was refused, and an end that is missing, wait in their fields: the value does not change, and `problem` says why.
+ * the panel closed. Escape drops both, and so does a press on the empty page with what was only chosen in the panel. A complete draft is committed when
+ * the focus leaves the control, by Tab, by a press on something else that acts, and when a form asks. Text that was refused, and an end that is missing, wait in their fields: the value does not change, and `problem` says why.
  */
 export function useRangeDraft(options: {
   committed: Readonly<Ref<Pair>>
@@ -29,8 +29,8 @@ export function useRangeDraft(options: {
   /** A typed end that is out of order with the old value of the other end. */
   awaits: (pair: Pair, end: End) => boolean
   commit: (pair: Pair | null) => void
-  /** A pair chosen in the panel waits for OK. */
-  confirmable: () => boolean
+  /** Why a date that was chosen in the panel is not taken; empty when it is. */
+  blocked?: (date: Date) => string
 }) {
   const { committed, isOpen, pending, inputs, show } = options
   const texts = ref<[string, string]>(['', ''])
@@ -113,25 +113,28 @@ export function useRangeDraft(options: {
     const draft = typed.value
     if (!draft || refused.value.some(Boolean)) return
     const at = missing(draft)
+    const why = ENDS.map((i) => (draft[i] && draft[i].getTime() !== committed.value[i]?.getTime() && options.blocked?.(draft[i])) || '')
     if (at >= 0) problem.value[at as End] = options.incomplete()
+    else if (why.some(Boolean)) problem.value = why as [string, string]
     else if (times(draft) !== times(committed.value)) options.commit(draft)
   }
   const unread = () => !!typed.value || ENDS.some(changedText)
   /** The fields show something that is not the value: typed text, or a pair that is being chosen in the open panel. */
   const ahead = () => unread() || (isOpen.value && times(pending.value) !== times(committed.value))
-  /** A form asks for the value: what the fields show counts, and while the panel is open they show the pair that is being chosen in it. */
-  function submit() {
-    if (isOpen.value && times(pending.value) !== times(typed.value ?? committed.value)) typed.value = [...pending.value]
-    settle()
-  }
+  /** The open panel holds a choice that Enter can confirm; an end that was typed alone only waits for the other one. */
+  const chosen = () => isOpen.value && times(pending.value) !== times(committed.value) && (pending.value.every(Boolean) || times(pending.value) !== times(typed.value ?? [null, null]))
   /** Before the panel closes on Tab: keep what was typed or chosen. The focus may only be going to the other field. */
   function keep() {
+    if (chosen()) typed.value = [...pending.value]
     for (const i of ENDS) if (changedText(i)) readText(i, true)
-    const [from, to] = pending.value
-    if (isOpen.value && options.confirmable() && from && to && !refused.value.some(Boolean) && times(pending.value) !== times(committed.value)) typed.value = [from, to]
   }
-  /** A press outside: typed text is read, with what was chosen beside it, and what was only chosen in the panel is dropped. */
-  const pressOutside = () => (unread() ? submit() : cancel())
+  /** A form asks for the value, or the person goes on to something else: what the fields show counts, also the pair of the open panel. */
+  function submit() {
+    keep()
+    settle()
+  }
+  /** A press outside. On the empty page it drops what was only chosen in the panel; typed text is read, with what was chosen beside it. */
+  const pressOutside = (goesOn: boolean) => (goesOn || unread() ? submit() : cancel())
   /** Before a choice in the panel for end `i`: it replaces the text of that field, and the text of the other one is read. */
   function choose(i: End) {
     const other = i === 0 ? 1 : 0
@@ -150,5 +153,5 @@ export function useRangeDraft(options: {
     if (!inputs.value.includes(event.relatedTarget as HTMLInputElement)) settle()
     else if (changedText(i)) readText(i, true)
   }
-  return { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready, blur }
+  return { texts, typed, problem, refused, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready, blur }
 }

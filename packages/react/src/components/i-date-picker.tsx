@@ -6,13 +6,14 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/date-picker
  */
-import { addDays, bemClasses, datePickerRecipe, formatDate, parseDate, pickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
-import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
+import { addDays, bemClasses, datePickerRecipe, formatDate, pickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
+import { usePickerDraft } from '../pickers/use-picker-draft'
 
 export interface IDatePickerTime {
   format?: string
@@ -48,6 +49,8 @@ export interface IDatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElem
   onOpenChange?: (open: boolean) => void
   /** A value with a time was confirmed. */
   onOk?: (value: Date) => void
+  /** Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form. */
+  onTextError?: (message: string) => void
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void
   className?: string
@@ -60,7 +63,7 @@ const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), d
 
 export const IDatePicker = forwardRef(function IDatePicker({
   value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
-  size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+  size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: IDatePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
@@ -71,29 +74,30 @@ export const IDatePicker = forwardRef(function IDatePicker({
   const time = showTime && picker === 'date' ? { format: 'HH:mm:ss', ...(typeof showTime === 'object' ? showTime : {}) } : null
   const displayFormat = format || (time ? `YYYY-MM-DD ${time.format}` : (DEFAULT_FORMAT[picker] ?? DEFAULT_FORMAT.date))
   const show = (date: Date | null) => (date ? formatDate(date, displayFormat, locale) : '')
-  const shown = show(committed)
   const blocked = (date: Date) => disabledDate?.(date) === true
 
-  const [isOpen, setIsOpen] = useState(false)
-  // Handlers that run one after another must see that it was just closed, before the next render.
-  const openNow = useRef(false)
-  const [draft, setDraft] = useState<Date | null>(null)
+  const draft = usePickerDraft({
+    count: 1,
+    inputs: () => [input.current],
+    off: disabled || readOnly,
+    onTextError,
+    errorId: `${panelId}-error`,
+    value: () => [committed, null],
+    show,
+    read: (raw) => readPickerText(raw, { format: displayFormat, blocked, current: committed, locale, text: t }),
+    blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
+    allowClear: () => allowClear,
+    commit: ([date]) => onChange?.(date, show(date)),
+  })
+  const { isOpen, openNow } = draft
+  // What the open panel works on. OK confirms it.
+  const [pending] = draft.pending()
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()))
   const [focusRequest, setFocusRequest] = useState(0)
 
-  // The typed text stays until the value, the format or the locale changes.
-  const key = `${committed?.getTime()}|${displayFormat}|${locale}`
-  const [typed, setTyped] = useState({ key, text: shown })
-  if (typed.key !== key) setTyped({ key, text: shown })
-  const text = typed.key === key ? typed.text : shown
-  const setText = (next: string) => setTyped({ key, text: next })
-
   function setOpen(next: boolean) {
-    if (next === openNow.current || (next && (disabled || readOnly))) return
-    openNow.current = next
-    setIsOpen(next)
+    if ((next && (disabled || readOnly)) || !draft.setOpen(next)) return
     if (next) {
-      setDraft(committed)
       setViewDate(committed ?? startOfDay(new Date()))
       setFocusRequest(0)
     }
@@ -103,30 +107,25 @@ export const IDatePicker = forwardRef(function IDatePicker({
     setOpen(false)
     input.current?.focus()
   }
-  // Escape drops the typed text, so that leaving the field afterwards does not read it. The draft starts over at the next opening.
+  // Escape drops the choice and the typed text, so that leaving the field afterwards does not read them.
   const escape = () => {
-    setText(shown)
+    draft.cancel()
     close()
   }
-
-  function commit(date: Date | null) {
-    setDraft(date) // text read while the panel is open: OK must not bring the old draft back
-    onChange?.(date, show(date))
-  }
+  const setDraft = (date: Date) => draft.take(0, () => [date, null])
   function pick(date: Date) {
     if (picker === 'week') date = addDays(date, -((date.getDay() - firstDay + 7) % 7))
     setViewDate(date)
     if (time) {
-      setDraft(withTime(date, draft ?? committed))
+      setDraft(withTime(date, pending ?? committed))
       return
     }
-    commit(picker === 'date' ? withTime(date, committed) : date)
+    draft.commit([picker === 'date' ? withTime(date, committed) : date, null])
     close()
   }
   function confirm() {
-    const date = draft ?? committed
+    const [date] = draft.confirm() ?? []
     if (!date) return
-    commit(date)
     onOk?.(date)
     close()
   }
@@ -139,20 +138,10 @@ export const IDatePicker = forwardRef(function IDatePicker({
   function usePreset(date: Date) {
     const next = valid(date)
     if (!next) return
-    commit(next)
+    draft.commit([next, null])
     close()
   }
 
-  // Typing: Enter and leaving the field read the text; anything that does not fit goes back to the value.
-  function readText() {
-    const raw = text.trim()
-    // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
-    if (raw === '' && allowClear) return commit(null)
-    const date = raw === '' ? null : parseDate(raw, displayFormat, committed ?? undefined, locale)
-    if (date && !blocked(date) && (!committed || date.getTime() !== committed.getTime())) commit(date)
-    // A value that the page does not change leaves the text as typed, so the value shows again.
-    setText(shown)
-  }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
     if (disabled || event.nativeEvent.isComposing) return
@@ -162,13 +151,21 @@ export const IDatePicker = forwardRef(function IDatePicker({
       setFocusRequest((n) => n + 1)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      if (!readOnly && text.trim() !== shown) readText()
-      else setOpen(!openNow.current)
+      if (!readOnly && draft.unread(0)) draft.read(0)
+      else if (draft.chosen()) {
+        draft.submit()
+        if (!draft.message()) setOpen(false)
+      } else setOpen(!openNow.current)
+    } else if (event.key === 'Escape' && !openNow.current && draft.ahead()) {
+      // With the panel closed: only the text goes back, and a dialog around the field stays open.
+      event.preventDefault()
+      event.stopPropagation()
+      draft.cancel()
     }
   }
   function blur(event: FocusEvent<HTMLInputElement>) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!openNow.current && !readOnly && text.trim() !== shown) readText()
+    if (!openNow.current && !readOnly) draft.settle()
     onBlur?.(event)
   }
 
@@ -179,7 +176,8 @@ export const IDatePicker = forwardRef(function IDatePicker({
     <PickerShell
       open={open}
       size={size}
-      status={field.status}
+      status={draft.invalid ? 'error' : field.status}
+      {...draft.shell}
       disabled={disabled}
       extraClass={bemClasses(datePickerRecipe, { sized }).root}
       className={className}
@@ -188,11 +186,17 @@ export const IDatePicker = forwardRef(function IDatePicker({
       clearLabel={t('ispa.datepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
-      onClose={() => setOpen(false)}
+      onClose={(how) => {
+        draft.leave(how !== 'outside')
+        setOpen(false)
+      }}
       onEscape={escape}
-      onLeave={close}
+      onLeave={() => {
+        draft.submit()
+        close()
+      }}
       onClear={() => {
-        commit(null)
+        draft.commit([null, null])
         setOpen(false)
       }}
       panel={
@@ -211,7 +215,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
               <CalendarPanel
                 picker={picker}
                 viewDate={viewDate}
-                selected={time ? draft : committed}
+                selected={time ? pending : committed}
                 disabledDate={blocked}
                 locale={locale}
                 weekStart={firstDay}
@@ -219,7 +223,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
                 onViewDate={setViewDate}
                 onPick={pick}
               />
-              {time && <TimePanel {...time} value={draft ?? committed} onChange={setDraft} />}
+              {time && <TimePanel {...time} value={pending ?? committed} onChange={setDraft} />}
             </div>
             {picker === 'date' && (
               <div className={look.footer} data-part="footer">
@@ -227,7 +231,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
                   {time ? t('ispa.timepicker.now', 'Now') : t('ispa.datepicker.today', 'Today')}
                 </button>
                 {time && (
-                  <button type="button" className={look.ok} disabled={!(draft ?? committed)} data-part="ok" onClick={confirm}>
+                  <button type="button" className={look.ok} disabled={!(pending ?? committed)} data-part="ok" onClick={confirm}>
                     {t('ispa.datepicker.ok', 'OK')}
                   </button>
                 )}
@@ -240,9 +244,10 @@ export const IDatePicker = forwardRef(function IDatePicker({
       <input
         {...rest}
         {...field.aria}
+        {...draft.aria(0, field.aria['aria-describedby'])}
         ref={setInput}
         className={bemClasses(pickerRecipe).parts.input}
-        value={text}
+        value={draft.text(0)}
         type="text"
         role="combobox"
         autoComplete="off"
@@ -253,7 +258,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
         disabled={disabled}
         readOnly={readOnly}
         data-part="input"
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => draft.input(0, event.target.value)}
         onClick={(event) => {
           onClick?.(event)
           setOpen(true)

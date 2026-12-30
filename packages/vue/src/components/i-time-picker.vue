@@ -81,11 +81,17 @@ const escape = () => {
   cancel()
   close()
 }
-// A press outside drops a choice that was not confirmed; typed text is read, as when the field is left. Tab keeps such a choice.
-function dismiss(reason?: 'outside' | 'tab') {
-  const date = draft.value
-  if (reason === 'outside') unread() ? readText() : cancel()
-  else if (isOpen.value && !unread() && date && date.getTime() !== committed.value?.getTime()) commit(date)
+/** The open panel holds a choice that waits for OK. */
+const chosen = () => isOpen.value && taken === null && !!draft.value && draft.value.getTime() !== committed.value?.getTime()
+/** A form asks for the value, or the person goes on to something else: typed text is read, or else the choice in the panel is the value. */
+function submit() {
+  if (unread()) readText()
+  else if (chosen()) commit(draft.value)
+}
+// A press on the empty page drops a choice that was not confirmed. A press on something that acts, such as Save, takes it along, and so does Tab.
+function dismiss(reason?: 'outside' | 'on' | 'tab') {
+  if (reason === 'outside' && !unread()) cancel()
+  else submit()
   setOpen(false)
 }
 const leave = () => {
@@ -144,7 +150,11 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     if (unread()) readText()
-    else setOpen(!isOpen.value)
+    else {
+      const open = !isOpen.value
+      submit()
+      setOpen(open)
+    }
   } else if (event.key === 'Escape' && !isOpen.value && unread()) {
     // With the panel closed: only the text goes back, and a dialog around the field stays open.
     event.preventDefault()
@@ -166,8 +176,8 @@ function clear() {
 useHeldText({
   inputs: () => [input.value],
   problems: () => [problem.value],
-  unread,
-  settle: () => unread() && readText(),
+  unread: () => unread() || chosen(),
+  settle: submit,
   cancel,
   hush: () => (problem.value = ''),
   texts: () => [text.value],

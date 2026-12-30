@@ -79,13 +79,13 @@ describe('ITimeRangePicker', () => {
     expect(changes).not.toHaveBeenCalled()
   })
 
-  it('reads typed text once both ends are known, drops text that does not fit and clears', () => {
+  it('reads typed text once both ends are known, keeps text that does not fit with the reason and clears', () => {
     mount({}, null)
     type(start(), '10:15')
     expect(start().value).toBe('10:15')
     expect(changes).not.toHaveBeenCalled()
     type(end(), 'later')
-    expect(end().value).toBe('')
+    expect([end().value, end().validationMessage]).toEqual(['later', 'Use the format HH:mm'])
     type(end(), '09:00')
     expect(lastChange()).toEqual(['9:0', '10:15'])
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))

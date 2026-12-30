@@ -1,7 +1,7 @@
 'use client'
 
 // The frame of a picker: the field box, the suffix with the clear button, and the floating panel.
-import { anchorTo, bemClasses, CLOSE_ICON, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeValue } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, pressGoesOn, recipeValue } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
@@ -26,8 +26,8 @@ export interface PickerShellProps {
   clearLabel: string
   panelId: string
   panelLabel: string
-  /** A press outside, or Tab in the field. */
-  onClose: () => void
+  /** Tab in the field (`tab`), or a press outside: `on` something that acts or takes text, or on the empty page (`outside`). */
+  onClose: (how: 'tab' | 'on' | 'outside') => void
   onEscape: () => void
   /** Tab went past the last stop of the panel: close and focus the field at once, so the browser's own Tab goes on from there. */
   onLeave: () => void
@@ -68,7 +68,7 @@ export function PickerShell({ open, size, status, disabled, className, extraClas
     const onOutside = (event: Event) => {
       const target = event.target as Node
       if (root.current?.contains(target) || panelNow()?.contains(target)) return
-      handlers.current.onClose()
+      handlers.current.onClose(root.current && pressGoesOn(event, root.current) ? 'on' : 'outside')
     }
     const onKey = (event: KeyboardEvent) => {
       const el = panelNow()
@@ -81,7 +81,7 @@ export function PickerShell({ open, size, status, disabled, className, extraClas
       } else if (event.key === 'Tab' && el?.contains(document.activeElement)) {
         if (movePanelFocus(el, event.shiftKey)) event.preventDefault()
         else handlers.current.onLeave()
-      } else if (event.key === 'Tab' && root.current?.contains(document.activeElement)) handlers.current.onClose()
+      } else if (event.key === 'Tab' && root.current?.contains(document.activeElement)) handlers.current.onClose('tab')
     }
     document.addEventListener('pointerdown', onOutside, true)
     document.addEventListener('keydown', onKey, true)

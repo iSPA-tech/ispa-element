@@ -58,7 +58,7 @@ const pending = ref<Pair>([null, null])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-const { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
+const { texts, typed, problem, refused, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
@@ -72,7 +72,7 @@ const { texts, typed, problem, refused, shown, changedText, unread, ahead, accep
   closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
   awaits: (pair, i) => awaitsOtherEnd(pair, committed.value, i),
   commit: (pair) => commit(pair),
-  confirmable: () => !!timeConfig.value,
+  blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
 })
 const problemText = computed(() => problem.value[0] || problem.value[1])
 
@@ -122,7 +122,8 @@ function set(date: Date) {
   // A new start asks for a new end, unless the end was chosen first.
   const next: Pair = k === 0 ? [date, from ? null : to] : [from, date]
   pending.value = next
-  typed.value = null
+  // What was typed goes along with the choice.
+  typed.value = typed.value && next
   if (next[0] && next[1]) {
     if (timeConfig.value) return // OK commits once both have a day and a time
     commit(next)
@@ -154,11 +155,11 @@ function usePreset(preset: Preset) {
   close()
 }
 
-// Escape cancels. A press outside drops what was only chosen in the panel, and reads typed text. Tab keeps the draft; it is committed by the blur, if
-// the focus leaves the control.
-function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') pressOutside()
-  else keep()
+// Escape cancels. A press on something that acts, such as Save, takes the draft along; one on the empty page drops what was only chosen in the panel.
+// Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'outside' | 'on' | 'tab') {
+  if (reason === 'tab') keep()
+  else pressOutside(reason === 'on')
   setOpen(false)
 }
 const escape = () => {
@@ -178,7 +179,10 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     if (changedText(i)) readText(i)
-    else setOpen(!isOpen.value, i)
+    else if (chosen()) {
+      submit()
+      if (!problemText.value) setOpen(false)
+    } else setOpen(!isOpen.value, i)
   } else if (event.key === 'Escape' && !isOpen.value && unread()) {
     // With the panel closed: only the text goes back, and a dialog around the field stays open.
     event.preventDefault()

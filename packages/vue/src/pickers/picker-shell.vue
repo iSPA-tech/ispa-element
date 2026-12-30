@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
+import { afterPress, anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, pressGoesOn, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
@@ -31,9 +31,10 @@ const props = defineProps({
   /** For `aria-multiselectable` on the panel. */
   multiselectable: { type: Boolean, default: false },
 })
-// `update:open` (false): a press outside, or Tab in the field; the second argument says which, because a press outside cancels. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
+// `update:open` (false): a press outside, or Tab in the field; the second argument says which. `outside`: on the empty page, which only puts the panel
+// away. `on`: on something that acts or takes text, so the person goes on with what the picker shows. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
 // panel; close and focus the field at once (not on the next tick), so the browser's own Tab goes on from there.
-const emit = defineEmits<{ 'update:open': [boolean, ('outside' | 'tab')?]; clear: []; escape: []; leave: [] }>()
+const emit = defineEmits<{ 'update:open': [boolean, ('outside' | 'on' | 'tab')?]; clear: []; escape: []; leave: [] }>()
 
 const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
@@ -57,24 +58,19 @@ const look = computed(() =>
 )
 const panelLook = recipeClasses(pickerPanelRecipe).root
 
-// The press that leaves the field also makes the message appear. The message moves what is under it, so it waits until the press has ended, or the
-// button would not be under the pointer any more and get no click.
+// The message waits until the press that caused it has ended.
 const errorShown = ref(props.errorText)
-const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
-const onRelease = () => void setTimeout(showError)
-const unwait = () => RELEASES.forEach((type) => document.removeEventListener(type, onRelease, true))
-function showError() {
-  unwait()
-  errorShown.value = props.errorText
-}
+let callOff = () => {}
 watch(
   () => props.errorText,
   (text) => {
-    if (!text || !document.querySelector(':active')) return showError()
-    RELEASES.forEach((type) => document.addEventListener(type, onRelease, true))
+    callOff()
+    const show = () => void (errorShown.value = props.errorText)
+    if (text) callOff = afterPress(show)
+    else show()
   },
 )
-onBeforeUnmount(unwait)
+onBeforeUnmount(() => callOff())
 
 let stopAnchor: (() => void) | null = null
 const stop = () => {
@@ -84,7 +80,7 @@ const stop = () => {
 const onOutside = (event: Event) => {
   const target = event.target as Node
   if (root.value?.contains(target) || panel.value?.contains(target)) return
-  emit('update:open', false, 'outside')
+  emit('update:open', false, root.value && pressGoesOn(event, root.value) ? 'on' : 'outside')
 }
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {

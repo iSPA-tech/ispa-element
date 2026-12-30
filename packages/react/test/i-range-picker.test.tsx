@@ -148,11 +148,11 @@ describe('IRangePicker', () => {
     expect(changes).not.toHaveBeenCalled()
   })
 
-  it('puts the value back for one emptied field and clears for two', () => {
+  it('refuses one emptied field and clears for two', () => {
     mount()
     type(start(), '')
-    expect(start().value).toBe('2026-12-10')
-    fireEvent.change(start(), { target: { value: '' } })
+    expect([start().value, start().validationMessage]).toEqual(['', 'Enter both dates'])
+    expect(changes).not.toHaveBeenCalled()
     fireEvent.change(end(), { target: { value: '' } })
     fireEvent.keyDown(end(), { key: 'Enter' })
     expect(changes.mock.calls).toEqual([[null]])

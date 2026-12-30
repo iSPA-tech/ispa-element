@@ -20,6 +20,10 @@ export {
   type Picker,
 } from './calendar.ts'
 export {
+  afterPress, createPickerDraft, focusRefused, holdSubmit, markRefused, pressGoesOn, readPickerText,
+  type HeldText, type PickerDraft, type PickerDraftOptions, type PickerDraftState, type PickerPair,
+} from './picker-draft.ts'
+export {
   buildNodes, checkState, findNode, pathKey, pathOf, searchNodes, toggleChecked,
   type CascaderFieldNames, type CascaderNode,
 } from './cascader.ts'

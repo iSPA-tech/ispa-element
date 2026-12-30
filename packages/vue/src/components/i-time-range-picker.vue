@@ -54,7 +54,7 @@ const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-const { texts, typed, problem, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
+const { texts, typed, problem, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
@@ -68,7 +68,6 @@ const { texts, typed, problem, shown, changedText, unread, ahead, accept, cancel
   closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
   awaits: (pair, i) => !props.allowOvernight && awaitsOtherEnd(pair, committed.value, i, seconds),
   commit: (pair) => commit(pair),
-  confirmable: () => true,
 })
 const problemText = computed(() => problem.value[0] || problem.value[1])
 
@@ -151,11 +150,11 @@ function confirm() {
   close()
 }
 
-// Escape cancels. A press outside drops what was only chosen in the panel, and reads typed text. Tab keeps the draft; it is committed by the blur, if
-// the focus leaves the control.
-function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') pressOutside()
-  else keep()
+// Escape cancels. A press on something that acts, such as Save, takes the draft along; one on the empty page drops what was only chosen in the panel.
+// Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'outside' | 'on' | 'tab') {
+  if (reason === 'tab') keep()
+  else pressOutside(reason === 'on')
   setOpen(false)
 }
 const escape = () => {
@@ -175,7 +174,10 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     if (changedText(i)) readText(i)
-    else setOpen(!isOpen.value, i)
+    else if (chosen()) {
+      submit()
+      if (!problemText.value) setOpen(false)
+    } else setOpen(!isOpen.value, i)
   } else if (event.key === 'Escape' && !isOpen.value && unread()) {
     // With the panel closed: only the text goes back, and a dialog around the field stays open.
     event.preventDefault()
