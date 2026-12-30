@@ -1,3 +1,4 @@
+import '@ispa-tech/element-html/base.css'
 import '@ispa-tech/element-css/date-picker.css'
 import '@ispa-tech/element-css/picker.css'
 import '@ispa-tech/element-css/picker-calendar.css'
