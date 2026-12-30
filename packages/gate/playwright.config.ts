@@ -10,7 +10,7 @@ const SPECS: Record<string, string[]> = {
   shopify: ['shopify.spec.ts'],
   behaviour: ['behaviour.spec.ts', 'server-search.spec.ts', 'shared-state.spec.ts', 'select-toast-a11y.spec.ts', 'typed-tags.spec.ts'],
   'blade-forms': ['blade-forms.spec.ts'],
-  'data-integrity': ['data-integrity.spec.ts'],
+  'data-integrity': ['data-integrity.spec.ts', 'input-method.spec.ts'],
   'embed-privacy': ['embed-privacy.spec.ts'],
   'forced-colors': ['forced-colors.spec.ts'],
   'stacked-modal': ['stacked-modal.spec.ts', 'focus-return.spec.ts', 'dialog-stack.spec.ts', 'escape-order.spec.ts', 'modal-inert.spec.ts'],
