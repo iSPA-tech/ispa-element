@@ -570,7 +570,7 @@ test.describe('vue: the errors of a server', () => {
       await route.fulfill(errors ? { status: 422, json: { message: 'The given data was invalid.', errors } } : { status: 204 })
     })
     await page.goto(`/behaviour.html?page=vue-server-errors${query}`)
-    if (query.includes('modal')) await page.getByRole('button', { name: 'Open' }).click()
+    if (query.includes('modal')) await page.getByRole('button', { name: 'Open', exact: true }).click()
     await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
     return bodies
   }
@@ -692,7 +692,7 @@ test.describe('vue: the errors of a server', () => {
       const gone = page.waitForResponse('**/behaviour-sent')
       await page.keyboard.press('Escape')
       await expect(title(page)).toBeHidden()
-      const open = page.getByRole('button', { name: 'Open' })
+      const open = page.getByRole('button', { name: 'Open', exact: true })
       await expect(open).toBeFocused()
       // The person opens it again before the answer when the form was removed: the new form did not send it.
       if (query.includes('destroy')) {
@@ -713,6 +713,51 @@ test.describe('vue: the errors of a server', () => {
         await title(page).fill('Dune 2')
         await expect(title(page)).not.toHaveAttribute('aria-invalid')
       }
+    })
+})
+
+test.describe('vue: an edit dialog that keeps its form', () => {
+  // The same title in both records, so the value alone does not tell them apart.
+  for (const query of ['&id', '&reset', '&id&reset'])
+    test(`the late answer to record 1 is not shown at record 2: ${query}`, async ({ page }) => {
+      let answer!: () => void
+      const hold = new Promise<void>((resolve) => (answer = resolve))
+      let requests = 0
+      await page.route('**/behaviour-sent', async (route) => {
+        requests++
+        await hold
+        await route.fulfill({ status: 422, json: { errors: { title: ['about record 1'], 'rows.0.city': ['about record 1'] } } })
+      })
+      await page.goto(`/behaviour.html?page=vue-server-errors&modal&open${query}`)
+      const title = page.getByRole('textbox', { name: 'Title' })
+      await page.getByRole('button', { name: 'Open', exact: true }).click()
+      await page.getByRole('button', { name: 'Save' }).click()
+      await expect.poll(() => requests).toBe(1)
+      await page.keyboard.press('Escape')
+      await expect(title).toBeHidden()
+      await page.getByRole('button', { name: 'Record 2' }).click()
+      const city = page.getByRole('textbox', { name: 'City 3' })
+      await city.focus()
+      answer()
+      await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+      await expect(title).toHaveValue('Dune')
+      await expect(title).not.toHaveAttribute('aria-invalid')
+      await expect(city).not.toHaveAttribute('aria-invalid')
+      await expect(city).toBeFocused()
+    })
+})
+
+test.describe('vue: a refused submit with a panel that KeepAlive holds back', () => {
+  for (const last of ['First', 'Second'])
+    test(`focuses the field of the panel on the page: ${last}`, async ({ page }) => {
+      await page.goto('/behaviour.html?page=vue-kept-panels')
+      for (const name of ['Second', 'First', last]) {
+        await page.getByRole('button', { name: `Show ${name}` }).click()
+        await expect(page.getByRole('textbox', { name })).toBeVisible()
+      }
+      await page.getByRole('button', { name: 'Save' }).click()
+      await expect(page.getByRole('textbox', { name: last })).toBeFocused()
+      await expect(page.getByRole('textbox', { name: last })).toHaveAccessibleDescription(`Please enter ${last}`)
     })
 })
 

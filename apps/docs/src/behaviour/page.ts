@@ -83,6 +83,11 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./server-errors.vue')])
     createApp(page.default).use(IspaElement).mount(target)
   },
+  // A form with two panels in a KeepAlive.
+  async 'vue-kept-panels'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./kept-panels.vue')])
+    createApp(page.default).use(IspaElement).mount(target)
+  },
   // A form whose checks answer when the test says so, for a submit that overlaps other validations.
   async 'vue-overlap'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./overlap.vue')])

@@ -57,12 +57,12 @@ const emit = defineEmits<{
 // Reactive, so the error summary follows the items as they come and go.
 const fields = shallowReactive(new Map<symbol, FormFieldEntry>())
 /**
- * What the form held at one moment: the model with the plain values in it, and the name and value of each field. `rows`: the lists on the way
- * to the fields.
+ * What the form held at one moment: the model with the plain values in it, and the name and value of each field. `rows`: the records and lists
+ * on the way to the fields.
  */
 type Moment = { model: unknown; plain: Record<string, unknown>; checked: Map<FormFieldEntry, Pick<Checked, 'name' | 'noted'>>; rows: Rows }
-/** Messages of `setFieldErrors`, with the field, the value and the rows they are about. */
-type ServerError = Pick<Checked, 'name' | 'noted'> & { errors: string[]; moment: Moment; rows: Rows }
+/** Messages of `setFieldErrors`, with the field, the value and the rows they are about. `fresh`: given for the values of now, and not rendered yet. */
+type ServerError = Pick<Checked, 'name' | 'noted'> & { errors: string[]; moment: Moment; rows: Rows; fresh: boolean }
 /** The messages that `setFieldErrors` gave to fields. No rule reads them and no submit waits for them. */
 const serverErrors = shallowReactive(new Map<FormFieldEntry, ServerError>())
 /** Counts what controls report. An edit in a model that is not reactive is seen by this only. */
@@ -500,16 +500,12 @@ function scrollToField(name: NamePath, options: ScrollIntoViewOptions = {}) {
 /** The part of an item that holds its control, so a button in the label is not taken for it. */
 const controlPart = (el?: Element) => el?.querySelector('[data-part="control-input"]') ?? el
 
-/** Focus the control of a field: its element by id, or the first thing in the item that takes the focus. */
-function focusField(name: NamePath) {
-  focusTarget(controlPart(fieldElement(name)))?.focus()
-}
-
 // Error summary. It shows after a failed submit, follows the items as they are fixed, and is gone when none is left.
 const config = useIspaConfig()
 const summaryId = useId()
 const failed = ref(false)
 const heading = ref<HTMLElement>()
+const root = ref<HTMLFormElement>()
 
 /** The control of a field: the element with the item's id, else the first thing in the item that takes the focus. */
 function controlOf(entry: FormFieldEntry): HTMLElement | undefined {
@@ -547,9 +543,9 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 
 /**
  * What the last `finish` handed over, until the form is submitted again or reset: the object itself, by which `setFieldErrors` knows an answer to
- * it, and what was checked.
+ * it, what was checked, and where the focus was.
  */
-let sent: (Moment & { values: object }) | undefined
+let sent: (Moment & { values: object; focus: Element | null }) | undefined
 /** Every object that a `finish` of this form gave. */
 const handedOver = new WeakSet<object>()
 const edited = (field: FormFieldEntry, noted: unknown) => differs(noted, () => getValue(props.model, field.name()))
@@ -560,21 +556,24 @@ function momentOf(checked: Moment['checked']): Moment {
 
 /**
  * The model is another object, with other values: a page that shows another record in the same form. A page can also make a new model at
- * each render, and then the values are the same.
+ * each render, and then the values are the same, or at each edit, which only an `id` tells. An `id` that differs is seen by `sameRows`.
  */
 function otherRecord({ model, plain, checked }: Moment): boolean {
   if (toRaw(props.model) === model) return false
   const now = plainValues(props.model)
+  if (plain.id !== undefined && plain.id !== null) return !Object.is(plain.id, now.id)
   return Object.keys({ ...plain, ...now }).some((key) => !Object.is(plain[key], now[key])) || pick().some((field) => checked.has(field) && edited(field, checked.get(field)!.noted))
 }
 
-/** Looks at the form as it is now, and tells whether one of these fields still holds the value, in the row and the record, that it had. */
-function lookAt(asked: FormFieldEntry[]) {
+const momentNow = () => momentOf(new Map(pick().map((field) => [field, valueNow(field)])))
+
+/** Looks at the form as it is now, and tells whether one of these fields still holds the value, in the row and the record, that it had. `exact`: see `sameRows`. */
+function lookAt(asked: FormFieldEntry[], exact = false) {
   const here = new Set(fields.values())
   const rows = rowsOf(props.model, asked.map((field) => field.name()))
   const others = new Map<Moment, boolean>()
   return (field: FormFieldEntry, was: Pick<Checked, 'name' | 'noted'>, before: Rows, moment: Moment): boolean => {
-    if (!here.has(field) || edited(field, was.noted) || !sameRows(before, was.name, rows, field.name())) return false
+    if (!here.has(field) || edited(field, was.noted) || !sameRows(before, was.name, rows, field.name(), exact)) return false
     if (!others.has(moment)) others.set(moment, otherRecord(moment))
     return !others.get(moment)
   }
@@ -592,13 +591,21 @@ watch(
   (gone) => {
     for (const [field] of gone) serverErrors.delete(field)
     for (const [, error] of gone) {
-      // The page moved rows, or swapped fields, just before it gave the errors: the field of that name is another one after the render.
+      // The page moved rows just before it gave the errors: after the render the field of that name is another one. A later change is no reason to
+      // give the error to another field.
+      if (!error.fresh) continue
       const named = (byName.value.get(nameKey(error.name)) ?? []).map(({ field }) => field).filter((field) => !serverErrors.has(field))
-      const holds = lookAt(named)
+      const holds = lookAt(named, true)
       for (const field of named) if (holds(field, error, error.rows, error.moment)) serverErrors.set(field, error)
     }
-    // The rows are compared with those of the last look, because a page can replace all of them again and again.
-    for (const [field, error] of serverErrors) Object.assign(error, { name: field.name(), rows: rowsOf(props.model, [field.name()]) })
+    if (!serverErrors.size) return
+    // Compared with those of the last look, because a page can replace its rows or its model by copies again and again.
+    const rows = rowsOf(props.model, [...serverErrors.keys()].map((field) => field.name()))
+    let renewed: Moment | undefined
+    for (const [field, error] of serverErrors) {
+      if (error.moment.model !== toRaw(props.model)) error.moment = renewed ??= momentNow()
+      Object.assign(error, { name: field.name(), rows, fresh: false })
+    }
   },
   { flush: 'post' },
 )
@@ -618,9 +625,10 @@ const warn = (text: string) => {
  * and leaves the others.
  *
  * @param errors Messages by field name: `{ title: ['Taken'], 'rows.0.price': 'Too low' }`. An empty list clears those of a field.
- * @param values The object that `finish` gave, itself and not a copy. Errors for values that are no longer in the form are then not shown.
- * Without it every error is taken as one about the values of now.
- * @returns What is not shown, for the page to tell: `unknown`, whose names no field has, and `stale`, which came too late.
+ * @param values The object that `finish` gave, itself and not a copy, nor the object of `validate()`. Errors for values that the form sees to be
+ * no longer in it are then not shown. It knows another record in the same model by its `id` only: call `resetFields()` before you write one.
+ * Without `values` every error is taken as one about the values of now.
+ * @returns What is not shown, for the page to tell: `unknown`, whose names no field had, and `stale`, which came too late.
  * @example
  * const { unknown, stale } = form.value.setFieldErrors(body.errors, values)
  */
@@ -630,7 +638,7 @@ function setFieldErrors(errors: FieldErrors | null | undefined, values?: Record<
   const shown = new Set<ServerError>()
   if (!errors) warn('setFieldErrors() got no errors, so it shows none. Tell the person in another way that it failed.')
   const answered = values && sent?.values === toRaw(values) ? sent : undefined
-  if (values && !answered && !handedOver.has(toRaw(values))) warn('setFieldErrors() got values that finish of this form did not give, such as a copy, and shows nothing. Pass the object of finish itself.')
+  if (values && !answered && !handedOver.has(toRaw(values))) warn('setFieldErrors() got values that finish of this form did not give, such as a copy or the object of validate(), and shows nothing. Pass the object of finish itself.')
   // A row can have another index now, so an answer is read with the names that were sent.
   const names = new Map<string, FormFieldEntry[]>()
   for (const [field, { name }] of answered?.checked ?? []) names.set(nameKey(name), [...(names.get(nameKey(name)) ?? []), field])
@@ -650,8 +658,8 @@ function setFieldErrors(errors: FieldErrors | null | undefined, values?: Record<
         serverErrors.delete(field)
         continue
       }
-      moment ??= momentOf(new Map(pick().map((one) => [one, valueNow(one)])))
-      const error = { ...valueNow(field), errors: messages, moment, rows: rowsOf(props.model, [field.name()]) }
+      moment ??= momentNow()
+      const error = { ...valueNow(field), errors: messages, moment, rows: moment.rows, fresh: !values }
       serverErrors.set(field, error)
       shown.add(error)
     }
@@ -659,13 +667,14 @@ function setFieldErrors(errors: FieldErrors | null | undefined, values?: Record<
   if (unknown.length) warn(`setFieldErrors() got errors for names that no field has: ${unknown.map(([key]) => `"${key}"`).join(', ')}. They are in \`unknown\` of its result; show them elsewhere.`)
   if (shown.size) {
     failed.value = true
-    // Somebody who went on to edit the form keeps the focus. After the render, because a page often enables the form again after this call.
-    if (!holds || pick().every((field) => !answered!.checked.has(field) || !edited(field, answered!.checked.get(field)!.noted)))
-      void nextTick(() => {
-        // No control of a disabled form takes the focus: it waits until the page has enabled the form.
-        if (props.disabled && !heading.value) watch(() => props.disabled, () => focusErrors(shown), { once: true, flush: 'post' })
-        else focusErrors(shown)
-      })
+    const from = answered ? answered.focus : document.activeElement
+    const focus = () => mayFocus(from, answered) && focusErrors(shown)
+    // After the render, because a page often enables the form again after this call.
+    void nextTick(() => {
+      // No control of a disabled form takes the focus: it waits until the page has enabled the form.
+      if (props.disabled && !heading.value) watch(() => props.disabled, focus, { once: true, flush: 'post' })
+      else focus()
+    })
   }
   return { unknown: Object.fromEntries(unknown), stale: Object.fromEntries(stale) }
 }
@@ -680,15 +689,30 @@ function valueNow(field: FormFieldEntry): Pick<Checked, 'name' | 'noted'> {
   }
 }
 
-/** The heading of the summary, or else the first control that takes the focus. Errors that have gone since do not count. */
+/**
+ * Nobody works elsewhere, so the focus can move to an error: it is where it was, at the submit or at the call, or nowhere, or in the form. Not
+ * when a field was edited since the submit, nor in a field that came after it, whose edits are not known.
+ */
+function mayFocus(from: Element | null, answered?: Moment): boolean {
+  const active = document.activeElement
+  if (active && active !== from && active !== document.body && !root.value?.contains(active)) return false
+  return !answered || pick().every((field) => (answered.checked.has(field) ? !edited(field, answered.checked.get(field)!.noted) : active === from || !field.el()?.contains(active)))
+}
+
+/** The heading of the summary, or else the first of the fields. Errors that have gone since do not count, nor those of a form that is gone. */
 function focusErrors(errors: Set<ServerError>) {
-  const left = inOrder([...serverErrors].filter(([, error]) => errors.has(error)).map(([field]) => field))
-  if (left.length && heading.value) return heading.value.focus()
-  left.some((field) => {
-    const control = controlOf(field)
-    const target = focusTarget(control) ?? control
+  const left = pick().filter((field) => errors.has(serverErrors.get(field)!))
+  if (left.length && heading.value) heading.value.focus()
+  else focusFirst(left)
+}
+
+/** The first of these fields, in the order of the page, that takes the focus. One that `KeepAlive` holds back is not on the page. */
+function focusFirst(list: FormFieldEntry[]) {
+  const before = document.activeElement
+  inOrder(list.filter((field) => field.el()?.isConnected !== false)).some((field) => {
+    const target = focusTarget(controlPart(controlOf(field)))
     target?.focus()
-    return !!target && target === document.activeElement
+    return !!target && (target === document.activeElement || before !== document.activeElement)
   })
 }
 
@@ -753,7 +777,7 @@ function followRuns(submit: Submit): Promise<RunResults> {
       failed.value = false
       // The server judges these values again and may accept the same ones now.
       serverErrors.clear()
-      sent = { ...moment, values }
+      sent = { ...moment, values, focus: document.activeElement }
       handedOver.add(values)
       emit('finish', values)
     },
@@ -848,8 +872,7 @@ function refuseSubmit(info: ValidateErrorInfo) {
     return
   }
   // The operator lands on the first field to fix, as the page shows them: one that came later can stand above the others.
-  const first = inOrder(pick((info.errorFields ?? []).map(({ name }) => name)))[0]
-  if (first) focusField(first.name())
+  focusFirst(pick((info.errorFields ?? []).map(({ name }) => name)))
 }
 
 /** Ends the submit that waits with a `finishFailed`: it names what was refused so far, out of date when a value has changed since, and the checks that have not answered are ended. */
@@ -910,7 +933,7 @@ defineExpose({ validate: validateFields, validateFields, resetFields, clearValid
 </script>
 
 <template>
-  <form class="i-form [:where(&)]:text-sm/[1.5714285714285714] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
+  <form ref="root" class="i-form [:where(&)]:text-sm/[1.5714285714285714] [:where(&)]:text-ink" :class="layout === 'inline' ? 'flex flex-wrap' : ''" @submit="onSubmit">
     <section
       v-if="summary.length"
       class="mb-6 w-full rounded-lg bg-danger-soft p-4 text-sm text-danger-ink inset-ring inset-ring-danger/30"

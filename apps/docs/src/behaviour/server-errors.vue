@@ -4,14 +4,21 @@ import { reactive, ref } from 'vue'
 
 // The page sends the values and gives the errors of the answer to the form, which knows nothing of the request. `?summary` lists them at the
 // top; `?open` leaves the fields enabled while the request runs, so that somebody can type on. `?modal` puts the form in a modal, which removes it
-// at the close with `&destroy`. `?index` keys the rows by their index.
+// at the close with `&destroy`. `?index` keys the rows by their index. `Open record 2` writes another record into the same model, as an edit dialog
+// does: `&id` gives the records an id, `&reset` resets the form first.
 const query = new URLSearchParams(location.search)
-const model = reactive({ title: 'Dune', rows: [{ id: 1, city: 'Hue' }, { id: 2, city: 'Atlantis' }] })
+const model = reactive({ ...(query.has('id') && { id: 1 }), title: 'Dune', rows: [{ id: 1, city: 'Hue' }, { id: 2, city: 'Atlantis' }] })
 const form = ref<InstanceType<typeof IForm>>()
 const saving = ref(false)
 const shown = ref(false)
 const other = ref('')
 const saved = ref(0)
+
+function openSecond() {
+  if (query.has('reset')) form.value?.resetFields()
+  Object.assign(model, { ...(query.has('id') && { id: 2 }), title: 'Dune', rows: [{ id: 3, city: 'Hue' }] })
+  shown.value = true
+}
 
 async function save(values: Record<string, unknown>) {
   saving.value = true
@@ -32,6 +39,7 @@ async function save(values: Record<string, unknown>) {
 
 <template>
   <button v-if="query.has('modal')" type="button" @click="shown = true">Open</button>
+  <button v-if="query.has('modal')" type="button" @click="openSecond">Record 2</button>
   <component :is="query.has('modal') ? IModal : 'div'" v-bind="query.has('modal') ? { modelValue: shown, 'onUpdate:modelValue': (on: boolean) => (shown = on), title: 'Book', footer: null, destroyOnClose: query.has('destroy') } : {}">
     <IForm ref="form" :model="model" name="book" layout="vertical" :disabled="saving && !query.has('open')" :error-summary="query.has('summary')" @finish="save">
       <IFormItem label="Title" name="title" :rules="[{ required: true }]"><IInput v-model="model.title" /></IFormItem>
