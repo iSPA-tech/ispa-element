@@ -61,6 +61,8 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
   (`update:modelValue`, then `change`, both with the number).
 - Leaving the field, or Enter, settles it: the number is clamped to `min` and `max` and rounded to `precision`,
   and text that is not a number goes back to the last value.
+- Vue: a form that is submitted while the person is still in the field settles it first in the same way, so what is sent is what
+  the field shows.
 - A value that the page sets while the field has the focus (a reset) replaces the typed text, unless the text already says
   that number.
 - The decimal mark is a dot.

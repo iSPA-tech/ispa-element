@@ -1,0 +1,114 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { reactive } from 'vue'
+import { IColorInput, IForm, IFormItem, IInputNumber, IspaElement } from '../src/index.ts'
+
+// Text that a colour or a number field shows and that is not its value, at the moment a form is submitted without the field being left.
+const wrappers: Array<{ unmount(): void }> = []
+afterEach(() => wrappers.splice(0).forEach((w) => w.unmount()))
+
+const HINT = 'Enter a color like #1a2b3c'
+const CONTROLS = '<IColorInput v-model="model.color" name="color" /><IInputNumber v-model="model.copies" name="copies" :max="10" />'
+function setup(template: string) {
+  const model = reactive<Record<string, unknown>>({ color: '#112233', copies: 5 })
+  const [finish, failed] = [vi.fn(), vi.fn()]
+  const sent: unknown[] = []
+  const send = (event: Event) => {
+    event.preventDefault()
+    sent.push({ model: { ...model }, posted: Object.fromEntries(new FormData(event.target as HTMLFormElement)) })
+  }
+  const w = mount({ components: { IColorInput, IForm, IFormItem, IInputNumber }, setup: () => ({ model, finish, failed, send }), template }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+  wrappers.push(w)
+  const box = (name: string) => w.get<HTMLInputElement>(`input[name="${name}"]`)
+  return {
+    w, model, finish, failed, sent, box,
+    async type(name: string, text: string) {
+      box(name).element.focus()
+      await box(name).setValue(text)
+    },
+    async submit() {
+      w.get<HTMLFormElement>('form').element.requestSubmit()
+      await flushPromises()
+    },
+  }
+}
+const native = () => setup(`<form @submit="send">${CONTROLS}</form>`)
+const inForm = () => setup(`<IForm :model="model" @finish="finish" @finish-failed="failed"><IFormItem name="color" label="Color"><IColorInput v-model="model.color" name="color" /></IFormItem><IFormItem name="copies" label="Copies"><IInputNumber v-model="model.copies" name="copies" :max="10" /></IFormItem></IForm>`)
+
+describe('a colour that is typed when the form is submitted', () => {
+  it('is read first: the model and the posted text are the new colour', async () => {
+    const f = native()
+    await f.type('color', '#ABC')
+    await f.submit()
+    expect(f.sent).toEqual([{ model: { color: '#aabbcc', copies: 5 }, posted: { color: '#aabbcc', copies: '5' } }])
+    const g = inForm()
+    await g.type('color', '#ABC')
+    await g.submit()
+    expect(g.finish).toHaveBeenCalledWith({ color: '#aabbcc', copies: 5 })
+  })
+
+  it('is refused when it is not a colour: the old one is not sent in its place, until the text is corrected', async () => {
+    const f = native()
+    await f.type('color', 'zzz')
+    await f.submit()
+    await f.submit()
+    expect(f.sent).toEqual([])
+    expect(f.w.get('[data-part="error"]').text()).toBe(HINT)
+    expect(document.activeElement).toBe(f.box('color').element)
+    await f.type('color', '#fff')
+    await f.submit()
+    expect(f.sent).toHaveLength(1)
+
+    const g = inForm()
+    await g.type('color', 'zzz')
+    await g.submit()
+    expect(g.finish).not.toHaveBeenCalled()
+    expect(g.failed.mock.calls[0]![0]).toMatchObject({ errorFields: [{ name: ['color'], errors: [HINT] }] })
+    // The field says it, and the item does not say it again.
+    expect(g.w.text().split(HINT)).toHaveLength(2)
+    await g.type('color', '')
+    await g.submit()
+    expect(g.finish).toHaveBeenCalledWith({ color: '', copies: 5 })
+  })
+
+  it('a preset or a value that the page writes takes the place of the text', async () => {
+    const f = inForm()
+    await f.type('color', 'zzz')
+    await f.box('color').trigger('blur')
+    f.model.color = '#445566'
+    await flushPromises()
+    await f.submit()
+    expect(f.finish).toHaveBeenCalledWith({ color: '#445566', copies: 5 })
+  })
+
+  it('a form reset shows the value again', async () => {
+    const f = native()
+    await f.type('color', 'zzz')
+    await f.box('color').trigger('blur')
+    f.w.get<HTMLFormElement>('form').element.reset()
+    await new Promise((resolve) => setTimeout(resolve))
+    await flushPromises()
+    expect(f.box('color').element.value).toBe('#112233')
+    expect(f.w.get('[data-part="error"]').text()).toBe('')
+    await f.submit()
+    expect(f.sent).toHaveLength(1)
+  })
+})
+
+describe('a number that is typed when the form is submitted', () => {
+  // As it is on Enter and on leaving the field: over the limit is the limit, an unreadable text goes back.
+  const CASES: Array<[text: string, number: number | null, shown: string]> = [['99', 10, '10'], ['abc', 5, '5'], ['7.', 7, '7'], ['', null, ''], ['0', 0, '0']]
+  it.each(CASES)('"%s" is settled first: what is shown is what is sent', async (text, copies, shown) => {
+    const f = native()
+    await f.type('copies', text)
+    await f.submit()
+    expect(f.sent).toEqual([{ model: { color: '#112233', copies }, posted: { color: '#112233', copies: shown } }])
+    expect(f.box('copies').element.value).toBe(shown)
+    const g = inForm()
+    await g.type('copies', text)
+    await g.submit()
+    expect(g.finish).toHaveBeenCalledTimes(1)
+    expect(g.finish).toHaveBeenCalledWith({ color: '#112233', copies })
+    expect(g.box('copies').element.value).toBe(shown)
+  })
+})
