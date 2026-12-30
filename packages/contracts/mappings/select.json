@@ -54,7 +54,7 @@
     {
       "concept": "A filter of the page", "kind": "prop", "contract": "filterOption",
       "adapters": {
-        "react": {"status": "unsupported", "evidence": ["source: foldText(option.label).includes(words)"], "note": "The label alone is searched."},
+        "react": {"status": "equivalent", "kind": "prop", "name": "filterOption", "evidence": ["source: `false` leaves it to `onSearch`, for a search on a server."], "note": "`true` searches the label alone."},
         "svelte": {"status": "unknown"},
         "html": {"status": "unknown"},
         "astro": {"status": "unknown"},
@@ -82,9 +82,19 @@
       }
     },
     {
+      "concept": "Which search the options answer", "kind": "prop", "contract": "optionsFor",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "optionsFor", "evidence": ["source: the text that `options` answer. Set it together with them."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
+        "html": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
+        "astro": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
+        "blade": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."}
+      }
+    },
+    {
       "concept": "The typed search changed", "kind": "event", "contract": "search",
       "adapters": {
-        "react": {"status": "unsupported", "evidence": ["absent: onSearch"]},
+        "react": {"status": "renamed", "kind": "event", "name": "onSearch", "evidence": ["source: onSearch?: (text: string) => void"]},
         "svelte": {"status": "unsupported", "evidence": ["absent: onSearch"]},
         "html": {"status": "unknown"},
         "astro": {"status": "unknown"},

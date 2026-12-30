@@ -1,0 +1,26 @@
+/** What is known of a list whose options come from a server, at one moment. */
+export type ServerSearch = {
+  /** The text that the options answer, when the page tells it. */
+  optionsFor?: string | null
+  /** The text in the field. */
+  typed: string
+  /** The last text that the page was asked for. Not the typed one when the field emptied itself, after a choice or as the list closed. */
+  asked: string
+  loading?: boolean
+  /** The values that were listed when the page was asked, and those of now. */
+  before?: readonly unknown[] | null
+  now?: readonly unknown[]
+}
+
+/**
+ * Whether the options are the answer to an older text, and so no results of the text in the field: they must not be chosen. A page tells for sure with
+ * `optionsFor`. Without it, the options are old while the page loads and lists what it did before the text was typed. A page that gives neither is not
+ * known to be waiting.
+ */
+export function isOldAnswer({ optionsFor, typed, asked, loading, before, now = [] }: ServerSearch): boolean {
+  if (optionsFor !== undefined && optionsFor !== null) {
+    const answered = optionsFor.trim()
+    return answered !== typed.trim() && answered !== asked.trim()
+  }
+  return loading === true && !!before && before.length === now.length && before.every((value, index) => value === now[index])
+}

@@ -8,6 +8,7 @@ export { createToastQueue, runToastAction, TOAST_ACTION_MIN_SECONDS, type Toast,
 export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
 export { anchorTo, type Placement } from './anchor.ts'
+export { isOldAnswer, type ServerSearch } from './server-search.ts'
 export { createListbox, type ListboxController, type ListboxOptions, type ListboxWindow } from './listbox.ts'
 export {
   RULE_MESSAGES, cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,

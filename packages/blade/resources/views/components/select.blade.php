@@ -278,7 +278,7 @@
                         role="option"
                         aria-selected="{{ $isChosen ? 'true' : 'false' }}"
                         @if ($entry['disabled']) aria-disabled="true" @endif
-                        @if (($entry['description'] ?? '') !== '') aria-label="{{ $entry['label'] }}, {{ $entry['description'] }}" data-description="{{ $entry['description'] }}" @endif
+                        @if (($entry['description'] ?? '') !== '') data-description="{{ $entry['description'] }}" @endif
                         data-value="{{ $entry['value'] }}"
                         data-label="{{ $entry['label'] }}"
                         data-group="{{ $entry['group'] }}"

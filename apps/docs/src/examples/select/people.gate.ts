@@ -7,7 +7,7 @@ export const gateActions = [
     await owner.fill('binh.tr')
     const option = page.getByRole('option')
     await expect(option).toHaveCount(1)
-    await expect(option).toHaveAccessibleName('Binh Tran, binh.tran')
+    await expect(option).toHaveAccessibleName('Binh Tran binh.tran')
     await expect(owner).toHaveAttribute('aria-activedescendant', /.+/)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('owner-value')).toHaveText('Owner: binh')

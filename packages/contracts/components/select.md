@@ -15,6 +15,7 @@ api:
     showSearch: { type: boolean, default: false }
     filterOption: { type: boolean | function, default: true }
     optionFilterProp: { type: string, default: value }
+    optionsFor: { type: string, default: null }
     loading: { type: boolean, default: false }
     notFoundContent: { type: string, default: '' }
     maxTagCount: { type: number, default: null }
@@ -85,8 +86,8 @@ list share that height, so a long list still draws only the rows near the scroll
 value shows the label only; in `multiple` and `tags` mode a tag also shows a 16px avatar. The `option` slot, when
 given, draws the whole row as before.
 
-The highlighted option is named `label, description` (`aria-label` of the option, so `aria-activedescendant` reads
-both); the picture is decorative. The default filter also matches the label and the description of such an option,
+The option is named by its two lines, the label and then the description, so `aria-activedescendant` reads both; the
+picture is decorative. The default filter also matches the label and the description of such an option,
 so typing a username finds the person. For the admin people picker: label is the person's name, description the
 username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws
 without `show-search`, `multiple` or `mode="tags"` shows the label only.
@@ -98,7 +99,46 @@ without `show-search`, `multiple` or `mode="tags"` shows the label only.
 `i-select-option`). `filterOption` takes a function `(input, option)` for another rule, or `false` to do no
 filtering: the page then answers the `search` event with new options, for a search on the server. Choosing an option or
 closing the list empties the typed text without a `search` event, so the page resets its options on
-`dropdownVisibleChange` when it needs the full list again.
+`dropdownVisibleChange` when it needs the full list again. The chosen value keeps the label of its option when the next answer is without it.
+
+### A search on a server
+
+```vue
+<script setup>
+const answer = ref({ query: '', people: [] })
+let latest = 0
+async function search(query) {
+  const request = ++latest
+  loading.value = true
+  try {
+    const people = await api.people(query)
+    if (request === latest) answer.value = { query, people }
+  } catch {
+    // The person has to hear of it, and nothing old may look like a result.
+    if (request === latest) answer.value = { query, people: [] }
+  } finally {
+    if (request === latest) loading.value = false
+  }
+}
+</script>
+
+<i-select show-search :filter-option="false" :options="answer.people" :options-for="answer.query" :loading="loading" @search="search" />
+```
+
+`optionsFor` is the text that `options` answer. Keep the two in one value, so that they change together. While the person has typed another text, the
+options stay visible but are disabled: Enter, the arrows and a click do not take a result of the older search for one of the new, and Enter does not send
+the form. When the answer comes, its first option is active. Spaces around the text do not count.
+
+- An answer that comes too late, a delay before the request and a request that was cancelled need nothing more: the options are for another text.
+- After a request that failed, set an empty list for the text, and say in `notFoundContent` that it failed. With the old list and the old text the
+  options stay disabled until the next answer.
+- After a choice, and when the list closes, the field is empty again without a search. The options of the last search can be chosen then, and so can those for `''`.
+- Values that are chosen already are not touched, and in `tags` mode the text itself can be added at any time.
+
+Without `optionsFor`, the select goes by what it sees. After new typed text no option is active until the page passes a new `options` array, so Enter
+chooses nothing; and while `loading` is true and the options are the same as before, they are disabled too. That does not cover a page that builds a new
+`options` array on every render and sets no `loading` while it waits to send the request, a late answer, or a failed request. Pass `optionsFor` there.
+With `filterOption` true or a function the select filters by itself and none of this applies.
 
 Without `showSearch` the field cannot be typed in, and a letter jumps to the option that starts with it.
 
