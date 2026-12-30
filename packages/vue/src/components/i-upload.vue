@@ -7,8 +7,9 @@
 -->
 <script setup lang="ts">
 import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
-import { computed, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
+import { FORM_ITEM, heldTexts } from '../form-context'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 
@@ -60,7 +61,24 @@ const several = computed(() => props.multiple || (props.maxCount !== null && pro
 const files = ref<UploadFile[]>([...(props.fileList ?? [])])
 // A page that empties its list with `null` or `undefined`, as a form reset does, has no files either.
 // The copy also tells of a file that the page adds or takes away in place.
-watch(() => [...(props.fileList ?? [])], (next) => (files.value = next))
+let givenOut = false
+// A check of `beforeUpload` that began before the page put other files here, or before a reset of the form, is over.
+let replaced = 0
+watch(
+  () => [...(props.fileList ?? [])],
+  (next) => {
+    // No file is left of those before: the page shows another record. What it does to a list that this control has just given out is no such change.
+    if (!givenOut && next.length + files.value.length && !next.some((file) => files.value.some((old) => old.uid === file.uid))) replaced++
+    files.value = next
+  },
+)
+const context = inject(FORM_ITEM, null)
+const held = context ? heldTexts.get(context) : undefined
+const key = Symbol()
+const onReset = () => void replaced++
+held?.add(key, { message: () => '', settle: () => {}, cancel: onReset, hush: () => {}, focus: () => false, typing: () => false })
+let form: HTMLFormElement | null | undefined
+onMounted(() => (form = input.value?.form)?.addEventListener('reset', onReset))
 const aborts = new Map<string, () => void>()
 const buckets = new Map<string, number>()
 
@@ -75,6 +93,8 @@ const announce = (kind: 'uploading' | 'done', file: UploadFile) => {
 
 function setFiles(next: UploadFile[]) {
   files.value = next
+  givenOut = true
+  void nextTick(() => (givenOut = false))
   emit('update:fileList', next)
 }
 /** Change one file, tell the page, and return the changed file. */
@@ -148,6 +168,7 @@ let gone = false
 async function addFiles(picked: File[]) {
   if (isDisabled.value) return
   const choice = ++choices
+  const began = replaced
   const accepted = picked.filter((f) => acceptsFile(f, props.accept))
   const room = props.maxCount === 1 ? 1 : props.maxCount ? Math.max(0, props.maxCount - files.value.length) : accepted.length
   const incoming = accepted.slice(0, room)
@@ -165,7 +186,7 @@ async function addFiles(picked: File[]) {
       } catch {
         continue // a rejected promise drops the file
       }
-      if (gone || (props.maxCount === 1 && choice < placed)) return
+      if (gone || began !== replaced || (props.maxCount === 1 && choice < placed)) return
       if (props.maxCount && props.maxCount > 1 && files.value.length >= props.maxCount) {
         refuse([file], ['count'])
         continue
@@ -231,6 +252,8 @@ function thumbOf(file: UploadFile): string | undefined {
 }
 onBeforeUnmount(() => {
   gone = true
+  held?.remove(key)
+  form?.removeEventListener('reset', onReset)
   for (const url of thumbs.values()) URL.revokeObjectURL(url)
   for (const abort of aborts.values()) abort()
 })
