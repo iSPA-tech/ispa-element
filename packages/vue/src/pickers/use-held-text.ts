@@ -17,6 +17,8 @@ export function useHeldText(options: {
   settle: () => void
   /** Drops the text and shows the value again. */
   cancel: () => void
+  /** What a form reset does before the field shows its text again, where that is not `cancel`: a field that keeps a value the page does not bind. */
+  reset?: () => void
   /** Takes the messages away. The text stays, and is refused again when it is read. */
   hush: () => void
   /** What the inputs show. */
@@ -25,19 +27,26 @@ export function useHeldText(options: {
   off: () => boolean
   report: (message: string) => void
 }) {
-  const { inputs, settle, cancel, hush } = options
+  const { inputs, cancel, hush } = options
   const problems = computed(() => (options.off() ? [] : options.problems()))
   const message = computed(() => problems.value.find(Boolean) ?? '')
   const context = inject(FORM_ITEM, null)
   const item = context ? heldTexts.get(context) : undefined
   const around = inject(FORM, null)
   const asked = () => item?.asked() === true
+  /** The page disabled a fieldset around it: the browser sends nothing for it and nobody can correct it. The one of the `IForm` itself does not count, see `off`. */
+  const out = () => !around?.disabled.value && inputs().some(Boolean) && inputs().every((el) => !el || el.matches(':disabled'))
+  /** Somebody is in the field or in its open panel. */
+  const inUse = () => inputs().some((el) => el && (el === document.activeElement || document.getElementById(el.getAttribute('aria-controls') ?? '')?.contains(document.activeElement)))
+  const settle = (leaveFocused?: boolean) => {
+    if (!out() && !(leaveFocused && inUse())) options.settle()
+  }
   const key = Symbol()
   let form: HTMLFormElement | null | undefined
   let leave: (() => void) | undefined
   const member: HeldText & CoreHeldText & { asked: () => boolean } = {
-    message: () => message.value,
-    typing: () => !options.off() && options.unread(),
+    message: () => (message.value && !out() ? message.value : ''),
+    typing: () => !options.off() && options.unread() && !out(),
     settle, cancel, hush, asked,
     focus: () => focusRefused(inputs(), problems.value),
     report: options.report,
@@ -56,7 +65,7 @@ export function useHeldText(options: {
 
   // The browser empties the inputs of its form after this event, and the value is still there.
   const onReset = () => setTimeout(() => {
-    cancel()
+    ;(options.reset ?? cancel)()
     void nextTick(() => inputs().forEach((el, i) => el && (el.value = options.texts()[i]!)))
   })
   onMounted(() => {

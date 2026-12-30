@@ -142,8 +142,12 @@ useHeldText({
   problems: () => [''],
   unread,
   // Only the field that has the focus is unread.
-  settle: (leaveFocused?: boolean) => !leaveFocused && unread() && settle(),
+  settle: () => unread() && settle(),
   cancel: () => (text.value = display(current.value)),
+  reset: () => {
+    current.value = toNumberValue(props.modelValue)
+    text.value = display(current.value)
+  },
   hush: () => {},
   texts: () => [text.value],
   off: () => props.disabled,

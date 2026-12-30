@@ -11,7 +11,7 @@ const urlOf = (adapter: Adapter, name: string, query = '') =>
   : adapter === 'astro' ? `/astro-behaviour/data-integrity-${name}.html${query}`
   : `/data-integrity.html?page=${adapter}-${name}${query.replace('?', '&')}`
 
-type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'F again' | 'G' | 'G told' | 'H' | 'I reset' | 'I clear' | 'I reopen' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O'
+type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'F again' | 'G' | 'G told' | 'H' | 'I reset' | 'I clear' | 'I reopen' | 'J' | 'K' | 'L' | 'L colour' | 'M' | 'N' | 'O'
 /** Where an adapter does not run a group: the reason. Every other cell runs. */
 const RENDERED = 'the page is rendered once: nothing gives the select other options later'
 const OWN_SEARCH = 'the select filters its own options and has no server search'
@@ -29,7 +29,8 @@ const NOT_COVERED: Record<Group, Partial<Record<Adapter, string>>> = {
   'I reopen': { html: 'a script of the page writes the record into native fields: nothing of ours holds it', blade: 'the server renders the record of each dialog', astro: 'as html' },
   'I clear': others(['blade'], 'the page holds the values itself, and its handler is all there is'),
   K: { ...others(['vue', 'blade'], 'no upload; the keys are in O'), vue: 'the list with its states is in the model of the page, which decides; the keys are in O' },
-  L: { ...others(['vue'], 'no colour field, and a native number field, which the browser checks'), react: 'no colour field; the number at a submit is still open (AU-03)', blade: 'the colour box posts what it shows, and the server checks it; a number is in the tests of the package' },
+  L: { ...others(['vue', 'react'], 'a native number field, which the browser checks'), blade: 'in the tests of the package' },
+  'L colour': { ...others(['vue'], 'no colour field'), blade: 'the box posts what it shows, and the server checks it' },
   M: { ...others(['vue'], 'no upload'), blade: 'no check before the upload' },
   N: { ...others(['vue'], 'no sortable list'), blade: 'the list is in the markup: no page data changes it' },
   O: { html: 'the page writes every node and option with its box: nothing is loaded later', astro: 'as html', blade: 'in K; its chips are native boxes of the server' },
@@ -87,9 +88,9 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
   const byBrowser = (count: number) => (['html', 'blade', 'astro'].includes(adapter) ? count : 0)
   return {
     requests, questions, submits, model, settled,
-    /** The question for a text, once it has been asked. */
-    async asked(text: string) {
-      await expect.poll(() => questions.map((one) => one.text), { message: 'questions' }).toContain(text)
+    /** The question for a text, once it has been asked. `after`: how many questions there were before, when the same text can be among them. */
+    async asked(text: string, after = 0) {
+      await expect.poll(() => questions.slice(after).map((one) => one.text), { message: 'questions' }).toContain(text)
       return questions.filter((one) => one.text === text).at(-1)!
     },
     /** The one request there is, or the last of `count`. */
@@ -316,8 +317,10 @@ for (const adapter of running('E'))
         await (await form.asked(first)).answer([found])
         await expect(row(page, found)).toBeVisible()
         await field(page, 'Book').press('ControlOrMeta+a')
+        // On the way to "dune m" the page asked for "dune" too.
+        const before = form.questions.length
         await page.keyboard.type(second)
-        const later = await form.asked(second)
+        const later = await form.asked(second, before)
         await page.keyboard.press('Enter')
         await form.settled()
         const { book } = (await form.model()) ?? { book: await page.locator('select[name="book"]').inputValue() }
@@ -599,7 +602,11 @@ for (const adapter of running('H'))
       { id: 1, copies: 9, shelf: 'a', lent: false },
       { id: 2, copies: 5, shelf: 'c', lent: true },
     ]
-    expect(rowsOf((await form.sent()).values)).toEqual(moved)
+    const first = await form.sent()
+    expect(rowsOf(first.values)).toEqual(moved)
+    // Firefox drops a second submit into a frame while the first one has no answer, also of a plain form without a script.
+    await first.answer()
+    await form.settled()
     await page.getByRole('button', { name: 'Remove first' }).click()
     await typeOver(page, 'Shelf 1', 'Shelf B')
     await page.keyboard.press('Enter')
@@ -686,7 +693,7 @@ for (const adapter of running('L'))
   test.describe(`L ${adapter}`, () => {
     const SHELF = { title: 'Shelf', color: '#112233', copies: 5 }
     for (const [way, submit] of Object.entries(WAYS)) {
-      test(`L ${adapter}: a text that is no colour, then ${way}, sends nothing and says why`, async ({ page }) => {
+      if (running('L colour').includes(adapter)) test(`L ${adapter}: a text that is no colour, then ${way}, sends nothing and says why`, async ({ page }) => {
         const form = await open(page, adapter, 'typing')
         await typeOver(page, 'Hex color code', 'zzz')
         await submit(page)

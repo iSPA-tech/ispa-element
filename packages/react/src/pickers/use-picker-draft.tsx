@@ -1,11 +1,9 @@
 'use client'
 
 // The draft of a picker in React: text and choices that are not the value yet, what a form is told about them, and the reason under the field.
-import { afterPress, bemClasses, createPickerDraft, focusRefused, holdSubmit, markRefused, pickerRecipe, type PickerDraftOptions, type PickerDraftState } from '@ispa-tech/element-core'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-
-const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+import { afterPress, bemClasses, createPickerDraft, focusRefused, markRefused, pickerRecipe, type PickerDraftOptions, type PickerDraftState } from '@ispa-tech/element-core'
+import { useEffect, useRef, useState } from 'react'
+import { useBrowserLayoutEffect, useHeldSubmit } from '../held-submit'
 
 export interface PickerDraftProps extends Omit<PickerDraftOptions, 'isOpen' | 'changed'> {
   inputs: () => Array<HTMLInputElement | null>
@@ -29,12 +27,19 @@ export function usePickerDraft({ inputs, off, onTextError, errorId, also, ...opt
   const message = problems.find(Boolean) ?? ''
 
   const latest = useRef({ draft, message, off, onTextError })
-  const answered = useRef<(() => void) | null>(null)
   useBrowserLayoutEffect(() => {
     draft.sync()
-    if (answered.current && !draft.unanswered()) setTimeout(answered.current)
     latest.current = { draft, message, off, onTextError }
     markRefused(inputs(), problems)
+  })
+  useHeldSubmit(inputs, {
+    off,
+    message: draft.message,
+    typing: draft.ahead,
+    settle: () => void draft.submit(),
+    unanswered: draft.unanswered,
+    focus: () => focusRefused(inputs(), draft.problems()),
+    report: (reason) => onTextError?.(reason),
   })
 
   // The field shows the value that is sent when the page disables the picker.
@@ -55,30 +60,9 @@ export function usePickerDraft({ inputs, off, onTextError, errorId, also, ...opt
     const inputs = fields.current
     const form = inputs().find(Boolean)?.form
     const listening = new AbortController()
-    // A field that the browser does not check or send, as in a disabled fieldset, takes no part.
-    const out = () => latest.current.off || inputs().every((input) => !input || input.matches(':disabled'))
-    const leave = form && holdSubmit(form, {
-      message: () => (out() ? '' : latest.current.draft.message()),
-      typing: () => !out() && latest.current.draft.ahead(),
-      // The page has the new value before the form is sent, also in a hidden input that it renders.
-      settle: () => flushSync(() => latest.current.draft.submit()),
-      // React cannot render at once inside an effect, and a page may set its state later (`startTransition`): the submit waits for the new value.
-      // A page that does not take it gets the submit after a second.
-      get rendered() {
-        if (!latest.current.draft.unanswered()) return undefined
-        return () =>
-          new Promise<void>((done) => {
-            answered.current = done
-            setTimeout(done, 1000)
-          }).finally(() => (answered.current = null))
-      },
-      focus: () => focusRefused(inputs(), latest.current.draft.problems()),
-      report: (reason) => latest.current.onTextError?.(reason),
-    })
     // The browser puts its own text into the fields after this event.
     form?.addEventListener('reset', () => setTimeout(() => latest.current.draft.cancel()), { signal: listening.signal })
     return () => {
-      leave?.()
       listening.abort()
       if (!told.current) return
       told.current = ''

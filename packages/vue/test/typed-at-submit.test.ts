@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive, ref, watch } from 'vue'
-import { IColorInput, IForm, IFormItem, IInputNumber, IspaElement } from '../src/index.ts'
+import { IColorInput, IForm, IFormItem, IInputNumber, ISelect, IspaElement } from '../src/index.ts'
 
 // Text that a colour or a number field shows and that is not its value, at the moment a form is submitted without the field being left.
 const wrappers: Array<{ unmount(): void }> = []
@@ -9,7 +9,7 @@ afterEach(() => wrappers.splice(0).forEach((w) => w.unmount()))
 
 const HINT = 'Enter a color like #1a2b3c'
 const CONTROLS = '<IColorInput v-model="model.color" name="color" /><IInputNumber v-model="model.copies" name="copies" :max="10" />'
-function setup(template: string) {
+function setup(template: string, more: Record<string, unknown> = {}) {
   const model = reactive<Record<string, unknown>>({ color: '#112233', copies: 5 })
   const [finish, failed] = [vi.fn(), vi.fn()]
   const sent: unknown[] = []
@@ -17,7 +17,7 @@ function setup(template: string) {
     event.preventDefault()
     sent.push({ model: { ...model }, posted: Object.fromEntries(new FormData(event.target as HTMLFormElement)) })
   }
-  const w = mount({ components: { IColorInput, IForm, IFormItem, IInputNumber }, setup: () => ({ model, finish, failed, send }), template }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+  const w = mount({ components: { IColorInput, IForm, IFormItem, IInputNumber, ISelect }, setup: () => ({ model, finish, failed, send, ...more }), template }, { attachTo: document.body, global: { plugins: [IspaElement] } })
   wrappers.push(w)
   const box = (name: string) => w.get<HTMLInputElement>(`input[name="${name}"]`)
   return {
@@ -95,6 +95,50 @@ describe('a colour that is typed when the form is submitted', () => {
   })
 })
 
+describe('a wrong colour that nobody can reach', () => {
+  it('in a fieldset that the page disables takes no part', async () => {
+    const f = setup('<form @submit="send"><fieldset :disabled="model.off"><IColorInput v-model="model.color" name="color" /></fieldset></form>')
+    await f.type('color', 'zzz')
+    await f.box('color').trigger('blur')
+    await f.submit()
+    expect(f.sent).toHaveLength(0)
+    f.model.off = true
+    await flushPromises()
+    await f.submit()
+    expect(f.sent).toHaveLength(1)
+  })
+
+  it('in a hidden part keeps refusing, as an invalid control of the browser does', async () => {
+    const f = setup('<form @submit="send"><div v-show="!model.hidden"><IColorInput v-model="model.color" name="color" /></div></form>')
+    await f.type('color', 'zzz')
+    await f.box('color').trigger('blur')
+    f.model.hidden = true
+    await flushPromises()
+    await f.submit()
+    expect(f.sent).toHaveLength(0)
+    expect(f.box('color').element.validity.customError).toBe(true)
+  })
+})
+
+describe('a form reset of a field that the page does not bind', () => {
+  it.each([
+    ['color', '<IColorInput name="color" />', '#abc', ''],
+    ['color', '<IColorInput model-value="#112233" name="color" />', '#abc', '#112233'],
+    ['copies', '<IInputNumber name="copies" />', '7', ''],
+    ['copies', '<IInputNumber :model-value="5" name="copies" />', '7', '5'],
+  ])('%s: %s goes back to what the page gave it', async (name, field, text, first) => {
+    const f = setup(`<form @submit="send">${field}</form>`)
+    await f.type(name, text)
+    await f.box(name).trigger('blur')
+    f.w.get<HTMLFormElement>('form').element.reset()
+    await new Promise((resolve) => setTimeout(resolve))
+    await flushPromises()
+    expect(f.box(name).element.value).toBe(first)
+    await f.submit()
+    expect(f.sent).toMatchObject([{ posted: { [name]: first } }])
+  })
+})
+
 describe('a number that is typed when the form is submitted', () => {
   // As it is on Enter and on leaving the field: over the limit is the limit, an unreadable text goes back.
   const CASES: Array<[text: string, number: number | null, shown: string]> = [['99', 10, '10'], ['abc', 5, '5'], ['7.', 7, '7'], ['', null, ''], ['0', 0, '0']]
@@ -144,5 +188,19 @@ describe('a validate() that is no submit, while somebody types', () => {
     expect([f.box.element.value, f.model.color]).toEqual(['#abcdef', ''])
     await f.leave()
     expect(f.model.color).toBe('#abcdef')
+  })
+
+  it('leaves a tag as it is typed, and a submit takes it', async () => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup('<IForm ref="form" :model="model" @finish="finish"><IFormItem name="tags"><ISelect v-model="model.tags" mode="tags" /></IFormItem></IForm>', { form })
+    f.model.tags = []
+    const box = f.w.get<HTMLInputElement>('input')
+    box.element.focus()
+    await box.setValue('ne')
+    await form.value!.validate()
+    expect([box.element.value, f.model.tags]).toEqual(['ne', []])
+    await box.setValue('new')
+    await f.submit()
+    expect(f.finish).toHaveBeenCalledWith(expect.objectContaining({ tags: ['new'] }))
   })
 })

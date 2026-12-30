@@ -95,9 +95,13 @@ useHeldText({
   inputs: () => [hexBox.value],
   problems: () => [invalid.value ? wrongText.value : ''],
   unread,
-  settle: (leaveFocused?: boolean) => !(leaveFocused && document.activeElement === hexBox.value) && unread() && commitText(),
+  settle: () => unread() && commitText(),
   cancel: () => {
     draft.value = value.value
+    invalid.value = false
+  },
+  reset: () => {
+    value.value = draft.value = parseHex(props.modelValue) ?? ''
     invalid.value = false
   },
   hush: () => (invalid.value = false),

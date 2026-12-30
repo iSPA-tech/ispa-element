@@ -520,3 +520,81 @@ describe('the form and its pickers', () => {
     expect(document.activeElement).toBe(f.w.get('#title').element)
   })
 })
+
+describe('a validate() that is no submit, while somebody types a date', () => {
+  const place = (named: boolean, field: string) => `<IForm ref="form" :model="model" @finish="finish">${named ? `<IFormItem name="due">${field}</IFormItem>` : field}</IForm>`
+  const TYPED = [
+    ['a date', `<IDatePicker v-model="model.due" ${DATE} />`, '2026-01-15', '16/0', '16/01/2027', '2027-01-16'],
+    ['a time', '<ITimePicker v-model="model.due" value-format="HH:mm" format="HH:mm" />', '08:00', '1', '17:30', '17:30'],
+    ['a range', `<IRangePicker v-model="model.due" ${DATE} />`, ['2026-01-10', '2026-01-20'], '05/0', '05/01/2026', ['2026-01-05', '2026-01-20']],
+    ['a range of times', TIMES, ['08:00', '17:00'], '0', '07:30', ['07:30', '17:00']],
+  ] as const
+  it.each(TYPED.flatMap((one) => [true, false].map((named) => [...one, named] as const)))('leaves %s as it is typed, and leaving the field or a submit reads it', async (_name, field, value, half, text, next, named) => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(named, field), { form })
+    f.model.due = value
+    await flushPromises()
+    f.field().element.focus()
+    for (const typed of [half, text]) {
+      await f.field().setValue(typed)
+      await expect(form.value!.validate()).resolves.toBeTruthy()
+      await flushPromises()
+      expect([f.field().element.value, f.model.due]).toEqual([typed, value])
+      expect(f.field().element.getAttribute('aria-invalid')).toBeNull()
+    }
+    await f.submit()
+    expect(f.model.due).toEqual(next)
+    expect(f.finish).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a choice alone that somebody makes in the open panel', async () => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(true, `<IRangePicker v-model="model.due" ${DATE} />`), { form })
+    f.model.due = ['2026-01-10', '2026-01-20']
+    await flushPromises()
+    await f.field().trigger('click')
+    await flushPromises()
+    const day = document.querySelector<HTMLElement>('[data-date="2026-01-12"]')!
+    day.focus()
+    day.click()
+    await flushPromises()
+    expect(document.getElementById(f.field().element.getAttribute('aria-controls')!)!.contains(document.activeElement)).toBe(true)
+    await expect(form.value!.validate()).resolves.toBeTruthy()
+    await flushPromises()
+    expect(f.field().element.getAttribute('aria-invalid')).toBeNull()
+    document.querySelector<HTMLElement>('[data-date="2026-01-14"]')!.click()
+    await flushPromises()
+    expect(f.model.due).toEqual(['2026-01-12', '2026-01-14'])
+  })
+
+  it('refuses text again that was refused before, also with the focus back in the field', async () => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(true, `<IDatePicker v-model="model.due" ${DATE} />`), { form })
+    await f.type('soon')
+    f.field().element.focus()
+    await expect(form.value!.validate()).rejects.toMatchObject({ errorFields: [{ name: ['due'], errors: [FORMAT] }] })
+  })
+})
+
+describe('refused text in a fieldset that the page disables', () => {
+  it.each([
+    ['in a named item', (picker: string) => `<IForm ref="form" :model="model" @finish="finish"><fieldset :disabled="off"><IFormItem name="due">${picker}</IFormItem></fieldset></IForm>`],
+    ['beside the items', (picker: string) => `<IForm ref="form" :model="model" @finish="finish"><fieldset :disabled="off">${picker}</fieldset></IForm>`],
+    ['in a plain form', (picker: string) => `<form @submit.prevent="finish"><fieldset :disabled="off">${picker}</fieldset></form>`],
+  ])('takes no part, %s, until the fieldset is enabled again', async (_name, page) => {
+    const [form, off] = [ref<{ validate: () => Promise<unknown> }>(), ref(false)]
+    const f = setup(page(`<IDatePicker v-model="model.due" ${DATE} />`), { form, off })
+    await f.type('soon')
+    await f.submit()
+    expect(f.finish).not.toHaveBeenCalled()
+    off.value = true
+    await flushPromises()
+    if (form.value) await expect(form.value.validate()).resolves.toBeTruthy()
+    await f.submit()
+    expect(f.finish).toHaveBeenCalledTimes(1)
+    off.value = false
+    await flushPromises()
+    await f.submit()
+    expect(f.finish).toHaveBeenCalledTimes(1)
+  })
+})

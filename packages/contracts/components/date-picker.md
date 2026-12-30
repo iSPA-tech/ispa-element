@@ -117,7 +117,7 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 
 ## Text that is not accepted
 
-This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit or `validate()` that leaves no field first.
+This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit that leaves no field first. A `validate()` of an `IForm` (Vue) reads it too, but not in the picker that has the focus, in its field or its open panel: a person is still entering it, so the text and the value stay and the value is checked.
 What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:
 
 - The text stays in the field, which is marked invalid with the reason under it. Nothing is guessed. The refusal ends when the text is corrected or emptied, when Escape drops it, when a value is chosen in the panel, when the page writes another value, and with a reset. Text that a person is still typing also goes when the page disables the picker: the field then shows the value that is sent.
@@ -131,7 +131,8 @@ What does not fit `format`, a day that does not exist (`31/02/2027`) and a day t
 - **Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`.
 - **A page that sets its own custom validity** on the input keeps it: a picker takes away only what it set.
 - **Text that the server wrote back** (Blade, `old()`) and that is no date is typed text: it stays, and the form is not sent with an empty value in its place.
-- A picker that the page disables takes no part. A disabled `IForm` still asks its pickers, because a form is disabled while it is saved.
+- A picker that the page disables takes no part, and neither does one whose fields a disabled `<fieldset>` of the page disables. An `IForm` that is itself `disabled` still asks its pickers, because a form is disabled while it is saved.
+- **A picker that is hidden** and holds refused text keeps stopping the submit, as an invalid control of the browser does. Its reason shows where it shows, so bring that part back, disable it with a `<fieldset>`, or take it away with `v-if`.
 
 ## Focus in the panel
 
