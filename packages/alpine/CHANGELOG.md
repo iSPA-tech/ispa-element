@@ -1,5 +1,19 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.24
+
+### Patch Changes
+
+- c9e513e: A date or time that is typed keeps the part of the value that the format does not show: the year of `D MMM` or `DD/MM`, the day of a time. Before, today's took its place, so `6 May` typed over a date in 2024 became a date of this year. Svelte and Astro get this through `element-html`, Blade through `element-alpine`.
+- b6d5652: The pickers read the month names that they write: with `format="D MMM YYYY"` a typed `16 jan 2026` is a date, in the locale of the field and in any case. Before, every typed text in such a format was refused. Svelte and Astro get this through `element-html`, Blade through `element-alpine`.
+- Updated dependencies [8a177dc]
+- Updated dependencies [06bb236]
+- Updated dependencies [74c7794]
+- Updated dependencies [9a32955]
+- Updated dependencies [34cf6a0]
+- Updated dependencies [de4df31]
+  - @ispa-tech/element-core@2026.12.24
+
 ## 2026.12.23
 
 ### Patch Changes

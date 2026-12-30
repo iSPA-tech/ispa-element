@@ -1,5 +1,21 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.24
+
+### Minor Changes
+
+- 74c7794: Pagination: `keepOnResize` says what stays after a new page size: `item`, the first item on screen, or `page`, the number of the page. `ITable` takes it in its `pagination`. The defaults do not change: `item` in Vue, `page` in React, Svelte, React Native and Flutter (`IPaginationKeep`). `element-core` exports the rule as `pageAfterResize`.
+
+### Patch Changes
+
+- Updated dependencies [8a177dc]
+- Updated dependencies [06bb236]
+- Updated dependencies [74c7794]
+- Updated dependencies [9a32955]
+- Updated dependencies [34cf6a0]
+- Updated dependencies [de4df31]
+  - @ispa-tech/element-core@2026.12.24
+
 ## 2026.12.23
 
 ### Patch Changes

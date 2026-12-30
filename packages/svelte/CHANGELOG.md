@@ -1,5 +1,28 @@
 # @ispa-tech/element-svelte
 
+## 2026.12.24
+
+### Minor Changes
+
+- 8a177dc: A `circle` button with an icon and no label is a real circle at every size, also while it loads. It was an oval before: 40 by 32 pixels at the default size. In Blade, one of size `md` or `lg` also gets the full height of its size. A circle button with a label, or with `block`, looks as before.
+  
+  Plain HTML: add the new class `ispa-button--icon-only` beside `ispa-button--round`, because CSS cannot see that text is missing. A fixed width that a page set to correct the oval can go. `element-core` exports its classes as `BUTTON_ICON_ONLY`.
+- 74c7794: Pagination: `keepOnResize` says what stays after a new page size: `item`, the first item on screen, or `page`, the number of the page. `ITable` takes it in its `pagination`. The defaults do not change: `item` in Vue, `page` in React, Svelte, React Native and Flutter (`IPaginationKeep`). `element-core` exports the rule as `pageAfterResize`.
+
+### Patch Changes
+
+- Updated dependencies [8a177dc]
+- Updated dependencies [06bb236]
+- Updated dependencies [c9e513e]
+- Updated dependencies [74c7794]
+- Updated dependencies [b6d5652]
+- Updated dependencies [9a32955]
+- Updated dependencies [34cf6a0]
+- Updated dependencies [de4df31]
+  - @ispa-tech/element-core@2026.12.24
+  - @ispa-tech/element-css@2026.12.24
+  - @ispa-tech/element-html@2026.12.24
+
 ## 2026.12.23
 
 ### Patch Changes
