@@ -125,6 +125,8 @@ const { errors } = await validateValue(value, rules, { validateFirst: true })
 
 `apps/docs/src/react/form-item/validate.tsx` in the repository is a complete form: a check when the focus leaves a field, a check of every field on submit, the focus on the first error, and an error that comes from the server.
 
+After Back the browser puts the old texts into the fields of server HTML and sends no event. A field with `value` gets the value of the page again; one with `defaultValue` keeps the text. A password manager can fill a login form before React has started: give those fields `defaultValue`, or none, and read them from the form (`new FormData(form)`), because React drops what stood in a field with `value`. React also copies `value` into the attribute of the same name, for a password too.
+
 ## Next.js
 
 The package works in the App Router as it is. `examples/next` in the repository is a small application.

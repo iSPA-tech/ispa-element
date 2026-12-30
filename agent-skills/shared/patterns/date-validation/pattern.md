@@ -15,7 +15,7 @@ no_blade: No Blade version was written: check the dates with the rules of the La
 
 ## Behaviour
 
-- From 2026.12.25, in every web adapter a date or time that cannot be read stays in the field with the reason and stops the submit, also with `novalidate`. Without a form, watch `onTextError`, `ontexterror`, `ispa:text-error` or `text-error`. A button with `formnovalidate` and `form.submit()` are not stopped.
+- From 2026.12.25, in every web adapter a date or time that cannot be read stays in the field with the reason and stops the submit, also with `novalidate`. Without a form, watch `onTextError`, `ontexterror`, `ispa:text-error` or `text-error`. A button with `formnovalidate` skips this check but still raises `submit`, and the rules of a Vue form still run; `form.submit()` in a script skips everything.
 - The values are `YYYY-MM-DD` texts (`value-format`), so they are compared and sent as they are, without a time zone.
 - Text that is no date, a day that does not exist and a past day stay in the field with the reason. The model keeps the last accepted value, and nothing is sent.
 - `finish` gets `{ delivery: 'YYYY-MM-DD', stay: ['YYYY-MM-DD', 'YYYY-MM-DD'] }`.

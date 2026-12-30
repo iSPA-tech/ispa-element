@@ -23,4 +23,5 @@ vi: [gửi hai lần, chặn gửi hai lần, bấm lưu hai lần, gửi trùng
 ## Common mistakes
 
 - Disabling the button by hand: its `name` and `value` leave the request.
+- Calling `form.submit()` in a script: use `form.requestSubmit()`. A button with `formnovalidate` is held like any other.
 - Relying on it for a payment or an order: `form.submit()` in a script is neither stopped nor counted, and a second tab or a repeated request still arrives twice. The server has to refuse the duplicate (unique index or idempotency key).

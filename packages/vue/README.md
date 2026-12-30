@@ -43,6 +43,8 @@ With several Vue apps on one page, give each its own `app.config.idPrefix`: othe
 
 Both ways need the [Tailwind setup](#tailwind-setup) below. To give options such as `locale` without the plugin, see [Bundle size](#bundle-size).
 
+In a page that a server renders, `v-model` holds the value: what stood in a field before the script started, from a password manager or after Back, is replaced by the value of the page. Let the script draw a login form, so that the password manager fills it afterwards. Vue also copies the value of an input into its `value` attribute, for a password too.
+
 ## Texts
 
 The components' built-in texts (button names, empty states, form rule messages) are English. Text packs for English and Vietnamese are exported from their own entries, so a bundle holds only the pack it imports. Without the plugin:
