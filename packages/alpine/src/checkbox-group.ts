@@ -1,3 +1,5 @@
+import { onFormReset } from './form-reset.ts'
+
 export type CheckboxGroupOptions = {
   /** The most boxes that can be chosen; 0 means no limit. */
   max?: number
@@ -13,9 +15,11 @@ export type CheckboxGroupOptions = {
  * box, and the server must check the count.
  */
 export function ispaCheckboxGroup(options: CheckboxGroupOptions = {}) {
+  let stop = () => {}
   return {
     message: '',
     init(this: { $el: HTMLElement; sync: () => void }) {
+      stop = onFormReset(this.$el, () => this.sync())
       this.$el.addEventListener('change', () => this.sync())
       this.sync()
     },
@@ -36,5 +40,6 @@ export function ispaCheckboxGroup(options: CheckboxGroupOptions = {}) {
       }
       this.message = full ? (options.text ?? '') : ''
     },
+    destroy: () => stop(),
   }
 }

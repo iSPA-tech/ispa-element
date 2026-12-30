@@ -71,6 +71,8 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))))
     await page.evaluate(() => fetch('/data-integrity.html', { method: 'HEAD' }).then(() => undefined))
   }
+  /** A form that the browser sends again takes the place of its first request, which may then never leave: the submits are counted too. */
+  const passed = async () => (['html', 'blade', 'astro'].includes(adapter) ? (await submits()).filter((one) => !one.stopped).length : requests.length)
   return {
     requests, questions, submits, model, settled,
     /** The question for a text, once it has been asked. */
@@ -83,11 +85,13 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
       await expect.poll(() => requests.length, { message: 'requests' }).toBe(count)
       await settled()
       expect(requests.length, 'requests').toBe(count)
+      expect(await passed(), 'submits that the browser sent').toBe(count)
       return requests[count - 1]!
     },
     async notSent(count = 0) {
       await settled()
       expect(requests.map((one) => one.values), 'requests').toHaveLength(count)
+      expect(await passed(), 'submits that the browser sent').toBe(count)
     },
   }
 }
@@ -393,6 +397,67 @@ for (const adapter of running('I reset'))
       expect(typed((await form.sent(2)).values), 'what is sent').toEqual(BOOK)
     })
   })
+
+// The controls of Blade keep their value in Alpine and post it through hidden inputs, which a reset of the browser does not touch.
+test('I blade: a reset puts every control back, in what it shows and in what it sends', async ({ page }) => {
+  const form = await open(page, 'blade', 'every')
+  const control = (name: string) => page.locator(`[data-control="${name}"]`)
+  const names = await page.locator('[data-control]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.control!))
+  const sends = () => page.evaluate(() => [...new FormData(document.querySelector('form')!)].map(([name, value]) => [name.replace(/\[.*$/, ''), String(value)]))
+  const now = async () => {
+    const data = await sends()
+    return Object.fromEntries(await Promise.all(names.map(async (name) => [name, { sends: data.filter(([key]) => key === name).map(([, value]) => value), shows: await control(name).ariaSnapshot() }])))
+  }
+  const type = async (field: ReturnType<Page['locator']>, text: string) => {
+    await field.fill(text)
+    await page.keyboard.press('Tab')
+  }
+  const combobox = (name: string, end = 0) => control(name).getByRole('combobox').nth(end)
+  const pick = async (name: string, text: string) => {
+    await combobox(name).click()
+    await page.keyboard.type(text)
+    await page.keyboard.press('Enter')
+  }
+  const change: Record<string, () => Promise<unknown>> = {
+    input: () => type(control('input').getByRole('textbox'), 'newer'),
+    textarea: () => type(control('textarea').getByRole('textbox'), 'newer'),
+    number: () => type(control('number').getByRole('spinbutton'), '7'),
+    checkbox: () => control('checkbox').getByRole('checkbox').check(),
+    boxes: () => control('boxes').getByRole('checkbox', { name: 'Two' }).check(),
+    radios: () => control('radios').getByRole('radio', { name: 'Two' }).check(),
+    switch: () => control('switch').getByRole('switch').click(),
+    select: () => pick('select', 'Two'),
+    selects: () => pick('selects', 'Two').then(() => page.keyboard.press('Escape')),
+    cascader: () => combobox('cascader').click().then(() => control('cascader').getByText('Hanoi', { exact: true }).last().click()),
+    complete: () => type(combobox('complete'), 'newer'),
+    slider: () => control('slider').getByRole('slider').press('ArrowRight'),
+    rate: () => control('rate').getByRole('radio', { checked: true }).press('ArrowRight'),
+    otp: () => type(control('otp').getByRole('textbox'), '3456'),
+    color: () => type(control('color').getByPlaceholder('#000000'), '#778899'),
+    chips: () => control('chips').getByRole('radio', { checked: true }).press('ArrowRight'),
+    tree: () => control('tree').getByRole('treeitem', { name: 'Hanoi' }).last().press('Space'),
+    date: () => type(combobox('date'), '28/02/2027'),
+    range: () => type(combobox('range', 1), '25/01/2026'),
+    time: () => type(combobox('time'), '10:10'),
+    times: () => type(combobox('times', 1), '18:00'),
+    order: async () => {
+      await control('order').getByRole('button').first().focus()
+      for (const key of ['Space', 'ArrowDown', 'Space']) await page.keyboard.press(key)
+    },
+  }
+  expect(Object.keys(change).sort()).toEqual([...names].sort())
+  const before = await now()
+  for (const name of names) await change[name]!()
+  const between = await sends()
+  for (const name of names) expect(between.filter(([key]) => key === name).map(([, value]) => value), `${name} was changed`).not.toEqual(before[name]!.sends)
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await form.settled()
+  const after = await now()
+  for (const name of names) {
+    expect.soft(after[name]!.sends, `${name} sends`).toEqual(before[name]!.sends)
+    expect.soft(after[name]!.shows, `${name} shows`).toBe(before[name]!.shows)
+  }
+})
 
 for (const adapter of running('I reopen'))
   test.describe(`I ${adapter} reopen`, () => {
