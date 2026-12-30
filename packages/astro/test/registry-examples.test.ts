@@ -26,6 +26,12 @@ const shows: Record<string, RegExp[]> = {
   drawer: [/<dialog[^>]*id="edit"/, /The page behind waits/],
   popconfirm: [/<ispa-popconfirm[^>]*question="Delete this tag\?"/, /<button[^>]*type="submit"/],
   'range-picker': [/2026-12-10[\s\S]*2026-12-14/, /aria-label="Departure"/],
+  'radio-group': [/<input(?=[^>]*type="radio")(?=[^>]*value="draft")(?=[^>]* checked)/, /Published/],
+  'checkbox-group': [/<input(?=[^>]*type="checkbox")(?=[^>]*value="mon")(?=[^>]* checked)/, /Tuesday/],
+  'chip-group': [/<input(?=[^>]*type="checkbox")(?=[^>]*value="cafe")(?=[^>]* checked)/, /Kind of place/],
+  'input-number': [/<input(?=[^>]*type="number")(?=[^>]*value="2")(?=[^>]*max="5")/],
+  popover: [/popovertarget="filters"/, /<div[^>]*id="filters"/, /Only posts that are published/],
+  empty: [/No orders yet[\s\S]*Create an order/],
 }
 
 describe('the examples of the registry', () => {
