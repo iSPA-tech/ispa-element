@@ -7,9 +7,11 @@ Requires PHP 8.3 with `ext-intl`, Laravel 12 or 13, Tailwind CSS 4 with `@ispa-t
 ## Install
 
 ```bash
-composer require ispa-tech/element-blade
-npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens
+composer require ispa-tech/element-blade:<version>
+npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>
 ```
+
+Replace `<version>` with one number for the three packages, the newest [release](https://github.com/iSPA-tech/ispa-element/releases), and commit `composer.lock` and the npm lockfile. Versions are calendar dates, not semantic versions: a `^` range takes every later release of the year, and the views of one release are written for the script of that release.
 
 The service provider is discovered automatically. In the CSS entry, add the tokens, and let Tailwind read the views and the class list of the Alpine plugin (the paths are relative to that CSS file):
 
@@ -37,6 +39,46 @@ Alpine.start()
 ```
 
 Update the Composer package and `@ispa-tech/element-alpine` together, to releases of the same day: the markup of one release is written for the script of that release.
+
+## Set up the layout
+
+```blade
+<head>
+    <x-ispa::theme-head />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-bg text-ink">
+    <x-ispa::theme-switch />
+    {{ $slot }}
+    <x-ispa::strings />
+    <x-ispa::toast />
+    @if (session('status'))
+        <div x-data x-init="$ispaToast.success(@js(session('status')))"></div>
+    @endif
+</body>
+```
+
+`theme-head` applies the stored theme before the first paint. The last block shows a flash message of a redirect, such as `->with('status', 'Saved.')`, as a toast.
+
+## Ask before an action
+
+Put `x-ispa-confirm` on a submit button or a link. The click asks first: Cancel stops it, and OK lets it through. Add `.danger` for a red OK button. The element must be inside an Alpine component, so add `x-data` when it is not: without one the click goes through and nothing is asked.
+
+```blade
+<x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="'Delete this post?'">Delete</x-ispa::button>
+```
+
+In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `false` on Cancel or Escape:
+
+```html
+<button type="button" x-data x-on:click="await $ispaConfirm({ title: 'Publish now?', content: 'Readers see it at once.', okText: 'Publish' }) && publish()">Publish</button>
+```
+
+The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. They are not the options of the Vue `confirm()`: there is no `okType`, `onOk` or `onCancel`. The focus starts on OK, also with `.danger`, so Enter confirms. For a small question beside one button, or a delete where Enter must not confirm, use `popconfirm`, which starts on Cancel with `ok-type="danger"`.
+
+## A page of records from Eloquent
+
+`data-source` of a table takes a paginator as it is: `:data-source="Post::paginate(10)"`. `paginate()` also gives the total, the page size and the page parameter, so `pagination` can be left out. `simplePaginate()` and `cursorPaginate()` have no total: the table draws the rows and no page numbers, so put `{{ $posts->links() }}` under it. This starts with the release after 2026.12.25. In an earlier release a paginator draws ten empty rows: pass `$posts->items()` with `:pagination="['total' => $posts->total(), 'pageSize' => $posts->perPage()]"`.
 
 ## Components
 

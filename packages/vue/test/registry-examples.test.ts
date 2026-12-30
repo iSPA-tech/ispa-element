@@ -41,6 +41,23 @@ const shows: Record<string, () => void | Promise<void>> = {
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Only posts that are published.')
   },
   empty: () => expect(document.body.textContent).toMatch(/No orders yet[\s\S]*Create an order/),
+  confirm: async () => {
+    document.querySelector('button')!.click()
+    await nextTick()
+    await nextTick()
+    expect(document.querySelector('dialog')!.textContent).toContain('Delete this post?')
+    ;[...document.querySelectorAll<HTMLButtonElement>('dialog button')].find((one) => one.textContent!.trim() === 'Delete')!.click()
+    await nextTick()
+    await nextTick()
+    expect(document.body.textContent).toContain('Posts: 0')
+  },
+  toast: async () => {
+    document.querySelector('button')!.click()
+    await nextTick()
+    await nextTick()
+    expect(document.body.textContent).toContain('Saved')
+  },
+  'theme-switch': () => expect(document.querySelectorAll('[role="radio"]')).toHaveLength(3),
 }
 
 afterEach(() => {

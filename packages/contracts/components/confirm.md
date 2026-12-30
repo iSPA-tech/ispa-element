@@ -75,6 +75,25 @@ button, for a message the person must acknowledge. Escape still closes it and ca
 `update(options)` changes it while it is open. A dialog raised before the host is mounted opens when the host
 appears. A second dialog raised while one is open shows on top; the first comes back when it closes.
 
+## Blade and Alpine
+
+Blade has no `confirm` tag. `@ispa-tech/element-alpine` gives the same dialog in two forms. Put `x-ispa-confirm` on a submit button or a link: the
+click asks first, Cancel stops it and OK lets it through. `.danger` makes OK red. The element must be inside an Alpine component, so add `x-data`
+when it is not: without one the click goes through and nothing is asked.
+
+```blade
+<x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="'Delete this post?'">Delete</x-ispa::button>
+```
+
+In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `false` on Cancel or Escape:
+
+```html
+<button type="button" x-data x-on:click="await $ispaConfirm({ title: 'Publish now?', content: 'Readers see it at once.', okText: 'Publish' }) && publish()">Publish</button>
+```
+
+The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. There is no `okType`, `onOk` or `onCancel`. In this
+dialog the focus starts on OK also with `danger`, so Enter confirms; where that is not wanted, use [popconfirm](popconfirm.md).
+
 ## Type to confirm
 
 ```ts

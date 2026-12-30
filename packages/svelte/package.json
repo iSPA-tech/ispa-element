@@ -7,6 +7,8 @@
     "sveltekit"
   ],
   "license": "MIT",
+  "homepage": "https://element.ispa.tech",
+  "bugs": "https://github.com/iSPA-tech/ispa-element/issues",
   "type": "module",
   "sideEffects": [
     "**/*.css",
