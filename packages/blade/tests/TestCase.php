@@ -58,6 +58,12 @@ abstract class TestCase extends Orchestra
         return $root;
     }
 
+    /** A script expression with the letters that JSON may write as an escape: Laravel 12 writes `\u0110` where Laravel 13 writes `Đ`. */
+    protected function letters(string $script): string
+    {
+        return preg_replace_callback('/\\\\{1,2}u([0-9a-f]{4})/i', fn (array $m) => hexdec($m[1]) < 0x80 ? $m[0] : mb_chr(hexdec($m[1])), $script);
+    }
+
     /** A tag that renders the component in an ordinary state, with `$attributes` added to it. */
     protected function sample(string $id, string $attributes = ''): string
     {

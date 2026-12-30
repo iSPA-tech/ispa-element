@@ -62,6 +62,11 @@ jobs:
         working-directory: packages/blade
       - run: composer test
         working-directory: packages/blade
+      # The same tests on the oldest Laravel that composer.json allows; the install above takes the newest.
+      - run: composer update --no-interaction --no-progress --with "orchestra/testbench:^10.0"
+        working-directory: packages/blade
+      - run: composer test
+        working-directory: packages/blade
 
   unit:
     runs-on: ubuntu-latest
@@ -114,6 +119,8 @@ jobs:
           - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 2/4 }
           - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 3/4 }
           - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 4/4 }
+          - { adapter: data-integrity, script: 'gate:data-integrity', part: 1/1 }
+          - { adapter: blade-forms, script: 'gate:blade-forms', part: 1/1 }
     steps:
       - *checkout
       - *pnpm

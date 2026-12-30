@@ -135,13 +135,17 @@ describe('the checks', () => {
     const runs = [...steps(checks), ...steps(unit)].map(({ run }) => run)
     for (const run of ['pnpm lint', 'node scripts/native.mjs --check', 'pnpm registry:check', 'pnpm registry:verify', 'pnpm skills:test', 'pnpm --filter @ispa-tech/element-react-native test', 'composer test', 'pnpm test'])
       expect(runs).toContain(run)
+    // The Blade package is tested on the newest Laravel and on the oldest one it allows.
+    const oldest = runs.findIndex((run) => run?.includes('--with "orchestra/testbench:^10.0"'))
+    expect(runs.indexOf('composer test')).toBeLessThan(oldest)
+    expect(runs.lastIndexOf('composer test')).toBeGreaterThan(oldest)
     expect(steps(gate).find(({ id }) => id === 'gate').run).toBe('pnpm ${{ matrix.script }} --fully-parallel --shard=${{ matrix.part }}')
     const parts = {}
     for (const { adapter, script, part } of gate.strategy.matrix.include) {
       expect(script).toBe(adapter === 'vue' ? 'gate' : `gate:${adapter}`)
       ;(parts[adapter] ??= []).push(part)
     }
-    expect(Object.keys(parts)).toEqual(['vue', 'react', 'blade', 'behaviour', 'forced-colors', 'stacked-modal'])
+    expect(Object.keys(parts)).toEqual(['vue', 'react', 'blade', 'behaviour', 'forced-colors', 'stacked-modal', 'data-integrity', 'blade-forms'])
     for (const [adapter, list] of Object.entries(parts)) expect(list, adapter).toEqual(list.map((_, i) => `${i + 1}/${list.length}`))
   })
 
