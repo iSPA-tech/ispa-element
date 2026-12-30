@@ -191,7 +191,7 @@ const atRest = () => !waiting.size && !pending
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
-const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.hasRules(), field.required()])
+const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.hasRules(), field.required(), field.heldText?.()])
 
 /** What the model holds for a field now. A submit hands over what was checked, so it keeps the noted value and its rules get copies; `validate()` alone checks the model. */
 function note(field: FormFieldEntry, submit?: Submit): Checked {
@@ -405,6 +405,7 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     }
     if (cycle?.stopped) return refuse([], true)
     const chosen = pick(names)
+    chosen.forEach((field) => field.settle?.())
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -710,6 +711,7 @@ function focusErrors(errors: Set<ServerError>) {
 function focusFirst(list: FormFieldEntry[]) {
   const before = document.activeElement
   inOrder(list.filter((field) => field.el()?.isConnected !== false)).some((field) => {
+    if (field.focusHeld?.()) return true
     const target = focusTarget(controlPart(controlOf(field)))
     target?.focus()
     return !!target && (target === document.activeElement || before !== document.activeElement)
@@ -894,6 +896,8 @@ function onSubmit(event: Event) {
   cancelSubmit('superseded')
   // An answer to the submit before is too late from now on. Its errors stay until this one passes the rules: when they refuse it, no server is asked.
   sent = undefined
+  // A submit that leaves no field first: what is typed is read now, before anybody looks at the model.
+  pick().forEach((field) => field.settle?.())
   const submit: Submit = (pending = { again: 0, began: 0, rest: QUIET, waited: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.

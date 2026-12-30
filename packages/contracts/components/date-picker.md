@@ -18,12 +18,12 @@ api:
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     status: { type: string, default: '', values: ['', error, warning] }
   slots: [suffixIcon]
-  events: [update:modelValue, change, openChange, ok, focus, blur]
+  events: [update:modelValue, change, openChange, ok, focus, blur, textError]
 states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, drop the draft and return to the field' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
@@ -69,6 +69,7 @@ strings:
   ispa.timepicker.now: Now
   ispa.datepicker.blocked: This date is not available
   ispa.datepicker.invalid: 'Use the format {format}'
+  ispa.datepicker.choose: Choose it in the calendar
 depends_on: []
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -84,7 +85,7 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
   comes back as a `Date`. With no value yet, `valueFormat` set gives a string and otherwise a dayjs value. `dayjs` is an optional peer: it is loaded only when a dayjs value is needed.
 - `format` is what the field shows (`YYYY-MM-DD`, with time `YYYY-MM-DD HH:mm:ss`, `YYYY-MM` for `month`,
   `YYYY-[Q]Q` for `quarter`, `YYYY` for `year`, `GGGG-[W]WW` for `week`). Tokens: `YYYY YY MM M DD D HH H hh h mm m ss s A a Q WW W GGGG` and `[text]`.
-  Names (`MMMM`) and weeks show but cannot be typed back. `GGGG` is the year an ISO week belongs to: the week of 2025-12-29 is `2026-W01`.
+  Month names (`MMMM`, `MMM`) are read back as the field writes them, in the locale of the plugin and in upper or lower case. Weeks show but cannot be typed: the field then says to use the calendar. `GGGG` is the year an ISO week belongs to: the week of 2025-12-29 is `2026-W01`.
 - A `week`, `month`, `quarter` or `year` value is the first day of that period.
 - Choosing a day keeps the time of the current value, or midnight when there is none.
 
@@ -93,7 +94,8 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
 The panel works on a draft: nothing is emitted while the choice is being made.
 
 - **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
-- **Cancel.** Escape and a press outside close the panel and drop the draft and the typed text; the field shows the committed value again, and Escape returns the focus to the field.
+- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.
+- **Typed text.** A press outside does not cancel typed text: it is read, as when the field is left. A person who types a date and presses a submit button has not cancelled it.
 - **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
 - **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
 
@@ -108,7 +110,22 @@ The panel works on a draft: nothing is emitted while the choice is being made.
   The value is committed with **OK**; without `showTime` choosing a day commits and closes.
 - `presets`: `[{ label, value }]`; a click sets the value. A **Today** button follows the grid.
 - Typing: Enter or leaving the field reads the text with `format`; text that does not fit, a time that does not exist (`10:75`)
-  or a disabled day stays in the field, marked invalid, with the reason under it. Text typed while the panel is open is read the same way when Tab closes the panel.
+  or a disabled day stays in the field, marked invalid, with the reason under it. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel.
+  A text that two dates fit is refused, not guessed.
+
+## Text that is not accepted
+
+Vue only. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit or `validate()` that leaves no field first.
+What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:
+
+- The text stays in the field, which is marked invalid with the reason under it. Nothing is guessed. The refusal ends when the text is corrected or emptied, when Escape drops it, when a value is chosen in the panel, when the page writes another value, and with a reset.
+- **The model keeps the last accepted value** and nothing is emitted for the text, so no code of the page meets a `null` that nobody chose. Whoever sends has to know that the field shows something else:
+- **In a named item of an `IForm`** the form asks the field. A submit gives `finishFailed` with the item and the reason in `errorFields`, in place of what its rules say about the old value, and focuses the field; `validate()` rejects in the same way. `clearValidate()` takes the message away and not the text, which is refused again at the next submit. The `submit` event of the form still comes first: send in `finish`.
+- **In any other form** the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. A button with `formnovalidate` sends the form as it is.
+- **Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty.
+- A picker that the page disables takes no part. A disabled `IForm` still asks its pickers, because a form is disabled while it is saved.
+
+React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message.
 
 ## Focus in the panel
 

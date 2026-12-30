@@ -1338,6 +1338,328 @@ for (const adapter of ['html', 'html-build', 'alpine', 'svelte', 'blade', 'astro
   })
 }
 
+// A date that somebody typed and the picker cannot accept: the old value must not be sent in its place. The form is really sent, by IForm through
+// `finish` and by the browser, and what the request holds is read.
+test.describe('vue: typed text that a picker cannot accept', () => {
+  type Typed = { failed: () => Array<{ errorFields: unknown[] }>; textErrors: () => string[]; model: () => { due: unknown }; validate: () => Promise<unknown>; clearValidate: () => void; resetFields: () => void }
+  type TypedWindow = Window & { typed: Typed }
+  const FORMAT = 'Use the format DD/MM/YYYY'
+
+  async function open(page: Page, query = '') {
+    const posted: unknown[] = []
+    await page.route('**/behaviour-sent*', (route) => {
+      const request = route.request()
+      const values = request.method() === 'POST' ? (request.postDataJSON() as { due: unknown }).due : new URL(request.url()).searchParams.getAll('due')
+      posted.push(Array.isArray(values) && values.length < 2 ? values[0] : values)
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto(`/behaviour.html?page=vue-typed-date${query}`)
+    const fields = page.getByRole('combobox')
+    await expect(fields.first()).toBeVisible()
+    const ask = <K extends keyof Typed>(name: K) => page.evaluate((key) => (window as unknown as TypedWindow).typed[key]() as never, name) as Promise<Awaited<ReturnType<Typed[K]>>>
+    return {
+      field: fields.first(), end: fields.last(), ask, title: page.getByRole('textbox', { name: 'Title' }),
+      /** Presses "Save" as a person does: the press leaves the field first. */
+      save: () => press(page, 'Save'),
+      /** A submit that leaves no field, as a shortcut of the page causes it. */
+      submit: () => page.evaluate(() => document.querySelector('form')!.requestSubmit()),
+      async sent() {
+        // Longer than the browser takes to start a request, so that one too many is seen.
+        await page.waitForTimeout(150)
+        return posted
+      },
+      async refuses(field: ReturnType<Page['getByRole']>, text: string, message: string) {
+        await expect(field).toHaveValue(text)
+        await expect(field).toHaveAttribute('aria-invalid', 'true')
+        await expect(field).toHaveAccessibleDescription(message)
+        await expect(field).toBeFocused()
+      },
+    }
+  }
+
+  for (const form of ['iform', 'native'] as const)
+    test.describe(form, () => {
+      const at = (query = '') => `&form=${form}${query}`
+
+      for (const [name, text] of [['no date', 'soon'], ['a day that does not exist', '31/02/2027'], ['29 February of a common year', '29/02/2027'], ['unfinished', '16/01/20'], ['another order', '2026-01-16']] as const)
+        test(`${name}: a press on Save sends nothing, says why and keeps the text`, async ({ page }) => {
+          const { field, save, sent, refuses } = await open(page, at())
+          // The click opens the panel, so the press on Save is a press outside of it too.
+          await field.click()
+          await field.fill(text)
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(field, text, FORMAT)
+          // Correcting it ends the refusal.
+          await field.fill('16/01/2026')
+          await save()
+          expect(await sent()).toEqual(['2026-01-16'])
+          await expect(field).not.toHaveAttribute('aria-invalid')
+        })
+
+      test('a leap day is accepted', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('29/02/2028')
+        await save()
+        expect(await sent()).toEqual(['2028-02-29'])
+      })
+
+      for (const way of ['Tab', 'Enter', 'nothing'] as const)
+        test(`${way} after the text, then a submit that leaves no field: nothing is sent`, async ({ page }) => {
+          const { field, submit, sent, refuses } = await open(page, at())
+          await field.fill('31/02/2027')
+          await expect(field, 'no error while typing').not.toHaveAttribute('aria-invalid')
+          if (way !== 'nothing') {
+            await field.press(way)
+            await expect(field).toHaveAttribute('aria-invalid', 'true')
+          }
+          await submit()
+          expect(await sent()).toEqual([])
+          await refuses(field, '31/02/2027', FORMAT)
+        })
+
+      test('pasted text is read as typed text is', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at())
+        const paste = async (text: string) => {
+          await field.focus()
+          await field.selectText()
+          // What a paste does to the field, without the clipboard of the machine.
+          await page.evaluate((value) => document.execCommand('insertText', false, value), text)
+        }
+        await paste('Friday 31/02/2027')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, 'Friday 31/02/2027', FORMAT)
+        await paste('16/01/2026')
+        await save()
+        expect(await sent()).toEqual(['2026-01-16'])
+      })
+
+      test('emptied text clears the value and ends the refusal', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('31/02/2027')
+        await save()
+        await field.fill('')
+        await save()
+        expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        await expect(field).not.toHaveAttribute('aria-invalid')
+      })
+
+      for (const panel of ['open', 'closed'] as const)
+        test(`Escape with the panel ${panel} brings the old value back, which is then sent`, async ({ page }) => {
+          const { field, title, save, sent } = await open(page, at())
+          await field.fill('31/02/2027')
+          if (panel === 'open') await field.click()
+          else await title.click().then(() => field.focus())
+          await field.press('Escape')
+          await expect(field).toHaveValue('15/01/2026')
+          await expect(field).not.toHaveAttribute('aria-invalid')
+          await save()
+          expect(await sent()).toEqual(['2026-01-15'])
+        })
+
+      test('a reset drops the refused text', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('31/02/2027')
+        await save()
+        await button(page, 'Reset').click()
+        await expect(field).toHaveValue('15/01/2026')
+        await expect(field).not.toHaveAttribute('aria-invalid')
+        await save()
+        expect(await sent()).toEqual(['2026-01-15'])
+      })
+
+      test('a day chosen in the panel takes the place of the refused text, also the day that was the value', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.click()
+        await field.fill('31/02/2027')
+        await page.locator('[data-date="2026-01-15"]').click()
+        await expect(field).toHaveValue('15/01/2026')
+        await expect(field).not.toHaveAttribute('aria-invalid')
+        await save()
+        expect(await sent()).toEqual(['2026-01-15'])
+      })
+
+      test('a day that disabledDate blocks is refused', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at('&min=2026-01-10'))
+        await field.fill('09/01/2026')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, '09/01/2026', 'This date is not available')
+        await field.fill('10/01/2026')
+        await save()
+        expect(await sent()).toEqual(['2026-01-10'])
+      })
+
+      for (const [locale, format, wrong, right] of [['en-US', 'D MMM YYYY', '31 Feb 2026', '16 feb 2026'], ['vi-VN', 'D MMMM, YYYY', '16 February, 2026', '16 Tháng 2, 2026'], ['en-US', 'MMMM D, YYYY', 'Feb 16, 2026', 'February 16, 2026']] as const)
+        test(`month names in ${locale} as ${format}: read back in any case, and nothing else`, async ({ page }) => {
+          const { field, save, sent } = await open(page, at(`&locale=${locale}&format=${encodeURIComponent(format)}`))
+          await field.fill(wrong)
+          await save()
+          expect(await sent()).toEqual([])
+          await expect(field).toHaveAttribute('aria-invalid', 'true')
+          await field.fill(right)
+          await save()
+          expect(await sent()).toEqual(['2026-02-16'])
+        })
+
+      test('with no value yet, refused text is not sent as an empty field', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at('&empty=on'))
+        await field.fill('31/02/2027')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, '31/02/2027', FORMAT)
+      })
+
+      for (const [kind, text, message] of [['time', '25:00', 'Use the format HH:mm'], ['date-time', '15/01/2026 10:75', 'Use the format DD/MM/YYYY HH:mm']] as const)
+        test(`${kind}: refused text sends nothing`, async ({ page }) => {
+          const { field, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await field.click()
+          await field.fill(text)
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(field, text, message)
+          await field.press('Escape')
+          await save()
+          expect(await sent()).toEqual([kind === 'time' ? '08:00' : '2026-01-15 08:00'])
+        })
+
+      test('date-time: OK in the panel takes the text that was just typed, and stays open when it is refused', async ({ page }) => {
+        const { field, save, sent } = await open(page, at('&kind=date-time'))
+        await field.click()
+        await field.fill('31/02/2027 09:00')
+        await button(page, 'OK').click()
+        await expect(field).toHaveAttribute('aria-invalid', 'true')
+        await expect(page.getByRole('dialog')).toBeVisible()
+        await field.fill('16/01/2026 09:00')
+        await button(page, 'OK').click()
+        await expect(page.getByRole('dialog')).toBeHidden()
+        await save()
+        expect(await sent()).toEqual(['2026-01-16 09:00'])
+      })
+
+      for (const [kind, old, wrong, right] of [['range', ['2026-01-10', '2026-01-20'], '31/02/2027', ['25/01/2026', '2026-01-25']], ['time-range', ['08:00', '17:30'], '25:00', ['18:00', '18:00']]] as const) {
+        test(`${kind}: a refused end sends nothing, and typing the start does not bring the old end back`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await end.click()
+          await end.fill(wrong)
+          await save()
+          expect(await sent()).toEqual([])
+          const message = kind === 'range' ? FORMAT : 'Use the format HH:mm'
+          await refuses(end, wrong, message)
+          await field.fill(kind === 'range' ? '11/01/2026' : '09:00')
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, wrong, message)
+          await end.fill(right[0])
+          await save()
+          expect(await sent()).toEqual([[kind === 'range' ? '2026-01-11' : '09:00', right[1]]])
+          void old
+        })
+
+        test(`${kind}: one end typed and no other is not sent as no range`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}&empty=on`))
+          await field.fill(right[0])
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, '', kind === 'range' ? 'Enter both dates' : 'Enter both times')
+          await field.fill('')
+          await save()
+          expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        })
+      }
+
+      test('time-range: an end before the start is not sent as the old pair', async ({ page }) => {
+        const { end, save, sent, refuses } = await open(page, at('&kind=time-range'))
+        await end.fill('07:00')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(end, '07:00', 'The end is before the start')
+        await end.press('Escape')
+        await save()
+        expect(await sent()).toEqual([['08:00', '17:30']])
+      })
+    })
+
+  test('iform: finishFailed and validate() name the field once, with the reason, in place of its rules', async ({ page }) => {
+    const { field, save, ask, sent } = await open(page, '&required=on&empty=on')
+    await field.fill('31/02/2027')
+    await save()
+    const errorFields = [{ name: ['due'], errors: [FORMAT], warnings: [] }]
+    expect((await ask('failed')).map((info) => info.errorFields)).toEqual([errorFields])
+    expect(await ask('validate')).toEqual({ errorFields })
+    await expect(page.getByText('Please enter Due')).toBeHidden()
+    expect((await ask('model')).due).toBeNull()
+    await field.fill('')
+    await save()
+    await expect(page.getByText('Please enter Due').first()).toBeVisible()
+    expect(await sent()).toEqual([])
+  })
+
+  test('iform: validate() alone reads the text of the field that is still being typed', async ({ page }) => {
+    const { field, ask } = await open(page)
+    await field.fill('16/01/2026')
+    expect(await ask('validate')).toEqual({ values: { title: 'Book', due: '2026-01-16' } })
+    await field.fill('soon')
+    expect(await ask('validate')).toEqual({ errorFields: [{ name: ['due'], errors: [FORMAT], warnings: [] }] })
+    expect((await ask('model')).due, 'the model keeps the last date that was accepted').toBe('2026-01-16')
+  })
+
+  test('iform: clearValidate() takes the message away and not the text, which is still refused', async ({ page }) => {
+    const { field, save, ask, sent, refuses } = await open(page)
+    await field.fill('soon')
+    await save()
+    await ask('clearValidate')
+    await expect(field).not.toHaveAttribute('aria-invalid')
+    await expect(field).toHaveValue('soon')
+    await save()
+    expect(await sent()).toEqual([])
+    await refuses(field, 'soon', FORMAT)
+  })
+
+  test('iform: a picker whose item has no name stops the submit too', async ({ page }) => {
+    const { field, submit, sent, refuses } = await open(page, '&name=off')
+    await field.fill('soon')
+    await submit()
+    expect(await sent()).toEqual([])
+    await refuses(field, 'soon', FORMAT)
+  })
+
+  test('native: a button with formnovalidate sends the form as it is', async ({ page }) => {
+    const { field, title, sent } = await open(page, '&form=native')
+    await field.fill('soon')
+    await title.click()
+    await button(page, 'Draft').click()
+    expect(await sent()).toEqual(['2026-01-15'])
+  })
+
+  test('textError tells a page without a form why the text is refused, and when that ends', async ({ page }) => {
+    const { field, title, ask } = await open(page, '&form=native')
+    await field.fill('soon')
+    await title.click()
+    expect(await ask('textErrors')).toEqual([FORMAT])
+    expect(await field.evaluate((el: HTMLInputElement) => [el.checkValidity(), el.validationMessage])).toEqual([false, FORMAT])
+    await field.fill('16/01/2026')
+    await title.click()
+    expect(await ask('textErrors')).toEqual([FORMAT, ''])
+    expect(await field.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true)
+  })
+
+  test('the message does not move the button away from under the press that caused it', async ({ page }) => {
+    const { field, ask } = await open(page)
+    await field.fill('soon')
+    const box = (await button(page, 'Save below').boundingBox())!
+    // Near the top edge, which the message moves down past the pointer.
+    await page.mouse.move(box.x + box.width / 2, box.y + 2)
+    await page.mouse.down()
+    await page.waitForTimeout(100)
+    expect((await button(page, 'Save below').boundingBox())!.y).toBe(box.y)
+    await page.mouse.up()
+    await expect(field).toHaveAccessibleDescription(FORMAT)
+    await expect.poll(async () => (await ask('failed')).length).toBe(1)
+  })
+})
+
 // The examples have a short text at the end of the header; a page puts buttons or a long title there.
 test.describe('drawer header', () => {
   const pages = { vue: '/?example=drawer/basic', react: '/react.html?example=drawer/open', html: '/html.html?example=drawer/open', svelte: '/svelte.html?example=drawer/open', blade: '/blade/drawer/basic.html?' }

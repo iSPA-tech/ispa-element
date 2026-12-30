@@ -10,7 +10,7 @@ import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setV
 import { computed, Fragment, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowReactive, shallowRef, useId, useSlots, watch, watchEffect, type PropType, type VNode } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
-import { FORM, FORM_ITEM, claimFieldId, loneItems, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing, type RuleCalls } from '../form-context'
+import { FORM, FORM_ITEM, claimFieldId, heldTexts, loneItems, releaseFieldId, type FormCol, type FormFieldEntry, type HeldText, type LabelSpacing, type RuleCalls } from '../form-context'
 import { forSubmit } from '../form-rule-calls'
 import type { FormFieldContext } from '../form-field'
 
@@ -148,12 +148,25 @@ let resetting = false
 
 const labelText = computed(() => (typeof props.label === 'string' ? props.label : props.name !== undefined ? String(props.name) : ''))
 
+// Text that a control could not accept. The control shows the reason itself, so the item only answers for it; its rules would judge the value before.
+const held = shallowReactive(new Map<symbol, HeldText>())
+const refusedText = () => [...held.values()].find((text) => text.message())
+const heldText = () => refusedText()?.message() ?? ''
+
 /** The built-in rule messages in the page's language: `ispa.form.email`, `ispa.form.string-min` and so on. */
 const ruleTexts = () => Object.fromEntries(Object.entries(RULE_MESSAGES).map(([key, text]) => [key, config.t(`ispa.form.${key}`, text)]))
 
 /** `checked` is the value to check: for a submit the form gives the value that its round noted, so all its rules judge one and the same. */
 async function validate(triggerName?: string, checked: unknown = value.value, submit?: RuleCalls): Promise<RuleResult & { name: typeof namePath.value }> {
   const name = namePath.value
+  if (name.length && heldText()) {
+    cancel()
+    fullRun = -1
+    errors.value = []
+    warnings.value = []
+    state.value = undefined
+    return { name, errors: [heldText()], warnings: [] }
+  }
   let rules = rulesForTrigger(mergedRules.value, triggerName, trigger.value)
   if (!name.length || !rules.length) return { name, errors: [], warnings: [] }
   // A blur or a change that replaces a run of every rule runs them all, or the item would lose what the other rules find.
@@ -187,6 +200,7 @@ onBeforeUnmount(cancel)
 
 function clear() {
   run++
+  held.forEach((text) => text.hush())
   errors.value = []
   warnings.value = []
   state.value = undefined
@@ -200,6 +214,7 @@ function reset() {
   resetting = true
   setValue(form.model.value, namePath.value, cloneValue(initial))
   nextTick(() => (resetting = false))
+  held.forEach((text) => text.cancel())
 }
 
 // The error of a rule comes first: a server often repeats what the rules say.
@@ -227,6 +242,11 @@ const context: FormFieldContext = {
   required: isRequired,
 }
 provide(FORM_ITEM, context)
+heldTexts.set(context, {
+  asked: () => !!form?.model.value && namePath.value.length > 0,
+  add: (control, text) => void held.set(control, text),
+  remove: (control) => void held.delete(control),
+})
 if (!form)
   loneItems.set(context, {
     idFor: (control) => ((firstControl.value ??= control) === control ? controlId.value : undefined),
@@ -242,14 +262,21 @@ const key = Symbol('form-item')
 const entry: FormFieldEntry = {
   name: () => namePath.value,
   id: () => fieldId.value,
-  hasRules: () => mergedRules.value.length > 0,
+  hasRules: () => mergedRules.value.length > 0 || heldText() !== '',
+  heldText,
+  settle: () => held.forEach((text) => text.settle()),
+  focusHeld: () => {
+    const text = refusedText()
+    text?.focus()
+    return !!text
+  },
   required: () => isRequired.value,
   validate,
   reset,
   clear,
   cancel,
   path: () => pathText.value,
-  errors: () => shownErrors.value,
+  errors: () => (heldText() ? [heldText()] : shownErrors.value),
   label: () => labelText.value,
   el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
 }

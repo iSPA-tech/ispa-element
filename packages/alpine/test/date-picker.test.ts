@@ -289,6 +289,19 @@ describe('the keyboard through the panel, and typed text', () => {
     expect(panelOf(host).hidden).toBe(true)
   })
 
+  it('reads the month names back that it writes, in the language of the page', async () => {
+    document.documentElement.lang = 'vi'
+    const host = await mount(single({ format: 'D MMMM YYYY' }, '2026-12-14'))
+    const input = visible(host)
+    expect(input.value).toBe('14 Tháng 12 2026')
+    input.focus()
+    input.value = '16 tháng 1 2026'
+    press('Enter')
+    await flush()
+    expect(host.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('2026-01-16')
+    document.documentElement.lang = ''
+  })
+
   it('text typed while the panel is open is read when the field is left, by Tab or by a press outside', async () => {
     for (const away of [() => press('Tab'), outside]) {
       const host = await mount(single({}, '2026-12-14'))

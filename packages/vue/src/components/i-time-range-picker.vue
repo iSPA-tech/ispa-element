@@ -1,18 +1,19 @@
 <!--
   What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker.
-  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, separator, allowOvernight, autoSwap, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
+  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, separator, allowOvernight, autoSwap, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
   Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: time-picker.
   Docs: https://element.ispa.tech/components/time-range-picker
 -->
 <script setup lang="ts">
-import { awaitsOtherEnd, formatDate, parseDate, recipeClasses, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, recipeClasses, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { readDate, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useHeldText } from '../pickers/use-held-text'
 import { useRangeDraft, type Pair } from '../pickers/use-range-draft'
 
 // class and style go to the root; every other attribute goes to the first input.
@@ -37,12 +38,12 @@ const props = defineProps({
   size: { type: String, default: 'base' },
   status: { type: String, default: '' },
 })
-const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
+const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur', 'textError'])
 
 const attrs = useAttrs()
-const { field, locale, t, ready, rootAttrs, inputAttrs, rejected } = usePickerBase(() => null)
+const { field, locale, t, ready, rootAttrs, inputAttrs, parse } = usePickerBase(() => null)
 
-const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, props.format)) as Pair)
+const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, props.format, locale.value)) as Pair)
 const hasValue = computed(() => committed.value[0] !== null || committed.value[1] !== null)
 const isDisabled = (i: number) => field.disabled() || (Array.isArray(props.disabled) ? props.disabled[i] === true : props.disabled)
 const allDisabled = computed(() => isDisabled(0) && isDisabled(1))
@@ -53,14 +54,17 @@ const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-const { texts, typed, problem, shown, changedText, cancel, keep, blur } = useRangeDraft({
+const { texts, typed, problem, shown, changedText, unread, accept, cancel, readText, settle, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
   inputs,
   show,
   formatting: () => [props.format, locale.value].join(),
-  readText: (i, hold) => readText(i, hold),
+  parse: (raw) => parse(raw, props.format, 'timepicker'),
+  incomplete: () => t('ispa.timepicker.incomplete', 'Enter both times'),
+  allowClear: () => props.allowClear,
+  awaits: (pair, i) => !props.allowOvernight && awaitsOtherEnd(pair, committed.value, i, seconds),
   commit: (pair) => commit(pair),
   confirmable: () => true,
 })
@@ -93,6 +97,8 @@ watch(
   () => !committed.value[0] || !committed.value[1],
   (gone) => gone && (swapped.value = false),
 )
+// Nor of an end that was typed after it.
+watch(typed, (draft) => draft && (swapped.value = false), { flush: 'sync' })
 const hint = computed(() => {
   const [from, to] = shown.value
   if (!from || !to) return ''
@@ -105,10 +111,8 @@ function commit(pair: Pair | null) {
     typed.value = pending.value = pair
     return
   }
-  typed.value = null
-  problem.value = ['', '']
   if (!pair) {
-    pending.value = [null, null]
+    accept([null, null])
     emit('update:modelValue', null)
     emit('change', null, ['', ''])
     field.onFieldChange()
@@ -116,20 +120,21 @@ function commit(pair: Pair | null) {
   }
   swapped.value = !props.allowOvernight && props.autoSwap && seconds(pair[0]!) > seconds(pair[1]!)
   const sorted = (swapped.value ? [pair[1], pair[0]] : pair) as [Date, Date]
-  pending.value = sorted
+  accept(sorted)
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, props.format, locale.value))
   emit('update:modelValue', values)
   emit('change', values, sorted.map(show))
   field.onFieldChange()
 }
 function changeTime(date: Date) {
+  choose(active.value)
   const next: Pair = [...pending.value]
   next[active.value] = date
   pending.value = next
 }
 // OK on the start moves to the end; OK on the end commits the pair.
 function confirm() {
-  if (!pending.value[active.value]) return
+  if (!textsRead() || !pending.value[active.value]) return
   if (active.value === 0) {
     active.value = 1
     // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
@@ -142,28 +147,10 @@ function confirm() {
   close()
 }
 
-function readText(i: 0 | 1, hold = false) {
-  const raw = texts.value[i].trim()
-  const date = raw ? parseDate(raw, props.format) : null
-  if (raw && !date) return void (problem.value[i] = rejected(null, props.format, 'timepicker'))
-  problem.value[i] = ''
-  if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
-    commit(null)
-  } else if (date) {
-    const next: Pair = [...shown.value]
-    next[i] = date
-    if (next[0] && next[1] && !hold && (props.allowOvernight || !awaitsOtherEnd(next, committed.value, i, seconds))) {
-      commit(next)
-    } else {
-      swapped.value = false
-      typed.value = pending.value = next
-    }
-  }
-  void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
-}
-// Escape and a press outside cancel. Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+// Escape cancels. A press outside drops what was only chosen in the panel, and reads typed text. Tab keeps the draft; it is committed by the blur, if
+// the focus leaves the control.
 function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') cancel()
+  if (reason === 'outside') pressOutside()
   else keep()
   setOpen(false)
 }
@@ -185,6 +172,11 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
     event.preventDefault()
     if (changedText(i)) readText(i)
     else setOpen(!isOpen.value, i)
+  } else if (event.key === 'Escape' && !isOpen.value && unread()) {
+    // With the panel closed: only the text goes back, and a dialog around the field stays open.
+    event.preventDefault()
+    event.stopPropagation()
+    cancel()
   }
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
@@ -197,6 +189,18 @@ const clear = () => {
   commit(null)
   setOpen(false)
 }
+
+// A bound value in the wrong order is marked and still the value; a typed one is not.
+useHeldText({
+  inputs: () => inputs.value,
+  problems: () => [problem.value[0], problem.value[1] || (typed.value && backwards(typed.value) ? orderText.value : '')],
+  settle,
+  cancel,
+  hush: () => (problem.value = ['', '']),
+  texts: () => texts.value,
+  off: () => (Array.isArray(props.disabled) ? !!props.disabled[0] && !!props.disabled[1] : props.disabled),
+  report: (message) => emit('textError', message),
+})
 
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.timepicker.start' : 'ispa.timepicker.end', i === 0 ? 'Start time' : 'End time')

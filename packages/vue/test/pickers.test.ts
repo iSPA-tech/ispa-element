@@ -811,18 +811,51 @@ describe('draft, commit and cancel', () => {
       expect(changes).not.toHaveBeenCalled()
     })
 
-    it.each(['Escape', 'a press outside'])('%s drops typed text', async (how) => {
+    it('Escape drops typed text, also when it was refused and the panel is closed', async () => {
       const { w, changes } = mounted(tag, attrs, value)
       await flushPromises()
       const before = fields(w)
       await open(w)
       await input(w).setValue('nonsense')
-      if (how === 'Escape') await keyOn(input(w).element, 'Escape')
-      else await outside()
+      await keyOn(input(w).element, 'Escape')
       await blurTo(w, 0)
       expect(fields(w)).toEqual(before)
       expect(input(w).attributes('aria-invalid')).toBeUndefined()
+      await input(w).setValue('nonsense')
+      await blurTo(w, 0)
+      expect(input(w).attributes('aria-invalid')).toBe('true')
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      input(w).element.dispatchEvent(escape)
+      await flushPromises()
+      // The key is used up: a dialog around the field stays open. The next one is for the dialog.
+      expect(escape.defaultPrevented).toBe(true)
+      expect(fields(w)).toEqual(before)
+      expect(input(w).attributes('aria-invalid')).toBeUndefined()
+      const next = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      input(w).element.dispatchEvent(next)
+      expect(next.defaultPrevented).toBe(false)
       expect(changes).not.toHaveBeenCalled()
+    })
+
+    it('a press outside reads typed text: refused text stays with its reason, and a value is committed once', async () => {
+      const { w, v, changes } = mounted(tag, attrs, value)
+      await flushPromises()
+      await open(w)
+      await input(w).setValue('nonsense')
+      await outside()
+      await blurTo(w, 0)
+      expect(panel()).toBeNull()
+      expect(input(w).element.value).toBe('nonsense')
+      expect(input(w).attributes('aria-invalid')).toBe('true')
+      expect(v.value).toEqual(value)
+      expect(changes).not.toHaveBeenCalled()
+      await open(w)
+      // `done` as the first field shows it.
+      await input(w).setValue(([] as string[]).concat(done as string)[0]!)
+      await outside()
+      await blurTo(w, 0)
+      expect(v.value).toEqual(done)
+      expect(changes).toHaveBeenCalledTimes(1)
     })
 
     it('OK commits once; Tab out commits a complete draft once', async () => {
@@ -856,6 +889,26 @@ describe('draft, commit and cancel', () => {
     await click(cell('2026-12-15'))
     expect(v.value).toBe('2026-12-15')
     expect(changes).toHaveBeenCalledTimes(1)
+  })
+
+  it('week: a typed week is refused with a way out, not with a format that is refused too', async () => {
+    const { w, changes } = mounted('IDatePicker', 'picker="week"', dayjs('2026-12-14'))
+    await input(w).setValue('2026-W52')
+    await blurTo(w, 0)
+    expect(w.get('[data-part="error"]').text()).toBe('Choose it in the calendar')
+    expect(changes).not.toHaveBeenCalled()
+  })
+
+  it('a value format with month names is read back too, in the locale of the plugin', async () => {
+    const v = ref<unknown>('15 Tháng 1 2026')
+    const w = mountWith('<IDatePicker v-model="v" value-format="D MMM YYYY" format="D MMM YYYY" />', { v }, { locale: () => 'vi-VN' })
+    expect(input(w).element.value).toBe('15 Tháng 1 2026')
+    await input(w).setValue('16 THÁNG 2 2026')
+    await blurTo(w, 0)
+    expect(v.value).toBe('16 Tháng 2 2026')
+    await input(w).setValue('16 Feb 2026')
+    await blurTo(w, 0)
+    expect(w.get('[data-part="error"]').text()).toMatch(/^Use the format \d+ Tháng \d+ \d{4}$/)
   })
 
   it.each([

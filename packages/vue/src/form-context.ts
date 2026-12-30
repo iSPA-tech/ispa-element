@@ -28,6 +28,12 @@ export type FormFieldEntry = {
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */
   cancel?: () => void
+  /** Why text that was typed into a control of the item is not its value; empty when there is none. The model still holds the value before it. */
+  heldText?: () => string
+  /** Reads the text that is still being typed, before the value is checked. */
+  settle?: () => void
+  /** Focuses the input that holds refused text. False when there is none. */
+  focusHeld?: () => boolean
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */
@@ -101,6 +107,14 @@ export type LoneItem = {
   remove: (control: symbol) => void
 }
 export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
+
+/** Text in a control that is not its value, because the control could not accept it: a date that does not exist. See `useHeldText`. */
+export type HeldText = { message: () => string; settle: () => void; cancel: () => void; hush: () => void; focus: () => void }
+/**
+ * Where a control tells its form item of such text. `asked`: the form asks the item before it hands a value over; otherwise the control has to
+ * stop the submit itself. Kept beside the context, because the context is public.
+ */
+export const heldTexts = new WeakMap<FormFieldContext, { asked: () => boolean; add: (control: symbol, held: HeldText) => void; remove: (control: symbol) => void }>()
 
 export const useFormContext = () => inject(FORM, null)
 

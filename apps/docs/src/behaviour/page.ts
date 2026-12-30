@@ -56,6 +56,12 @@ const pages: Record<string, () => Promise<unknown>> = {
     const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
     createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
   },
+  // A picker with an old value, for text that it cannot accept. `&locale=vi-VN` is the locale of the plugin.
+  async 'vue-typed-date'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./typed-date.vue')])
+    const locale = new URLSearchParams(location.search).get('locale') ?? 'en-US'
+    createApp(page.default).use(IspaElement, { locale: () => locale }).mount(target)
+  },
   async 'react-popconfirm'() {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./popconfirm.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
