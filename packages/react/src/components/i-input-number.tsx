@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/input-number.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/input-number
  */
-import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
+import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber, isImeKey } from '@ispa-tech/element-core'
 import { useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -117,7 +117,7 @@ export function IInputNumber({
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter' && !isImeKey(event.nativeEvent)) {
       settle(focused)
       onPressEnter?.(event)
       return

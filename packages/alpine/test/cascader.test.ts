@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ispaCascader } from '../src/cascader.ts'
 import { flush, mount } from './alpine.ts'
 
@@ -240,4 +240,35 @@ it('Backspace and Delete clear a single value', async () => {
     expect(posted(root)).toEqual(['area='])
     host.remove()
   }
+})
+
+describe('ispaCascader and an input method', () => {
+  afterEach(() => void vi.useRealTimers())
+  const compose = (input: HTMLInputElement, text: string) => {
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    input.value = text
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+  }
+  it('asks at a pause or at the end, once for each text, and not after the field was left', async () => {
+    const root = (await mount(markup({ showSearch: true }))).firstElementChild!
+    const input = root.querySelector<HTMLInputElement>('[data-part="input"]')!
+    const asked: unknown[] = []
+    root.addEventListener('search', (event) => asked.push((event as CustomEvent).detail))
+    vi.useFakeTimers()
+    compose(input, 'Hu')
+    vi.advanceTimersByTime(399)
+    expect(asked).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(asked).toEqual(['Hu'])
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+    expect(asked).toEqual(['Hu'])
+    compose(input, 'Huế')
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+    vi.advanceTimersByTime(1000)
+    expect(asked).toEqual(['Hu', 'Huế'])
+    compose(input, 'Huế x')
+    input.dispatchEvent(new FocusEvent('blur'))
+    vi.advanceTimersByTime(1000)
+    expect(asked).toEqual(['Hu', 'Huế'])
+  })
 })

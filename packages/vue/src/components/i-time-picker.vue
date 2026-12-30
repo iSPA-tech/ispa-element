@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/time-picker
 -->
 <script setup lang="ts">
-import { formatDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
+import { formatDate, pickerRecipe, recipeClasses, timePickerRecipe, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { dayOfText, readDate, toStep, writeDate } from '../pickers/date-value'
@@ -146,7 +146,7 @@ function now() {
   choose(toStep(new Date(on.getFullYear(), on.getMonth(), on.getDate(), at.getHours(), at.getMinutes(), at.getSeconds()), props, props.use12Hours || /a/i.test(props.format)))
 }
 function onKeydown(event: KeyboardEvent) {
-  if (off.value || event.isComposing) return
+  if (off.value || isImeKey(event)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true)

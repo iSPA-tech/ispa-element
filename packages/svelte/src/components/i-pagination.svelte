@@ -6,7 +6,7 @@
   import '../base.ts'
   import '@ispa-tech/element-css/input.css'
   import '@ispa-tech/element-css/pagination.css'
-  import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
+  import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe, isImeKey } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
   import { getTexts } from '../texts.ts'
   import ISelect from './i-select.svelte'
@@ -121,7 +121,7 @@
               aria-label={text('ispa.pagination.label', 'Pagination')}
               value={page}
               {disabled}
-              onkeydown={(event) => event.key === 'Enter' && commit(event.currentTarget)}
+              onkeydown={(event) => event.key === 'Enter' && !isImeKey(event) && commit(event.currentTarget)}
               onblur={(event) => commit(event.currentTarget)}
             />
           </span>

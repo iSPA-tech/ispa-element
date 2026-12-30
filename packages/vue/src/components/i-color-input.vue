@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/color-input
 -->
 <script setup lang="ts">
-import { contrastRatio, parseHex, passesAA } from '@ispa-tech/element-core'
+import { contrastRatio, parseHex, passesAA, isImeKey } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, NATIVE_CONTROL_RESET } from '../control-size'
@@ -98,7 +98,7 @@ useHeldText({
   problems: () => [invalid.value ? wrongText.value : ''],
   unread,
   settle: () => unread() && commitText(),
-  keepsTyping: true,
+  keepsTyping: () => (draft.value.trim() === '' ? '' : parseHex(draft.value)) !== value.value,
   cancel: () => {
     draft.value = value.value
     invalid.value = false
@@ -114,7 +114,7 @@ useHeldText({
   report: () => {},
 })
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.isComposing) commitText()
+  if (event.key === 'Enter' && !isImeKey(event)) commitText()
 }
 function onSwatchInput(event: Event) {
   const hex = parseHex((event.target as HTMLInputElement).value)

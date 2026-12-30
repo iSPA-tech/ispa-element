@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/time-range-picker
 -->
 <script setup lang="ts">
-import { awaitsOtherEnd, formatDate, recipeClasses, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, recipeClasses, secondOfDay as seconds, timeRangePickerRecipe, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { dayOfText, readDate, writeDate } from '../pickers/date-value'
@@ -171,7 +171,7 @@ const leave = () => {
   inputs.value[active.value]?.focus()
 }
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
-  if (event.isComposing || isDisabled(i)) return
+  if (isImeKey(event) || isDisabled(i)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true, i)

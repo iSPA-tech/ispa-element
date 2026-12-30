@@ -5,7 +5,7 @@
 <script lang="ts">
   import '../base.ts'
   import '@ispa-tech/element-css/input.css'
-  import { bemClasses, CLOSE_ICON, inputRecipe } from '@ispa-tech/element-core'
+  import { bemClasses, CLOSE_ICON, inputRecipe, isImeKey } from '@ispa-tech/element-core'
   import type { Snippet } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
   import { behave, restored } from '../behaviour.svelte.ts'
@@ -48,7 +48,7 @@
     }),
   )
   const parts = $derived(look.parts)
-  const length = $derived([...String(value ?? '')].length)
+  const length = $derived([...new Intl.Segmenter().segment(String(value ?? ''))].length)
   const find = () => onsearch?.(String(value ?? ''))
   behave()
   restored(() => input, () => input!.value !== String(value ?? '') && (value = input!.value))
@@ -71,7 +71,7 @@
       bind:this={input}
       onkeydown={(event) => {
         onkeydown?.(event)
-        if (event.key === 'Enter' && !event.isComposing) find()
+        if (event.key === 'Enter' && !isImeKey(event)) find()
       }}
     />
     {#if allowClear}

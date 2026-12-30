@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, confirm, message, type TableColumn } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, message, type TableColumn } from '@ispa-tech/element-vue'
 import { ref, useTemplateRef } from 'vue'
 import { api } from '../api'
 import BookActions from '../components/BookActions.vue'
@@ -15,6 +15,7 @@ import { PlusIcon } from '../icons'
 import { useListQuery } from '../use-list-query'
 import { keepFocus, rowButton } from '../keep-focus'
 import { useLoader } from '../use-loader'
+import { useQuestion } from '../use-question'
 
 const { query, apply, keepInRange } = useListQuery({ q: '', category: '', availability: '' }, { category: CATEGORIES, availability: ['available', 'none'] })
 const { data, loading, failed, reload } = useLoader(() => JSON.stringify(query.value), () => api.books(query.value))
@@ -43,17 +44,21 @@ async function saved(book: BookRow) {
   keepFocus(() => rowButton(region.value, record, 'Edit') ?? region.value)
 }
 
+const ask = useQuestion()
 function remove(book: BookRow) {
   if (book.onLoan) {
-    Modal.warning({
-      title: 'This book cannot be deleted',
-      content: `${book.onLoan} ${book.onLoan === 1 ? 'copy is' : 'copies are'} on loan. Take ${book.onLoan === 1 ? 'it' : 'them'} back first.`,
-      okText: 'Close',
-    })
+    ask(
+      {
+        title: 'This book cannot be deleted',
+        content: `${book.onLoan} ${book.onLoan === 1 ? 'copy is' : 'copies are'} on loan. Take ${book.onLoan === 1 ? 'it' : 'them'} back first.`,
+        okText: 'Close',
+      },
+      Modal.warning,
+    )
     return
   }
   let deleted: { id: string; index: number } | undefined
-  confirm({
+  ask({
     title: `Delete “${book.title}”?`,
     content: 'This cannot be undone. The loan history keeps the entry as a removed book.',
     okText: 'Delete',

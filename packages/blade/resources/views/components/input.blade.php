@@ -79,7 +79,7 @@
         'x-ref' => $live ? 'input' : null,
         'x-on:input' => $live ? 'text = $event.target.value' : null,
         ':type' => $live && $isPassword ? "visible ? 'text' : 'password'" : null,
-        'x-on:keydown.enter' => $isSearch ? '$event.isComposing || send($el, text)' : null,
+        'x-on:keydown.enter' => $isSearch ? '$event.isComposing || $event.keyCode === 229 || send($el, text)' : null,
     ]);
 @endphp
 <span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => read())', 'x-on:pageshow.window' => 'setTimeout(() => read())'] : []) }} data-size="{{ $s }}">

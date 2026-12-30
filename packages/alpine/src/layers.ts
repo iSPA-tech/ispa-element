@@ -1,3 +1,5 @@
+import { isImeKey } from '@ispa-tech/element-core'
+
 /**
  * The layers on screen (a dialog, a drawer, a dropdown, a popover), in the order they opened. Escape closes only the
  * topmost one, so a dropdown inside a modal closes first and the modal stays.
@@ -22,7 +24,7 @@ export const isTopmost = (el: HTMLElement): boolean => stack[stack.length - 1] =
  */
 export function onEscape(el: HTMLElement, close: () => void): () => void {
   const handler = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !isTopmost(el)) return
+    if (event.key !== 'Escape' || event.defaultPrevented || isImeKey(event) || !isTopmost(el)) return
     event.preventDefault()
     close()
   }

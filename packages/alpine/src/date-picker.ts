@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, leavesWindow, monthGrid, monthNames, moveDay, quarterOf, readPickerText, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, leavesWindow, monthGrid, monthNames, moveDay, quarterOf, readPickerText, startOfDay, weekdayNames, weekStartOf, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { clsOf, createShell, focusWhenShown, heldDraft, make, pageLocale, readFormatted, timeColumns, toggleClasses, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -430,7 +430,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
           } else shell.open(i)
         })
         listen(input, 'keydown', (event: KeyboardEvent) => {
-          if (disabled[i] || event.isComposing) return
+          if (disabled[i] || isImeKey(event)) return
           held.readTyping()
           if (event.key === 'ArrowDown' && !event.altKey) {
             event.preventDefault()

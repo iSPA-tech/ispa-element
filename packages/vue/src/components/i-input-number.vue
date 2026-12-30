@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/input-number
 -->
 <script setup lang="ts">
-import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
+import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber, isImeKey } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { controlSize, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -145,7 +145,8 @@ useHeldText({
   unread,
   // Only the field that has the focus is unread.
   settle: () => unread() && settle(),
-  keepsTyping: true,
+  // The text "7." is the 7 already. A text that is no number stands for none.
+  keepsTyping: () => settledNumber(text.value, current.value, limits.value, props.parser) !== current.value || (text.value.trim() !== '' && parse(text.value) === null),
   cancel: () => (text.value = display(current.value)),
   reset: () => {
     current.value = toNumberValue(props.modelValue)
@@ -178,7 +179,7 @@ function stepBy(direction: 1 | -1, factor = 1) {
   emit('step', next, { offset, type: direction === 1 ? 'up' : 'down' })
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.isComposing) {
+  if (event.key === 'Enter' && !isImeKey(event)) {
     settle()
     emit('pressEnter', event)
     return

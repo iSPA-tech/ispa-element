@@ -1,0 +1,37 @@
+---
+// A page for packages/gate/src/input-method.spec.ts: the fields that a person writes a name in.
+import { IEditableText, IForm, IInput, IModal, ISelect, ITextarea } from '../../../../src/index.ts'
+
+const readers = [
+  { value: 'vuong', label: 'Nguyễn Minh Vương' },
+  { value: 'han', label: 'Đặng Thị Ngọc Hân' },
+  { value: 'street', label: 'Đường Nguyễn Thị Minh Khai' },
+  { value: 'library', label: 'Thư viện Công giáo'.normalize('NFD') },
+]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element input method page (Astro)</title>
+  </head>
+  <body>
+    <main>
+      <IForm action="/data-integrity-sent" method="post" target="sink" aria-label="Card">
+        <p><button type="submit">Save</button></p>
+        <IInput name="title" aria-label="Title" showCount />
+        <ITextarea name="note" aria-label="Note" showCount />
+        <p><ISelect name="reader" aria-label="Reader" options={[{ value: '', label: '' }, ...readers]} showSearch /></p>
+      </IForm>
+      <IEditableText value="Thư viện" label="Shelf" />
+      <IModal id="dialog" title="Dialog"><input aria-label="Inside" /></IModal>
+    </main>
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+    <script is:inline type="module" src="/src/data-integrity/record.ts"></script>
+    <script is:inline>
+      const saved = []
+      document.addEventListener('ispa:save', (event) => saved.push(event.detail.value))
+      Object.assign(window, { saved, show: () => document.querySelector('#dialog').showModal() })
+    </script>
+  </body>
+</html>

@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, isImeKey, createComposition, plainText } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -54,7 +54,10 @@ watch(
   () => props.modelValue,
   (value) => {
     const next = String(value ?? '')
-    if (next !== text.value) text.value = next
+    if (next === text.value) return
+    text.value = next
+    // The value of the page wins over a text that is not finished.
+    forget()
   },
 )
 
@@ -67,7 +70,7 @@ const visible = computed<SelectEntry[]>(() => {
   const typed = text.value
   if (props.filterOption === false || typed === '') return entries.value
   if (typeof props.filterOption === 'function') return entries.value.filter((entry) => (props.filterOption as (i: string, o: Record<string, unknown>) => boolean)(typed, entry.raw))
-  return entries.value.filter((entry) => String(entry.value).toLowerCase().includes(typed.toLowerCase()))
+  return entries.value.filter((entry) => plainText(entry.value).includes(plainText(typed)))
 })
 /** The last text of a `search` event: the text also changes by a choice, which asks for nothing. */
 const asked = ref('')
@@ -112,6 +115,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
   stopAnchor?.()
   stopListbox()
+  composition.forget()
 })
 
 function set(value: string) {
@@ -122,23 +126,50 @@ function set(value: string) {
 }
 function choose(entry: SelectEntry) {
   if (isOff(entry)) return
+  forget()
   set(String(entry.value))
   emit('select', entry.value, entry.raw)
   // Focus first: taking the focus asks for the list, and the choice has just answered it.
   input.value?.focus()
   wanted.value = false
 }
+// While an input method composes, the text is shown and filters the suggestions, but the page hears of it only at a pause: it is not finished. This is
+// the text that the page has.
+const composition = createComposition()
+let untold: string | null = null
+function forget() {
+  untold = null
+  composition.forget()
+}
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
+  const holds = composition.holds(event)
+  // Firefox sends the text once more after a composition.
+  if (value === text.value && (untold === null || holds)) return
   // The active suggestion belongs to the text before. Suggestions of a server are still the same now.
   listbox.setActive(-1)
   asked.value = value
+  wanted.value = true
+  const before = untold ?? text.value
+  forget()
+  text.value = value
+  if (holds) untold = before
+  // The composition was dropped, or went back to what the page has.
+  if (value === before) return
+  if (holds) composition.paused(() => tell(value))
+  else tell(value)
+}
+function tell(value: string) {
+  forget()
   set(value)
   emit('search', value)
-  wanted.value = true
+}
+function onCompositionEnd(event: Event) {
+  composition.end()
+  onInput(event)
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.isComposing) return
+  if (isImeKey(event)) return
   if (event.key === 'Escape' && isOpen.value) {
     event.preventDefault()
     event.stopPropagation()
@@ -160,11 +191,14 @@ function onFocus(event: FocusEvent) {
   emit('focus', event)
 }
 function onBlur(event: FocusEvent) {
+  // Left without an end: the text counts as it is.
+  if (composition.end()) onInput(event)
   wanted.value = false
   emit('blur', event)
   field.onFieldBlur()
 }
 function clear() {
+  forget()
   set('')
   emit('clear')
   input.value?.focus()
@@ -209,6 +243,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :placeholder="placeholder || undefined"
         :disabled="off"
         @input="onInput"
+        @compositionstart="composition.start"
+        @compositionend="onCompositionEnd"
         @keydown="onKeydown"
         @focus="onFocus"
         @blur="onBlur"

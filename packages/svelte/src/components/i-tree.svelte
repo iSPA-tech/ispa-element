@@ -20,7 +20,7 @@
   import '../base.ts'
   import '@ispa-tech/element-css/tree.css'
   import '@ispa-tech/element-css/tree-node.css'
-  import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
+  import { bemClasses, buildTree, treeRecipe, unloadedKeys, type TreeParents } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
   import { behave, keepInStep, restored, type Tag } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
@@ -44,11 +44,13 @@
     oncheck?: (keys: string[]) => void
     /** A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected. */
     loadData?: (node: ITreeItem) => unknown
+    /** The parent of each ticked key whose node is not loaded: with it, such a key goes when the parent is unticked. */
+    parentKeys?: TreeParents
     /** Shown while there are no nodes; "No data" when left out. */
     empty?: string | Snippet
   }
   let {
-    items, open = $bindable([]), selected = $bindable([]), checked = $bindable([]), checkable = false, name, lines, block, onexpand, onselect, oncheck, loadData, empty, class: className, ...rest
+    items, open = $bindable([]), selected = $bindable([]), checked = $bindable([]), checkable = false, name, lines, block, onexpand, onselect, oncheck, loadData, parentKeys, empty, class: className, ...rest
   }: Props = $props()
   const { root, parts } = bemClasses(treeRecipe)
   const text = getTexts()
@@ -64,6 +66,9 @@
   }
   /** Ticked keys whose node is not loaded yet: they stay in the list, and a form sends them. */
   const later = $derived(checkable ? checked.filter((key) => !find(items, key)) : [])
+  /** The node that each of them stands under, as far as `parentKeys` says. */
+  const places = $derived(unloadedKeys(buildTree(items), later, parentKeys))
+  const laterUnder = (parent?: string) => [...places].filter(([, node]) => node?.key === parent).map(([key]) => String(key))
   type Told = CustomEvent<{ key: string; item: HTMLElement }>
   const set = (list: string[], key: string, on: boolean) => (on ? [...list.filter((one) => one !== key), key] : list.filter((one) => one !== key))
 
@@ -82,7 +87,9 @@
   /** Take the boxes of the list over. False when they say what the page has. */
   function readBoxes() {
     if (!checkable) return false
-    const next = [...later, ...Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)]
+    // The tag switches off those that went with their parent.
+    const kept = new Set(Array.from(tag!.querySelectorAll<HTMLInputElement>('input[data-part="unloaded"]:enabled'), (input) => input.value))
+    const next = [...later.filter((key) => kept.has(key)), ...Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)]
     if (next.join('\n') === checked.join('\n')) return false
     checked = next
     seen()
@@ -111,12 +118,15 @@
 
 {#snippet title(item: ITreeItem)}{#if typeof item.title === 'string'}{item.title}{:else}{@render item.title?.()}{/if}{/snippet}
 
+{#snippet unloaded(keys: string[])}{#each keys as key (key)}<input type="hidden" data-part="unloaded" {name} value={key} />{/each}{/snippet}
+
 {#snippet level(list: ITreeItem[])}
   <ul>
     {#each list as item (item.key)}
       <li data-key={item.key} data-open={flag(open.includes(item.key))} data-selected={flag(selected.includes(item.key))} data-disabled={flag(item.disabled && !checkable)} data-lazy={flag(item.lazy && !item.children?.length)}>
         {#if checkable}
           <label><input type="checkbox" {name} value={item.key} checked={checked.includes(item.key)} disabled={item.disabled} /> {@render title(item)}</label>
+          {@render unloaded(laterUnder(item.key))}
         {:else}{@render title(item)}{/if}
         {#if item.children?.length}{@render level(item.children)}{/if}
       </li>
@@ -124,12 +134,12 @@
   </ul>
 {/snippet}
 
-{#if name}{#each later as key}<input type="hidden" {name} value={key} />{/each}{/if}
 {#if !items.length}
+  {#if name}{@render unloaded(laterUnder())}{/if}
   <!-- A tree role without tree items is an error for a screen reader, so the text stands alone. -->
   <div {...rest} class={[parts.empty, className]} data-part="empty">{#if typeof empty === 'function'}{@render empty()}{:else}{empty ?? text('ispa.tree.empty', 'No data')}{/if}</div>
 {:else}
   {#key items}
-    <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render level(items)}</ispa-tree>
+    <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render unloaded(laterUnder())}{@render level(items)}</ispa-tree>
   {/key}
 {/if}

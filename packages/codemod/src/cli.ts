@@ -3,6 +3,7 @@
 import { globSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { inventorySource, loadRules, mergeInventories, rewriteSource, summarize, type ReportRow } from './index.ts'
+import { isUpgradeCommand, runUpgradeCommand, UPGRADE_USAGE } from './upgrade/cli.ts'
 
 const USAGE = `Usage:
   element-codemod inventory <paths or globs...> [--tag a-x,a-y] [--out file.json]
@@ -11,7 +12,10 @@ const USAGE = `Usage:
       Rewrite the elements and imports that the mappings cover. A use that has no mapping is left as it is and
       listed in the report as { file, line, tag, reason }.
   Options for both: --mappings <file>   read the mappings from another file
-  A folder is read recursively (.vue, .js, .ts); node_modules, dist and test folders are skipped.`
+  A folder is read recursively (.vue, .js, .ts); node_modules, dist and test folders are skipped.
+
+Versions of iSPA Element in a project:
+${UPGRADE_USAGE}`
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__tests__', 'tests', 'mocks'])
 const EXTENSIONS = new Set(['.vue', '.js', '.ts'])
@@ -58,7 +62,9 @@ const [command, ...rest] = process.argv.slice(2)
 const { targets, flags } = parseArgs(rest)
 let code = 0
 
-if ((command !== 'inventory' && command !== 'rewrite') || !targets.length) {
+if (isUpgradeCommand(command)) {
+  code = await runUpgradeCommand(command!, rest)
+} else if ((command !== 'inventory' && command !== 'rewrite') || !targets.length) {
   console.error(USAGE)
   code = 2
 } else {
@@ -100,4 +106,5 @@ if ((command !== 'inventory' && command !== 'rewrite') || !targets.length) {
     console.log(`${dryRun ? 'Dry run: nothing was written. ' : ''}${summarize({ files: files.length, changed, rewritten, report })}`)
   }
 }
-process.exit(code)
+// Not process.exit: output into a pipe would be cut off.
+process.exitCode = code

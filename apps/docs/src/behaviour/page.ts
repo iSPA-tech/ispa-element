@@ -56,6 +56,11 @@ const pages: Record<string, () => Promise<unknown>> = {
     const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
     createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
   },
+  // A table that scrolls sideways, with a fixed column on each side.
+  async 'vue-table-fixed'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./table-fixed.vue')])
+    createApp(page.default).mount(target)
+  },
   // A picker with an old value, for text that it cannot accept. `&locale=vi-VN` is the locale of the plugin.
   async 'vue-typed-date'() {
     const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./typed-date.vue')])

@@ -4,6 +4,9 @@ namespace IspaTech\Element\Blade\Tests;
 
 use DOMElement;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 /** The table: sorting links, no-JS selection, header groups, server pages, cell closures, tree rows. */
 class TableTest extends TestCase
@@ -345,6 +348,15 @@ class TableTest extends TestCase
         $this->assertStringContainsString('width:180px', str_replace(' ', '', $dom->query('//col')->item(0)->getAttribute('style')));
     }
 
+    public function test_a_focused_control_is_scrolled_clear_of_the_fixed_columns(): void
+    {
+        $columns = [['title' => 'Name', 'dataIndex' => 'name', 'key' => 'name', 'width' => 180, 'fixed' => 'left'], ['title' => 'Members', 'dataIndex' => 'members', 'key' => 'members'], ['title' => 'Do', 'key' => 'do', 'width' => '90px', 'fixed' => 'right']];
+        $style = fn (string $attributes, array $columns) => str_replace(' ', '', $this->dom($this->table(':pagination="false" '.$attributes, ['columns' => $columns]))->query('//*[@data-part="scroll"]')->item(0)->getAttribute('style'));
+        $this->assertSame('--i-table-fixed-left:212px;--i-table-fixed-right:90px', $style(':row-selection="true" :scroll="[\'x\' => 720]"', $columns));
+        $this->assertSame('max-height:200px;overflow-y:auto;--i-table-fixed-right:90px', $style(':scroll="[\'x\' => 720, \'y\' => 200]"', array_slice($columns, 1)));
+        $this->assertSame('', $style(':scroll="[\'x\' => 720]"', [$columns[1]]));
+    }
+
     public function test_children_can_be_a_collection_and_records_without_a_key_get_their_own(): void
     {
         $rows = array_map(fn ($i) => ['name' => "n$i", 'children' => collect($i === 10 ? [['name' => 'kid']] : [])], range(0, 11));
@@ -378,5 +390,45 @@ class TableTest extends TestCase
         $label = $dom->query('//a[@data-part="sorters"]')->item(0)->getAttribute('aria-label');
         $this->assertStringContainsString('Q&A', $label);
         $this->assertStringNotContainsString('&amp;', $label);
+    }
+
+    public function test_a_length_aware_paginator_gives_the_rows_and_the_pagination(): void
+    {
+        $this->visit('/parishes?q=red&p=2');
+        $rows = new LengthAwarePaginator($this->rows(2), 7, 2, 2, ['pageName' => 'p']);
+        $html = $this->table('', ['rows' => $rows]);
+        $this->assertSame(['Parish 1 100', 'Parish 2 200'], $this->texts($html, '//tbody/tr'));
+        $this->assertSame(['1', '2', '3', '4'], $this->texts($html, '//nav//*[@data-part="item"]'));
+        $this->assertSame(['2'], $this->texts($html, '//nav//*[@aria-current="page"]'));
+        $this->assertStringContainsString('q=red&amp;p=3', $html, 'the links use the page name of the paginator');
+
+        // The size the server cut is the truth: a query it did not read changes nothing.
+        $this->visit('/parishes?per_page=50');
+        $html = $this->table(':pagination="[\'showSizeChanger\' => true]"', ['rows' => new LengthAwarePaginator($this->rows(2), 60, 2, 1)]);
+        $this->assertStringContainsString('2 / page', $html);
+    }
+
+    public function test_an_explicit_pagination_wins_over_the_paginator(): void
+    {
+        $rows = new LengthAwarePaginator($this->rows(2), 40, 2, 1);
+        $this->assertSame(0, $this->dom($this->table(':pagination="false"', ['rows' => $rows]))->query('//nav')->length);
+        $html = $this->table(':pagination="[\'total\' => 6, \'current\' => 3]"', ['rows' => $rows]);
+        $this->assertSame(['3'], $this->texts($html, '//nav//*[@aria-current="page"]'));
+        $this->assertCount(2, $this->texts($html, '//tbody/tr'));
+    }
+
+    public function test_a_paginator_without_a_total_gives_the_rows_and_draws_no_page_numbers(): void
+    {
+        $this->visit('/parishes?page=2');
+        $simple = new Paginator($this->rows(3), 2, 2);
+        $cursor = new CursorPaginator($this->rows(3), 2);
+        foreach ([$simple, $cursor] as $rows) {
+            $html = $this->table('', ['rows' => $rows]);
+            $this->assertSame(['Parish 1 100', 'Parish 2 200'], $this->texts($html, '//tbody/tr'));
+            $this->assertSame(0, $this->dom($html)->query('//nav')->length);
+        }
+        // With a total the page writes, the numbers come back, on the page of the paginator.
+        $html = $this->table(':pagination="[\'total\' => 6]"', ['rows' => $simple]);
+        $this->assertSame(['2'], $this->texts($html, '//nav//*[@aria-current="page"]'));
     }
 }

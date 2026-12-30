@@ -7,8 +7,10 @@ iSPA Element components for Vue 3 (`vue >= 3.5`, `tailwindcss >= 4.2`).
 In a Vue 3 project that has Tailwind CSS 4:
 
 ```bash
-npm install @ispa-tech/element-vue @ispa-tech/element-tokens
+npm install --save-exact @ispa-tech/element-vue @ispa-tech/element-tokens dayjs
 ```
+
+`--save-exact` writes the exact version into `package.json`; commit the lockfile too. Versions are calendar dates, not semantic versions: a `^` range takes every later release of the year, including releases that change behaviour. Upgrade on purpose, all iSPA Element packages together, after reading the [upgrade notes](https://element.ispa.tech/guides/upgrading). The date pickers use `dayjs`.
 
 Then add the [Tailwind setup](#tailwind-setup) to your main CSS file. Without it the components have no styles.
 
@@ -29,6 +31,12 @@ const name = ref('')
   <IButton variant="primary">Save</IButton>
 </template>
 ```
+
+Every field binds with `v-model`, the select included. `v-model:value`, the Ant Design Vue spelling, is neither an error nor a warning by default: the value is simply never written. [`checkUnknownProps`](#check-prop-names-in-templates) makes `vue-tsc` report it.
+
+A table column list that is written on its own needs its type, or `align` and `fixed` become plain strings and the type check fails: `const columns: TableColumn[] = [...]`, with `type TableColumn` from `@ispa-tech/element-vue`.
+
+`message` and `confirm` need their host once, near the root of the application: `<i-toast />` and `<i-confirm />` (or `<IToast />` and `<IConfirm />`). Without a host nothing is shown, and the console says nothing.
 
 The other way is the plugin, which registers every component at once, at the cost of bundle size:
 
@@ -69,10 +77,12 @@ app.use(IspaElement, { locale: () => 'vi-VN', t: textsOf(vi) })
 `i-theme-switch` stores the visitor's choice (`light`, `dark` or `system`) and sets `data-theme` on `<html>` when it is pressed. To apply the stored theme before the first paint, call this in the app entry, before `mount`:
 
 ```ts
-import { applyTheme, readTheme } from '@ispa-tech/element-core'
+import { applyTheme, readTheme } from '@ispa-tech/element-vue'
 
 applyTheme(readTheme())
 ```
+
+The adapter exports these two functions from the release after 2026.12.25. In an earlier release, import them from `@ispa-tech/element-core` and add it to your own dependencies at the same version; without that, pnpm cannot find the import. Give the page the colours of the tokens as well: `body { background: var(--color-bg); color: var(--color-ink); }`.
 
 ## Tailwind setup
 

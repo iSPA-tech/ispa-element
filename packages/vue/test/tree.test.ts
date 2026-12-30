@@ -280,5 +280,19 @@ describe('ITree', () => {
     await press('Enter')
     expect(item('b')!.getAttribute('aria-checked')).toBe('false')
   })
-})
 
+  it('parentKeys: a saved key under a node that is not loaded makes it half checked, and goes when it is cleared; the others are told', async () => {
+    const nodes = [{ key: 'books', title: 'Books' }, { key: 'pages', title: 'Pages', isLeaf: true }]
+    const keysNow = ref<Array<string | number>>(['write', 'old'])
+    const w = mountWith('<ITree v-model:checked-keys="keysNow" :tree-data="nodes" :load-data="() => {}" checkable :parent-keys="parents" />', { nodes, keysNow, parents: { write: 'books' } })
+    const root = document.querySelector('[role="tree"]')!
+    expect(item('books')!.getAttribute('aria-checked')).toBe('mixed')
+    expect(root.getAttribute('data-unplaced')).toBe('1')
+    const box = () => item('books')!.querySelector('[data-part="checkbox"]')
+    await click(box())
+    expect(keysNow.value).toEqual(['write', 'old', 'books'])
+    await click(box())
+    expect(keysNow.value).toEqual(['old'])
+    expect((emitted(w, 'check').at(-1) as [unknown, { unplacedKeys: unknown }])[1].unplacedKeys).toEqual(['old'])
+  })
+})

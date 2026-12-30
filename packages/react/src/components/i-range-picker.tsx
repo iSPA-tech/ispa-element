@@ -6,7 +6,7 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/range-picker
  */
-import { addDays, awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, rangePickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, rangePickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -168,7 +168,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>, end: End) {
     onKeyDown?.(event)
-    if (event.nativeEvent.isComposing || off(end)) return
+    if (isImeKey(event.nativeEvent) || off(end)) return
     if (event.key === 'ArrowDown' && !event.altKey) {
       event.preventDefault()
       setOpen(true, end)

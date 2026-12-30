@@ -126,6 +126,7 @@ const en: Record<string, string> = {
   'ispa.form.string-max': '${label} cannot be longer than ${max} characters',
   'ispa.form.string-min': '${label} must be at least ${min} characters',
   'ispa.form.string-range': '${label} must be between ${min} and ${max} characters',
+  'ispa.form.unfinished': 'Finish typing in this field first',
   'ispa.form.url': '${label} is not a valid url',
   'ispa.form.whitespace': '${label} cannot be empty',
   'ispa.image.error': 'Image unavailable',

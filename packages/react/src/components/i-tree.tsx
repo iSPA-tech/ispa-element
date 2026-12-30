@@ -7,7 +7,7 @@
  */
 import {
   allExpandableKeys, bemClasses, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, treeRecipe,
-  type TreeFieldNames, type TreeKey, type TreeNode,
+  type TreeFieldNames, type TreeKey, type TreeNode, type TreeParents, unloadedKeys,
 } from '@ispa-tech/element-core'
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { useIspaConfig } from '../config'
@@ -38,6 +38,8 @@ export interface ITreeCheckInfo {
   checked: boolean
   node: ITreeNodeInfo
   checkedNodes: ITreeNodeInfo[]
+  /** The checked keys without a node, of which `parentKeys` does not say where they stand. They stay checked whatever is unchecked. */
+  unplacedKeys: TreeKey[]
   event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>
 }
 
@@ -56,6 +58,8 @@ export interface ITreeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   checkable?: boolean
   /** Called once when a node without children opens. The node closes again when the promise is rejected. */
   loadData?: (node: ITreeNodeInfo) => Promise<unknown> | void
+  /** The parent of each checked key whose node is not loaded: with it, such a key goes when the parent is unchecked. */
+  parentKeys?: TreeParents
   onExpand?: (keys: TreeKey[], info: ITreeExpandInfo) => void
   onSelect?: (keys: TreeKey[], info: ITreeSelectInfo) => void
   onCheck?: (keys: TreeKey[], info: ITreeCheckInfo) => void
@@ -69,7 +73,7 @@ const NO_NAMES: TreeFieldNames = {}
 
 export function ITree({
   treeData = NO_DATA, fieldNames = NO_NAMES, blockNode = false, showLine = false, defaultExpandAll = false, expandedKeys, selectedKeys, checkedKeys,
-  checkable = false, loadData, onExpand, onSelect, onCheck, renderTitle, empty, className, onKeyDown, ...rest
+  checkable = false, loadData, parentKeys, onExpand, onSelect, onCheck, renderTitle, empty, className, onKeyDown, ...rest
 }: ITreeProps) {
   const { t } = useIspaConfig()
   const root = useRef<HTMLDivElement>(null)
@@ -96,7 +100,8 @@ export function ITree({
   const checkedList = checkedKeys ?? checkedInner
   const expandedSet = new Set(expandedList)
   const selectedSet = new Set(selectedList)
-  const checks = useMemo(() => checkInfo(tree, checkedList), [tree, checkedList])
+  const checks = useMemo(() => checkInfo(tree, checkedList, parentKeys), [tree, checkedList, parentKeys])
+  const unplaced = (keys: readonly TreeKey[]) => [...unloadedKeys(tree, keys, parentKeys)].filter(([, node]) => !node).map(([key]) => key)
   const sets = { expanded: expandedSet, selected: selectedSet, checked: checks.checked, loading: new Set(loadingKeys) }
 
   // What a load reads when it ends, which can be many renders after it began.
@@ -179,10 +184,10 @@ export function ITree({
   }
   function check(node: TreeNode, event: ITreeCheckInfo['event']) {
     if (node.disabled) return
-    const next = toggleCheck(tree, checkedList, node)
-    const state = checkedKeys === undefined ? { ...sets, checked: checkInfo(tree, next).checked } : sets
+    const next = toggleCheck(tree, checkedList, node, parentKeys)
+    const state = checkedKeys === undefined ? { ...sets, checked: checkInfo(tree, next, parentKeys).checked } : sets
     setCheckedInner(next)
-    onCheck?.(next, { checked: next.includes(node.key), node: nodeInfo(node, state), checkedNodes: nodesOf(next, state), event })
+    onCheck?.(next, { checked: next.includes(node.key), node: nodeInfo(node, state), checkedNodes: nodesOf(next, state), unplacedKeys: unplaced(next), event })
   }
   /** A click on a control of the row itself does not select the row. */
   const own = (event: SyntheticEvent, act: () => void) => {
@@ -232,6 +237,7 @@ export function ITree({
       ref={root}
       className={[bemClasses(treeRecipe).root, className].filter(Boolean).join(' ')}
       data-block={blockNode ? 'true' : undefined}
+      data-unplaced={(checkable && unplaced(checkedList).length) || undefined}
       onKeyDown={keyDown}
     >
       {rows.map(({ node, level, setSize, posInSet }) => {

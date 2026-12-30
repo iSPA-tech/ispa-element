@@ -1,3 +1,4 @@
+import { isImeKey } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Value = number | string | null
@@ -88,7 +89,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       const field = input
       const onInput = () => this.typed(field.value)
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Enter' && !event.isComposing) return this.settle()
+        if (event.key === 'Enter' && !isImeKey(event)) return this.settle()
         if (!keyboard || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
         event.preventDefault()
         this.stepBy(event.key === 'ArrowUp' ? 1 : -1, event.shiftKey ? 10 : 1)

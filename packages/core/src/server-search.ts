@@ -15,6 +15,9 @@ export type ServerSearch = {
 /** @internal Not part of the public API, as above. Whether two lists hold the same values in the same order. */
 export const sameValues = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((value, index) => value === b[index])
 
+/** A space at an end, and how a letter with a mark is stored, make no other text: a server may trim and compose what it gives back. */
+const asText = (text: string) => text.trim().normalize('NFC')
+
 /**
  * @internal Not part of the public API, as above.
  * Whether the options are the answer to an older text, and so no results of the text in the field: they must not be chosen. A page tells for sure with
@@ -23,8 +26,8 @@ export const sameValues = (a: readonly unknown[], b: readonly unknown[]): boolea
  */
 export function isOldAnswer({ optionsFor, typed, asked, loading, before, now = [] }: ServerSearch): boolean {
   if (optionsFor !== undefined && optionsFor !== null) {
-    const answered = optionsFor.trim()
-    return answered !== typed.trim() && answered !== asked.trim()
+    const answered = asText(optionsFor)
+    return answered !== asText(typed) && answered !== asText(asked)
   }
   return loading === true && !!before && sameValues(before, now)
 }

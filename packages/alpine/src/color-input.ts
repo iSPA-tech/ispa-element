@@ -1,4 +1,4 @@
-import { contrastRatio, onRestored, parseHex, passesAA } from '@ispa-tech/element-core'
+import { contrastRatio, onRestored, parseHex, passesAA, isImeKey } from '@ispa-tech/element-core'
 import { onFormReset } from './form-reset.ts'
 
 export type ColorInputOptions = {
@@ -115,7 +115,7 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
       set(hex, true)
     },
     onHexKey(event: KeyboardEvent) {
-      if (event.key === 'Enter' && !event.isComposing) this.onHexCommit()
+      if (event.key === 'Enter' && !isImeKey(event)) this.onHexCommit()
     },
     onSwatchInput() {
       const hex = parseHex(swatch?.value ?? '')

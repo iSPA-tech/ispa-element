@@ -1,4 +1,4 @@
-import { bemClasses, buildTree, checkInfo, flattenTree, onRestored, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { bemClasses, buildTree, checkInfo, flattenTree, onRestored, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeKey, type TreeNode, unloadedKeys } from '@ispa-tech/element-core'
 import { announce, draw, escapeText, IspaElement, textOf } from './base.ts'
 
 type Raw = { key: string; item: HTMLLIElement; box: HTMLInputElement | null }
@@ -14,6 +14,9 @@ const LINE = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-li
  * `<input type="checkbox">` in the items the tree has boxes: a press on a parent goes to its children, the native boxes are written and
  * one of them sends its `input` and `change` events, so a form sends them as usual. An item with `data-lazy` and no list can be opened:
  * it sends `ispa:load`; the page adds the `<ul>` to `event.detail.item` and calls `refresh()`.
+ * A right that is saved under an item that is not loaded stands in that item as `<input type="hidden" data-part="unloaded" name="…" value="its key">`: it is
+ * sent until a press unticks the item, and gives way to the item's own box, which it ticks, when the page adds that. Directly in the tag, such an input has
+ * no known parent: it is always sent, and `data-unplaced` on the tag counts them.
  * Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`. Attributes: `block` (rows as wide as the tree), `lines`.
  */
 export class IspaTree extends IspaElement {
@@ -36,6 +39,16 @@ export class IspaTree extends IspaElement {
     const raw = (node: TreeNode) => node.raw as Raw
     const open = () => new Set([...nodes.values()].filter((node) => raw(node).item.hasAttribute('data-open')).map((node) => node.key))
     const checked = () => [...nodes.values()].filter((node) => raw(node).box?.checked).map((node) => node.key)
+    const unloaded = () => [...this.querySelectorAll<HTMLInputElement>('input[data-part="unloaded"]')]
+    /** What `core` asks for: the checked keys, those without a node too, and the item that each of these stands in. */
+    const held = () => {
+      const keyOf = new Map<Element | null, TreeKey>([...nodes.values()].map((node) => [raw(node).item, node.key]))
+      const later = unloaded()
+      return {
+        keys: [...checked(), ...later.filter((input) => !input.disabled).map((input) => input.value)],
+        parents: Object.fromEntries(later.map((input) => [input.value, keyOf.get(input.closest('li'))] as const).filter(([, key]) => key !== undefined)),
+      }
+    }
     const canExpand = (node: TreeNode) => node.children.length > 0 || raw(node).item.hasAttribute('data-lazy')
     const tell = (name: string, node: TreeNode) => this.dispatchEvent(new CustomEvent(`ispa:${name}`, { bubbles: true, cancelable: true, detail: { key: node.key, item: raw(node).item } }))
 
@@ -49,7 +62,7 @@ export class IspaTree extends IspaElement {
     /** What the item says, without its box and its list. */
     const title = (item: Element) => {
       const copy = item.cloneNode(true) as Element
-      copy.querySelectorAll('ul, input[type="checkbox"]').forEach((el) => el.remove())
+      copy.querySelectorAll('ul, input[type="checkbox"], input[data-part="unloaded"]').forEach((el) => el.remove())
       const label = copy.querySelector('label')
       copy.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'))
       return (label && copy.children.length === 1 ? label : copy).innerHTML.trim()
@@ -66,8 +79,21 @@ export class IspaTree extends IspaElement {
         if (node.children.length) item.removeAttribute('data-lazy')
         else if (item.hasAttribute('data-lazy') && !item.hasAttribute('aria-busy')) item.removeAttribute('data-open')
       }
+      // The item of a saved key is here: its own box goes on, with what the key was last.
+      for (const input of unloaded()) {
+        const node = nodes.get(input.value)
+        const box = node && raw(node).box
+        if (!box) continue
+        box.defaultChecked = true
+        box.checked = !input.disabled
+        input.remove()
+      }
       const expanded = open()
-      const checks = checkInfo(roots, checked())
+      const { keys, parents } = held()
+      const checks = checkInfo(roots, keys, parents)
+      const unplaced = [...unloadedKeys(roots, keys, parents).values()].filter((node) => !node).length
+      if (unplaced) this.dataset.unplaced = String(unplaced)
+      else delete this.dataset.unplaced
       const checkable = [...nodes.values()].some((node) => raw(node).box)
       rows = flattenTree(roots, expanded)
       const stop = rows.find(({ node }) => node.key === focused) ?? rows.find(({ node }) => raw(node).item.hasAttribute('data-selected')) ?? rows[0]
@@ -131,7 +157,10 @@ export class IspaTree extends IspaElement {
     const check = (node: TreeNode) => {
       const { box } = raw(node)
       if (node.disabled || !box) return
-      const next = new Set(toggleCheck(roots, checked(), node))
+      const { keys, parents } = held()
+      const next = new Set(toggleCheck(roots, keys, node, parents))
+      // Disabled and not taken away: a reset of the form brings it back.
+      for (const input of unloaded()) input.disabled = !next.has(input.value)
       for (const other of nodes.values()) if (raw(other).box) raw(other).box!.checked = next.has(other.key)
       paint()
       announce(box)
@@ -172,12 +201,23 @@ export class IspaTree extends IspaElement {
       for (const [key, row] of drawn) row.tabIndex = key === focused ? 0 : -1
     }
 
+    // The browser puts the boxes back, not the rows that show them.
+    const onReset = (event: Event) => {
+      if (event.target !== this.closest('form')) return
+      setTimeout(() => {
+        if (event.defaultPrevented || !this.#paint) return
+        for (const input of unloaded()) input.disabled = false
+        paint()
+      })
+    }
+
     const role = this.getAttribute('role')
     this.setAttribute('role', 'tree')
     list.hidden = true
     this.addEventListener('click', onClick)
     this.addEventListener('keydown', onKey)
     this.addEventListener('focusin', onFocus)
+    document.addEventListener('reset', onReset)
     this.#paint = () => {
       for (const { item } of [...nodes.values()].map(raw)) item.removeAttribute('aria-busy')
       paint()
@@ -193,6 +233,8 @@ export class IspaTree extends IspaElement {
       this.removeEventListener('click', onClick)
       this.removeEventListener('keydown', onKey)
       this.removeEventListener('focusin', onFocus)
+      document.removeEventListener('reset', onReset)
+      delete this.dataset.unplaced
       for (const row of drawn.values()) row.remove()
       list.hidden = false
       if (role === null) this.removeAttribute('role')

@@ -6,6 +6,7 @@
   Docs: https://element.ispa.tech/components/confirm
 -->
 <script setup lang="ts">
+import { isImeKey, readsSame } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch, type FunctionalComponent, type VNode } from 'vue'
 import { keepFocus, lockBodyScroll, onDialogEscape } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
@@ -62,7 +63,7 @@ const focusStart = () => {
 // The text the person must type, trimmed; empty means the dialog asks for nothing.
 const expected = computed(() => (current.value?.config.confirmText ?? '').trim())
 const typed = ref('')
-const matches = computed(() => expected.value === '' || typed.value.trim() === expected.value)
+const matches = computed(() => expected.value === '' || readsSame(typed.value.trim(), expected.value))
 // The label is one string with a `{text}` place; the text to type is set in bold where it goes.
 const label = computed(() => {
   const [before = '', after = ''] = config.t('ispa.confirm.type-to-confirm', 'Type {text} to confirm').split('{text}')
@@ -192,7 +193,7 @@ function cancel() {
               autocapitalize="off"
               spellcheck="false"
               data-part="field"
-              @keydown.enter.prevent="ok"
+              @keydown.enter.prevent="isImeKey($event) || ok()"
             />
           </div>
         </div>

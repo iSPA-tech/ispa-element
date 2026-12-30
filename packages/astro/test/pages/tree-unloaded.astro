@@ -1,0 +1,6 @@
+---
+import { ITree } from '../../src/index.ts'
+const items = [{ key: 'books', title: 'Books', lazy: true }, { key: 'pages', title: 'Pages' }]
+---
+<form><ITree id="tree" items={items} checked={['write', 'old', 'pages']} parentKeys={{ write: 'books' }} name="rights" checkable aria-label="Rights" /></form>
+<form><ITree id="none" items={[]} checked={['write']} name="rights" checkable aria-label="Rights" /></form>

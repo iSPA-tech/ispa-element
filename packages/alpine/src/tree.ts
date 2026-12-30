@@ -1,4 +1,4 @@
-import { buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode, type TreeParents, unloadedKeys } from '@ispa-tech/element-core'
 import { firstOf, onFormReset } from './form-reset.ts'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
@@ -8,6 +8,8 @@ export type TreeOptions = {
   loadUrl?: string
   /** The names of the key, title and children in the loaded nodes. Default: `key`, `title`, `children`. */
   fieldNames?: TreeFieldNames
+  /** The parent of each checked key whose node loads later: with it, such a key goes when the parent is unchecked. */
+  parentKeys?: TreeParents
 }
 
 type Data = { key: string; title: string; isLeaf: boolean; disabled: boolean; children: Data[] }
@@ -17,7 +19,8 @@ type Data = { key: string; title: string; isLeaf: boolean; disabled: boolean; ch
  * `[role="treeitem"]` elements (own `[data-part="row"]`, then a `[role="group"]` of children). Mirrors `i-tree`:
  * one tab stop, the WAI-ARIA treeview keys (core `treeNavigate`), Enter selects, Space checks in a checkable tree
  * (selects otherwise), checking cascades (core `toggleCheck`) and the hidden `name[]` inputs follow the checks.
- * An `input[data-part="unloaded"]` in the root posts a checked key whose node is not loaded yet.
+ * An `input[data-part="unloaded"]` in the root posts a checked key whose node is not loaded yet, and `data-unplaced` on the root counts those of which
+ * `parentKeys` does not say where they stand.
  * With `loadUrl` a node without children loads them once when it first opens. `select`, `check` and `expand`
  * events carry the new key list in `detail`.
  */
@@ -77,8 +80,16 @@ export function ispaTree(options: TreeOptions = {}) {
   /** Write the state to the markup. */
   function sync() {
     if (!root) return
-    unloaded().forEach((input) => find(input.value) && input.remove())
-    const info = checkInfo(tree, checked)
+    for (const input of unloaded()) {
+      if (find(input.value)) input.remove()
+      // It stays in the page for a reset of the form, and says that it was cleared when Alpine starts again.
+      input.disabled = !checked.includes(input.value)
+      input.toggleAttribute('data-cleared', input.disabled)
+    }
+    const info = checkInfo(tree, checked, options.parentKeys)
+    const unplaced = checkable ? [...unloadedKeys(tree, checked, options.parentKeys).values()].filter((node) => !node).length : 0
+    if (unplaced) root.dataset.unplaced = String(unplaced)
+    else delete root.dataset.unplaced
     const tab = tabKey()
     for (const el of allItems()) {
       const key = el.dataset.key ?? ''
@@ -215,7 +226,7 @@ export function ispaTree(options: TreeOptions = {}) {
 
   function check(node: TreeNode) {
     if (node.disabled) return
-    checked = toggleCheck(tree, checked, node)
+    checked = toggleCheck(tree, checked, node, options.parentKeys)
     sync()
     emit('check', checked)
   }
@@ -240,9 +251,9 @@ export function ispaTree(options: TreeOptions = {}) {
       expanded = new Set(allItems().filter((i) => i.getAttribute('aria-expanded') === 'true').map((i) => i.dataset.key ?? ''))
       selected = allItems().filter((i) => i.getAttribute('aria-selected') === 'true').map((i) => i.dataset.key ?? '')
       // They wait for this script. Those without scripts have others, which some parsers put on the page too.
-      unloaded().forEach((input) => (input.disabled = false))
+      unloaded().forEach((input) => (input.disabled = input.hasAttribute('data-cleared')))
       el.querySelectorAll(':scope > noscript').forEach((copy) => copy.remove())
-      checked = [...unloaded().map((input) => input.value), ...allItems().filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.dataset.key ?? '')]
+      checked = [...unloaded().filter((input) => !input.disabled).map((input) => input.value), ...allItems().filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.dataset.key ?? '')]
 
       const first = firstOf(el, checked)
       stopReset = onFormReset(el, () => {

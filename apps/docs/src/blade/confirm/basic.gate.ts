@@ -29,7 +29,9 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   // The answer decides: Delete removes a post, Keep it does not.
   async (page) => {
     await page.getByRole('button', { name: 'Delete a post' }).click()
-    await dialog(page).getByRole('button', { name: 'Keep it' }).click()
+    // Destructive: Enter on the open dialog keeps the post.
+    await expect(dialog(page).getByRole('button', { name: 'Keep it' })).toBeFocused()
+    await page.keyboard.press('Enter')
     await expect(page.getByTestId('posts')).toHaveText('Posts: 3')
     await page.getByRole('button', { name: 'Delete a post' }).click()
     await dialog(page).getByRole('button', { name: 'Delete', exact: true }).click()
@@ -40,6 +42,7 @@ export const gateActions: Array<(page: Page) => Promise<void>> = [
   async (page) => {
     await page.getByRole('button', { name: 'Delete with a form' }).click()
     await expect(dialog(page)).toContainText('Delete this post for good?')
+    await expect(dialog(page).getByRole('button', { name: 'Cancel' })).toBeFocused()
     await dialog(page).getByRole('button', { name: 'Cancel' }).click()
     await expect(page.getByTestId('log')).not.toHaveText('Last answer: Form deleted')
     await page.getByRole('button', { name: 'Delete with a form' }).click()
