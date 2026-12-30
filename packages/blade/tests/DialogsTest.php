@@ -56,6 +56,15 @@ class DialogsTest extends TestCase
         $this->assertSame('Liturgy', $dom->query('//form[@id="edit-form"]/input[@name="name"]')->item(0)->getAttribute('value'));
     }
 
+    public function test_opener_names_the_control_that_gets_the_focus_back(): void
+    {
+        foreach (['modal', 'drawer'] as $tag) {
+            $data = fn (string $props) => $this->dom($this->render("<x-ispa::{$tag} title=\"T\" {$props}>x</x-ispa::{$tag}>"))->query('//dialog')->item(0)->getAttribute('x-data');
+            $this->assertStringNotContainsString('opener', $data(''));
+            $this->assertStringContainsString('"opener":"row-2"', $data('open opener="row-2"'));
+        }
+    }
+
     public function test_modal_options(): void
     {
         // No footer, no close button.
