@@ -14,6 +14,7 @@ import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
+import { useHeldText } from '../pickers/use-held-text'
 import { entriesFromData, entriesFromSlot, entryAvatar, entryDescription, initialsOf, isRichEntry, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
 import ISelectOptGroup from './i-select-opt-group.vue'
 import ISelectOption from './i-select-option.vue'
@@ -236,7 +237,7 @@ let stopAnchor: (() => void) | null = null
 const onOutside = (event: Event) => {
   const target = event.target as Node
   if (root.value?.contains(target) || panel.value?.contains(target)) return
-  close()
+  leave(true)
 }
 
 function open() {
@@ -248,6 +249,12 @@ function close() {
   if (!isOpen.value) return
   isOpen.value = false
   emit('dropdownVisibleChange', false)
+}
+/** The person goes on elsewhere: a tag that was typed and not entered is taken. Closing alone, as Escape does, drops the text. */
+function leave(pressed = false) {
+  if (pressed && typedTag()) holdTags()
+  takeText()
+  close()
 }
 
 watch(isOpen, (now) => {
@@ -374,6 +381,44 @@ function splitTokens(text: string): string | null {
   return rest.trim() ? rest : ''
 }
 
+const typedTag = () => (tags.value && !off.value ? search.value.trim() : '')
+// A new tag can make the field higher and move what is under it. With the press that leaves the field the value changes at once, and the tag is drawn
+// when the press has ended: a button would not be under the pointer any more and get no click.
+const heldTags = shallowRef<SelectEntry[] | null>(null)
+const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
+const onRelease = () => void setTimeout(drawTags)
+function holdTags() {
+  heldTags.value = selected.value
+  RELEASES.forEach((type) => document.addEventListener(type, onRelease, true))
+}
+function drawTags() {
+  RELEASES.forEach((type) => document.removeEventListener(type, onRelease, true))
+  heldTags.value = null
+}
+onBeforeUnmount(drawTags)
+/** In tags mode: the typed text becomes a tag, as with Enter. One that is there already, or names a disabled option, is dropped. */
+function takeText() {
+  const text = typedTag()
+  if (!text) return
+  setSearch('', false)
+  const entry = entries.value.find((item) => item.label === text || String(item.value) === text) ?? entryOf(text)
+  if (entry.disabled || isChosen(entry)) return
+  emit('select', entry.value, entry.raw)
+  commit([...selected.value, entry])
+}
+// A submit that leaves the focus in the field takes it too. No text is refused here.
+useHeldText({
+  inputs: () => [input.value],
+  problems: () => [''],
+  unread: () => typedTag() !== '',
+  settle: takeText,
+  cancel: () => tags.value && setSearch('', false),
+  hush: () => {},
+  texts: () => [search.value],
+  off: () => props.disabled,
+  report: () => {},
+})
+
 function onInput(event: Event) {
   if (!searchable.value) return
   const el = event.target as HTMLInputElement
@@ -405,7 +450,7 @@ function onKeydown(event: KeyboardEvent) {
     close()
     return
   }
-  if (key === 'Tab') return close()
+  if (key === 'Tab') return leave()
   if (key === 'Backspace') return removeLast()
   if (key === 'Enter' && active.value < 0) {
     event.preventDefault()
@@ -437,7 +482,8 @@ function onFocus(event: FocusEvent) {
 }
 function onBlur(event: FocusEvent) {
   focused.value = false
-  close()
+  // Another window came to the front: the field still has the focus of this page, and a tag that is half typed stays as it is.
+  if (!typedTag() || document.activeElement !== input.value) leave()
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -452,8 +498,9 @@ const OptionContent: FunctionalComponent<{ entry: SelectEntry; row?: boolean }> 
 }
 OptionContent.props = ['entry', 'row']
 
-const shownTags = computed(() => (props.maxTagCount === null ? selected.value : selected.value.slice(0, props.maxTagCount)))
-const restCount = computed(() => selected.value.length - shownTags.value.length)
+const drawnTags = computed(() => heldTags.value ?? selected.value)
+const shownTags = computed(() => (props.maxTagCount === null ? drawnTags.value : drawnTags.value.slice(0, props.maxTagCount)))
+const restCount = computed(() => drawnTags.value.length - shownTags.value.length)
 const hasValue = computed(() => chosen.value.length > 0)
 const canClear = computed(() => props.allowClear && hasValue.value && !off.value)
 const emptyText = computed(() => props.notFoundContent || config.t('ispa.select.empty', 'No data'))

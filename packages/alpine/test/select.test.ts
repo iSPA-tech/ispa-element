@@ -135,6 +135,19 @@ describe('ispaSelect', () => {
     expect(input.value).toBe('')
   })
 
+  it('tags mode takes the typed text on the way out, and not when another window comes to the front', async () => {
+    const host = await mount(markup({ multiple: true, tags: true, name: 'k[]', value: [] }))
+    const root = host.firstElementChild as HTMLElement
+    const input = root.querySelector<HTMLInputElement>('[data-part="input"]')!
+    input.focus()
+    await type(input, 'new')
+    input.dispatchEvent(new FocusEvent('blur'))
+    expect([hidden(root), input.value]).toEqual([[], 'new'])
+    input.blur()
+    await flush()
+    expect([hidden(root), input.value]).toEqual([['k[]=new'], ''])
+  })
+
   it('a click on an option chooses it', async () => {
     const host = await mount(markup({ value: 'draft' }, 'data-has-value'))
     const root = host.firstElementChild as HTMLElement

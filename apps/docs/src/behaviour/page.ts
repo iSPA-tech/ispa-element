@@ -180,6 +180,11 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./server-search.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
   },
+  // For packages/gate/src/typed-tags.spec.ts: tags that are typed and not entered.
+  async 'vue-typed-tags'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./typed-tags.vue')])
+    createApp(page.default).mount(target)
+  },
   // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
   async 'vue-escape-order'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])

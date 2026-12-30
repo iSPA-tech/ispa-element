@@ -30,8 +30,8 @@ keyboard:
   - { keys: [ArrowDown, ArrowUp], action: 'open the list; move to the next or previous enabled option', wraps: true }
   - { keys: [Enter], action: 'open the list; choose the active option. Enter never submits the form around the field' }
   - { keys: [Space], action: 'open the list, when the field cannot be typed in' }
-  - { keys: [Escape], action: close the list and keep the value }
-  - { keys: [Tab], action: close the list and move on }
+  - { keys: [Escape], action: 'close the list, drop the typed text and keep the value' }
+  - { keys: [Tab], action: 'close the list and move on; in tags mode the typed text becomes a tag' }
   - { keys: [Home, End, PageUp, PageDown], action: jump in the list }
   - { keys: [Backspace], action: 'multiple and tags: remove the last chosen value when no text is typed' }
   - { keys: [Backspace, Delete], action: 'one value with allowClear: clear it while the list is closed' }
@@ -155,6 +155,13 @@ Without `showSearch` the field cannot be typed in, and a letter jumps to the opt
 
 `mode="multiple"` shows the chosen values as tags and keeps the list open. `mode="tags"` also takes what the
 person types: Enter adds it, and each of `tokenSeparators` ends a tag while typing or pasting.
+A person who types a tag and goes on without Enter means the tag. So the typed text becomes one, without the spaces around it, when the focus leaves the
+field, when a press beside the field closes the list, and in a submit that leaves the focus in the field, such as `requestSubmit()` (Vue and Blade). A
+text that names an option takes that option. A tag that is chosen already stays, and the text goes. The name of a disabled option is dropped, as before:
+there is no message for it. Escape drops the text, a press on an option takes the option in its place, and another window that comes to the front changes
+nothing. With the press that leaves the field the value changes at once and the tag is drawn when the press has ended, so that no button moves away from
+under the pointer. In `multiple` mode the text is only a search and is dropped.
+
 `maxTagCount` shows that many tags and counts the rest. The `tagRender` slot draws a tag
 (`{ label, value, closable, onClose }`).
 

@@ -248,6 +248,24 @@ describe('ISelect', () => {
     expect(options()).toHaveLength(200)
   })
 
+  it('tags mode: another window in front leaves a half typed tag, and a reset of the form drops it', async () => {
+    const value = ref<string[]>([])
+    const w = mountWith('<form><ISelect v-model="value" mode="tags" :options="options" /></form>', { value, options: FRUIT })
+    combo(w).element.focus()
+    await type(w, 'ne')
+    // The browser tells the field of a blur, and it is still the active element.
+    combo(w).element.dispatchEvent(new FocusEvent('blur'))
+    await flushPromises()
+    expect([value.value, combo(w).element.value]).toEqual([[], 'ne'])
+    w.get('form').element.dispatchEvent(new Event('reset'))
+    await new Promise((resolve) => setTimeout(resolve))
+    await flushPromises()
+    expect(combo(w).element.value).toBe('')
+    combo(w).element.blur()
+    await flushPromises()
+    expect(value.value).toEqual([])
+  })
+
   it('multiple: keeps the list open, shows tags, and Backspace removes the last', async () => {
     const value = ref<string[]>(['apple'])
     const onChange = vi.fn()
