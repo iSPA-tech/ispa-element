@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A date and a date range with rules. Typed text that is refused is never sent: from 2026.12.24.
+// A date and a date range with rules. Typed text that is refused is never sent: from the release after 2026.12.23.
 import { IAlert, IButton, IDatePicker, IForm, IFormItem, IRangePicker } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 
