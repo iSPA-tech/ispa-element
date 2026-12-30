@@ -68,7 +68,8 @@ type Pagination = {
   onShowSizeChange?: (current: number, size: number) => void
   [extra: string]: unknown
 }
-type RowSelection = {
+/** The `rowSelection` of a table: which rows are ticked, and what the page hears of it. */
+export type RowSelection = {
   type?: 'checkbox' | 'radio'
   selectedRowKeys?: Key[]
   onChange?: (keys: Key[], rows: Row[]) => void
