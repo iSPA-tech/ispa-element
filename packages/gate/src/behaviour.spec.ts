@@ -1569,6 +1569,48 @@ test.describe('vue: typed text that a picker cannot accept', () => {
         })
       }
 
+      for (const [kind, message] of [['range', 'Enter both dates'], ['time-range', 'Enter both times']] as const)
+        test(`${kind}: an end that was emptied beside a filled one is not sent with its old value`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await end.click()
+          await end.fill('')
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, '', message)
+          await field.fill('')
+          await save()
+          expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        })
+
+      test('time-range: a submit with the panel open sends the pair that the fields show', async ({ page }) => {
+        const { field, end, submit, sent } = await open(page, at('&kind=time-range'))
+        await field.click()
+        await page.locator('[data-column="hour"] [data-value="9"]').click()
+        await expect(field).toHaveValue('09:00')
+        await submit()
+        expect(await sent()).toEqual([['09:00', '17:30']])
+        await expect(end).toHaveValue('17:30')
+      })
+
+      test('range: a submit with a new start in the open panel is refused, not sent as the old pair', async ({ page }) => {
+        const { field, end, submit, sent } = await open(page, at('&kind=range'))
+        await field.click()
+        await page.locator('[data-date="2026-01-12"]').click()
+        await expect(end).toHaveValue('')
+        await submit()
+        expect(await sent()).toEqual([])
+        await expect(end).toHaveAccessibleDescription('Enter both dates')
+      })
+
+      for (const how of ['requestSubmit()', 'button.click()'] as const)
+        test(`a date that is still being typed is sent once by a script (${how})`, async ({ page }) => {
+          const { field, submit, sent } = await open(page, at())
+          await field.fill('16/01/2026')
+          if (how === 'requestSubmit()') await submit()
+          else await page.evaluate(() => document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+          expect(await sent()).toEqual(['2026-01-16'])
+        })
+
       test('time-range: an end before the start is not sent as the old pair', async ({ page }) => {
         const { end, save, sent, refuses } = await open(page, at('&kind=time-range'))
         await end.fill('07:00')
@@ -1623,6 +1665,12 @@ test.describe('vue: typed text that a picker cannot accept', () => {
     await submit()
     expect(await sent()).toEqual([])
     await refuses(field, 'soon', FORMAT)
+  })
+
+  test('iform: validate() refuses the text of a picker whose item has no name', async ({ page }) => {
+    const { field, ask } = await open(page, '&name=off')
+    await field.fill('soon')
+    expect(await ask('validate')).toEqual({ errorFields: [{ name: [], errors: [FORMAT], warnings: [] }] })
   })
 
   test('native: a button with formnovalidate sends the form as it is', async ({ page }) => {
