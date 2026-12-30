@@ -189,7 +189,8 @@ class CascaderUploadTest extends TestCase
         $live = $dom->query('//*[@role="status"][@aria-live="polite"]')->item(0);
         $this->assertInstanceOf(DOMElement::class, $live);
         $this->assertSame('', trim($live->textContent));
-        $this->assertSame(1, $dom->query('//*[@role="alert"]')->length);
+        // One for an upload that fails, one for a form that is sent too soon.
+        $this->assertSame(['alert', 'error'], array_map(fn (DOMElement $el) => $el->getAttribute('data-part'), iterator_to_array($dom->query('//*[@role="alert"]'))));
         $this->assertSame(1, $dom->query('//template[@data-part="file-template"]')->length);
         $this->assertStringNotContainsString('x-cloak', $html);
 

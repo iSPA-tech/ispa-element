@@ -69,7 +69,7 @@ return [
     'rangepicker' => ['start' => 'Start date', 'end' => 'End date'],
     'timepicker' => ['placeholder' => 'Select time', 'clear' => 'Clear', 'hour' => 'Hour', 'minute' => 'Minute', 'second' => 'Second', 'period' => 'AM or PM', 'now' => 'Now', 'start' => 'Start time', 'end' => 'End time', 'next_day' => 'Next day', 'swapped' => 'Swapped', 'end_before_start' => 'The end is before the start'],
     'cascader' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
-    'upload' => ['files' => 'Files', 'remove' => 'Remove :name', 'uploading' => ':name: uploading', 'progress' => ':name: :percent%', 'done' => ':name: uploaded', 'error' => ':name: upload failed', 'error_detail' => ':name: upload failed, :message', 'failed' => 'Upload failed'],
+    'upload' => ['files' => 'Files', 'remove' => 'Remove :name', 'uploading' => ':name: uploading', 'progress' => ':name: :percent%', 'done' => ':name: uploaded', 'error' => ':name: upload failed', 'error_detail' => ':name: upload failed, :message', 'failed' => 'Upload failed', 'wait' => 'Still uploading: :name. Wait until the upload is finished, or remove the file.'],
     'skeleton' => ['loading' => 'Loading'],
     'pricing' => [
         'cycle' => 'Billing cycle',

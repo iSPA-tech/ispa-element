@@ -73,6 +73,7 @@ const markup = (cfg: Record<string, unknown> = {}) => `
     <span data-part="inputs"></span>
     <div role="status" aria-live="polite" data-part="live"></div>
     <div role="alert" data-part="alert"></div>
+    <p role="alert" data-part="error"></p>
     <template data-part="file-template">
       <li data-part="file">
         <span data-part="thumbnail" hidden></span>
@@ -332,6 +333,90 @@ describe('ispaUpload', () => {
       expect(names()).toEqual(['a.png'])
       await dropFiles(png('c.png'))
       expect(names()).toEqual(['c.png'])
+    })
+  })
+
+  describe('a form that is sent while a file goes up', () => {
+    const setup = async (attributes = '', extra = '', cfg: Record<string, unknown> = {}) => {
+      const host = await mount(`<form ${attributes}><button>Save</button>${extra}${markup(cfg)}</form>`)
+      const form = host.querySelector('form')!
+      const root = host.querySelector<HTMLElement>('[x-data]')!
+      const sent = vi.fn((event: Event) => event.preventDefault())
+      form.addEventListener('submit', sent)
+      return { form, root, sent, save: form.querySelector('button')!, error: () => root.querySelector('[data-part="error"]')!.textContent }
+    }
+    const wait = (names: string) => `Still uploading: ${names}. Wait until the upload is finished, or remove the file.`
+
+    it.each(['', 'novalidate'])('is refused with the reason, and opens when the upload ends (form %s)', async (attributes) => {
+      const f = await setup(attributes)
+      await pick(f.root, png('a.png'), png('b.png'))
+      expect(f.error()).toBe('')
+      f.save.click()
+      expect(f.sent).not.toHaveBeenCalled()
+      expect(f.error()).toBe(wait('a.png, b.png'))
+      expect(document.activeElement).toBe(f.root.querySelector('[data-part="trigger"] button'))
+      FakeXhr.all[0]!.finish(200, '{"path":"a"}')
+      await flush()
+      expect(f.error()).toBe(wait('b.png'))
+      f.form.requestSubmit()
+      expect(f.sent).not.toHaveBeenCalled()
+      FakeXhr.all[1]!.finish(200, '{"path":"b"}')
+      await flush()
+      expect(f.error()).toBe('')
+      f.save.click()
+      expect(f.sent).toHaveBeenCalledTimes(1)
+      expect(posted(f.root)).toEqual(['docs[]=a', 'docs[]=b'])
+    })
+
+    it('opens when the file is removed, and when its upload failed: the failure stays in the list', async () => {
+      const f = await setup()
+      await pick(f.root, png('a.png'), png('b.png'))
+      files(f.root)[0]!.querySelector('button')!.click()
+      await flush()
+      f.save.click()
+      expect(f.error()).toBe(wait('b.png'))
+      FakeXhr.all[1]!.finish(500, '')
+      await flush()
+      expect(f.error()).toBe('')
+      f.save.click()
+      expect(f.sent).toHaveBeenCalledTimes(1)
+      expect(files(f.root).map((row) => row.dataset.status)).toEqual(['error'])
+      expect(posted(f.root)).toEqual([])
+    })
+
+    it('goes with a button that has formnovalidate, and is not held by the upload of another form', async () => {
+      const f = await setup('novalidate', '<button formnovalidate>Draft</button>')
+      const other = document.createElement('form')
+      const sent = vi.fn((event: Event) => event.preventDefault())
+      other.addEventListener('submit', sent)
+      document.body.append(other)
+      await pick(f.root, png('a.png'))
+      other.requestSubmit()
+      expect(sent).toHaveBeenCalledTimes(1)
+      f.form.requestSubmit(f.form.querySelector<HTMLButtonElement>('[formnovalidate]')!)
+      expect(f.sent).toHaveBeenCalledTimes(1)
+    })
+
+    it('a page that only asks whether the form is valid does not move the focus', async () => {
+      const f = await setup('', '<input name="title">')
+      await pick(f.root, png('a.png'))
+      const title = f.form.querySelector<HTMLInputElement>('[name="title"]')!
+      title.focus()
+      expect(f.form.checkValidity()).toBe(false)
+      expect(document.activeElement).toBe(title)
+    })
+
+    it('send-once does not lock after the refusal', async () => {
+      const f = await setup('data-send-once')
+      await pick(f.root, png('a.png'))
+      f.form.noValidate = true
+      f.save.click()
+      f.form.requestSubmit()
+      FakeXhr.last.finish(200, '{"path":"a"}')
+      await flush()
+      expect(f.form.hasAttribute('data-sending')).toBe(false)
+      f.save.click()
+      expect(f.sent).toHaveBeenCalledTimes(1)
     })
   })
 

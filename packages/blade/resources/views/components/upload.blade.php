@@ -11,6 +11,7 @@
   region. The native input stops posting its (emptied) files and the answers of the server post instead as hidden
   `name[]` inputs: the first of `path`, `url` or `id` in the JSON answer (or in its `data`). Without `action` the files stay in the input
   and post with the form; the list shows them and removes one by rebuilding the input's files.
+  A form that is sent while a file still goes up is refused with the reason under the list; a file whose upload failed stays listed and is not posted.
   A dropped file joins the files of the input (one at a time without `multiple`); a file that `accept` or `maxCount` leaves out is not posted.
   `disabled` also comes from the form around it.
   `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts (default url, else name), 'status' => done|error, 'message' => the reason of an error].
@@ -171,6 +172,8 @@
     {{-- What happens to the files is told here, whether the list is shown or not. --}}
     <div id="{{ $uploadId }}-live" class="sr-only" role="status" aria-live="polite" data-part="live"></div>
     <div id="{{ $uploadId }}-alert" class="sr-only" role="alert" data-part="alert"></div>
+    {{-- Why the form was not sent: a file still goes up. --}}
+    <p class="m-0 mt-1 text-xs text-danger-ink empty:hidden" role="alert" data-part="error"></p>
 
     <template data-part="file-template">
         <li class="{{ $rowClass }}" data-part="file">

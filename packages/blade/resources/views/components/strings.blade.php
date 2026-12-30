@@ -21,6 +21,7 @@
         'upload.error' => __('ispa-element::element.upload.error'),
         'upload.error_detail' => __('ispa-element::element.upload.error_detail'),
         'upload.failed' => __('ispa-element::element.upload.failed'),
+        'upload.wait' => __('ispa-element::element.upload.wait'),
     ];
 @endphp
 <script type="application/json" data-ispa-strings>{!! json_encode($strings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>

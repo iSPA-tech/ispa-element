@@ -81,6 +81,14 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
   with `headers`, and `withCredentials` for cookies.
 - `remove` fires before a file leaves the list. A file that is still uploading is aborted.
 
+## Sent with the form in Blade
+
+With an `action` the form posts the answer of the server for each finished file. While a file still goes up the form is refused: the reason
+stands under the list and names the files, and the focus goes to the button or the drop zone. The end of the upload, or removing the file, opens
+the way. `novalidate` on the form does not matter; a button with `formnovalidate` sends the form as it is, without the file. A file whose upload
+failed does not hold the form: it stays in the list with its reason and is **not posted**, and so is one whose answer has no `path`, `url` or `id`.
+`form.submit()` in a script asks nothing and is not refused. In Vue the states are in `fileList`, and the page decides.
+
 ## Without an action in Blade
 
 The files stay in the native input and post with the form. The input always holds what the list shows: a dropped file joins it, a
