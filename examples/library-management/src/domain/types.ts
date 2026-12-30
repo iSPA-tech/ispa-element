@@ -23,6 +23,9 @@ export interface Reader {
   status: 'active' | 'blocked'
 }
 
+/** What the desk types. The day of joining and the status are not typed. */
+export type ReaderInput = Pick<Reader, 'name' | 'email' | 'card'>
+
 export interface Loan {
   id: string
   bookId: string

@@ -1,6 +1,6 @@
 /** The rules of the library as plain functions. The screens ask them, and the fake server enforces them. */
 import { addDays, daysBetween, isDay, type Day } from './dates'
-import type { Book, Loan, Reader } from './types'
+import type { Book, BookInput, Loan, Reader, ReaderInput } from './types'
 
 export const LOAN_LIMIT = 5
 export const LOAN_DAYS = 14
@@ -69,4 +69,30 @@ export const renewed = (loan: Loan): Loan => ({ ...loan, due: addDays(loan.due, 
 export const returned = (loan: Loan, today: Day): Loan => (isOpen(loan) ? { ...loan, returned: today } : loan)
 
 export const normalizeIsbn = (isbn: string) => isbn.replace(/[\s-]/g, '')
+export const FIRST_YEAR = 1450
+export const yearRefusal = (year: BookInput['year'], today: Day): string | null =>
+  Number.isInteger(year) && year >= FIRST_YEAR && year <= Number(today.slice(0, 4)) ? null : `From ${FIRST_YEAR} to ${today.slice(0, 4)}`
+
+export const CARD_PATTERN = /^\s*LD-\d{4,6}\s*$/i
+export const EMAIL_PATTERN = /^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/
+export const normalizeReader = (input: ReaderInput): ReaderInput => ({ name: input.name.trim(), email: input.email.trim(), card: input.card.trim().toUpperCase() })
+
+/** Why the values of a reader cannot be saved, per field. `id` is `null` for a new reader. Case does not make an email another one. */
+export function readerInputRefusals(id: string | null, input: ReaderInput, readers: Reader[]): Partial<Record<keyof ReaderInput, string>> {
+  const { name, email, card } = normalizeReader(input)
+  const others = readers.filter((r) => r.id !== id)
+  const out: Partial<Record<keyof ReaderInput, string>> = {}
+  if (!name) out.name = 'Enter the name'
+  const sameEmail = others.find((r) => r.email.toLowerCase() === email.toLowerCase())
+  if (!EMAIL_PATTERN.test(email)) out.email = 'Enter an address like name@example.org'
+  else if (sameEmail) out.email = `${sameEmail.name} already has this email`
+  const sameCard = others.find((r) => r.card === card)
+  if (!CARD_PATTERN.test(card)) out.card = 'A card number is LD- and 4 to 6 digits'
+  else if (sameCard) out.card = `${sameCard.name} already has this card`
+  return out
+}
+
+/** One above the highest number in use. */
+export const nextCard = (readers: Reader[]) => `LD-${Math.max(1000, ...readers.map((r) => Number(r.card.slice(3)) || 0)) + 1}`
+
 export const ISBN_PATTERN = /^97[89](?:[\s-]?\d){10}$/

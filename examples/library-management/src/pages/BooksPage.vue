@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { IButton, IEmpty, IPagination, ISelect, ITable, ITag, Modal, confirm, message } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, confirm, message } from '@ispa-tech/element-vue'
 import { ref, useTemplateRef } from 'vue'
 import { api } from '../api'
 import BookActions from '../components/BookActions.vue'
+import BookCopies from '../components/BookCopies.vue'
 import BookDialog from '../components/BookDialog.vue'
 import LoadError from '../components/LoadError.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -12,10 +13,10 @@ import { PAGE_SIZE, type BookRow } from '../data/api'
 import { CATEGORIES } from '../domain/types'
 import { PlusIcon } from '../icons'
 import { useListQuery } from '../use-list-query'
-import { keepFocus } from '../keep-focus'
+import { keepFocus, rowButton } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
-const { query, apply, keepInRange } = useListQuery({ q: '', category: '', availability: '' })
+const { query, apply, keepInRange } = useListQuery({ q: '', category: '', availability: '' }, { category: CATEGORIES, availability: ['available', 'none'] })
 const { data, loading, failed, reload } = useLoader(() => JSON.stringify(query.value), () => api.books(query.value))
 keepInRange(data)
 
@@ -29,12 +30,17 @@ const availability = [
 /** `undefined` is closed, `null` a new book. */
 const editing = ref<string | null>()
 const region = useTemplateRef<HTMLElement>('region')
-async function saved() {
+const indexOf = (id: string) => data.value?.rows.findIndex((row) => row.id === id) ?? 0
+async function saved(book: BookRow) {
+  const added = editing.value === null
+  const record = { id: book.id, index: indexOf(book.id) }
   editing.value = undefined
+  if (added) message.success({ content: `Added “${book.title}”`, action: { label: 'Show', onClick: () => apply({ q: book.isbn, category: '', availability: '' }) } })
+  else message.success('Book saved')
   // Quiet, so the row that has the focus stays in place.
   await reload({ quiet: true })
-  // The edited book may no longer match the search.
-  keepFocus(() => region.value)
+  // The edited book may have moved, or no longer match the search.
+  keepFocus(() => rowButton(region.value, record, 'Edit') ?? region.value)
 }
 
 function remove(book: BookRow) {
@@ -52,6 +58,7 @@ function remove(book: BookRow) {
     okText: 'Delete',
     okType: 'danger',
     onOk: async () => {
+      const record = { id: book.id, index: indexOf(book.id) }
       try {
         await api.removeBook(book.id)
       } catch (error) {
@@ -59,10 +66,8 @@ function remove(book: BookRow) {
         throw error // the question stays open
       }
       message.success('Book deleted')
-      await reload({ quiet: true })
-      // The row and its button are gone. `confirm` has no after-close hook, and the page is inert until the
-      // dialog has closed, so the focus moves one task later.
-      setTimeout(() => region.value?.focus())
+      // Not awaited: the question closes first and gives the focus back to the button, which then leaves with its row.
+      void reload({ quiet: true }).then(() => keepFocus(() => rowButton(region.value, record, 'Delete') ?? region.value))
     },
   })
 }
@@ -82,8 +87,8 @@ const bookOf = (record: unknown) => record as BookRow
     <i-button variant="primary" :icon="PlusIcon" @click="editing = null">Add book</i-button>
   </PageHeader>
 
-  <div role="search" class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-[1fr_12rem_12rem]">
-    <SearchInput class="sm:col-span-2 md:col-span-1" :value="query.q" label="Search books" placeholder="Title, author or ISBN" @search="apply({ q: $event }, 'replace')" />
+  <div role="search" class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-[1fr_12rem_12rem]">
+    <SearchInput class="col-span-2 md:col-span-1" :value="query.q" label="Search books" placeholder="Title, author or ISBN" @search="apply({ q: $event }, 'replace')" />
     <i-select aria-label="Category" :model-value="query.category" :options="categories" @update:model-value="apply({ category: String($event) })" />
     <i-select aria-label="Availability" :model-value="query.availability" :options="availability" @update:model-value="apply({ availability: String($event) })" />
   </div>
@@ -96,7 +101,7 @@ const bookOf = (record: unknown) => record as BookRow
         :columns="columns"
         :data-source="((data?.rows ?? []) as unknown as Record<string, unknown>[])"
         row-key="id"
-        size="middle"
+        size="small"
         :loading="loading"
         :pagination="false"
       >
@@ -104,17 +109,13 @@ const bookOf = (record: unknown) => record as BookRow
           <template v-if="column.key === 'book'">
             <p class="font-medium wrap-anywhere">{{ bookOf(record).title }}</p>
             <p class="text-sm text-ink-muted">{{ bookOf(record).author }} · {{ bookOf(record).year }}</p>
-            <p class="mt-1 text-sm md:hidden">
-              <i-tag v-if="!bookOf(record).available" color="warning">{{ bookOf(record).copies ? 'All copies out' : 'No copies' }}</i-tag>
-              <span v-else class="text-ink-muted">{{ bookOf(record).available }} of {{ bookOf(record).copies }} on the shelf</span>
-            </p>
-            <BookActions class="mt-2 md:hidden" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
+            <div class="mt-1 flex flex-wrap items-center justify-between gap-2 md:hidden">
+              <BookCopies :book="bookOf(record)" labelled />
+              <BookActions class="ml-auto" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
+            </div>
           </template>
           <span v-else-if="column.key === 'isbn'" class="whitespace-nowrap tabular-nums">{{ bookOf(record).isbn }}</span>
-          <template v-else-if="column.key === 'copies'">
-            <span v-if="bookOf(record).available" class="whitespace-nowrap tabular-nums">{{ bookOf(record).available }} of {{ bookOf(record).copies }}</span>
-            <i-tag v-else color="warning">{{ bookOf(record).copies ? 'All copies out' : 'No copies' }}</i-tag>
-          </template>
+          <BookCopies v-else-if="column.key === 'copies'" :book="bookOf(record)" />
           <BookActions v-else-if="column.key === 'actions'" class="justify-end" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
         </template>
         <template #emptyText>

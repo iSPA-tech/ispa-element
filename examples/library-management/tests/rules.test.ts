@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { addDays, daysBetween, isDay, setClock, today } from '../src/domain/dates'
 import {
+  CARD_PATTERN, nextCard, readerInputRefusals, yearRefusal,
   availableCopies, borrowDateRefusal, copiesRefusal, daysOverdue, deleteRefusal, dueDateFor, dueDateRefusal, isOverdue,
   ISBN_PATTERN, LOAN_LIMIT, MAX_RENEWALS, readerRefusal, renewed, renewRefusal, returned,
 } from '../src/domain/rules'
@@ -110,4 +111,37 @@ it('reads an ISBN with or without hyphens', () => {
   expect(ISBN_PATTERN.test('978-1-4000-0000-0')).toBe(true)
   expect(ISBN_PATTERN.test('9781400000000')).toBe(true)
   expect(ISBN_PATTERN.test('1234567890123')).toBe(false)
+})
+
+describe('reader values', () => {
+  const others: Reader[] = [reader, { ...reader, id: 'r2', name: 'Other Reader', email: 'other@example.org', card: 'LD-1002' }]
+  const input = { name: 'New Reader', email: 'new@example.org', card: 'LD-1003' }
+
+  it('takes good values, and the own values of the reader that is edited', () => {
+    expect(readerInputRefusals(null, input, others)).toEqual({})
+    expect(readerInputRefusals('r2', { name: 'Other Reader', email: 'OTHER@example.org', card: 'ld-1002 ' }, others)).toEqual({})
+  })
+
+  it('refuses a taken email and card, whatever the case, and names who has them', () => {
+    expect(readerInputRefusals(null, { ...input, email: ' Other@Example.org', card: 'ld-1002' }, others)).toEqual({
+      email: 'Other Reader already has this email',
+      card: 'Other Reader already has this card',
+    })
+  })
+
+  it('refuses empty and unreadable values', () => {
+    expect(Object.keys(readerInputRefusals(null, { name: ' ', email: 'a@b', card: '12' }, others))).toEqual(['name', 'email', 'card'])
+    expect(CARD_PATTERN.test('LD-123')).toBe(false)
+  })
+
+  it('offers the next free card', () => {
+    expect(nextCard(others)).toBe('LD-1003')
+    expect(nextCard([])).toBe('LD-1001')
+  })
+})
+
+it('takes a year of printing up to the current one', () => {
+  expect(yearRefusal(2026, '2026-03-01')).toBeNull()
+  expect(yearRefusal(2027, '2026-03-01')).toBe('From 1450 to 2026')
+  expect(yearRefusal(1224, '2026-03-01')).not.toBeNull()
 })

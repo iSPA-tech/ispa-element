@@ -25,5 +25,11 @@ export const router = createRouter({
 router.afterEach((to, from) => {
   document.title = `${String(to.meta.title)} · Library Desk`
   // A new screen starts at its content, so the keyboard and a screen reader do not stay in the navigation.
-  if (from.matched.length && to.path !== from.path) void nextTick(() => document.getElementById('main')?.focus({ preventScroll: true }))
+  if (from.matched.length && to.path !== from.path) {
+    void nextTick(() => {
+      const main = document.getElementById('main')
+      // A desk page has already put the focus in its first field.
+      if (!main?.contains(document.activeElement)) main?.focus({ preventScroll: true })
+    })
+  }
 })
