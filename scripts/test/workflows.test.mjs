@@ -145,7 +145,7 @@ describe('the checks', () => {
       expect(script).toBe(adapter === 'vue' ? 'gate' : `gate:${adapter}`)
       ;(parts[adapter] ??= []).push(part)
     }
-    expect(Object.keys(parts)).toEqual(['vue', 'react', 'blade', 'behaviour', 'forced-colors', 'stacked-modal', 'data-integrity', 'blade-forms'])
+    expect(Object.keys(parts)).toEqual(['vue', 'react', 'blade', 'html', 'svelte', 'behaviour', 'forced-colors', 'stacked-modal', 'data-integrity', 'blade-forms'])
     for (const [adapter, list] of Object.entries(parts)) expect(list, adapter).toEqual(list.map((_, i) => `${i + 1}/${list.length}`))
   })
 
