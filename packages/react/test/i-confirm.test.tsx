@@ -256,4 +256,71 @@ describe('IConfirm', () => {
     expect(screen.getByLabelText('Nhập abc').closest('#ask.own')).not.toBeNull()
     expect(part('ok').textContent).toBe('Đồng ý')
   })
+
+  describe('afterClose', () => {
+    const free = () => document.querySelector('dialog[open]') === null
+
+    it.each(['ok', 'cancel', 'destroy'])('runs once the dialog has closed: %s', async (way) => {
+      page()
+      const calls: string[] = []
+      const handle = ask({ title: 'Delete?', onOk: () => void calls.push('ok'), onCancel: () => void calls.push('cancel'), afterClose: () => void calls.push(`closed, free: ${free()}`) })
+      act(() => (way === 'destroy' ? handle.destroy() : part(way).click()))
+      await settled()
+      expect(calls).toEqual([...(way === 'destroy' ? [] : [way]), 'closed, free: true'])
+      act(() => handle.destroy())
+      await settled()
+      expect(calls.filter((call) => call.startsWith('closed'))).toHaveLength(1)
+    })
+
+    it('comes after the focus has gone back, so the page can move it', async () => {
+      page()
+      const target = document.body.appendChild(Object.assign(document.createElement('h2'), { tabIndex: -1 }))
+      let before: Element | null = null
+      ask({ title: 'Delete?', afterClose: () => ((before = document.activeElement), target.focus()) })
+      act(() => part('ok').click())
+      await settled()
+      expect(before).toBe(screen.getByRole('button', { name: 'Page' }))
+      expect(document.activeElement).toBe(target)
+      target.remove()
+    })
+
+    it('does not run while a refused OK keeps the dialog, and waits for the last of several', async () => {
+      page()
+      const calls: string[] = []
+      const answer = wait()
+      ask({ title: 'First', afterClose: () => void calls.push(`first ${free()}`) })
+      ask({ title: 'Second', onOk: () => answer.promise, afterClose: () => void calls.push(`second ${free()}`) })
+      act(() => part('ok').click())
+      await answer.reject()
+      await settled()
+      expect(calls).toEqual([])
+      act(() => part('cancel').click())
+      await settled()
+      expect(calls).toEqual([])
+      act(() => part('ok').click())
+      await settled()
+      expect(calls).toEqual(['second true', 'first true'])
+    })
+
+    it('runs without a host, takes a changed option, can ask again, and an error stops no other', async () => {
+      const report = vi.fn()
+      vi.stubGlobal('reportError', report)
+      const error = new Error('page')
+      const last = vi.fn()
+      const first = ask({ title: 'A', afterClose: () => { throw error } })
+      const second = ask({ title: 'B' })
+      second.update({ afterClose: last })
+      first.destroy()
+      second.destroy()
+      await settled()
+      vi.unstubAllGlobals()
+      expect(report).toHaveBeenCalledWith(error)
+      expect(last).toHaveBeenCalledOnce()
+      page()
+      ask({ title: 'Saved?', afterClose: () => void ask({ title: 'Print?' }) })
+      act(() => part('ok').click())
+      await settled()
+      expect(screen.getByRole('alertdialog', { name: 'Print?' })).toBeTruthy()
+    })
+  })
 })
