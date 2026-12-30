@@ -1,0 +1,56 @@
+# The example projects that install the published packages from npm and Packagist. No root check builds them, because they are outside the
+# workspace. Not a required check: a failure here says that an example is out of date, not that a package is broken.
+name: Examples
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [v2]
+    paths:
+      - 'examples/form-validation-vue/**'
+      - 'examples/library-management/**'
+      - 'examples/patterns/**'
+      - 'agent-skills/shared/patterns/**'
+      - '.github/workflows/examples.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  example:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: form-validation-vue, test: npm run test:browser }
+          - { project: library-management, test: npm test && npm run test:browser }
+          - { project: patterns, test: npm test && DARK=1 npm test }
+    defaults:
+      run:
+        working-directory: examples/${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: examples/${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # The Blade pages of the patterns are rendered by the published Blade package.
+      - if: matrix.project == 'patterns'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl
+      - if: matrix.project == 'patterns'
+        run: composer install --no-interaction --no-progress
+      - run: npm run build
+      - run: ${{ matrix.test }}

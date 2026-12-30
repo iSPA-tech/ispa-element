@@ -78,6 +78,9 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'activity log': 'audit-history', 'lịch sử thay đổi': 'audit-history',
     'dashboard statistics': 'dashboard-statistics', 'thống kê tổng quan': 'dashboard-statistics',
     'roles and permissions': 'permissions-matrix', 'phân quyền theo vai trò': 'permissions-matrix',
+    'repeatable fields': 'form-array', 'thêm xoá dòng trong form': 'form-array',
+    'date validation': 'date-validation', 'ngày không hợp lệ': 'date-validation',
+    'master detail': 'record-detail', 'xem chi tiết bản ghi': 'record-detail',
     'sidebar navigation': 'responsive-admin-page', 'bố cục trang quản trị': 'responsive-admin-page',
   }
   for (const [need, id] of Object.entries(needs)) assert.equal(match(need, index).fits[0]?.id, id, need)
