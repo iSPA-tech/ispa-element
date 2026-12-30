@@ -254,6 +254,23 @@ describe('IModal', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    [undefined, 'ispa-button--primary'],
+    ['primary', 'ispa-button--primary'],
+    ['danger', 'ispa-button--primary-danger'],
+    ['default', 'ispa-button--default'],
+  ])('draws OK as okType %s', async (okType, look) => {
+    let done = () => {}
+    render(<IModal open title="Delete" okText="Delete" okType={okType} onOk={() => new Promise<void>((resolve) => { done = resolve })}>Text</IModal>)
+    const ok = screen.getByRole('button', { name: 'Delete' })
+    expect([...ok.classList]).toContain(look)
+    expect([...screen.getByRole('button', { name: 'Cancel' }).classList]).toContain('ispa-button--default')
+    fireEvent.click(ok)
+    expect([ok.getAttribute('aria-busy'), [...ok.classList].includes(look)]).toEqual(['true', true])
+    await act(async () => done())
+    expect(ok.getAttribute('aria-busy')).toBeNull()
+  })
+
   describe('while the promise of OK is pending', () => {
     let settle: { fulfil: () => void; reject: () => void }
     const asked: string[] = []
