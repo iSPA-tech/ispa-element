@@ -124,8 +124,8 @@ function added(created: ReaderRow) {
   message.success(`Added ${created.name}, card ${created.card}`)
   model.readerId = created.id
   void readers.reload({ quiet: true })
-  // After the dialog has closed and given the focus back to its button.
-  setTimeout(() => goTo('bookId'))
+  // The dialog has left the page and has given the focus back to its button.
+  void nextTick(() => goTo('bookId'))
 }
 
 async function lend(values: Record<string, unknown>) {

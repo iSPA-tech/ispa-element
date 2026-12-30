@@ -6,9 +6,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <!-- The title of `i-result` is a level 2 heading, so the page's level 1 heading stands beside it. -->
-  <h1 class="sr-only">Page not found</h1>
-  <i-result status="404" title="There is nothing at this address">
+  <i-result status="404" title="Page not found" sub-title="There is nothing at this address." :heading-level="1">
     <template #extra><i-button variant="primary" @click="router.push('/')">Go to Today</i-button></template>
   </i-result>
 </template>
