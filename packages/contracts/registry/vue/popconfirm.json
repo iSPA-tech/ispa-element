@@ -63,7 +63,7 @@
   "slots":{"default":{},"description":{},"title":{}},
   "models":[{"prop":"open","bind":"v-model:open","event":"update:open"}],
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
-  "importable":{"Placement":false},
+  "importable":{"Placement":true},
   "uses":{"components":["button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

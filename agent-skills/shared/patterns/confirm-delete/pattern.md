@@ -27,4 +27,4 @@ blade: [button, form, popconfirm]
 
 - Catching the error inside the handler and resolving: the question closes as if it had worked.
 - Removing the row before the server answered.
-- React has no `confirm()` function: use `IPopconfirm` or `IModal`.
+- React has a `confirm()` function only from the release after 2026.12.23: with an older one use `IPopconfirm` or `IModal`.

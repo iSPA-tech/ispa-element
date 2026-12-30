@@ -9,16 +9,17 @@
  "import":"import { IBadge } from '@ispa-tech/element-astro'",
  "use":"<IBadge>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"event_signatures":{"by":"sent"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IBadge","file":"packages/astro/src/components/i-badge.astro"},
  "api":{
   "names_of":"astro",
@@ -48,6 +49,63 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The colour",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"`default`, `secondary`, `primary`, `success`, `warning`, `danger`"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"`sm`, `md` or `lg`."}]
+  },
+  {
+   "concept":"A dot before the text",
+   "contract":"dot",
+   "status":"equivalent",
+   "name":"dot",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"dot?: boolean"}]
+  },
+  {
+   "concept":"A remove button",
+   "contract":"dismissible",
+   "status":"equivalent",
+   "name":"dismissible",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"End with a remove button."}]
+  },
+  {
+   "concept":"The remove button was pressed; the page takes the badge away",
+   "contract":"dismiss",
+   "status":"different",
+   "name":"ispa:dismiss",
+   "note":"The badge takes itself away unless a script calls `preventDefault()`; in the contract it stays.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"It sends `ispa:dismiss`, which the page can prevent, and takes the badge away."}]
+  },
+  {
+   "concept":"The text",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-badge.astro","text":"<slot />"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -9,16 +9,17 @@
  "import":"import { IPopover } from '@ispa-tech/element-astro'",
  "use":"<IPopover>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types","left":["placement"]},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IPopover","file":"packages/astro/src/components/i-popover.astro"},
  "api":{
   "names_of":"astro",
@@ -56,6 +57,76 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"unsupported",
+   "note":"The pointer, the focus or a button of the page opens it.",
+   "kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-popover.astro","absent":"open"},
+    {"file":"packages/astro/src/components/i-popover.astro","text":"with a button that * names it in `popovertarget`"}
+   ]
+  },
+  {"concept":"It opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"different",
+   "name":"trigger",
+   "note":"Left out, the pointer opens it, not a click. A click needs two ids that the page writes, and `click` does not go together with the others.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-popover.astro","text":"trigger = 'hover'"},
+    {"file":"packages/astro/src/components/i-popover.astro","text":"With `click`, give the panel an `id` and the button `popovertarget` with it."}
+   ]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"partial",
+   "name":"placement",
+   "note":"Left out, it opens under the element; the contract says above it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-popover.astro","text":"`top`, `bottom-start` and so on."},
+    {"file":"packages/html/src/popover.ts","text":"the default is `bottom-start`"}
+   ]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-popover.astro","text":"title?: string"},
+    {"file":"packages/astro/src/components/i-popover.astro","text":"The slots `title` and `content` take markup."}
+   ]
+  },
+  {
+   "concept":"The content",
+   "contract":"content",
+   "status":"equivalent",
+   "name":"content",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-popover.astro","text":"The slots `title` and `content` take markup."}]
+  },
+  {
+   "concept":"The element it opens beside",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-popover.astro","text":"Panel with a title and content beside an element, the default slot."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -65,8 +136,11 @@
   "peers":{"astro":">=5"},
   "source":["packages/astro/README.md"]
  },
- "example":null,
- "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "example":{
+  "file":"packages/astro/test/examples/popover.astro",
+  "code":"---\nimport { IButton, IPopover } from '@ispa-tech/element-astro'\n---\n<IPopover id=\"filters\" trigger=\"click\" title=\"Filters\" content=\"Only posts that are published.\">\n  <IButton popovertarget=\"filters\">Filters</IButton>\n</IPopover>\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/popover.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/popover.md",

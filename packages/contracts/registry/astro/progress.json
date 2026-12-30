@@ -9,16 +9,17 @@
  "import":"import { IProgress } from '@ispa-tech/element-astro'",
  "use":"<IProgress>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IProgress","file":"packages/astro/src/components/i-progress.astro"},
  "api":{
   "names_of":"astro",
@@ -47,6 +48,69 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"How far, in percent",
+   "contract":"percent",
+   "status":"equivalent",
+   "name":"percent",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-progress.astro","text":"percent = 0"}]
+  },
+  {
+   "concept":"A line or a circle",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-progress.astro","text":"`line` or `circle`."}]
+  },
+  {
+   "concept":"Done or failed",
+   "contract":"status",
+   "status":"partial",
+   "name":"status",
+   "note":"Only the colour: the contract also draws an icon and says \"failed\" to a screen reader.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-progress.astro","text":"`normal`, `success` or `exception`."},
+    {"file":"packages/astro/src/components/i-progress.astro","absent":"failed"}
+   ]
+  },
+  {
+   "concept":"The percentage beside it",
+   "contract":"showInfo",
+   "status":"equivalent",
+   "name":"showInfo",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-progress.astro","text":"Show the percentage."},
+    {"file":"packages/astro/src/components/i-progress.astro","text":"showInfo = true"}
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-progress.astro","text":"`default` or `small`."}]
+  },
+  {
+   "concept":"A colour of the theme",
+   "contract":"strokeColor",
+   "status":"equivalent",
+   "name":"strokeColor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-progress.astro","text":"`primary`, `success`, `warning`, `danger` or `info`; anything else is ignored."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

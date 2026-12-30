@@ -9,7 +9,7 @@
  "import":"import { IRatingSummary } from '@ispa-tech/element-astro'",
  "use":"<IRatingSummary>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code","left":["locale"]},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IRatingSummary","file":"packages/astro/src/components/i-rating-summary.astro"},
  "api":{
   "names_of":"astro",

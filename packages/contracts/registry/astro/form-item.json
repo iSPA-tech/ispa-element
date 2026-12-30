@@ -9,7 +9,7 @@
  "import":"import { IFormItem } from '@ispa-tech/element-astro'",
  "use":"<IFormItem>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IFormItem","file":"packages/astro/src/components/i-form-item.astro"},
  "api":{
   "names_of":"astro",

@@ -8,6 +8,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 - Put `novalidate` on a form that has `type="email"` or `required` on a native control. Without it the browser shows its own message first, the form is not submitted, and `finishFailed` does not fire. [1]
 - From 2026.12.21, `finishFailed` can carry `outOfDate: true` with no field errors: handle it, or a submit seems to do nothing. Keep changing state (counters, times, "checking" flags) out of the model. [1]
 - `validate()` rejects on invalid fields, also with `outOfDate`; catch it. [2]
+- From the release after 2026.12.23, a template ref of the form has `setFieldErrors(errors, values)` for the errors of a 422 answer: pass the object of `finish` itself, and show what it returns in `unknown` and `stale`. The object of `validate()` does not work there. A dialog that keeps its form calls `resetFields()` before it writes the next record into the model. Older versions: `help` and `validate-status` of the item. `lookup pattern server-errors --adapter vue` prints the source. [2]
 - Versions 2026.12.11 to 2026.12.18: a rule that only says `required` refuses a number, boolean, list, date or object. Give the rule its `type`. [1]
 
 ## React

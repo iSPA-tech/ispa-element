@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -42,6 +42,70 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"src",
+   "status":"equivalent",
+   "name":"src",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/avatar.blade.php","text":"'src' => ''"}]
+  },
+  {
+   "concept":"The name of the picture",
+   "contract":"alt",
+   "status":"partial",
+   "name":"alt",
+   "note":"Without a picture and a slot it also draws the initials; the contract draws an icon.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/avatar.blade.php",
+     "text":"with the initials of `alt` (or a slot, or a person icon) in its place when there is no picture"
+    },
+    {"file":"packages/blade/resources/views/components/avatar.blade.php","text":"'alt' => ''"}
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/avatar.blade.php","text":"'size' => 'default'"}]
+  },
+  {
+   "concept":"Round or square",
+   "contract":"shape",
+   "status":"equivalent",
+   "name":"shape",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/avatar.blade.php","text":"'shape' => 'circle'"}]
+  },
+  {
+   "concept":"The picture failed to load",
+   "contract":"error",
+   "status":"different",
+   "name":"error",
+   "note":"The native event is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/avatar.blade.php","text":"the avatar fires an `error` event"}]
+  },
+  {
+   "concept":"Letters or an icon in its place",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/avatar.blade.php","text":"(or a slot, or a person icon)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

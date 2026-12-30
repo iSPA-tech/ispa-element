@@ -19,7 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
+ "checks":{"defaults":{"by":"php"},"event_signatures":{"by":"sent"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::button","file":"packages/blade/resources/views/components/button.blade.php"},
  "api":{
   "names_of":"blade",
@@ -180,7 +180,12 @@
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
-   "files":["apps/docs/src/blade/button/basic.blade.php","apps/docs/src/blade/button/done.blade.php","apps/docs/src/blade/button/glow.blade.php"]
+   "files":[
+    "apps/docs/src/blade/button/basic.blade.php",
+    "apps/docs/src/blade/button/circle.blade.php",
+    "apps/docs/src/blade/button/done.blade.php",
+    "apps/docs/src/blade/button/glow.blade.php"
+   ]
   },
   "documentation":[
    {
@@ -197,7 +202,7 @@
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",
-  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "sections":["Variants","Size","Shape","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
   "props":{
    "variant":{

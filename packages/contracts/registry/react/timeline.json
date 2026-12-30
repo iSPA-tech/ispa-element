@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -48,6 +48,39 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The line fills as the page is read",
+   "contract":"progress",
+   "status":"equivalent",
+   "name":"progress",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-timeline.tsx",
+     "text":"The line fills and the items light up as the page is read, under `data-motion=\"expressive\"` only"
+    }
+   ]
+  },
+  {
+   "concept":"The events",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-timeline.tsx","text":"children"}]
+  },
+  {
+   "concept":"The side of the text",
+   "contract":"mode",
+   "status":"unsupported",
+   "note":"The text is always beside the line, at the end.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-timeline.tsx","absent":"mode"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

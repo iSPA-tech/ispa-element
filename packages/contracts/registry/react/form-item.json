@@ -124,8 +124,19 @@
  },
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/form-item.tsx"},
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/form-item/basic.tsx"]},
-  "documentation":[],
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/form-item/basic.tsx","apps/docs/src/react/form-item/validate.tsx"]
+  },
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-react",
+    "path":"README.md",
+    "language":"tsx",
+    "code":"import { validateValue } from '@ispa-tech/element-core'\n\nconst rules = [{ required: true, message: 'Enter your email' }, { type: 'email' as const, message: 'This is not an email address' }]\nconst { errors } = await validateValue(value, rules, { validateFirst: true })\n\n<IFormItem label=\"Email\" required error={errors[0]}><IInput name=\"email\" /></IFormItem>"
+   }
+  ],
   "missing":false
  },
  "contract":{
@@ -157,6 +168,7 @@
   "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
   "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
   "adapter_notes":[
+   "In React there is no form: the page checks the value, for example with `validateValue` of `@ispa-tech/element-core`, which runs the same rules, and gives the message as `error`.",
    "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
   ]
  },

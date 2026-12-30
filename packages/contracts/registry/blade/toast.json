@@ -5,7 +5,7 @@
  "group":"Feedback",
  "status":"unverified",
  "package":"ispa-tech/element-blade",
- "adapters":["vue","blade"],
+ "adapters":["vue","react","blade"],
  "import":null,
  "use":"<x-ispa::toast>",
  "states":{

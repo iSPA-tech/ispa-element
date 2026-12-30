@@ -9,16 +9,17 @@
  "import":"import { ISteps } from '@ispa-tech/element-astro'",
  "use":"<ISteps>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"partial","reason":"not read: slots"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISteps","file":"packages/astro/src/components/i-steps.astro"},
  "api":{
   "names_of":"astro",
@@ -49,6 +50,53 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"The steps",
+   "contract":"items",
+   "status":"equivalent",
+   "name":"items",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-steps.astro","text":"items?: IStep[]"},
+    {"file":"packages/astro/src/components/i-steps.astro","text":"The slot of this name takes a description with markup."}
+   ]
+  },
+  {
+   "concept":"The step being worked on",
+   "contract":"current",
+   "status":"equivalent",
+   "name":"current",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-steps.astro","text":"The zero based step being worked on."},
+    {"file":"packages/astro/src/components/i-steps.astro","text":"current = 0"}
+   ]
+  },
+  {
+   "concept":"The status of that step",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-steps.astro","text":"The status of the current step."},
+    {"file":"packages/astro/src/components/i-steps.astro","text":"status = 'process'"}
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-steps.astro","text":"`default` or `small`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

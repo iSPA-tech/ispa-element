@@ -35,7 +35,7 @@
   "sources":["packages/vue/src/components/i-range-picker.vue"],
   "event_model":"emit",
   "props":["allowClear","disabled","disabledDate","format","modelValue","picker","placeholder","presets","separator","showTime","size","status","valueFormat"],
-  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "events":["blur","change","focus","ok","openChange","textError","update:modelValue"],
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
@@ -65,6 +65,7 @@
    "focus":{"calls":["($event)"]},
    "ok":{"calls":["(value: [Date | null, Date | null])"]},
    "openChange":{"calls":["(next: boolean)"]},
+   "textError":{"calls":["(message: string)"]},
    "update:modelValue":{"calls":["(null)","(values: unknown[])"]}
   },
   "slots":{"suffixIcon":{}},
@@ -179,7 +180,7 @@
   "file":"packages/contracts/components/range-picker.md",
   "published":"components/range-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Expressive"],
+  "sections":["Draft, commit and cancel","Text that is not accepted","Expressive"],
   "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"array","default":null},
@@ -196,12 +197,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
@@ -217,7 +221,9 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. When the focus leaves the control, Vue marks the missing end with `ispa.rangepicker.incomplete`. A typed end that is out of order with an end that was not changed waits in its field until the other end is typed or the focus leaves the control."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"}]

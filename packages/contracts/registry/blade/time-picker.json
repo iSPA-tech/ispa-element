@@ -31,7 +31,7 @@
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","textError"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
@@ -167,7 +167,7 @@
   "file":"packages/contracts/components/time-picker.md",
   "published":"components/time-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Value","Keyboard","Typing","Flutter","Expressive"],
+  "sections":["Draft, commit and cancel","Value","Keyboard","Typing","Text that is not accepted","Flutter","Expressive"],
   "summary":"Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
@@ -183,12 +183,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field"
@@ -203,7 +206,9 @@
    "item_role":"option",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-activedescendant","aria-orientation"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
+  ]
  },
  "deprecated":[],
  "dependencies":[

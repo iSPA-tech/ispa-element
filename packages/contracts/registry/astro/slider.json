@@ -9,16 +9,17 @@
  "import":"import { ISlider } from '@ispa-tech/element-astro'",
  "use":"<ISlider>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"prop_types":{"by":"types","left":["style"]},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISlider","file":"packages/astro/src/components/i-slider.astro"},
  "api":{
   "names_of":"astro",
@@ -42,6 +43,41 @@
   "uses":{"imports":["@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first number only. Left out, the browser starts in the middle. Read the current one from the native range.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-slider.astro","text":"type=\"range\""},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"Each new number, also while the pointer drags",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event, and only at the end of a move. Listen to `input` for each new number: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"The end of a move",
+   "contract":"afterChange",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

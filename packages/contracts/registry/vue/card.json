@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -48,6 +48,71 @@
   "uses":{"components":["skeleton"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The title bar",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"title"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"title"}]
+  },
+  {
+   "concept":"Content at the end of the title bar",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"extra"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"size"}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"bordered"}]
+  },
+  {
+   "concept":"Skeleton lines in place of the content",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"loading"}]
+  },
+  {
+   "concept":"A light that follows the pointer",
+   "contract":"spotlight",
+   "status":"equivalent",
+   "name":"spotlight",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/card.md","text":"spotlight"}]
+  }
+ ],
  "exports":[{"name":"ICard","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

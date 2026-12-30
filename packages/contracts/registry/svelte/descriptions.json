@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 4 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"importable":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -51,6 +51,51 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The pairs",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not elements in a slot.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-descriptions.svelte",
+     "text":"export interface IDescriptionsItem { key?: string label?: string | Snippet value?: string | number | Snippet"
+    }
+   ]
+  },
+  {
+   "concept":"Columns in a row",
+   "contract":"column",
+   "status":"partial",
+   "name":"column",
+   "note":"A number stays the same at every width; the contract draws one column under 576px. Give `{ xs: 1, md: 3 }` for that.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-descriptions.svelte","text":"A number, or a number for each screen width."}]
+  },
+  {
+   "concept":"Borders",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-descriptions.svelte","text":"bordered = false"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-descriptions.svelte","text":"`default`, `middle` or `small`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

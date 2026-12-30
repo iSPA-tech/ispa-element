@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -53,6 +53,44 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The number that the server draws; `x-model` on the tag binds the current one, and the form posts it under `name`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/slider.blade.php","text":"'modelValue' => 0"},
+    {"file":"packages/blade/resources/views/components/slider.blade.php","text":"'x-modelable' => 'value'"}
+   ]
+  },
+  {
+   "concept":"Each new number, also while the pointer drags",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The number is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/slider.blade.php","text":"the events (`change`, `after-change`) are dispatched"},
+    {"file":"packages/alpine/src/slider.ts","text":"`change` carries the number on every move"}
+   ]
+  },
+  {
+   "concept":"The end of a move",
+   "contract":"afterChange",
+   "status":"different",
+   "name":"after-change",
+   "note":"The number is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/slider.ts","text":"`after-change` carries it when a move ends"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -60,7 +60,7 @@
     {"args":["","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":null},
     {"args":["2026-12","YYYY-MM",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,1,0,0,0]}},
     {"args":["2026","YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,1,1,0,0,0]}},
-    {"args":["December 5","MMMM D",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["December 5","MMMM D",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}},
     {"args":[" 2026-12-05 ","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}}
   ],
   "countdownParts": [
@@ -131,6 +131,22 @@
     {"args":[10,10],"result":1},
     {"args":[11,10],"result":2},
     {"args":[5,0],"result":0}
+  ],
+  "pageAfterResize": [
+    {"args":[5,10,20,95,"item"],"result":3},
+    {"args":[5,10,50,95,"item"],"result":1},
+    {"args":[10,10,20,95,"item"],"result":5},
+    {"args":[3,20,10,95,"item"],"result":5},
+    {"args":[3,20,5,95,"item"],"result":9},
+    {"args":[1,10,20,0,"item"],"result":1},
+    {"args":[2,10,100,12,"item"],"result":1},
+    {"args":[5,10,20,95,"page"],"result":5},
+    {"args":[5,10,50,95,"page"],"result":2},
+    {"args":[10,10,20,95,"page"],"result":5},
+    {"args":[3,20,10,95,"page"],"result":3},
+    {"args":[3,20,5,95,"page"],"result":3},
+    {"args":[1,10,20,0,"page"],"result":1},
+    {"args":[2,10,100,12,"page"],"result":1}
   ],
   "pageRange": [
     {"args":[1,10,0],"result":[0,0]},

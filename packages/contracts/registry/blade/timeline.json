@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -41,6 +41,40 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The line fills as the page is read",
+   "contract":"progress",
+   "status":"equivalent",
+   "name":"progress",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/timeline.blade.php","text":"'progress' => false"}]
+  },
+  {
+   "concept":"The events",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/timeline.blade.php","text":"slots default (`<x-ispa::timeline-item>`s)"}]
+  },
+  {
+   "concept":"The side of the text",
+   "contract":"mode",
+   "status":"equivalent",
+   "name":"mode",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/timeline.blade.php",
+     "text":"`mode=\"left\"` is the only layout, so the prop is accepted and nothing reads it."
+    }
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

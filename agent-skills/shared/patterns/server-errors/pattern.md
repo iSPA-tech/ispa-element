@@ -11,7 +11,7 @@ blade: [alert, button, form, form-item, input]
 ## Dependencies
 
 - Prop: `save(values)` rejecting with `{ message, errors: { field: [text] } }`. Blade: the error bag of `$request->validate()`.
-- The Vue file needs the release after 2026.12.22, the first one whose `IForm` has `setFieldErrors(errors, values?)`. With 2026.12.22 or older, pass `validate-status` and `help` to the items, keep each message with the value that was sent, and hide it when the value differs.
+- The Vue file needs the release after 2026.12.23, the first one whose `IForm` has `setFieldErrors(errors, values?)`. With 2026.12.23 or older, pass `validate-status` and `help` to the items, keep each message with the value that was sent, and hide it when the value differs.
 
 ## Behaviour
 

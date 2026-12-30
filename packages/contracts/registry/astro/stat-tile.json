@@ -9,16 +9,17 @@
  "import":"import { IStatTile } from '@ispa-tech/element-astro'",
  "use":"<IStatTile>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 13 concepts, 13 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code","left":["locale"]},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IStatTile","file":"packages/astro/src/components/i-stat-tile.astro"},
  "api":{
   "names_of":"astro",
@@ -87,6 +88,140 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The label",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Caption, sentence case, up to two lines."}]
+  },
+  {
+   "concept":"The figure",
+   "contract":"value",
+   "status":"equivalent",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Main figure. Non-numeric text renders as it is."}]
+  },
+  {
+   "concept":"The change in percent",
+   "contract":"delta",
+   "status":"equivalent",
+   "name":"delta",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Change in percent; wins over `previous`."}]
+  },
+  {
+   "concept":"The figure of the period before",
+   "contract":"previous",
+   "status":"equivalent",
+   "name":"previous",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"Previous-period value; without `delta` the change is derived from it when it is above 0."}
+   ]
+  },
+  {
+   "concept":"Lower is better",
+   "contract":"reverse",
+   "status":"equivalent",
+   "name":"reverse",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"\"Lower is better\": an increase gets the bad pill."}]
+  },
+  {
+   "concept":"Number, currency or percent",
+   "contract":"format",
+   "status":"partial",
+   "name":"format",
+   "note":"The numbers follow `locale` of the tile, else the page; in Vue they follow the locale of the plugin.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"format?: 'number' | 'currency' | 'percent'"},
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"BCP 47 locale for the numbers; else that of the page in the i18n routing of Astro."}
+   ]
+  },
+  {
+   "concept":"The currency",
+   "contract":"currency",
+   "status":"equivalent",
+   "name":"currency",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"ISO 4217 code used when `format` is `currency`."},
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"currency = 'VND'"}
+   ]
+  },
+  {
+   "concept":"What the colour means",
+   "contract":"tone",
+   "status":"partial",
+   "name":"tone",
+   "note":"`error` and `processing` have no colour here; the contract reads them as `danger` and `info`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-stat-tile.astro","text":"`default`, `success`, `warning`, `danger` or `info`; anything else renders as `default`."}
+   ]
+  },
+  {
+   "concept":"The tile is a link",
+   "contract":"to",
+   "status":"partial",
+   "name":"href",
+   "note":"An address only, not a location of a router.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Makes the tile a link."}]
+  },
+  {
+   "concept":"The tile is a button",
+   "contract":"as",
+   "status":"different",
+   "name":"button",
+   "note":"True or false.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Without `href`, makes the tile a button; a script of the page listens to it."}]
+  },
+  {
+   "concept":"A small chart under the figure",
+   "contract":"spark",
+   "status":"different",
+   "name":"chart",
+   "note":"Content that the page draws, not a list of numbers.",
+   "kind":"prop",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"The slot `chart` is drawn under the value, such as a small chart."}]
+  },
+  {
+   "concept":"A block in place of the figure",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"A block in place of the value."}]
+  },
+  {
+   "concept":"Small text under the figure",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-stat-tile.astro","text":"Small text under the value. The slot `description` takes markup."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

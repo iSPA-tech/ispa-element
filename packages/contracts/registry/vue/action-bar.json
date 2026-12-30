@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -55,6 +55,53 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/action-bar.md","text":"modelValue"}]
+  },
+  {
+   "concept":"Unsaved changes or chosen rows",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/action-bar.md","text":"variant"}]
+  },
+  {
+   "concept":"How many rows are chosen",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/action-bar.md","text":"count"}]
+  },
+  {
+   "concept":"Another message",
+   "contract":"message",
+   "status":"equivalent",
+   "name":"message",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/action-bar.md","text":"message"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"actions",
+   "status":"equivalent",
+   "name":"actions",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/action-bar.md","text":"actions"}]
+  }
+ ],
  "exports":[{"name":"IActionBar","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

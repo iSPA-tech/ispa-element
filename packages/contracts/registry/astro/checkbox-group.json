@@ -9,16 +9,17 @@
  "import":"import { ICheckboxGroup } from '@ispa-tech/element-astro'",
  "use":"<ICheckboxGroup>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICheckboxGroup","file":"packages/astro/src/components/i-checkbox-group.astro"},
  "api":{
   "names_of":"astro",
@@ -49,6 +50,74 @@
   "uses":{"components":["checkbox"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen values",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first choice only. Read the current one from the boxes.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-checkbox-group.astro","text":"The chosen values."},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of one box; read the list from the boxes.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"partial",
+   "name":"options",
+   "note":"Each option is an object; the contract also takes a list of plain values.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox-group.astro","text":"export interface ICheckboxOption { value: string | number"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox-group.astro","text":"name?: string"}]
+  },
+  {
+   "concept":"Boxes or pills",
+   "contract":"look",
+   "status":"unsupported",
+   "note":"Several pills to choose from are `IChipGroup` with `multiple`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox-group.astro","absent":"chip"}]
+  },
+  {
+   "concept":"The most boxes that can be chosen",
+   "contract":"max",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox-group.astro","absent":"max"}]
+  },
+  {
+   "concept":"All boxes disabled",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-checkbox-group.astro","text":"disabled?: boolean"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -58,8 +127,11 @@
   "peers":{"astro":">=5"},
   "source":["packages/astro/README.md"]
  },
- "example":null,
- "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "example":{
+  "file":"packages/astro/test/examples/checkbox-group.astro",
+  "code":"---\nimport { ICheckboxGroup } from '@ispa-tech/element-astro'\nconst options = [{ value: 'mon', label: 'Monday' }, { value: 'tue', label: 'Tuesday' }]\n---\n<ICheckboxGroup name=\"days\" value={['mon']} options={options} aria-label=\"Days\" />\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/checkbox-group.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/checkbox-group.md",

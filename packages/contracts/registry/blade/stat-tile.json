@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 13 concepts, 13 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -79,6 +79,136 @@
   "slots":{"description":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The label",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'label' => ''"}]
+  },
+  {
+   "concept":"The figure",
+   "contract":"value",
+   "status":"equivalent",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'value' => 0"}]
+  },
+  {
+   "concept":"The change in percent",
+   "contract":"delta",
+   "status":"equivalent",
+   "name":"delta",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'delta' => null"}]
+  },
+  {
+   "concept":"The figure of the period before",
+   "contract":"previous",
+   "status":"equivalent",
+   "name":"previous",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'previous' => null"}]
+  },
+  {
+   "concept":"Lower is better",
+   "contract":"reverse",
+   "status":"equivalent",
+   "name":"reverse",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'reverse' => false"}]
+  },
+  {
+   "concept":"Number, currency or percent",
+   "contract":"format",
+   "status":"equivalent",
+   "name":"format",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'format' => 'number'"}]
+  },
+  {
+   "concept":"The currency",
+   "contract":"currency",
+   "status":"equivalent",
+   "name":"currency",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'currency' => 'VND'"}]
+  },
+  {
+   "concept":"What the colour means",
+   "contract":"tone",
+   "status":"partial",
+   "name":"tone",
+   "note":"`error` and `processing` have no colour here; the contract reads them as `danger` and `info`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'tone' => 'default'"},
+    {
+     "file":"packages/blade/resources/views/components/stat-tile.blade.php",
+     "text":"['warning' => 'bg-warning', 'danger' => 'bg-danger'][$tone] ?? 'bg-primary'"
+    }
+   ]
+  },
+  {
+   "concept":"The tile is a link",
+   "contract":"to",
+   "status":"partial",
+   "name":"to",
+   "note":"An address only, not a location of a router.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"`to` is a plain link target."}]
+  },
+  {
+   "concept":"The tile is a button",
+   "contract":"as",
+   "status":"equivalent",
+   "name":"as",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'as' => ''"}]
+  },
+  {
+   "concept":"A small chart under the figure",
+   "contract":"spark",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/stat-tile.blade.php",
+     "text":"Not here: the small chart (`spark`, `sparkSlot`), which needs the chart component."
+    }
+   ]
+  },
+  {
+   "concept":"A block in place of the figure",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'loading' => false"}]
+  },
+  {
+   "concept":"Small text under the figure",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'description' => ''"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

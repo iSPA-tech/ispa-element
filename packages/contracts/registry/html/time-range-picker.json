@@ -20,7 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-picker","class":"ispa-time-range-picker","file":"packages/html/demo/time-picker.html"},
  "api":{
   "names_of":"html",
@@ -32,7 +32,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","openChange","ok"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","openChange","ok","textError"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-picker> reads itself; contract names are not matched against the markup"]
@@ -121,7 +121,7 @@
   "file":"packages/contracts/components/time-range-picker.md",
   "published":"components/time-range-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Expressive"],
+  "sections":["Draft, commit and cancel","Text that is not accepted","Expressive"],
   "summary":"Pair of fields that choose a start time and an end time of day, with the columns of the time picker.",
   "props":{
    "modelValue":{"type":"array","default":null},
@@ -140,12 +140,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field"

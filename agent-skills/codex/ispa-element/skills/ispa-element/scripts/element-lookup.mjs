@@ -1134,6 +1134,8 @@ function checkAttribute(attr, known, adapter, report) {
     if (!events?.includes(listener) && known.unknownEvents?.some((u) => u.toLowerCase() === bare.toLowerCase()))
       return report(line, 'UNKNOWN', `<${tag}> "${raw}": the registry does not establish this event for ${adapter}; test it`)
   }
+  // Laravel merges an attribute bag given this way into the attributes of the tag.
+  if (blade && raw === ':attributes') return unknown(`attributes from ${raw}="${value}"`)
   if (vue && (raw === 'v-bind' || raw === 'v-on')) return unknown(`attributes from ${raw}="${value}"`)
   if (dom && /^(v-bind:|v-on:|v-slot:|:|@|#)\[/.test(raw)) return unknown(`the computed name ${raw}`)
   let name = raw

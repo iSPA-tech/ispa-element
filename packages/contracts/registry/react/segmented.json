@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -59,6 +59,64 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen option",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page changes it in `onChange`; it does not keep a choice of its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-segmented.tsx","text":"Compared as text; `onChange` gives the option's own value."}]
+  },
+  {
+   "concept":"Another option was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-segmented.tsx","text":"onChange?: (value: string | number) => void"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "note":"The label takes React content too.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-segmented.tsx",
+     "text":"export interface ISegmentedOption { label: ReactNode value: string | number disabled?: boolean"
+    }
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-segmented.tsx","text":"bemClasses(segmentedRecipe, { size })"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"ariaLabel",
+   "status":"equivalent",
+   "name":"aria-label",
+   "note":"The native attribute.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/react/src/components/i-segmented.tsx","text":"every other attribute goes to the group"},
+    {"file":"apps/docs/src/react/segmented/pricing.tsx","text":"<ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label=\"Billing cycle\""}
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

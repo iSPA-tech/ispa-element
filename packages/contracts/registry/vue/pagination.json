@@ -26,7 +26,7 @@
   "available":true,
   "sources":["packages/vue/src/components/i-pagination.vue"],
   "event_model":"emit",
-  "props":["disabled","modelValue","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
+  "props":["disabled","keepOnResize","modelValue","pageSize","pageSizeOptions","showLessItems","showSizeChanger","showTotal","simple","size","total"],
   "events":["change","showSizeChange","update:modelValue","update:pageSize"],
   "slots":[],
   "inherited":[],
@@ -38,6 +38,11 @@
  "signatures":{
   "props":{
    "disabled":{"type":"boolean","default":"false"},
+   "keepOnResize":{
+    "type":"'item' | 'page'",
+    "default":"'item'",
+    "doc":"What stays after a new page size: `item`, the first item on screen, or `page`, the number of the page while it exists."
+   },
    "modelValue":{"type":"number","default":"undefined","doc":"The page, from 1 (`v-model:current`). Left out, the component keeps the page itself."},
    "pageSize":{"type":"number","default":"10","doc":"Items on a page (`v-model:page-size`)."},
    "pageSizeOptions":{"type":"Array<string | number>","default":"['10', '20', '50', '100']"},
@@ -92,12 +97,12 @@
   },
   {
    "concept":"The page after a new size",
-   "contract":null,
-   "status":"different",
-   "name":"pageSize",
-   "kind":"behaviour",
+   "contract":"keepOnResize",
+   "status":"equivalent",
+   "name":"keepOnResize",
+   "kind":"prop",
    "name_kind":"prop",
-   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"A new page size keeps the first item on screen: the page is the one that holds it."}]
+   "evidence":[{"file":"packages/contracts/components/pagination.md","text":"keepOnResize"}]
   },
   {"concept":"The address of a page","contract":null,"status":"unknown","kind":"behaviour"},
   {
@@ -145,7 +150,11 @@
  },
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/pagination.vue"},
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/pagination/basic.vue"]},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/pagination/basic.vue","apps/docs/src/examples/pagination/resize.vue"]
+  },
   "documentation":[
    {
     "package":"@ispa-tech/element-contracts",
@@ -170,6 +179,7 @@
    "size":{"type":"string","default":"base","values":["base","xs"]},
    "showSizeChanger":{"type":"boolean"},
    "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "keepOnResize":{"type":"string","values":["item","page"]},
    "showLessItems":{"type":"boolean","default":false},
    "simple":{"type":"boolean","default":false},
    "showTotal":{"type":"function"},
@@ -184,7 +194,8 @@
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
   "adapter_notes":[
-   "**Vue.** A new page size keeps the first item on screen: the page is the one that holds it. The example gives page 3, which holds item 41. It emits `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.",
+   "**Vue.** A new page size keeps the first item on screen: the page is the one that holds it. This is the default of Vue alone.",
+   "**Vue** emits `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`. Only `change` is meant for loading.",
    "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
   ]
  },

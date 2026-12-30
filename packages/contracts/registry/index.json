@@ -350,7 +350,7 @@
    "summary":"Choose light, dark or the system theme, remembered in the browser; or one button that flips between light and dark.",
    "adapters":{
     "vue":{"status":"available","detail":"vue/theme-switch.json"},
-    "react":{"status":"missing","detail":"react/theme-switch.json"},
+    "react":{"status":"available","detail":"react/theme-switch.json"},
     "svelte":{"status":"missing","detail":"svelte/theme-switch.json"},
     "html":{"status":"missing","detail":"html/theme-switch.json"},
     "astro":{"status":"missing","detail":"astro/theme-switch.json"},
@@ -1070,7 +1070,7 @@
    "summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.",
    "adapters":{
     "vue":{"status":"available","detail":"vue/confirm.json"},
-    "react":{"status":"missing","detail":"react/confirm.json"},
+    "react":{"status":"available","detail":"react/confirm.json"},
     "svelte":{"status":"missing","detail":"svelte/confirm.json"},
     "html":{"status":"missing","detail":"html/confirm.json"},
     "astro":{"status":"missing","detail":"astro/confirm.json"},
@@ -1214,7 +1214,7 @@
    "summary":"Host for short messages that stack in a corner and leave by themselves, raised from code with message or useToast.",
    "adapters":{
     "vue":{"status":"available","detail":"vue/toast.json"},
-    "react":{"status":"missing","detail":"react/toast.json"},
+    "react":{"status":"available","detail":"react/toast.json"},
     "svelte":{"status":"missing","detail":"svelte/toast.json"},
     "html":{"status":"missing","detail":"html/toast.json"},
     "astro":{"status":"missing","detail":"astro/toast.json"},

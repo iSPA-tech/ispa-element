@@ -20,7 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 12 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-tree","class":"ispa-tree","file":"packages/html/demo/tree.html"},
  "api":{
   "names_of":"html",
@@ -63,7 +63,7 @@
    "contract":"treeData",
    "status":"different",
    "name":"data-key",
-   "note":"The page writes the list.",
+   "note":"The page writes the list. A key is always a text.",
    "kind":"prop",
    "name_kind":"attribute",
    "evidence":[{"file":"packages/html/README.md","text":"A nested `<ul>`, with a checkbox in each item for a tree with boxes | `block`, `lines`. On an item: `data-key`"}]
@@ -103,7 +103,7 @@
    "contract":"select",
    "status":"different",
    "name":"ispa:select",
-   "note":"`event.detail` has the one node, not the list of keys.",
+   "note":"`event.detail` has the one node, its key as a text, not the list of keys.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
@@ -113,7 +113,7 @@
    "contract":"expand",
    "status":"different",
    "name":"ispa:toggle",
-   "note":"`event.detail` has the one node, not the list of keys.",
+   "note":"`event.detail` has the one node, its key as a text, not the list of keys.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]

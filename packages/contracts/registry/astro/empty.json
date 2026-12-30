@@ -9,16 +9,17 @@
  "import":"import { IEmpty } from '@ispa-tech/element-astro'",
  "use":"<IEmpty>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code","left":["icon"]},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IEmpty","file":"packages/astro/src/components/i-empty.astro"},
  "api":{
   "names_of":"astro",
@@ -50,6 +51,59 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "note":"The path of an SVG, not the name of a registered icon.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-empty.astro",
+     "text":"The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other."
+    }
+   ]
+  },
+  {
+   "concept":"What is missing",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-empty.astro","text":"What is missing. The slot `title` takes markup."}]
+  },
+  {
+   "concept":"Why it is empty",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-empty.astro","text":"The slot `description` takes markup."}]
+  },
+  {
+   "concept":"The small look",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-empty.astro","text":"The small look of a table or a select."}]
+  },
+  {
+   "concept":"The next step",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-empty.astro","text":"<slot name=\"action\" />"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -59,8 +113,11 @@
   "peers":{"astro":">=5"},
   "source":["packages/astro/README.md"]
  },
- "example":null,
- "examples":{"tested":null,"gate":null,"documentation":[],"missing":true},
+ "example":{
+  "file":"packages/astro/test/examples/empty.astro",
+  "code":"---\nimport { IButton, IEmpty } from '@ispa-tech/element-astro'\n---\n<IEmpty title=\"No orders yet\" description=\"New orders show up here.\">\n  <IButton slot=\"action\" variant=\"primary\">Create an order</IButton>\n</IEmpty>\n"
+ },
+ "examples":{"tested":{"code":"example","in_package":false,"file":"packages/astro/test/examples/empty.astro"},"gate":null,"documentation":[],"missing":false},
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/empty.md",

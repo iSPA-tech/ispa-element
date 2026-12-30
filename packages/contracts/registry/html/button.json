@@ -118,7 +118,12 @@
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
-   "files":["apps/docs/src/html/button/link.html","apps/docs/src/html/button/loading.html","apps/docs/src/html/button/variants.html"]
+   "files":[
+    "apps/docs/src/html/button/circle.html",
+    "apps/docs/src/html/button/link.html",
+    "apps/docs/src/html/button/loading.html",
+    "apps/docs/src/html/button/variants.html"
+   ]
   },
   "documentation":[
    {
@@ -126,6 +131,12 @@
     "path":"README.md",
     "language":"html",
     "code":"<button type=\"button\" class=\"ispa-button ispa-button--primary ispa-button--base\">Save</button>"
+   },
+   {
+    "package":"@ispa-tech/element-html",
+    "path":"README.md",
+    "language":"html",
+    "code":"<button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base ispa-button--round ispa-button--icon-only\" aria-label=\"Settings\"><svg class=\"ispa-button__icon\" …></svg></button>"
    },
    {
     "package":"@ispa-tech/element-html",
@@ -147,7 +158,7 @@
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",
-  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "sections":["Variants","Size","Shape","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
   "props":{
    "variant":{
@@ -209,7 +220,7 @@
   "slots":["icon","left","default","right"],
   "keyboard":[{"keys":["Enter","Space"],"action":"activate the button; nothing while loading"},{"keys":["Enter"],"action":"follow the link when rendered as a link"}],
   "aria":{"role":"button","attributes":["aria-disabled","aria-busy","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":["Plain HTML: CSS cannot see that text is missing, so the page adds `ispa-button--icon-only` beside `ispa-button--round`."]
  },
  "deprecated":[{"prop":"variant","value":"danger","replacement":"danger","since":"2026.12.17"}],
  "dependencies":[],

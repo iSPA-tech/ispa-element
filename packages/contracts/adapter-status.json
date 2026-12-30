@@ -309,7 +309,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, simple.",
+          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, keepOnResize, simple.",
           "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
         ],
         "maintainers": []

@@ -9,7 +9,7 @@
  "import":"import { IButton } from '@ispa-tech/element-astro'",
  "use":"<IButton>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IButton","file":"packages/astro/src/components/i-button.astro"},
  "api":{
   "names_of":"astro",
@@ -44,7 +45,7 @@
    "href":{"type":"string | URL | undefined | null"},
    "icon":{"type":"string","doc":"The path of an icon of 24 by 24, before the label. The slot `icon` takes any other."},
    "loading":{"type":"boolean","default":"false","doc":"Busy: it keeps the focus and ignores presses."},
-   "shape":{"type":"string","doc":"`default`, `flat` or `circle`."},
+   "shape":{"type":"string","doc":"`default`, `flat` or `circle`. A `circle` with an icon and an empty default slot is a real circle; with a label it is a pill."},
    "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "spinner":{"type":"boolean","default":"false","doc":"Have the spinner in the markup, hidden, for a script that makes the button busy."},
    "type":{"type":"'button' | 'submit' | 'reset'","default":"'button'"},
@@ -202,7 +203,7 @@
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",
-  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "sections":["Variants","Size","Shape","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
   "props":{
    "variant":{

@@ -26,13 +26,13 @@
   "available":true,
   "sources":["packages/react/src/components/i-modal.tsx"],
   "event_model":"callback",
-  "props":["cancelText","centered","children","className","closable","footer","keyboard","maskClosable","okText","open","title","width"],
+  "props":["cancelText","centered","children","className","closable","footer","keyboard","maskClosable","okText","okType","open","title","width"],
   "events":["onAfterOpenChange","onCancel","onClose","onOk"],
   "slots":["cancelText","children","footer","okText","title"],
   "inherited":[],
   "bindable":[],
   "missing":{
-   "props":["modelValue","okType","okButtonProps","confirmLoading","destroyOnClose","fullscreen","wrapClassName","bodyStyle"],
+   "props":["modelValue","okButtonProps","confirmLoading","destroyOnClose","fullscreen","wrapClassName","bodyStyle"],
    "events":["afterClose","update:modelValue"],
    "slots":[]
   },
@@ -46,6 +46,7 @@
    "closable":{"type":"boolean","default":"true"},
    "keyboard":{"type":"boolean","default":"true","doc":"Escape asks to close."},
    "maskClosable":{"type":"boolean","default":"true"},
+   "okType":{"type":"string","default":"'primary'","doc":"The look of OK: `primary`, `danger` (filled red, for an action that destroys something) or `default` (plain)."},
    "open":{"type":"boolean","required":true},
    "width":{"type":"number | string","default":"520","doc":"A number is pixels; a string is any CSS length."}
   },
@@ -67,7 +68,7 @@
    "footer":{
     "type":"ReactNode",
     "fallback":[
-     "(<> <IButton size=\"base\" disabled={busy} data-part=\"cancel\" onClick={cancel}> {cancelText ?? t('ispa.modal.cancel', 'Cancel')} </IButton> <IButton size=\"base\" variant=\"primary\" loading={busy} data-part=\"ok\" onClick={ok}> {okText ?? t('ispa.modal.ok', 'OK')} </IButton> </>)"
+     "(<> <IButton size=\"base\" disabled={busy} data-part=\"cancel\" onClick={cancel}> {cancelText ?? t('ispa.modal.cancel', 'Cancel')} </IButton> <IButton size=\"base\" variant={okType === 'primary' || okType === 'danger' ? 'primary' : 'default'} danger={okType === 'danger'} loading={busy} data-part=\"ok\" onClick={ok}> {okText ?? t('ispa.modal.ok', 'OK')} </IButton> </>)"
     ],
     "doc":"`null` leaves the footer out; content replaces the two buttons."
    },
@@ -157,10 +158,16 @@
   {
    "concept":"The look of OK",
    "contract":"okType",
-   "status":"unsupported",
-   "note":"Write your own buttons in `footer`.",
+   "status":"equivalent",
+   "name":"okType",
    "kind":"prop",
-   "evidence":[{"file":"packages/react/src/components/i-modal.tsx","absent":"okType"}]
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-modal.tsx",
+     "text":"The look of OK: `primary`, `danger` (filled red, for an action that destroys something) or `default` (plain)."
+    }
+   ]
   },
   {
    "concept":"The buttons",

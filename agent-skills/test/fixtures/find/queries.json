@@ -13,8 +13,8 @@
   {"query": "phân trang", "adapter": "vue", "kind": "positive", "first": ["pagination"]},
   {"query": "editable form", "adapter": "vue", "kind": "positive", "first": ["form"]},
   {"query": "biểu mẫu nhập liệu", "adapter": "blade", "kind": "positive", "first": ["form"]},
-  {"query": "confirm deletion", "adapter": "react", "kind": "positive", "first": ["popconfirm"]},
-  {"query": "xác nhận xóa", "adapter": "react", "kind": "positive", "first": ["popconfirm"]},
+  {"query": "confirm deletion", "adapter": "react", "kind": "positive", "first": ["popconfirm", "confirm"]},
+  {"query": "xác nhận xóa", "adapter": "react", "kind": "positive", "first": ["popconfirm", "confirm"]},
   {"query": "loading spinner", "adapter": "react", "kind": "positive", "first": ["spin"]},
   {"query": "data table with sorting", "adapter": "react", "kind": "positive", "first": ["table"]},
   {"query": "bảng dữ liệu", "adapter": "vue", "kind": "positive", "first": ["table"]},
@@ -57,7 +57,7 @@
   {"query": "asdfgh", "adapter": "vue", "kind": "negative"},
   {"query": "kanban board", "adapter": "react", "kind": "negative"},
   {"query": "upload image", "adapter": "react", "kind": "absent", "absent": "upload", "instead": ["progress"]},
-  {"query": "toast", "adapter": "react", "kind": "absent", "absent": "toast", "instead": ["alert"]},
+  {"query": "toast", "adapter": "svelte", "kind": "absent", "absent": "toast", "instead": ["alert"]},
   {"query": "form validation", "adapter": "react", "kind": "absent", "absent": "form", "instead": ["form-item"]},
   {"query": "dropdown menu", "adapter": "react", "kind": "absent", "absent": "dropdown", "instead": ["popover"]},
   {"query": "navigation sidebar", "adapter": "react", "kind": "composed", "from": ["drawer"]},
@@ -119,6 +119,6 @@
   {"query": "thông báo nhanh", "adapter": "svelte", "kind": "absent", "absent": "toast", "instead": []},
   {"query": "context menu on right click", "adapter": "astro", "kind": "absent", "absent": "dropdown", "instead": []},
   {"query": "carousel slider", "adapter": "react", "kind": "absent", "absent": "carousel", "instead": []},
-  {"query": "confirm dialog from code", "adapter": "react", "kind": "absent", "absent": "confirm", "instead": []}
+  {"query": "confirm dialog from code", "adapter": "react", "kind": "positive", "first": ["confirm"]}
 ]
 }

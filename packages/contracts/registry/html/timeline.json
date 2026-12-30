@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -41,6 +41,29 @@
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The line fills as the page is read",
+   "contract":"progress",
+   "status":"different",
+   "name":"data-motion",
+   "note":"The tag `<ispa-timeline>` around the list, not an attribute.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`<ispa-timeline>` | A timeline whose line fills as the page is read | None. Needs `data-motion=\"expressive\"`."}]
+  },
+  {
+   "concept":"The events",
+   "contract":"default",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes the items.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/timeline.html","text":"<li class=\"ispa-timeline-item ispa-timeline-item--green\">"}]
+  },
+  {"concept":"The side of the text","contract":"mode","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

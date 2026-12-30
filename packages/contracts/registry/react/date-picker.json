@@ -55,7 +55,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue"],"slots":["suffixIcon"]},
+  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","textError"],"slots":["suffixIcon"]},
   "unverified":false,
   "notes":[]
  },
@@ -214,7 +214,7 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
@@ -230,12 +230,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
@@ -252,7 +255,10 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.",
+   "React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message."
+  ]
  },
  "deprecated":[],
  "dependencies":[

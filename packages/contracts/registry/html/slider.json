@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -42,6 +42,38 @@
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"On the native range, the first number only. Left out, the browser starts in the middle.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/slider.html","text":"<input type=\"range\" step=\"10\" value=\"40\" aria-label=\"Volume\">"}]
+  },
+  {
+   "concept":"Each new number, also while the pointer drags",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event, and only at the end of a move. Listen to `input` for each new number: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {
+   "concept":"The end of a move",
+   "contract":"afterChange",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

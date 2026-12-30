@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -47,6 +47,62 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"src",
+   "status":"equivalent",
+   "name":"src",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"src"}]
+  },
+  {
+   "concept":"The name of the picture",
+   "contract":"alt",
+   "status":"equivalent",
+   "name":"alt",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"alt"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"size"}]
+  },
+  {
+   "concept":"Round or square",
+   "contract":"shape",
+   "status":"equivalent",
+   "name":"shape",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"shape"}]
+  },
+  {
+   "concept":"The picture failed to load",
+   "contract":"error",
+   "status":"equivalent",
+   "name":"error",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"error"}]
+  },
+  {
+   "concept":"Letters or an icon in its place",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/avatar.md","text":"default"}]
+  }
+ ],
  "exports":[{"name":"IAvatar","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},

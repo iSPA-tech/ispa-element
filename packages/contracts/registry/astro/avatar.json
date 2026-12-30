@@ -9,16 +9,17 @@
  "import":"import { IAvatar } from '@ispa-tech/element-astro'",
  "use":"<IAvatar>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IAvatar","file":"packages/astro/src/components/i-avatar.astro"},
  "api":{
   "names_of":"astro",
@@ -49,6 +50,54 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"src",
+   "status":"equivalent",
+   "name":"src",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-avatar.astro","text":"src = ''"}]
+  },
+  {
+   "concept":"The name of the picture",
+   "contract":"alt",
+   "status":"equivalent",
+   "name":"alt",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-avatar.astro","text":"alt = ''"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-avatar.astro","text":"`small`, `default`, `large` or a number of pixels."}]
+  },
+  {
+   "concept":"Round or square",
+   "contract":"shape",
+   "status":"equivalent",
+   "name":"shape",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-avatar.astro","text":"`circle` or `square`."}]
+  },
+  {"concept":"The picture failed to load","contract":"error","status":"unknown","kind":"event"},
+  {
+   "concept":"Letters or an icon in its place",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-avatar.astro","text":"The default slot takes the letters. With a picture, they show when it fails to load."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

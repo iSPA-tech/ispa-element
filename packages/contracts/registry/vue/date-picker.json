@@ -35,7 +35,7 @@
   "sources":["packages/vue/src/components/i-date-picker.vue"],
   "event_model":"emit",
   "props":["allowClear","disabled","disabledDate","format","modelValue","picker","placeholder","presets","showTime","size","status","valueFormat"],
-  "events":["blur","change","focus","ok","openChange","update:modelValue"],
+  "events":["blur","change","focus","ok","openChange","textError","update:modelValue"],
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
@@ -62,8 +62,9 @@
    "blur":{"calls":["(event: FocusEvent)"]},
    "change":{"calls":["(value: unknown, string)"]},
    "focus":{"calls":["($event)"]},
-   "ok":{"calls":["(date: Date)"]},
+   "ok":{"calls":["(date: Date)","(value: Date)"]},
    "openChange":{"calls":["(next: boolean)"]},
+   "textError":{"calls":["(message: string)"]},
    "update:modelValue":{"calls":["(value: unknown)"]}
   },
   "slots":{"suffixIcon":{}},
@@ -187,7 +188,11 @@
  },
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/date-picker.vue"},
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/date-picker/basic.vue"]},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/date-picker/basic.vue","apps/docs/src/examples/date-picker/typed.vue"]
+  },
   "documentation":[],
   "missing":false
  },
@@ -196,7 +201,7 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
@@ -212,12 +217,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
@@ -234,7 +242,9 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "Vue only. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit or `validate()` that leaves no field first. What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:"
+  ]
  },
  "deprecated":[],
  "dependencies":[],

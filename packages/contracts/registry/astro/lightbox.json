@@ -9,7 +9,7 @@
  "import":"import { ILightbox } from '@ispa-tech/element-astro'",
  "use":"<ILightbox>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
@@ -18,6 +18,14 @@
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"code"},
+  "event_signatures":{"by":"sent"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "props":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ILightbox","file":"packages/astro/src/components/i-lightbox.astro"},
  "api":{

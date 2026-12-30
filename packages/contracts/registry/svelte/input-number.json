@@ -17,7 +17,7 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"render"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IInputNumber","file":"packages/svelte/src/components/i-input-number.svelte"},
@@ -149,9 +149,12 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/input-number.svelte",
+  "code":"<script lang=\"ts\">\n  import { IInputNumber } from '@ispa-tech/element-svelte'\n  let guests = $state(2)\n</script>\n\n<IInputNumber bind:value={guests} min={0} max={5} aria-label=\"Guests\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/input-number.svelte"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/input-number/native.svelte"]},
   "documentation":[],
   "missing":false

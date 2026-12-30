@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -49,6 +49,56 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Lines of text",
+   "contract":"lines",
+   "status":"equivalent",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"'lines' => 3"}]
+  },
+  {
+   "concept":"A round block before the lines",
+   "contract":"avatar",
+   "status":"equivalent",
+   "name":"avatar",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"'avatar' => false"}]
+  },
+  {
+   "concept":"Skeleton or content",
+   "contract":"loading",
+   "status":"equivalent",
+   "name":"loading",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"'loading' => true"},
+    {"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"slots default (shown when `loading` is false)"}
+   ]
+  },
+  {
+   "concept":"The content that replaces it",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"slots default (shown when `loading` is false)"}]
+  },
+  {
+   "concept":"The title line of 0.x",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/skeleton.blade.php","text":"'title' => true"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

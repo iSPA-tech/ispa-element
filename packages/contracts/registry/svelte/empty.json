@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
  "source":{"export":"IEmpty","file":"packages/svelte/src/components/i-empty.svelte"},
@@ -50,6 +50,60 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"icon",
+   "status":"different",
+   "name":"icon",
+   "note":"The path of an SVG or a snippet, not the name of a registered icon.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-empty.svelte","text":"The path of a picture of 24 by 24 for the circle, or a snippet. Left out, an inbox."}]
+  },
+  {
+   "concept":"What is missing",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-empty.svelte","text":"What is missing."},
+    {"file":"packages/svelte/src/components/i-empty.svelte","text":"title?: string | Snippet"}
+   ]
+  },
+  {
+   "concept":"Why it is empty",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-empty.svelte","text":"description?: string | Snippet"}]
+  },
+  {
+   "concept":"The small look",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-empty.svelte","text":"The small look of a table or a select."}]
+  },
+  {
+   "concept":"The next step",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "note":"A prop: a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-empty.svelte","text":"action?: Snippet"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -59,9 +113,12 @@
   "peers":{"svelte":"^5.57.1"},
   "source":["packages/svelte/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/svelte/test/examples/empty.svelte",
+  "code":"<script lang=\"ts\">\n  import { IButton, IEmpty } from '@ispa-tech/element-svelte'\n</script>\n\n<IEmpty title=\"No orders yet\" description=\"New orders show up here.\">\n  {#snippet action()}<IButton variant=\"primary\">Create an order</IButton>{/snippet}\n</IEmpty>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/svelte/test/examples/empty.svelte"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/svelte/empty/basic.svelte"]},
   "documentation":[],
   "missing":false

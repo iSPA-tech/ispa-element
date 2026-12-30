@@ -17,9 +17,9 @@
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
+ "checks":{"defaults":{"by":"php"},"event_signatures":{"by":"sent","left":["change"]},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::input-number","file":"packages/blade/resources/views/components/input-number.blade.php"},
  "api":{
   "names_of":"blade",
@@ -182,9 +182,12 @@
   ],
   "source":["packages/blade/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/input-number.blade.php",
+  "code":"<x-ispa::input-number name=\"guests\" :value=\"2\" :min=\"0\" :max=\"5\" aria-label=\"Guests\" />\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/input-number.blade.php"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

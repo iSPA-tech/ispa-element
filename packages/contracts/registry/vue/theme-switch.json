@@ -5,7 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"@ispa-tech/element-vue",
- "adapters":["vue","blade"],
+ "adapters":["vue","react","blade"],
  "import":"import { IThemeSwitch } from '@ispa-tech/element-vue'",
  "use":"<IThemeSwitch>",
  "states":{
@@ -91,7 +91,7 @@
   ],
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
   "adapter_notes":[
-   "Event `change` (Vue) carries the choice. Blade raises `change` on the root with the choice in `detail`.",
+   "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
    "Vue: call `applyTheme(readTheme())` (both from `@ispa-tech/element-core`) in the app entry, before `mount`."
   ]
  },

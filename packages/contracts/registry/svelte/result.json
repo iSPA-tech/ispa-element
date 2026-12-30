@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -31,7 +31,7 @@
   "slots":["children","extra","icon","subTitle","title"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":[],"slots":[]},
+  "missing":{"props":["headingLevel"],"events":[],"slots":[]},
   "unverified":false,
   "notes":[]
  },
@@ -50,6 +50,72 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The outcome",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-result.svelte",
+     "text":"`success`, `error`, `warning`, `info`, `404`, `403` or `500`; anything else renders as `info`."
+    },
+    {"file":"packages/svelte/src/components/i-result.svelte","text":"status = 'info'"}
+   ]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-result.svelte","text":"title?: string | Snippet"}]
+  },
+  {
+   "concept":"One line of explanation",
+   "contract":"subTitle",
+   "status":"equivalent",
+   "name":"subTitle",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-result.svelte","text":"subTitle?: string | Snippet"}]
+  },
+  {
+   "concept":"The actions",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "note":"A prop: a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-result.svelte","text":"Actions under the text."}]
+  },
+  {
+   "concept":"A picture in place of the status icon",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "note":"A prop: a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-result.svelte","text":"In place of the status icon."}]
+  },
+  {
+   "concept":"A box under the actions",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-result.svelte","text":"{@render children()}"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -76,7 +142,8 @@
   "props":{
    "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
    "title":{"type":"string","default":""},
-   "subTitle":{"type":"string","default":""}
+   "subTitle":{"type":"string","default":""},
+   "headingLevel":{"type":"number","default":2}
   },
   "events":[],
   "slots":["default","icon","title","subTitle","extra"],
