@@ -67,7 +67,8 @@ describe('the examples of the registry', () => {
   it.each(Object.entries(shows))('%s runs without a warning', async (name, check) => {
     const said = [vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
     const wrapper = mount(examples[`./examples/${name}.vue`]!.default, { attachTo: document.body })
-    await nextTick()
+    // Vue drops an event of the millisecond in which its listener was attached.
+    await new Promise((resolve) => setTimeout(resolve, 5))
     await check()
     expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
     wrapper.unmount()
