@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/input
 -->
 <script setup lang="ts">
-import { inputRecipe, recipeClasses, suggestEmailDomain } from '@ispa-tech/element-core'
+import { inputRecipe, recipeClasses, suggestEmailDomain, isImeKey, createComposition } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
@@ -125,7 +125,7 @@ const radius = computed(() => {
 })
 
 // While an input method composes (Vietnamese Telex, Chinese pinyin), the text in the field is not final.
-let composing = false
+const composition = createComposition()
 function commit(event: Event) {
   const value = (event.target as HTMLInputElement).value
   text.value = value
@@ -138,19 +138,21 @@ function commit(event: Event) {
 }
 function onInput(event: Event) {
   // The text is held back, but kept: a render in the middle of a composition must not put the old text back.
-  if (composing) return void (text.value = (event.target as HTMLInputElement).value)
+  if (composition.holds(event)) return void (text.value = (event.target as HTMLInputElement).value)
   commit(event)
 }
 function onCompositionEnd(event: Event) {
-  composing = false
+  composition.end()
   commit(event)
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Enter' || event.isComposing || composing) return
+  if (event.key !== 'Enter' || isImeKey(event) || composition.on) return
   emit('pressEnter', event)
   if (isSearch.value) emit('search', text.value, event)
 }
 function onBlur(event: FocusEvent) {
+  // Left without an end: the text counts as it is.
+  if (composition.end()) commit(event)
   suggestion.value = suggesting.value ? (suggestEmailDomain(text.value, props.suggestDomains) ?? '') : ''
   emit('blur', event)
   field.onFieldBlur()
@@ -214,7 +216,7 @@ defineExpose({
         :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
         :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         @input="onInput"
-        @compositionstart="composing = true"
+        @compositionstart="composition.start"
         @compositionend="onCompositionEnd"
         @keydown="onKeydown"
         @focus="emit('focus', $event)"

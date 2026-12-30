@@ -1,3 +1,5 @@
+import { isImeKey } from './input-method.ts'
+
 /**
  * The moving parts of a list of options (select, auto-complete, menu) without any DOM: which option is active,
  * how keys move it, type-ahead, and which rows of a long list to render.
@@ -81,7 +83,7 @@ export function createListbox(options: ListboxOptions): ListboxController {
 
   function onKeydown(event: KeyboardEvent): boolean {
     const count = options.count()
-    if (count <= 0) return false
+    if (count <= 0 || isImeKey(event)) return false
     const page = options.pageSize ?? 10
     let target: number
     switch (event.key) {

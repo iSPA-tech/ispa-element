@@ -1,4 +1,4 @@
-import { anchorTo, buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderNode } from '@ispa-tech/element-core'
+import { anchorTo, buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderNode, isImeKey, createComposition } from '@ispa-tech/element-core'
 import { onFormReset } from './form-reset.ts'
 import type { Magics } from './types.ts'
 
@@ -264,14 +264,19 @@ export function ispaCascader(options: CascaderOptions = {}) {
     paint()
   }
 
-  function setQuery(text: string, notify: boolean) {
-    if (text === query) return
+  // While an input method composes, the text filters the list, but the page is not asked: it is not finished. This is the text before.
+  const composition = createComposition()
+  let untold: string | null = null
+  function setQuery(text: string, notify: boolean, holds = false) {
+    const before = untold
+    if (text === query && !(notify && before !== null && !holds)) return
+    untold = notify && holds ? (before ?? query) : null
     query = text
     searchIndex = 0
     if (input && input.value !== text) input.value = text
     const filter = text.trim()
     results = searchable && filter ? searchNodes(tree, text, undefined, changeOnSelect) : []
-    if (notify && text !== '') dispatch('search', text)
+    if (notify && !holds && text !== '' && text !== before) dispatch('search', text)
     if (isOpen) paint()
   }
 
@@ -337,7 +342,7 @@ export function ispaCascader(options: CascaderOptions = {}) {
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (disabled || event.isComposing) return
+    if (disabled || isImeKey(event)) return
     const key = event.key
     if (key === 'Backspace' && multiple && query === '' && paths.length) return remove(chosen().length - 1)
     if ((key === 'Backspace' || key === 'Delete') && !multiple && options.allowClear !== false && query === '' && chosen().length) return clear()
@@ -424,11 +429,15 @@ export function ispaCascader(options: CascaderOptions = {}) {
         if (target.closest('[data-part="checkbox"]')) choose(node)
         else activate(node)
       }
-      const onInput = () => {
+      const onInput = (event: Event) => {
         if (!searchable || !input) return
         setOpen(true)
-        setQuery(input.value, true)
+        setQuery(input.value, true, composition.holds(event))
         syncField()
+      }
+      const onCompositionEnd = (event: Event) => {
+        composition.end()
+        if (untold !== null) onInput(event)
       }
       const keepFocus = (event: Event) => event.preventDefault()
       const onBlur = () => setOpen(false)
@@ -436,6 +445,8 @@ export function ispaCascader(options: CascaderOptions = {}) {
       root.addEventListener('mousedown', onMouseDown)
       root.addEventListener('click', onClick)
       input?.addEventListener('input', onInput)
+      input?.addEventListener('compositionstart', composition.start)
+      input?.addEventListener('compositionend', onCompositionEnd)
       input?.addEventListener('keydown', onKeydown)
       input?.addEventListener('blur', onBlur)
       panel?.addEventListener('mousedown', keepFocus)
@@ -444,6 +455,8 @@ export function ispaCascader(options: CascaderOptions = {}) {
         root.removeEventListener('mousedown', onMouseDown)
         root.removeEventListener('click', onClick)
         input?.removeEventListener('input', onInput)
+        input?.removeEventListener('compositionstart', composition.start)
+        input?.removeEventListener('compositionend', onCompositionEnd)
         input?.removeEventListener('keydown', onKeydown)
         input?.removeEventListener('blur', onBlur)
         panel?.removeEventListener('mousedown', keepFocus)

@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import { createListbox, filterCommands, matchesHotkey, safeHref } from '@ispa-tech/element-core'
+import { createListbox, filterCommands, matchesHotkey, safeHref, isImeKey } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useModalDialog } from '../composables/modal-dialog'
 import { useRouterLink } from '../composables/router-link'
@@ -95,7 +95,7 @@ function activate(index: number) {
 }
 function onInputKey(event: KeyboardEvent) {
   // While an input method composes, Enter and the arrows belong to it (229 is Safari's key code for that).
-  if (event.isComposing || event.keyCode === 229) return
+  if (isImeKey(event)) return
   box.onKeydown(event)
 }
 // `v-model` would wait for the composition to end, and the list would lag behind the text.

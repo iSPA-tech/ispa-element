@@ -40,7 +40,7 @@ const has = (name: string, text?: string) => Boolean(text) || Astro.slots.has(na
 const before = has('addon-before', addonBefore)
 const after = has('addon-after', addonAfter) || search
 const { root, parts } = bemClasses(inputRecipe, { size, tone: status === 'error' ? 'default' : status, full: full ?? !(className || style), 'joined-start': before, 'joined-end': after })
-const length = [...String(value ?? '')].length
+const length = [...new Intl.Segmenter().segment(String(value ?? ''))].length
 ---
 <span class:list={[root, className]} style={style}>
   {before && <span class={parts['addon-before']}><slot name="addon-before">{addonBefore}</slot></span>}

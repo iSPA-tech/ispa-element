@@ -5,7 +5,7 @@
  * Needs: from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/pagination
  */
-import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
+import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe, isImeKey } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -146,7 +146,7 @@ export function IPagination({
                   value={draft.text}
                   disabled={disabled}
                   onChange={(event) => setDraft({ page, text: event.target.value })}
-                  onKeyDown={(event) => event.key === 'Enter' && commit()}
+                  onKeyDown={(event) => event.key === 'Enter' && !isImeKey(event.nativeEvent) && commit()}
                   onBlur={commit}
                 />
               </span>

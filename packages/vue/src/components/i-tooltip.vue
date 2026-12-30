@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'
-import { anchorTo, recipeClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, recipeClasses, tooltipRecipe, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 
@@ -87,7 +87,7 @@ const setFloating = (el: unknown) => {
   floating = el as HTMLElement | null
 }
 const onEscape = (event: KeyboardEvent) => {
-  if (event.key !== 'Escape' || event.defaultPrevented) return
+  if (event.key !== 'Escape' || event.defaultPrevented || isImeKey(event)) return
   // Used up here, so the dialog around the trigger stays open: the next Escape is for the dialog.
   event.preventDefault()
   set(false)

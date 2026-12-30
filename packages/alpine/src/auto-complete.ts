@@ -1,4 +1,4 @@
-import { anchorTo, createListbox, type ListboxController } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type AutoCompleteOptions = {
@@ -65,7 +65,7 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
   /** Filter the suggestions by the text in the field, and open or close the list to match. */
   function refresh() {
     const text = input?.value ?? ''
-    visible = entries.filter((entry) => options.filter === false || text === '' || entry.value.toLowerCase().includes(text.toLowerCase()))
+    visible = entries.filter((entry) => options.filter === false || text === '' || plainText(entry.value).includes(plainText(text)))
     const set = new Set(visible)
     for (const entry of entries) entry.el.hidden = !set.has(entry)
     listbox.setActive(-1)
@@ -126,17 +126,28 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
         refresh()
       }
 
-      const onInput = () => {
+      // While an input method composes, `change` has the text as it is, but nobody is asked to search for it: it is not finished.
+      const composition = createComposition()
+      let untold = false
+      const onInput = (event: Event) => {
         const value = input?.value ?? ''
+        const holds = composition.holds(event)
+        // Firefox sends the text once more after a composition.
+        const told = value === self.text && !untold
+        untold = holds
         self.text = value
         if (clearButton) clearButton.hidden = value === ''
         self.$dispatch('change', value)
-        self.$dispatch('search', value)
+        if (!holds && !told) self.$dispatch('search', value)
         wanted = true
         refresh()
       }
+      const onCompositionEnd = (event: Event) => {
+        composition.end()
+        if (untold) onInput(event)
+      }
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.isComposing) return
+        if (isImeKey(event)) return
         if (event.key === 'Escape' && isOpen) {
           event.preventDefault()
           event.stopPropagation()
@@ -185,6 +196,8 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       const keepFocus = (event: Event) => event.preventDefault()
 
       input?.addEventListener('input', onInput)
+      input?.addEventListener('compositionstart', composition.start)
+      input?.addEventListener('compositionend', onCompositionEnd)
       input?.addEventListener('keydown', onKeydown)
       input?.addEventListener('focus', onFocus)
       input?.addEventListener('blur', onBlur)
@@ -194,6 +207,8 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       panel?.addEventListener('mousemove', onMove)
       stopListening = () => {
         input?.removeEventListener('input', onInput)
+        input?.removeEventListener('compositionstart', composition.start)
+        input?.removeEventListener('compositionend', onCompositionEnd)
         input?.removeEventListener('keydown', onKeydown)
         input?.removeEventListener('focus', onFocus)
         input?.removeEventListener('blur', onBlur)

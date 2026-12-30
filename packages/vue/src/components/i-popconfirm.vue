@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { floatTarget } from '../overlays-float'
-import { anchorTo, ownPanel, popconfirmRecipe, recipeClasses, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, ownPanel, popconfirmRecipe, recipeClasses, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
 import { useIspaConfig } from '../config'
@@ -125,6 +125,7 @@ onBeforeUnmount(() => {
 })
 
 function onKeydown(event: KeyboardEvent) {
+  if (isImeKey(event)) return
   if (event.key === 'Escape') {
     // Prevented as well as stopped: the browser would otherwise also cancel the dialog around the trigger.
     event.preventDefault()

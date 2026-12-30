@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/popconfirm.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/popconfirm
  */
-import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIspaConfig } from '../config'
@@ -133,6 +133,7 @@ export function IPopconfirm({
   }
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
+    if (isImeKey(event.nativeEvent)) return
     if (event.key === 'Escape') {
       // Prevented as well as stopped: the browser would otherwise also cancel the dialog around the trigger.
       event.preventDefault()

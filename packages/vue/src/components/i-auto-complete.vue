@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, isImeKey, createComposition, plainText } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -67,7 +67,7 @@ const visible = computed<SelectEntry[]>(() => {
   const typed = text.value
   if (props.filterOption === false || typed === '') return entries.value
   if (typeof props.filterOption === 'function') return entries.value.filter((entry) => (props.filterOption as (i: string, o: Record<string, unknown>) => boolean)(typed, entry.raw))
-  return entries.value.filter((entry) => String(entry.value).toLowerCase().includes(typed.toLowerCase()))
+  return entries.value.filter((entry) => plainText(entry.value).includes(plainText(typed)))
 })
 /** The last text of a `search` event: the text also changes by a choice, which asks for nothing. */
 const asked = ref('')
@@ -128,17 +128,29 @@ function choose(entry: SelectEntry) {
   input.value?.focus()
   wanted.value = false
 }
+// While an input method composes, the text is shown and filters the suggestions, but nobody is told: it is not finished.
+const composition = createComposition()
+let untold = false
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
+  const holds = composition.holds(event)
+  // Firefox sends the text once more after a composition.
+  if (value === text.value && !untold) return
   // The active suggestion belongs to the text before. Suggestions of a server are still the same now.
   listbox.setActive(-1)
   asked.value = value
+  wanted.value = true
+  untold = holds
+  if (holds) return void (text.value = value)
   set(value)
   emit('search', value)
-  wanted.value = true
+}
+function onCompositionEnd(event: Event) {
+  composition.end()
+  onInput(event)
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.isComposing) return
+  if (isImeKey(event)) return
   if (event.key === 'Escape' && isOpen.value) {
     event.preventDefault()
     event.stopPropagation()
@@ -160,6 +172,8 @@ function onFocus(event: FocusEvent) {
   emit('focus', event)
 }
 function onBlur(event: FocusEvent) {
+  // Left without an end: the text counts as it is.
+  if (composition.end()) onInput(event)
   wanted.value = false
   emit('blur', event)
   field.onFieldBlur()
@@ -209,6 +223,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :placeholder="placeholder || undefined"
         :disabled="off"
         @input="onInput"
+        @compositionstart="composition.start"
+        @compositionend="onCompositionEnd"
         @keydown="onKeydown"
         @focus="onFocus"
         @blur="onBlur"

@@ -1,4 +1,4 @@
-import { awaitsOtherEnd, formatDate, leavesWindow, readPickerText, secondOfDay as seconds, timeDay } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, leavesWindow, readPickerText, secondOfDay as seconds, timeDay, isImeKey } from '@ispa-tech/element-core'
 import { createShell, heldDraft, pageLocale, readFormatted, timeColumns, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -212,7 +212,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
           else shell.open(i)
         })
         listen(input, 'keydown', (event: KeyboardEvent) => {
-          if (disabled[i] || event.isComposing) return
+          if (disabled[i] || isImeKey(event)) return
           held.readTyping()
           if (event.key === 'ArrowDown' && !event.altKey) {
             event.preventDefault()

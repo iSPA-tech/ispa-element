@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { afterPress, anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, onPressOutside, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
+import { afterPress, anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, onPressOutside, pickerRecipe, recipeClasses, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
@@ -81,6 +81,7 @@ const stop = () => {
   stopPresses = null
 }
 const onKey = (event: KeyboardEvent) => {
+  if (isImeKey(event)) return
   if (event.key === 'Escape') {
     // A dialog over the panel is the layer on top: the key is for it.
     if (panel.value && isUnderDialog(panel.value, event)) return

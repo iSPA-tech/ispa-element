@@ -386,3 +386,18 @@ describe('a time range with the end before the start', () => {
     })
   })
 })
+
+it.each([['composing', true], ['Safari, after compositionend', false]])('a key of an input method reads nothing and leaves the panel open (%s)', async (_name, isComposing) => {
+  const host = await mount(single({}))
+  const before = hidden(host).map((el) => el.value)
+  const input = host.querySelector<HTMLInputElement>('input')!
+  input.click()
+  await flush()
+  input.value = '10:20:30'
+  input.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  for (const name of ['Enter', 'Escape']) input.dispatchEvent(new KeyboardEvent('keydown', { key: name, keyCode: 229, isComposing, bubbles: true, cancelable: true }))
+  await flush()
+  expect(input.value).toBe('10:20:30')
+  expect(hidden(host).map((el) => el.value)).toEqual(before)
+  expect(host.querySelector<HTMLElement>('[data-part="panel"]')!.hidden).toBe(false)
+})

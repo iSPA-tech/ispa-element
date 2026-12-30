@@ -146,6 +146,20 @@ same goes for a page that builds the array in its template, as with `:options="r
 like an answer.
 With `filterOption` true or a function the select filters by itself and none of this applies.
 
+### Text of an input method
+
+A Vietnamese Telex keyboard or a pinyin keyboard can compose a word before it is final. In that time the field shows the text and the select filters its own
+options with it, in every web package.
+
+- `search` (`onSearch` in React) carries finished text only, once, when the composition ends. On Android most keyboards compose every word, also in English:
+  there a page hears of a word at its end, with a space, a choice or as the person leaves the field.
+- What a server found for the text before is not taken with Enter, also when that answer comes during the composition.
+- A key that belongs to the input method (Enter, Escape, the arrows) chooses nothing, adds no tag and closes nothing, and a separator ends a tag only when the
+  composition is over.
+- Letters are compared by what they are and not by how their marks are stored: "Đặng" finds a name whose marks are stored apart, as in a file name of macOS. The text itself is
+  passed on as it was typed. `optionsFor` is compared in the same way.
+- In Vue and Blade the marks count: `dang` does not find "Đặng". React, HTML, Svelte and Astro find it. A `filterOption` function can decide otherwise.
+
 React: `onSearch` tells what is typed and erased. There is no event for opening and closing, and the clear button and a choice empty the text without
 `onSearch`; in Vue the clear button sends `search` with an empty text. A page that wants the full list back after a choice loads it in `onChange`.
 

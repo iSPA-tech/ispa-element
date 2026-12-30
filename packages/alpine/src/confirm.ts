@@ -1,4 +1,4 @@
-import { keepFocus, STATUS_ICONS } from '@ispa-tech/element-core'
+import { keepFocus, STATUS_ICONS, isImeKey, readsSame } from '@ispa-tech/element-core'
 import type { DirectiveCallback } from 'alpinejs'
 import { onEscape, openLayer, isTopmost } from './layers.ts'
 import { bringHostsHome } from './message-host.ts'
@@ -143,13 +143,13 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       resolve(answer)
     }
 
-    const matches = () => !field || field.value.trim() === expected
+    const matches = () => !field || readsSame(field.value.trim(), expected)
     field?.addEventListener('input', () => {
       ok.disabled = !matches()
     })
     // Enter in the field confirms only when the text matches; nothing happens before.
     field?.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter') return
+      if (event.key !== 'Enter' || isImeKey(event)) return
       event.preventDefault()
       if (matches()) settle(true)
     })

@@ -24,7 +24,7 @@
   // A line is 22px and the padding 10px.
   const height = (count: number) => `${count * 22 + 10}px`
   const limits = $derived([bounds.minRows && `min-height: ${height(bounds.minRows)}`, bounds.maxRows && `max-height: ${height(bounds.maxRows)}`].filter(Boolean).join('; '))
-  const length = $derived([...(value ?? '')].length)
+  const length = $derived([...new Intl.Segmenter().segment(value ?? '')].length)
   behave()
 </script>
 

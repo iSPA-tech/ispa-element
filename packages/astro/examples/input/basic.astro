@@ -48,6 +48,9 @@ const sizes = ['xs', 'sm', 'base', 'md', 'lg']
 <script>
   const search = document.querySelector<HTMLInputElement>('[data-testid="search"]')!
   const show = () => (document.querySelector('[data-testid="searched"]')!.textContent = `Searched: ${search.value}`)
-  search.addEventListener('keydown', (event) => event.key === 'Enter' && show())
+  search.addEventListener('keydown', (event) => {
+    // Not the Enter that ends a word of an input method. Safari marks it with the key code only.
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) show()
+  })
   document.querySelector('.ispa-input__search')!.addEventListener('click', show)
 </script>
