@@ -11,7 +11,7 @@
   region. The native input stops posting its (emptied) files and the answers of the server post instead as hidden
   `name[]` inputs: the first of `path`, `url` or `id` in the JSON answer (or in its `data`). Without `action` the files stay in the input
   and post with the form; the list shows them and removes one by rebuilding the input's files.
-  A form that is sent while a file still goes up is refused with the reason under the list; a file whose upload failed stays listed and is not posted.
+  A form that is sent while a file still goes up is refused with the reason under the list, and without a list with a button that cancels the upload; a file whose upload failed stays listed and is not posted.
   A dropped file joins the files of the input (one at a time without `multiple`); a file that `accept` or `maxCount` leaves out is not posted.
   `disabled` also comes from the form around it.
   `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts (default url, else name), 'status' => done|error, 'message' => the reason of an error].
@@ -174,6 +174,10 @@
     <div id="{{ $uploadId }}-alert" class="sr-only" role="alert" data-part="alert"></div>
     {{-- Why the form was not sent: a file still goes up. --}}
     <p class="m-0 mt-1 text-xs text-danger-ink empty:hidden" role="alert" data-part="error"></p>
+    @unless ($showList)
+        {{-- No row has a remove button here. --}}
+        <button type="button" class="min-h-6 cursor-pointer rounded-sm text-xs font-medium text-primary-ink outline-0 hover:underline focus-visible:outline-2 focus-visible:outline-focus" data-part="cancel" hidden>{{ __('ispa-element::element.upload.cancel') }}</button>
+    @endunless
 
     <template data-part="file-template">
         <li class="{{ $rowClass }}" data-part="file">

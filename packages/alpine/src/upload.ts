@@ -1,4 +1,4 @@
-import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
+import { acceptsFile, requestReveal, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
 import { onFormReset } from './form-reset.ts'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
@@ -66,7 +66,7 @@ function answerValue(response: unknown): { value: string; url?: string } | null 
  * `[data-part="trigger"]` button or a `[data-part="zone"]` drop zone takes over (found by `data-part`, with `list`,
  * `inputs`, `live`, `alert` and the `file-template`). With an `action` each chosen file goes up at once, with progress, the list
  * shows it (a `progressbar` per file), the live region announces the start, steps of 25% and the end, a failure
- * goes to the `role="alert"` region, a form that is sent while a file still goes up is refused with a line under the list (`error`), and the answers of the server post as hidden `name[]` inputs. Events on the root:
+ * goes to the `role="alert"` region, a form that is sent while a file still goes up is refused with a line under the list (`error`; without a list the button `cancel` beside it drops those files), and the answers of the server post as hidden `name[]` inputs. Events on the root:
  * `change` (detail `{ file, fileList }`) when a file is added, changes or is removed (`status: 'removed'`), and `remove`.
  */
 export function ispaUpload(options: UploadOptions = {}) {
@@ -105,10 +105,25 @@ export function ispaUpload(options: UploadOptions = {}) {
     const names = action !== '' && !disabled && input && !input.matches(':disabled') ? items.filter((item) => item.status === 'uploading').map((item) => item.name) : []
     return names.length ? fmt('upload.wait', 'Still uploading: :name. Wait until the upload is finished, or remove the file.', { name: names.join(', ') }) : ''
   }
+  let told = ''
+  /** Shows the reason under the list, or takes it away. A copy of the view from before this line has only the alert region, which the eye does not see. */
+  function tell(text: string) {
+    const own = part('error')
+    const line = own ?? part('alert')
+    // The region may have told of a failed upload since.
+    if (line && (text || line.textContent === told)) line.textContent = text
+    if (!own) line?.classList.toggle('sr-only', !text)
+    const cancel = part('cancel')
+    if (cancel) cancel.hidden = !text
+    told = text
+  }
+  const takeFocus = () => (part('trigger')?.querySelector<HTMLElement>('button, a[href], [tabindex]') ?? part('zone') ?? input)?.focus()
   function refuse(focus: boolean) {
-    const line = part('error')
-    if (line) line.textContent = waiting()
-    if (focus) (part('trigger')?.querySelector<HTMLElement>('button, a[href], [tabindex]') ?? part('zone') ?? input)?.focus()
+    tell(waiting())
+    if (!focus) return
+    // In a closed panel or a tab that is not shown nobody would read it.
+    requestReveal(root)
+    takeFocus()
   }
   const reason = (item: Item) => item.message ?? uiString('upload.failed', 'Upload failed')
 
@@ -229,8 +244,7 @@ export function ispaUpload(options: UploadOptions = {}) {
     const why = waiting()
     input?.setCustomValidity(why)
     // The reason that is shown names the files that are left, and goes with the last one.
-    const line = part('error')
-    if (line?.textContent && line.textContent !== why) line.textContent = why
+    if (told && told !== why) tell(why)
   }
 
   function patch(item: Item, changes: Partial<Item>) {
@@ -371,6 +385,10 @@ export function ispaUpload(options: UploadOptions = {}) {
           const entry = [...rows].find(([, row]) => row === remove.closest('[data-part="file"]'))
           const item = entry ? items.find((i) => i.uid === entry[0]) : undefined
           if (item) removeItem(item)
+        } else if (target.closest('[data-part="cancel"]')) {
+          for (const item of items.filter((i) => i.status === 'uploading')) removeItem(item)
+          // The button is gone with the line.
+          takeFocus()
         } else if (trigger?.contains(target)) open()
       }
       const onZoneClick = () => open()

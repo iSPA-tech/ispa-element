@@ -73,7 +73,7 @@ const markup = (cfg: Record<string, unknown> = {}) => `
     <span data-part="inputs"></span>
     <div role="status" aria-live="polite" data-part="live"></div>
     <div role="alert" data-part="alert"></div>
-    <p role="alert" data-part="error"></p>
+    <p role="alert" data-part="error"></p>${cfg.showUploadList === false ? '<button type="button" data-part="cancel" hidden>Cancel the upload</button>' : ''}
     <template data-part="file-template">
       <li data-part="file">
         <span data-part="thumbnail" hidden></span>
@@ -337,10 +337,10 @@ describe('ispaUpload', () => {
   })
 
   describe('a form that is sent while a file goes up', () => {
-    const setup = async (attributes = '', extra = '', cfg: Record<string, unknown> = {}) => {
-      const host = await mount(`<form ${attributes}><button>Save</button>${extra}${markup(cfg)}</form>`)
+    const setup = async (attributes = '', extra = '', cfg: Record<string, unknown> = {}, around = (upload: string) => upload) => {
+      const host = await mount(`<form ${attributes}><button>Save</button>${extra}${around(markup(cfg))}</form>`)
       const form = host.querySelector('form')!
-      const root = host.querySelector<HTMLElement>('[x-data]')!
+      const root = host.querySelector<HTMLElement>('[x-data^="ispaUpload"]')!
       const sent = vi.fn((event: Event) => event.preventDefault())
       form.addEventListener('submit', sent)
       return { form, root, sent, save: form.querySelector('button')!, error: () => root.querySelector('[data-part="error"]')!.textContent }
@@ -382,6 +382,51 @@ describe('ispaUpload', () => {
       expect(f.sent).toHaveBeenCalledTimes(1)
       expect(files(f.root).map((row) => row.dataset.status)).toEqual(['error'])
       expect(posted(f.root)).toEqual([])
+    })
+
+    it('without a list the line has a button that cancels the uploads', async () => {
+      const f = await setup('', '', { showUploadList: false, files: [{ name: 'old.pdf', value: 'old.pdf', status: 'done' }] })
+      const cancel = f.root.querySelector<HTMLButtonElement>('[data-part="cancel"]')!
+      await pick(f.root, png('a.png'), png('b.png'))
+      expect(cancel.hidden).toBe(true)
+      f.save.click()
+      expect(cancel.hidden).toBe(false)
+      cancel.focus()
+      cancel.click()
+      await flush()
+      expect(FakeXhr.all.map((xhr) => xhr.aborted)).toEqual([true, true])
+      expect([f.error(), cancel.hidden]).toEqual(['', true])
+      expect(document.activeElement).toBe(f.root.querySelector('[data-part="trigger"] button'))
+      f.save.click()
+      expect(f.sent).toHaveBeenCalledTimes(1)
+      expect(posted(f.root)).toEqual(['docs[]=old.pdf'])
+    })
+
+    it('in a tab that is not shown opens that tab, so the reason can be read', async () => {
+      const tab = (key: string) => `<button type="button" role="tab" data-key="${key}" aria-controls="p-${key}">${key}</button>`
+      const f = await setup('', '', {}, (upload) => `<div x-data="ispaTabs({ value: 'a' })"><div role="tablist">${tab('a')}${tab('b')}</div><div role="tabpanel" id="p-a">A</div><div role="tabpanel" id="p-b" hidden>${upload}</div></div>`)
+      await pick(f.root, png('a.png'))
+      f.save.click()
+      await flush()
+      expect(document.querySelector<HTMLElement>('#p-b')!.hidden).toBe(false)
+      expect(document.activeElement).toBe(f.root.querySelector('[data-part="trigger"] button'))
+    })
+
+    it('a published view without the line shows the reason in its alert region, and keeps a failure that is told there', async () => {
+      const f = await setup()
+      f.root.querySelector('[data-part="error"]')!.remove()
+      const region = f.root.querySelector('[data-part="alert"]')!
+      region.className = 'sr-only'
+      await pick(f.root, png('a.png'), png('b.png'))
+      f.save.click()
+      expect([region.textContent, region.className]).toEqual([wait('a.png, b.png'), ''])
+      FakeXhr.all[0]!.finish(500, '')
+      await flush()
+      const failure = region.textContent
+      expect(failure).toContain('a.png: upload failed')
+      FakeXhr.all[1]!.finish(200, '{"path":"b"}')
+      await flush()
+      expect([region.textContent, region.className]).toEqual([failure, 'sr-only'])
     })
 
     it('goes with a button that has formnovalidate, and is not held by the upload of another form', async () => {

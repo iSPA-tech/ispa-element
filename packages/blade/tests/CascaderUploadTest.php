@@ -193,6 +193,10 @@ class CascaderUploadTest extends TestCase
         $this->assertSame(['alert', 'error'], array_map(fn (DOMElement $el) => $el->getAttribute('data-part'), iterator_to_array($dom->query('//*[@role="alert"]'))));
         $this->assertSame(1, $dom->query('//template[@data-part="file-template"]')->length);
         $this->assertStringNotContainsString('x-cloak', $html);
+        // Without a list no row has a remove button, so the line of the refusal has one to cancel.
+        $this->assertSame(0, $dom->query('//*[@data-part="cancel"]')->length);
+        $cancel = $this->dom($this->render('<x-ispa::upload name="docs" action="/up" :show-upload-list="false">Files</x-ispa::upload>'))->query('//button[@type="button"][@hidden][@data-part="cancel"]');
+        $this->assertSame('Cancel the upload', trim($cancel->item(0)->textContent));
 
         // The drop zone is one button.
         $dom = $this->dom($this->render('<x-ispa::upload name="docs" dragger>Drop files here</x-ispa::upload>'));
