@@ -345,6 +345,15 @@ class TableTest extends TestCase
         $this->assertStringContainsString('width:180px', str_replace(' ', '', $dom->query('//col')->item(0)->getAttribute('style')));
     }
 
+    public function test_a_focused_control_is_scrolled_clear_of_the_fixed_columns(): void
+    {
+        $columns = [['title' => 'Name', 'dataIndex' => 'name', 'key' => 'name', 'width' => 180, 'fixed' => 'left'], ['title' => 'Members', 'dataIndex' => 'members', 'key' => 'members'], ['title' => 'Do', 'key' => 'do', 'width' => '90px', 'fixed' => 'right']];
+        $style = fn (string $attributes, array $columns) => str_replace(' ', '', $this->dom($this->table(':pagination="false" '.$attributes, ['columns' => $columns]))->query('//*[@data-part="scroll"]')->item(0)->getAttribute('style'));
+        $this->assertSame('--i-table-fixed-left:212px;--i-table-fixed-right:90px', $style(':row-selection="true" :scroll="[\'x\' => 720]"', $columns));
+        $this->assertSame('max-height:200px;overflow-y:auto;--i-table-fixed-right:90px', $style(':scroll="[\'x\' => 720, \'y\' => 200]"', array_slice($columns, 1)));
+        $this->assertSame('', $style(':scroll="[\'x\' => 720]"', [$columns[1]]));
+    }
+
     public function test_children_can_be_a_collection_and_records_without_a_key_get_their_own(): void
     {
         $rows = array_map(fn ($i) => ['name' => "n$i", 'children' => collect($i === 10 ? [['name' => 'kid']] : [])], range(0, 11));

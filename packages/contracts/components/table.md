@@ -107,7 +107,10 @@ page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. 
 - **Cut cells.** A cell of an `ellipsis` column that is cut can take the focus; it then wraps to show its whole text.
 - **Expansion.** The `expandedRowRender` slot adds a 48px expand column. Records with `children` are tree rows,
   indented 15px a level, with the expand button in the first column.
-- **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.
+- **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled. A control that gets the focus is scrolled out from behind them, by
+  `scroll-padding` as wide as the fixed columns of each side, and the table stays where it is for a control in a fixed column. Without a script, Blade uses
+  the pixel widths of the columns. The sides are those of the screen, also from right to left. A page that makes cells sticky itself, as in an adapter
+  without `fixed`, sets the scroll padding itself.
 - **Empty.** `i-empty` in its simple look with 32px margins, the
   `locale.emptyText` text, or the `emptyText` slot.
 - **Loading.** While `loading` shows the spinner, the table stays in place, dimmed and `inert`: nothing in it takes a

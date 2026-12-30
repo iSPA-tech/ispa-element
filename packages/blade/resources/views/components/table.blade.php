@@ -190,6 +190,19 @@
             $right += Tables::pixels($leaves[$i]['width'] ?? null);
         }
     }
+    // The browser does not know what the fixed columns cover. With the scroll padding it brings a control that gets the focus out from behind them. A control
+    // in a fixed column is in sight already: without the padding the table does not move for it. Alpine measures the widths.
+    $anyFixedRight = collect($leaves)->contains(fn ($c) => Tables::fixedSide($c) === 'right');
+    $scrollClass = array_filter([
+        $sideways ? 'overflow-x-auto' : '',
+        $anyFixedLeft || $selectionSticky ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pl-(--i-table-fixed-left)' : '',
+        $anyFixedRight ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pr-(--i-table-fixed-right)' : '',
+    ]);
+    $scrollStyle = array_filter([
+        $scrollY !== null ? 'max-height:'.Tables::cssLength($scrollY).';overflow-y:auto' : '',
+        $left > 0 ? "--i-table-fixed-left:{$left}px" : '',
+        $right > 0 ? "--i-table-fixed-right:{$right}px" : '',
+    ]);
     $totalColumns = count($leaves) + ($hasSelection ? 1 : 0) + ($hasExpandColumn ? 1 : 0);
     $skeletonRows = max(1, min(10, $pagePart ? $pagePart['pageSize'] : 10));
     $spinning = (bool) $loading;
@@ -226,7 +239,7 @@
 <div {{ $attributes->class('i-table clear-both max-w-full')->merge(['id' => $id, 'data-size' => $size, 'x-data' => 'ispaTable', 'aria-busy' => $spinning ? 'true' : null]) }}>
     <x-ispa::spin :spinning="$spinning" class="expressive:[&>[data-part=overlay]]:hidden expressive:[&>[data-part=content]]:opacity-100">
         <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
-            <div class="{{ $sideways ? 'overflow-x-auto' : '' }}" @if ($scrollY !== null) style="max-height:{{ Tables::cssLength($scrollY) }};overflow-y:auto" @endif data-part="scroll">
+            <div class="{{ implode(' ', $scrollClass) }}" @if ($scrollStyle) style="{{ implode(';', $scrollStyle) }}" @endif data-part="scroll">
                 <table class="w-full border-separate border-spacing-0 text-start" @if ($tableStyle) style="{{ implode(';', $tableStyle) }}" @endif>
                     <colgroup>
                         @if ($hasExpandColumn)<col style="width:48px">@endif

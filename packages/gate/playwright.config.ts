@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, '../..')
 /** The files of a gate that is not the matrix of the examples. */
 const SPECS: Record<string, string[]> = {
   shopify: ['shopify.spec.ts'],
-  behaviour: ['behaviour.spec.ts', 'server-search.spec.ts', 'shared-state.spec.ts', 'select-toast-a11y.spec.ts', 'typed-tags.spec.ts'],
+  behaviour: ['behaviour.spec.ts', 'server-search.spec.ts', 'shared-state.spec.ts', 'select-toast-a11y.spec.ts', 'typed-tags.spec.ts', 'table-fixed.spec.ts'],
   'blade-forms': ['blade-forms.spec.ts'],
   'data-integrity': ['data-integrity.spec.ts'],
   'embed-privacy': ['embed-privacy.spec.ts'],
