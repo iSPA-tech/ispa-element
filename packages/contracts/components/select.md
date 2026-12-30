@@ -101,6 +101,7 @@ closing the list empties the typed text without a `search` event, so the page re
 `dropdownVisibleChange` when it needs the full list again.
 
 Without `showSearch` the field cannot be typed in, and a letter jumps to the option that starts with it.
+In Svelte, Astro and HTML the select filters its own options and has no search on a server.
 
 ## Several values
 

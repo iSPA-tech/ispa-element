@@ -39,6 +39,8 @@ The stars are as large as the text around them (`class="text-base"` sets the siz
 
 - `v-model` holds the score. With `allowHalf` a star can be half chosen (pointer on its left half, or the arrow keys).
 - Choosing the score that is already set clears it to 0 when `allowClear` is true.
+- In a form a score of 0 posts `0` in React and Blade. Svelte, Astro and HTML have
+  a radio per star, so 0 posts nothing there: a missing name means 0.
 - The pointer previews the score under it and emits `hoverChange` (the previewed score, or `undefined` when it leaves).
 - A person who rates is a slider: arrow keys change it by a step. `disabled` shows the score only: it is an image
   labelled "3.5 of 5 stars" and takes no focus.
