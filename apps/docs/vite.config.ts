@@ -66,14 +66,14 @@ function lifecyclePages(): Plugin {
     configureServer(server) {
       server.middlewares.use('/browser-lifecycle', (request, response, next) => {
         const url = new URL(request.url ?? '/', 'http://localhost')
-        const adapter = /^\/(vue|react|svelte|html)\.html$/.exec(url.pathname)?.[1]
+        const adapter = /^\/(vue|react|svelte|html|late|nested)\.html$/.exec(url.pathname)?.[1]
         const send = (body: string) => (response.setHeader('content-type', 'text/html'), void response.end(`<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Browser lifecycle</title></head><body>${body}</body></html>`))
         if (url.pathname === '/sent') return void request.resume().on('end', () => send('<p>Sent</p>'))
         // The built script, as a site has it: it runs before Chromium has put the fields back, which a script that Vite serves in many files does not.
         if (url.pathname === '/element.js') return (response.setHeader('content-type', 'text/javascript'), void response.end(readFileSync(path.resolve(import.meta.dirname, '../../packages/html/dist/element.iife.js'))))
         if (!adapter) return next()
         const file = (name: string) => server.ssrLoadModule(`/src/browser-lifecycle/${name}.ts`)
-        const markup = url.searchParams.has('client') ? '' : adapter === 'html' ? file('html').then((page) => page.html as string) : file('server').then((page) => page.render[adapter]() as string)
+        const markup = url.searchParams.has('client') || adapter === 'late' || adapter === 'nested' ? '' : adapter === 'html' ? file('html').then((page) => page.html as string) : file('server').then((page) => page.render[adapter]() as string)
         const script = adapter === 'html' ? '<script defer src="/browser-lifecycle/element.js"></script>' : ''
         Promise.resolve(markup).then((html) => send(`${script}<main data-adapter="${adapter}">${html}</main><script type="module" src="/src/browser-lifecycle/${adapter === 'html' ? 'plain' : adapter}.ts"></script>`), next)
       })
@@ -84,5 +84,5 @@ function lifecyclePages(): Plugin {
 // Vite finds the packages of a page in the HTML files. The pages above have none, and a package found late reloads the page in the middle of a test.
 export default defineConfig({
   plugins: [vue(), svelte(), tailwindcss(), bladeEntry(), lifecyclePages()],
-  optimizeDeps: { entries: ['*.html', 'src/browser-lifecycle/{vue,react,svelte}.ts'] },
+  optimizeDeps: { entries: ['*.html', 'src/browser-lifecycle/{vue,react,svelte,late,nested}.ts'] },
 })

@@ -272,11 +272,85 @@ for (const adapter of ADAPTERS)
       if (adapter === 'react') await fill(page, { login: 'invented-name' }, false)
       go()
       await settled(page)
+      // On a page that nobody left React writes nothing to a number: it hears of it when the person comes into the field, as in every version.
+      if (adapter === 'react') await page.locator('[name="copies"]').focus()
       expect(await agreed(page)).toMatchObject(HELD.includes(adapter) ? { title: 'Dune', notes: 'Old', copies: 1 } : { title: 'Emma', notes: 'Newer', copies: 7 })
       // A field that React does not hold keeps what is in it.
       if (adapter === 'react') expect(await page.evaluate(() => new FormData(document.querySelector('form')!).get('login'))).toBe('invented-name')
     })
   })
+
+// A page that nobody left: opened, and loaded once more, where the browser may put values back but the person changed none.
+type Late = { late: { first: Record<string, unknown>; now(): Record<string, unknown>; come(): void }; again(): void }
+for (const how of ['opened', 'loaded once more'])
+  test.describe(`a page that is ${how}`, () => {
+    const open = async (page: Page, url: string) => {
+      await page.goto(url)
+      await settled(page)
+      if (how === 'opened') return
+      await page.reload()
+      await settled(page)
+    }
+    test(`${how}: svelte keeps a saved value whose options, limit or nodes come late`, async ({ page }) => {
+      await open(page, '/browser-lifecycle/late.html')
+      const first = await page.evaluate(() => (window as never as Late).late.first)
+      expect(await page.evaluate(() => (window as never as Late).late.now())).toEqual(first)
+      await page.evaluate(() => (window as never as Late).late.come())
+      await expect(page.getByRole('treeitem')).not.toHaveCount(0)
+      await page.waitForTimeout(100)
+      expect(await page.evaluate(() => (window as never as Late).late.now())).toEqual(first)
+      await expect(page.locator('input[type="radio"]:checked')).toHaveCount(2)
+    })
+
+    test(`${how}: a radio group of vue leaves the other controls in it alone`, async ({ page }) => {
+      await open(page, '/browser-lifecycle/nested.html')
+      const sent = () => page.evaluate(() => new URLSearchParams(new FormData(document.querySelector('form')!) as never).toString())
+      expect(await sent()).toBe('delivery=courier&gift=on&own=on&speed=fast')
+      await page.evaluate(() => (window as never as Late).again())
+      await page.waitForTimeout(100)
+      expect(await sent()).toBe('delivery=courier&gift=on&own=on&speed=fast')
+    })
+  })
+
+/** Hold the scripts, let `early` type, let the scripts run. */
+async function whileStarting(page: Page, url: string, scripts: RegExp, last: string, early: () => Promise<void>) {
+  let go = () => {}
+  const gate = new Promise<void>((resolve) => (go = resolve))
+  await page.route(scripts, async (route) => {
+    await gate
+    await route.continue()
+  })
+  await page.goto(url, { waitUntil: 'commit' })
+  await page.locator(last).last().waitFor({ state: 'attached' })
+  await early()
+  go()
+}
+for (const [name, text, more, typed] of [['number', '5.', '5', '5.5'], ['held_number', '2', '5', '25']] as const)
+  test(`blade: ${name} keeps what a person types while the scripts start`, async ({ page }) => {
+    const field = page.locator(`[name="${name}"]`)
+    await whileStarting(page, '/blade/data-integrity/every.html', /\.(ts|js)(\?|$)/, '[data-control="held_times"] input', async () => {
+      await field.fill('')
+      await field.pressSequentially(text)
+    })
+    await page.waitForFunction(() => 'di' in window && 'Alpine' in window && document.readyState === 'complete')
+    await page.waitForTimeout(300)
+    await page.keyboard.type(more)
+    expect(await field.inputValue()).toBe(typed)
+    await page.keyboard.press('Tab')
+    expect([await field.inputValue(), await field.getAttribute('aria-valuenow')]).toEqual([typed, typed])
+  })
+
+test('react: a number keeps what a person types while the scripts start', async ({ page }) => {
+  const field = page.locator('[name="copies"]')
+  await whileStarting(page, urlOf('react'), SCRIPTS, '[name="due"]', async () => {
+    await field.fill('')
+    await field.pressSequentially('2')
+  })
+  await settled(page)
+  await page.keyboard.type('5')
+  await page.keyboard.press('Tab')
+  expect(await agreed(page)).toMatchObject({ copies: 25 })
+})
 
 test('blade: values that are in the fields before the scripts run are taken over, and those with `x-model` give way', async ({ page }) => {
   let go = () => {}
