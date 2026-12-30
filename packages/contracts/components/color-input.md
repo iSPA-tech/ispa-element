@@ -55,6 +55,8 @@ For a setting that is a colour: a brand colour, a menu colour, a category colour
 - Vue: a form that is submitted while the box holds text that is not the value reads it first. A colour is sent; anything else
   refuses the submit and `validate()`, with the message under the box, so the old colour is never sent in its place. Blade posts
   the text as it stands, for the server to judge.
+- Vue: refused text stops the submit in a hidden part of the page too, as an invalid control of the browser does. In a
+  `<fieldset>` that the page disables it takes no part. A form reset puts the box back to the value that the page gives.
 - `update:modelValue` and `change` fire when the swatch is picked, when a preset is picked and when the typed hex is valid.
   The native swatch also reports `update:modelValue` while the picker is dragged; `change` waits for the picker to close.
   An empty value shows a black swatch; confirming black in the picker sets `#000000`.
