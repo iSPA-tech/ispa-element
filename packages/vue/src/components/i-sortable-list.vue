@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { moveItem, sortableIdle, sortableKeys, startPointerSort, type SortableNote, type SortableState } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useId, watch, type PropType } from 'vue'
+import { computed, nextTick, ref, toRaw, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ISortableList' })
@@ -55,14 +55,16 @@ function takeWaiting(moved: boolean) {
   const page = waiting
   waiting = null
   if (!moved) return void (order.value = page)
-  const rows = new Map(page.map((row) => [keyOf(row), row]))
-  const known = new Set(order.value.map(keyOf))
-  const next = order.value.filter((row) => rows.has(keyOf(row))).map((row) => rows.get(keyOf(row))!)
-  page.forEach((row, index) => known.has(keyOf(row)) || next.splice(index, 0, row))
+  const rows = new Map(page.map((row) => [identity(row), row]))
+  const known = new Set(order.value.map(identity))
+  const next = order.value.filter((row) => rows.has(identity(row))).map((row) => rows.get(identity(row))!)
+  page.forEach((row, index) => known.has(identity(row)) || next.splice(index, 0, row))
   order.value = next
 }
 
 const keyOf = (item: Row) => String(item[props.itemKey] ?? '')
+/** A new row often has no key until it is saved: then the object itself tells it from the others. */
+const identity = (item: Row) => keyOf(item) || toRaw(item)
 const labelOf = (item: Row | undefined) => {
   if (!item) return ''
   return String(typeof props.itemLabel === 'function' ? props.itemLabel(item) : (item[props.itemLabel] ?? ''))
@@ -94,9 +96,9 @@ async function focusHandle(key: string) {
 }
 
 function commit(from: number, to: number) {
-  const key = keyOf(order.value[to] as Row)
+  const key = identity(order.value[to] as Row)
   takeWaiting(true)
-  const at = order.value.findIndex((row) => keyOf(row) === key)
+  const at = order.value.findIndex((row) => identity(row) === key)
   // The page took the item away while it was held: there is no move to tell of.
   if (at < 0) return
   emit('update:modelValue', [...order.value])
