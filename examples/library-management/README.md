@@ -2,7 +2,7 @@
 
 > **This is a reference application written by an agent with full access to the library's documentation. It is not one of the applications of an independent benchmark, and it must not serve as an answer in a benchmark or be given to a measured agent as context.**
 
-A lending desk for a small library: what needs doing today, lending, returns and renewals, books and readers. It uses the published packages only (`@ispa-tech/element-vue` and `@ispa-tech/element-tokens` 2026.12.22). There is no backend. A fake server in the browser answers after a short delay and keeps the data in `localStorage`. All books, people and addresses are invented.
+A lending desk for a small library: what needs doing today, lending, returns and renewals, books and readers. It uses the published packages only (`@ispa-tech/element-vue`, `@ispa-tech/element-core` and `@ispa-tech/element-tokens`, at the version in `package.json`). There is no backend. A fake server in the browser answers after a short delay and keeps the data in `localStorage`. All books, people and addresses are invented.
 
 ## Run it
 
@@ -52,7 +52,7 @@ Dates are calendar days (`YYYY-MM-DD` text). The arithmetic runs in UTC, so a ti
 ## Where things are
 
 - `src/components/RecordDialog.vue` is the one dialog for adding and editing: loading, checking, saving once, unsaved values. `BookDialog` and `ReaderDialog` only bring their fields and rules.
-- `src/use-server-errors.ts` is the one place that puts a refusal of the server at its field. The released form (2026.12.22) has no call for it, so it goes through `help` and `validate-status`. When a release has `setFieldErrors`, only this file and the `field(...)` bindings change.
+- `src/server-errors.ts` hands a refusal of the server to `setFieldErrors` of the form, which shows each message at its field, and returns what no field shows.
 - `src/keep-focus.ts` decides where the focus goes when a row has left its list.
 
 ## Layout on a phone

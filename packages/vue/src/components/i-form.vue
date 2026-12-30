@@ -408,10 +408,11 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     }
     if (cycle?.stopped) return refuse([], true)
     const chosen = pick(names)
-    chosen.forEach((field) => field.settle?.())
+    // No submit: the page can call this at any key, so the field with the focus keeps its text.
+    chosen.forEach((field) => field.settle?.(true))
     // They stop the submit of the form, so they answer a check of the whole form too. They have no name to give.
     const others = names === undefined ? [...loose.values()].filter((text) => text.in(root.value)) : []
-    others.forEach((text) => text.settle())
+    others.forEach((text) => text.settle(true))
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -710,18 +711,36 @@ function mayFocus(from: Element | null, answered?: Moment): boolean {
 function focusErrors(errors: Set<ServerError>) {
   const left = pick().filter((field) => errors.has(serverErrors.get(field)!))
   if (left.length && heading.value) heading.value.focus()
-  else focusFirst(left)
+  else void showFirst(left)
 }
 
-/** The first of these fields, in the order of the page, that takes the focus. One that `KeepAlive` holds back is not on the page. */
-function focusFirst(list: FormFieldEntry[]) {
+/** Those that are on the page, in its order. One that `KeepAlive` holds back is not. */
+const onPage = (list: FormFieldEntry[]) => inOrder(list.filter((field) => field.el()?.isConnected !== false))
+
+/** The first of these fields, in the order of the page, that takes the focus. False when none did. */
+function focusFirst(list: FormFieldEntry[]): boolean {
   const before = document.activeElement
-  inOrder(list.filter((field) => field.el()?.isConnected !== false)).some((field) => {
+  return onPage(list).some((field) => {
     if (field.focusHeld?.()) return true
     const target = focusTarget(controlPart(controlOf(field)))
     target?.focus()
     return !!target && (target === document.activeElement || before !== document.activeElement)
   })
+}
+
+/**
+ * Focuses the first of these fields. When none takes the focus, all of them are out of sight, in a closed panel or a tab that is not shown, and the
+ * person would see nothing happen: then the first one that can be shown is, as by a link of the summary.
+ */
+async function showFirst(list: FormFieldEntry[]) {
+  if (focusFirst(list)) return
+  for (const field of onPage(list)) {
+    const control = controlOf(field)
+    if (!control) continue
+    requestReveal(control)
+    await nextTick()
+    if (focusFirst([field])) return
+  }
 }
 
 /** The fields that show an error now, in the order of the page, and who found it. Read in a computed, it follows them. */
@@ -880,7 +899,7 @@ function refuseSubmit(info: ValidateErrorInfo) {
     return
   }
   // The operator lands on the first field to fix, as the page shows them: one that came later can stand above the others.
-  focusFirst(pick((info.errorFields ?? []).map(({ name }) => name)))
+  void showFirst(pick((info.errorFields ?? []).map(({ name }) => name)))
 }
 
 /** Ends the submit that waits with a `finishFailed`: it names what was refused so far, out of date when a value has changed since, and the checks that have not answered are ended. */

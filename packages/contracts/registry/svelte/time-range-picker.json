@@ -44,13 +44,13 @@
    "style",
    "value"
   ],
-  "events":["onchange"],
+  "events":["onchange","ontexterror"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
   "missing":{
    "props":["modelValue","valueFormat","use12Hours","hourStep","minuteStep","secondStep","separator"],
-   "events":["update:modelValue","openChange","ok","textError"],
+   "events":["update:modelValue","openChange","ok"],
    "slots":["suffixIcon"]
   },
   "unknown":{"events":["focus","blur"]},
@@ -81,7 +81,13 @@
    "style":{"type":"string | undefined | null"},
    "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."}
   },
-  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
+  "events":{
+   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
+   "ontexterror":{
+    "type":"(message: string) => void",
+    "doc":"Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form."
+   }
+  },
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
@@ -110,10 +116,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"renamed",
+   "name":"ontexterror",
+   "note":"With the reason, and with an empty string when that ends.",
    "kind":"event",
-   "evidence":[{"file":"packages/svelte/src/components/i-time-range-picker.svelte","absent":"ontexterror"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/picker.svelte.ts","text":"Why the typed text or the choice was not taken"}]
   },
   {
    "concept":"Confirmed with OK",
@@ -238,7 +246,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -249,9 +257,7 @@
    {"keys":["Enter","Space"],"action":"choose the focused option"}
   ],
   "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
-  "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"}]

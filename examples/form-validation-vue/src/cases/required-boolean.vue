@@ -1,9 +1,6 @@
 <!-- Two different questions. "Was it answered?" is `required`: `null` fails, and `false` is an answer. "Is it ticked?" needs a validator, because `required` lets `false` pass. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, ICheckbox, IForm, IFormItem, IRadioGroup } from '@ispa-tech/element-vue'
+import { IButton, ICheckbox, IForm, IFormItem, IRadioGroup, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 
 const model = reactive({ gift: null as boolean | null, terms: false })

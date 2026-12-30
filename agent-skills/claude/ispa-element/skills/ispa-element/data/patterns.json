@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.22",
+ "testedWith": "2026.12.24",
  "patterns": [
   {
    "id": "audit-history",
@@ -193,7 +193,7 @@
   {
    "id": "create-edit-dialog",
    "title": "Create or edit a record in a dialog",
-   "summary": "One dialog for new and existing records, which never drops unsaved input without asking.",
+   "summary": "One dialog to add and edit; asks before input is lost.",
    "en": [
     "create edit record",
     "edit dialog",
@@ -201,7 +201,8 @@
     "create record",
     "update record",
     "unsaved changes",
-    "form in a modal"
+    "form in a modal",
+    "server errors in a dialog"
    ],
    "vi": [
     "thêm sửa bản ghi",
@@ -341,14 +342,18 @@
     "invalid date",
     "end date after start date",
     "no past date",
-    "date picker in a form"
+    "date picker in a form",
+    "unreadable date",
+    "typed date"
    ],
    "vi": [
     "kiểm tra ngày",
     "ngày không hợp lệ",
     "ngày kết thúc sau ngày bắt đầu",
     "không chọn ngày quá khứ",
-    "ràng buộc ngày tháng"
+    "ràng buộc ngày tháng",
+    "ngày không đọc được",
+    "dữ liệu cũ"
    ],
    "adapters": {
     "vue": {
@@ -366,7 +371,7 @@
     }
    },
    "unavailable": {
-    "react": "React has no form component, and its date pickers put the last accepted value back without a message, so a page cannot tell that typed text was refused.",
+    "react": "React has no form component. After 2026.12.24 its pickers keep refused text and stop the submit themselves; check other rules in your form code.",
     "blade": "No Blade version was written: check the dates with the rules of the Laravel request."
    }
   },
@@ -445,9 +450,29 @@
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.22 has no upload component.",
+    "react": "`@ispa-tech/element-react` 2026.12.24 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
+  },
+  {
+   "id": "focus-after-reload",
+   "title": "Focus after a page reload",
+   "summary": "Blade: a dialog open after a reload names its opener.",
+   "en": [
+    "focus after reload",
+    "focus after redirect",
+    "return focus to the opener",
+    "dialog open after validation error",
+    "opener"
+   ],
+   "vi": [
+    "focus sau khi tải lại trang",
+    "mất focus sau reload",
+    "mở lại hộp thoại sau lỗi validate",
+    "trả focus về nút mở"
+   ],
+   "adapters": {},
+   "unavailable": {}
   },
   {
    "id": "form-array",
@@ -649,6 +674,26 @@
    }
   },
   {
+   "id": "number-limits",
+   "title": "Number field with a minimum and maximum",
+   "summary": "min and max replace a typed value without a message.",
+   "en": [
+    "number input",
+    "input number limits",
+    "min max",
+    "value clamped",
+    "number changes after leaving the field"
+   ],
+   "vi": [
+    "ô nhập số",
+    "giới hạn số",
+    "tự đổi số đã nhập",
+    "giá trị tối thiểu tối đa"
+   ],
+   "adapters": {},
+   "unavailable": {}
+  },
+  {
    "id": "permissions-matrix",
    "title": "Matrix of permissions by role",
    "summary": "A table of checkboxes with group select; saves only the changes.",
@@ -693,9 +738,30 @@
    }
   },
   {
+   "id": "range-draft",
+   "title": "A range or time still being chosen when the form is sent",
+   "summary": "Save commits a complete choice and refuses half of one.",
+   "en": [
+    "range draft at submit",
+    "incomplete range",
+    "unconfirmed choice",
+    "save while the picker is open",
+    "press outside the picker",
+    "cancel a picker"
+   ],
+   "vi": [
+    "khoảng ngày đang chọn dở",
+    "chưa bấm ok đã lưu",
+    "chọn dở khi gửi form",
+    "chỉ chọn một đầu khoảng"
+   ],
+   "adapters": {},
+   "unavailable": {}
+  },
+  {
    "id": "record-detail",
    "title": "A table with a record detail dialog",
-   "summary": "Open a record from a table, edit or delete it, and keep the focus when its row is gone.",
+   "summary": "Open, edit or delete a record, keeping the focus.",
    "en": [
     "record detail",
     "master detail",
@@ -755,12 +821,24 @@
     "async select",
     "autocomplete from api",
     "search select",
-    "select users from server"
+    "select users from server",
+    "server search",
+    "server-side search",
+    "wrong option chosen",
+    "stale search results",
+    "block old results",
+    "options-for",
+    "optionsFor"
    ],
    "vi": [
     "chọn từ máy chủ",
     "tìm và chọn người dùng",
-    "chọn có tìm kiếm từ xa"
+    "chọn có tìm kiếm từ xa",
+    "tìm kiếm server",
+    "tìm kiếm phía máy chủ",
+    "chọn nhầm",
+    "kết quả tìm kiếm cũ",
+    "dữ liệu cũ"
    ],
    "adapters": {
     "vue": {
@@ -830,9 +908,92 @@
    }
   },
   {
+   "id": "responsive-table",
+   "title": "A table that works on a phone",
+   "summary": "Scroll with a fixed action, or cards on a phone.",
+   "en": [
+    "responsive table",
+    "mobile table",
+    "table on a phone",
+    "table as cards",
+    "card list",
+    "horizontal scroll table",
+    "fixed action column",
+    "sticky column",
+    "wide table"
+   ],
+   "vi": [
+    "bảng trên điện thoại",
+    "bảng responsive",
+    "bảng dạng thẻ",
+    "cuộn ngang bảng",
+    "cố định cột thao tác",
+    "bảng rộng"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ScrollTable.vue",
+      "vue/TableOrCards.vue"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ScrollTable.tsx",
+      "react/TableOrCards.tsx"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/scroll-table.blade.php",
+      "blade/table-or-cards.blade.php"
+     ],
+     "components": [
+      "button",
+      "table",
+      "tag"
+     ]
+    }
+   },
+   "unavailable": {}
+  },
+  {
+   "id": "same-field-names",
+   "title": "Several forms with the same field names",
+   "summary": "Blade: form-key keeps old input and errors in the form that was sent.",
+   "en": [
+    "same field name",
+    "several forms on one page",
+    "form per table row",
+    "old input",
+    "every form shows the same error",
+    "form-key",
+    "error bag"
+   ],
+   "vi": [
+    "trùng tên field",
+    "nhiều form trùng field",
+    "nhiều form trên một trang",
+    "dữ liệu cũ",
+    "form nào cũng hiện lỗi"
+   ],
+   "adapters": {},
+   "unavailable": {}
+  },
+  {
    "id": "search-filters-url",
    "title": "Search and filters kept in the address",
-   "summary": "Applied filters live in the URL, so reload, sharing and Back show the same list.",
+   "summary": "Filters live in the URL: reload, sharing and Back keep the list.",
    "en": [
     "search and filters",
     "filter list",
@@ -879,6 +1040,29 @@
    }
   },
   {
+   "id": "send-once",
+   "title": "Stop a form from being sent twice",
+   "summary": "Send-once in Blade, a busy button in Vue and React.",
+   "en": [
+    "send once",
+    "double submit",
+    "submit twice",
+    "double click submit",
+    "prevent duplicate submit",
+    "busy state while saving",
+    "idempotency"
+   ],
+   "vi": [
+    "gửi hai lần",
+    "chặn gửi hai lần",
+    "bấm lưu hai lần",
+    "gửi trùng",
+    "nhấn đúp nút gửi"
+   ],
+   "adapters": {},
+   "unavailable": {}
+  },
+  {
    "id": "server-errors",
    "title": "Server validation errors in a form",
    "summary": "Show the errors of a 422 answer at their fields, with the typed values kept.",
@@ -888,13 +1072,15 @@
     "laravel validation errors",
     "field errors from api",
     "error bag",
-    "server-validation"
+    "server-validation",
+    "validation error"
    ],
    "vi": [
     "lỗi từ máy chủ",
     "lỗi kiểm tra dữ liệu",
     "hiển thị lỗi 422",
-    "lỗi theo trường"
+    "lỗi theo trường",
+    "lỗi validate"
    ],
    "adapters": {
     "vue": {
@@ -1029,6 +1215,28 @@
      ]
     }
    },
+   "unavailable": {}
+  },
+  {
+   "id": "table-cell",
+   "title": "Buttons and components in a table cell",
+   "summary": "Blade: @ispaCell draws a column with any Blade.",
+   "en": [
+    "table action",
+    "action column",
+    "component in a table cell",
+    "button in a table row",
+    "blade table cell",
+    "ispaCell",
+    "HtmlString in table"
+   ],
+   "vi": [
+    "nút trong bảng",
+    "cột thao tác",
+    "component trong ô bảng",
+    "hiển thị badge trong bảng"
+   ],
+   "adapters": {},
    "unavailable": {}
   },
   {

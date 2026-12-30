@@ -111,7 +111,7 @@ describe('pickers', () => {
   it.each([
     ['<i-time-picker v-model="v" format="HH:mm" value-format="HH:mm" />', '10:00'],
     ['<i-date-picker v-model="v" show-time format="HH:mm" value-format="HH:mm" />', '10:00'],
-  ])('%s drops an unconfirmed time on Escape and on a press outside', async (tag, before) => {
+  ])('%s drops an unconfirmed time on Escape and takes it on a press outside', async (tag, before) => {
     const v = ref(before)
     const w = mountWith(tag, { v })
     const field = w.get('input')
@@ -125,7 +125,7 @@ describe('pickers', () => {
     await flushPromises()
     await click(option('hour', 11))
     await pressOutside()
-    expect(v.value).toBe(before)
+    expect(v.value).toBe('11:00')
   })
 
   it('Now lands on a step of the columns', async () => {

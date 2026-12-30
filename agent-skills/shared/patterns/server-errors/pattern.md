@@ -1,8 +1,8 @@
 ---
 title: Server validation errors in a form
 summary: Show the errors of a 422 answer at their fields, with the typed values kept.
-en: [server validation, 422 errors, laravel validation errors, field errors from api, error bag, server-validation]
-vi: [lỗi từ máy chủ, lỗi kiểm tra dữ liệu, hiển thị lỗi 422, lỗi theo trường]
+en: [server validation, 422 errors, laravel validation errors, field errors from api, error bag, server-validation, validation error]
+vi: [lỗi từ máy chủ, lỗi kiểm tra dữ liệu, hiển thị lỗi 422, lỗi theo trường, lỗi validate]
 vue: [alert, button, form, form-item, input]
 react: [alert, button, form-item, input]
 blade: [alert, button, form, form-item, input]
@@ -10,8 +10,8 @@ blade: [alert, button, form, form-item, input]
 
 ## Dependencies
 
-- Prop: `save(values)` rejecting with `{ message, errors: { field: [text] } }`. Blade: the error bag of `$request->validate()`.
-- The Vue file needs the release after 2026.12.23, the first one whose `IForm` has `setFieldErrors(errors, values?)`. With 2026.12.23 or older, pass `validate-status` and `help` to the items, keep each message with the value that was sent, and hide it when the value differs.
+- Prop: `save(values)` rejecting with `{ message, errors: { field: [text] } }`. Blade: the error bag of `$request->validate()`. After 2026.12.24, forms with the same field names need `form-key` (`pattern same-field-names`), `send-once` stops a second submit, and a dialog with the form takes `opener`.
+- The Vue file needs 2026.12.24, the first release whose `IForm` has `setFieldErrors(errors, values?)`. With 2026.12.23 or older, pass `validate-status` and `help` to the items, keep each message with the value that was sent, and hide it when the value differs.
 
 ## Behaviour
 

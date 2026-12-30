@@ -51,7 +51,7 @@
     "doc":"`default` (boxes) or `chip` (each option is a pill; a chosen pill fills with the primary colour and shows a tick)."
    },
    "max":{"type":"number","default":"0","doc":"The most boxes that can be chosen; 0 means no limit. Once reached the unchecked ones are disabled."},
-   "modelValue":{"type":"ChoiceValue[]","default":"[]"},
+   "modelValue":{"type":"ChoiceValue[] | null","default":"[]"},
    "name":{"type":"string","default":"''"},
    "options":{
     "type":"ChoiceOption[]",

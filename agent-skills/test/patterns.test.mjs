@@ -48,7 +48,7 @@ test('`check` finds no error and no warning in any pattern file', () => {
   // The stand-in packages of the tests export a few names only: these export what the registry has.
   for (const adapter of ['vue', 'react']) {
     const names = json(join(current, 'registry/index.json')).components.map((c) => `I${c.name.replace(/(^|-)([a-z])/g, (_, __, l) => l.toUpperCase())}`)
-    put(root, `node_modules/@ispa-tech/element-${adapter}/dist/index.d.ts`, `export { ${names.join(', ')}, type ITableColumn } from './components';\n`)
+    put(root, `node_modules/@ispa-tech/element-${adapter}/dist/index.d.ts`, `export { ${names.join(', ')}, type ITableColumn, type TableColumn } from './components';\n`)
   }
   for (const { id, adapter, files } of each()) for (const file of files) {
     const out = lookup(root, 'check', join(folder, id, file), '--adapter', adapter, '--scan')
@@ -71,6 +71,7 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'phân trang': 'server-pagination', 'tìm kiếm và lọc': 'search-filters-url', 'async select': 'remote-select', 'bulk actions': 'bulk-selection',
     'chon nhieu dong': 'bulk-selection', 'empty state': 'list-states', 'status badge': 'status-badge', 'chọn khoảng ngày': 'date-range-filter',
     'tải tệp lên': 'file-upload',
+    'responsive table': 'responsive-table', 'bảng trên điện thoại': 'responsive-table', 'table as cards': 'responsive-table',
     'inline edit': 'editable-cell', 'sửa trực tiếp trong bảng': 'editable-cell',
     'dependent select': 'cascading-select', 'chọn tỉnh thành quận huyện': 'cascading-select',
     wizard: 'multi-step-form', 'form nhiều bước': 'multi-step-form',
@@ -83,7 +84,30 @@ test('a need in English or Vietnamese finds its pattern', () => {
     'master detail': 'record-detail', 'xem chi tiết bản ghi': 'record-detail',
     'sidebar navigation': 'responsive-admin-page', 'bố cục trang quản trị': 'responsive-admin-page',
   }
+  // The situations of a release, in English and in Vietnamese with and without diacritics.
+  Object.assign(needs, {
+    'gửi hai lần': 'send-once', 'gui hai lan': 'send-once', 'double submit': 'send-once',
+    'old input': 'same-field-names', 'same field name': 'same-field-names', 'trùng tên field': 'same-field-names', 'trung ten field': 'same-field-names',
+    'validation error': 'server-errors', 'lỗi validate': 'server-errors', 'loi validate': 'server-errors',
+    'server search': 'remote-select', 'tìm kiếm server': 'remote-select', 'tim kiem server': 'remote-select', 'chọn nhầm': 'remote-select', 'chon nham': 'remote-select',
+    'invalid date': 'date-validation', 'ngay khong hop le': 'date-validation',
+    'range draft at submit': 'range-draft', 'khoảng ngày đang chọn dở': 'range-draft',
+    'table action': 'table-cell', 'component trong ô bảng': 'table-cell',
+    'edit dialog': 'create-edit-dialog', 'thêm sửa bản ghi': 'create-edit-dialog',
+    'focus after reload': 'focus-after-reload', 'focus sau khi tai lai trang': 'focus-after-reload',
+    'number input': 'number-limits', 'giới hạn số': 'number-limits',
+  })
   for (const [need, id] of Object.entries(needs)) assert.equal(match(need, index).fits[0]?.id, id, need)
+})
+
+test('"old data" names each of the three situations that send or offer it', () => {
+  for (const need of ['dữ liệu cũ', 'du lieu cu']) assert.deepEqual(match(need, index).fits.map((p) => p.id), ['date-validation', 'remote-select', 'same-field-names'], need)
+})
+
+test('a guide is text only, and `find` points to it', () => {
+  const root = project()
+  assert.match(lookup(root, 'pattern', 'send-once', '--adapter', 'blade').out, /^send-once: [\s\S]*## Common mistakes/)
+  assert.match(lookup(root, 'find', 'gửi hai lần', '--adapter', 'vue').out, /pattern: send-once/)
 })
 
 test('a need without a pattern gets no confident answer', () => {
@@ -94,7 +118,7 @@ test('the command lists, explains, finds and prints source only when an adapter 
   const root = project({ contracts: null })
   const list = lookup(root, 'pattern')
   assert.equal(list.code, 0, list.err)
-  for (const p of index.patterns) assert.ok(list.out.includes(`  ${p.id} [`), p.id)
+  for (const p of index.patterns) assert.match(list.out, Object.keys(p.adapters).length ? new RegExp(`  ${p.id} \\[`) : new RegExp(`^guides: .*\\b${p.id}\\b`, 'm'), p.id)
   assert.ok(list.out.length < 2500, `${list.out.length} bytes`)
   const about = lookup(root, 'pattern', 'login').out
   assert.match(about, /## Common mistakes/)

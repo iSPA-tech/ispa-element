@@ -37,6 +37,14 @@ export function ispaSwitch(options: SwitchOptions = {}) {
       this.$watch('value', () => this.sync())
     },
 
+    busy(this: Magics) {
+      return this.$el.querySelector('[role="switch"][aria-busy="true"]') !== null
+    },
+
+    repaint(this: { sync(): void }) {
+      this.sync()
+    },
+
     /** Write the state to the markup. */
     sync(this: Magics & { value: Value }) {
       const checked = this.value === on

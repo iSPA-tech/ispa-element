@@ -792,7 +792,7 @@ class ContentTest extends TestCase
         app()->setLocale('vi');
         $vi = $this->render('<x-ispa::password-strength for="pw" />');
         $this->assertStringContainsString('Ít nhất 8 ký tự', $vi);
-        $this->assertStringContainsString('Yếu', $this->root($vi)->getAttribute('x-data'));
+        $this->assertStringContainsString('Yếu', $this->letters($this->root($vi)->getAttribute('x-data')));
     }
 
     public function test_compare_slider_is_a_static_half_and_half_split_until_the_script_runs(): void
@@ -1560,7 +1560,7 @@ class ContentTest extends TestCase
         app()->setLocale('vi');
         $vi = $this->render('<x-ispa::float-button group :items="[[\'label\' => \'Gọi\', \'icon\' => \'check\']]" />');
         $this->assertStringContainsString('aria-label="Liên hệ"', $vi);
-        $this->assertStringContainsString("'Đóng'", $vi);
+        $this->assertStringContainsString("'Đóng'", $this->letters($vi));
 
         $attack = '<script>alert(1)</script>"\'><img src=x onerror=alert(2)>';
         $html = $this->render('<x-ispa::float-button :items="[[\'label\' => $t, \'href\' => $t, \'icon\' => $t, \'path\' => $t]]" :label="$t" group />', ['t' => $attack]);

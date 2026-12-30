@@ -115,7 +115,7 @@ drawing; they are kept for 0.x pages and are deprecated.
 
 ## Loading
 
-`loading` shows a small ring on the knob, sets `aria-busy` and `aria-disabled`, and the switch cannot be toggled until it ends. It keeps the focus: it does not carry the `disabled` attribute.
+`loading` shows a small ring on the knob, sets `aria-busy` and `aria-disabled`, and the switch cannot be toggled until it ends, also not by a reset of its form. It keeps the focus: it does not carry the `disabled` attribute.
 
 ## Expressive
 

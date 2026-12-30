@@ -55,6 +55,33 @@ describe('ispaDialog', () => {
     expect(isOpen('a')).toBe(false)
   })
 
+  it('gives the focus to the named opener when the page came with the dialog open, and to the pressed button otherwise', async () => {
+    const page = `<input id="search"><button type="button" id="row-2">Row 2</button>${opener('a')}`
+    const host = await mount(page)
+    // An autofocus on the page behind did not open the dialog.
+    document.getElementById('search')!.focus()
+    host.insertAdjacentHTML('beforeend', dialogMarkup('a', "{ event: 'cancel', opener: 'row-2' }", 'open'))
+    await flush()
+    expect(isOpen('a')).toBe(true)
+    click(part('a', 'cancel'))
+    await flush()
+    expect(document.activeElement?.id).toBe('row-2')
+    const trigger = document.getElementById('open-a')!
+    trigger.focus()
+    click(trigger)
+    await flush()
+    click(part('a', 'cancel'))
+    await flush()
+    expect(document.activeElement).toBe(trigger)
+    // Opened by the page while nothing has the focus.
+    trigger.blur()
+    window.dispatchEvent(new CustomEvent('ispa-dialog-open', { detail: { id: 'a' } }))
+    await flush()
+    click(part('a', 'cancel'))
+    await flush()
+    expect(document.activeElement?.id).toBe('row-2')
+  })
+
   it('dialog Escape closes only the topmost', async () => {
     await mount(`${opener('a')}${opener('b')}${dialogMarkup('a')}${dialogMarkup('b')}`)
     click(document.getElementById('open-a'))

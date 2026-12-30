@@ -345,8 +345,8 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
-          "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange.",
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, optionFilterProp, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract events with no name of their own in this adapter: update:modelValue, deselect, clear, dropdownVisibleChange.",
           "Contract slots with no name of their own in this adapter: default, option, tagRender, notFoundContent."
         ],
         "maintainers": []
@@ -356,7 +356,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, optionsFor, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
           "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange.",
           "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent."
         ],
@@ -367,7 +367,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
+          "Contract props with no name of their own in this adapter: modelValue, fieldNames, mode, filterOption, optionFilterProp, optionsFor, loading, notFoundContent, maxTagCount, labelInValue, tokenSeparators.",
           "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent.",
           "Contract events with no name of their own in this adapter: update:modelValue, search, deselect, clear, dropdownVisibleChange."
         ],
@@ -387,7 +387,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: fieldNames, filterOption, maxTagCount, labelInValue.",
+          "Contract props with no name of their own in this adapter: fieldNames, filterOption, optionsFor, maxTagCount, labelInValue.",
           "Contract slots with no name of their own in this adapter: option, tagRender, notFoundContent.",
           "Contract events with no name of their own in this adapter: update:modelValue, deselect, clear, dropdownVisibleChange."
         ],

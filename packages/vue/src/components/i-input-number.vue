@@ -11,6 +11,7 @@ import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { controlSize, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
+import { useHeldText } from '../pickers/use-held-text'
 
 // class and style go to the root; every other attribute, listeners included, goes to the input.
 defineOptions({ name: 'IInputNumber', inheritAttrs: false })
@@ -130,6 +131,29 @@ function settle() {
   set(next)
   text.value = focused.value && !props.formatter ? (next === null ? '' : plain(next)) : display(next)
 }
+// A form that is submitted while the person is still in the field settles it first, so what is sent is what is shown. No text is refused here.
+const unread = () => {
+  if (!focused.value) return false
+  const next = settledNumber(text.value, current.value, limits.value, props.parser)
+  return next !== current.value || (props.formatter ? parse(text.value) !== next : text.value !== display(next))
+}
+useHeldText({
+  inputs: () => [input.value],
+  problems: () => [''],
+  unread,
+  // Only the field that has the focus is unread.
+  settle: () => unread() && settle(),
+  keepsTyping: true,
+  cancel: () => (text.value = display(current.value)),
+  reset: () => {
+    current.value = toNumberValue(props.modelValue)
+    text.value = display(current.value)
+  },
+  hush: () => {},
+  texts: () => [text.value],
+  off: () => props.disabled,
+  report: () => {},
+})
 function onFocus(event: FocusEvent) {
   focused.value = true
   // Edit the plain number: a formatted text ("1,000 đ") is awkward to type into.

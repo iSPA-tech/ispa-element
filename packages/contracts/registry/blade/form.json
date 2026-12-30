@@ -26,7 +26,23 @@
   "available":true,
   "sources":["packages/blade/resources/views/components/form.blade.php","packages/alpine/src/form-summary.ts"],
   "event_model":"dom",
-  "props":["action","colon","disabled","enctype","errorSummary","labelAlign","labelCol","labelSpacing","layout","method","novalidate","wrapperCol"],
+  "props":[
+   "action",
+   "colon",
+   "disabled",
+   "enctype",
+   "errorBag",
+   "errorSummary",
+   "formKey",
+   "labelAlign",
+   "labelCol",
+   "labelSpacing",
+   "layout",
+   "method",
+   "novalidate",
+   "sendOnce",
+   "wrapperCol"
+  ],
   "events":["ispa:reveal"],
   "slots":["default"],
   "inherited":[],
@@ -37,19 +53,22 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts: horizontal, vertical and inline. How to use it: props action, method (get, post, put, patch, delete), enctype, novalidate, layout, label-col, wrapper-col, label-align, colon, label-spacing, disabled, error-summary; slots default. With `error-summary` a box at the top lists every field of the error bag as a link to its control; Alpine (`ispaFormSummary`) focuses its heading on load and shows a closed panel or an inactive tab before it focuses a field. A non-GET form carries the CSRF token; put, patch and delete are sent as POST with a `_method` field. The layout, columns, label alignment, colon and label spacing reach the form items inside through `@aware`. Footprint: fluid, height the items; inline puts them in a wrapping row. Not supported: model, rules, validateTrigger, name, the submit/finish events and the validate methods (they need a client-side validator; the server validates). Vue twin: i-form.",
+  "doc":"What it does: A form that posts to the Laravel server, which validates it; its form items show the error bag. Layouts: horizontal, vertical and inline. How to use it: props action, method (get, post, put, patch, delete), enctype, novalidate, layout, label-col, wrapper-col, label-align, colon, label-spacing, disabled, error-summary, send-once, form-key, error-bag; slots default. With `error-summary` a box at the top lists every field of the error bag as a link to its control; Alpine (`ispaFormSummary`) focuses its heading on load and shows a closed panel or an inactive tab before it focuses a field. A non-GET form carries the CSRF token; put, patch and delete are sent as POST with a `_method` field. The layout, columns, label alignment, colon and label spacing reach the form items inside through `@aware`. `send-once` stops a second submit while the first one is on its way (a double click, Enter after a click); `send-once=\"5000\"` lets the form be sent again after that many milliseconds, for an answer that leaves the page in place (a download). Alpine does it, so without JavaScript the form posts as always. It spares the server most duplicates and does not replace a check there (idempotency). `form-key` tells forms with the same field names apart (one in each row of a list): it posts the key as `_ispa_form`, and after a refused request only the form with that key shows the errors and the old input. A GET form ignores it. The controller must redirect with the input, as `$request->validate()` does. `error-bag` names the bag to read, for `validateWithBag('name')`. Footprint: fluid, height the items; inline puts them in a wrapping row. Not supported: model, rules, validateTrigger, name, the submit/finish events and the validate methods (they need a client-side validator; the server validates). Vue twin: i-form.",
   "props":{
    "action":{"default":"null"},
    "colon":{"default":"true"},
    "disabled":{"default":"false"},
    "enctype":{"default":"null"},
+   "errorBag":{"default":"null"},
    "errorSummary":{"default":"false"},
+   "formKey":{"default":"null"},
    "labelAlign":{"default":"'right'"},
    "labelCol":{"default":"null"},
    "labelSpacing":{"default":"'default'"},
    "layout":{"default":"'horizontal'"},
    "method":{"default":"'get'"},
    "novalidate":{"default":"false"},
+   "sendOnce":{"default":"false"},
    "wrapperCol":{"default":"null"}
   },
   "events":{"ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]}},
@@ -159,7 +178,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Errors from a server","Error summary","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Error summary","Blade","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},
@@ -185,7 +204,9 @@
   "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
   "adapter_notes":[
    "With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`, `tabindex=\"-1\"`) takes the focus, so a screen reader reads it first. Under it each field in error is a link: the label of its item, then the first message. A link focuses the control of its field. It also shows the field first: the control raises a bubbling `ispa:reveal` event, a closed `collapse` panel and an inactive tab (`tabs`, in Vue and Alpine) that hold it open or choose themselves when they hear it, and any other container can listen for it. A field must be in the page to be listed, so a panel that holds a form item needs `forceRender`, and a tab needs to have been shown once. A control without an id gets `<form name, or ispa-form>-<path of the field>` when its link is used.",
-   "In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link at the id of its control, focuses the heading on load, and does the same showing and focusing on a click. The control is the visible field of that name, else the focusable part of the element with `data-field=\"<field name>\"`: a form item writes it on its root (a switch, an upload), a select with a search box on its input."
+   "In Blade, `errorSummary` builds the box on the server from the Laravel `$errors` bag: a link to `#<field name>` for each field of a form item inside the form that has a message, in the order of the items. `ispaFormSummary` points each link at the id of its control, focuses the heading on load, and does the same showing and focusing on a click. The control is the visible field of that name, else the focusable part of the element with `data-field=\"<field name>\"`: a form item writes it on its root (a switch, an upload), a select with a search box on its input.",
+   "Three props that only the Blade form has. The guide `packages/blade/docs/forms.md` has a controller and a view.",
+   "`sendOnce` (default `false`): the first submit is sent and the next ones are stopped until the page is replaced, by whatever way they come (a click, Enter, `requestSubmit()`); `form.submit()` raises no event and is not stopped. Nothing is disabled, so the pressed button keeps its name and value. The validation of the browser and a submit that a listener prevents do not hold the form, and neither does a button with `formmethod=\"dialog\"`. A page from the back and forward cache can send again, and so can one that the person did not leave after all when it asked (`beforeunload`). `1` and `0` are on and off. A larger number opens the form after that many milliseconds, for an answer that leaves the page in place; an answer in a frame of the page opens it when the frame has loaded, one in another tab after one second. A page that sends the form itself dispatches `ispa-send-wait` with its promise as `detail`: the form is held until that settles. `ispa-send-again` opens it at once. While it is held it has `data-sending`. It needs the Alpine plugin and is no replacement for a check on the server."
   ]
  },
  "deprecated":[],

@@ -11,6 +11,7 @@ import { computed, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
+import { useHeldText } from '../pickers/use-held-text'
 
 // Page attributes go to the root, bound by hand: `aria-describedby` belongs to the hex box.
 defineOptions({ name: 'IColorInput', inheritAttrs: false })
@@ -86,6 +87,30 @@ function commitText() {
   }
   setValue(hex, true)
 }
+// A form that is submitted while the box holds other text reads it first, and is refused when it is not a colour: the old one is not sent in its place.
+const hexBox = ref<HTMLInputElement | null>(null)
+const wrongText = computed(() => config.t('ispa.color-input.invalid', 'Enter a color like #1a2b3c'))
+const unread = () => draft.value !== value.value
+useHeldText({
+  inputs: () => [hexBox.value],
+  problems: () => [invalid.value ? wrongText.value : ''],
+  unread,
+  settle: () => unread() && commitText(),
+  keepsTyping: true,
+  cancel: () => {
+    draft.value = value.value
+    invalid.value = false
+  },
+  reset: () => {
+    value.value = draft.value = parseHex(props.modelValue) ?? ''
+    invalid.value = false
+  },
+  hush: () => (invalid.value = false),
+  texts: () => [draft.value],
+  off: () => props.disabled,
+  // The message shows under the box, and nothing else has to hear of it.
+  report: () => {},
+})
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Enter' && !event.isComposing) commitText()
 }
@@ -160,6 +185,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
       >
         <input
           :id="hexId"
+          ref="hexBox"
           v-model="draft"
           type="text"
           class="h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed"
@@ -181,7 +207,7 @@ const describedby = computed(() => field.describedBy(attrs['aria-describedby'], 
         />
       </span>
     </div>
-    <p :id="errorId" class="m-0 text-xs text-danger-ink" aria-live="polite" :hidden="!invalid" data-part="error">{{ invalid ? config.t('ispa.color-input.invalid', 'Enter a color like #1a2b3c') : '' }}</p>
+    <p :id="errorId" class="m-0 text-xs text-danger-ink" aria-live="polite" :hidden="!invalid" data-part="error">{{ invalid ? wrongText : '' }}</p>
     <div v-if="list.length" ref="group" class="flex flex-wrap gap-2" role="radiogroup" :aria-label="config.t('ispa.color-input.presets', 'Preset colors')" data-part="presets">
       <button
         v-for="(hex, index) in list"

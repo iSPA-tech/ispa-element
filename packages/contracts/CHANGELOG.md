@@ -1,5 +1,54 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.25
+
+### Patch Changes
+
+- 1336732: Blade: `form-key` on `<x-ispa::form>` keeps forms with the same field names apart: after a refused request only the form that was sent shows its errors and its old input. `error-bag` names the error bag to read. `@ispaCell('key') ... @endIspaCell` in `<x-ispa::table>` draws the cells of a column with any Blade, with `$record`, `$value` and `$index`. Outside the tag of the table it is an error. A column without a `title` no longer throws. The contract of the number field says what `min` and `max` do to a typed value in each adapter.
+- c9e5df5: A form that is refused goes to its first field in error also when that field is in a closed panel or in a tab that is not shown: the panel or the tab opens and the field takes the focus. When another field in error can be seen, that one takes the focus as before and nothing opens.
+- a1c14a7: **The date and time pickers no longer send a value that nobody chose.**
+  
+  - A day that `disabledDate` blocks is refused by **OK** and by Enter in the other field too. The panel opens on today, so **OK** could take a blocked today. HTML, Astro and Svelte refuse a day outside `min` and `max` in the same way, chosen or typed, also with `novalidate` and for a quarter or a year.
+  - An end of a range that the page disabled keeps its value. It was swapped with an earlier typed end, and cleared by a new start. A pair in the wrong order is now refused with "The end is before the start".
+  - React: `requestSubmit()` straight after a choice, from an effect, a transition or a handler that sets the state later, waits until the page has rendered the new value.
+  - A time without a date (`02:30`) is sent as it is written on the day of a clock change too. Alpine and Blade sent 03:30.
+  - `DD/MM/YYYY` takes the day on which the clocks change at midnight, as in Beirut, Cairo and Santiago. It was refused as a day that does not exist.
+  - HTML, Astro and Svelte: a pair of times that the page wrote in the wrong order is marked and sent, as in the other packages. It was left out of the form without a word.
+  - A change to another window while a choice is being made no longer reads the field as left.
+  - A press on Save that waits for the page to render the new value is no longer lost: the browser ignored the second submit while it was still handling the press.
+- 63d9a90: **A choice in the open panel of a picker that needs OK is sent when the person presses Save.** A press on Save, or on a link or another field, closed the panel and dropped the choice, so the form sent the old value while the fields had just shown a new one. This was so for `IRangePicker` with `show-time`, `ITimeRangePicker`, `IDatePicker` with `show-time` and `ITimePicker`.
+  
+  - A press outside, on anything, now commits a complete and valid choice, before the press does its work. Enter in the field, and a submit from a script, do so too.
+  - Half a pair stays in the fields, marked invalid with "Enter both dates" or "Enter both times", and the form is not sent. A missing end that is opened again shows the month of the other one.
+  - Escape still drops the choice. On a touch screen a finger that scrolls the page does nothing to the open panel.
+  
+  **Migration.** A press on the empty page used to cancel the choice, and so did a press on a button of the page. Both now take it. Tell people to press Escape, and let a Cancel button of the page write the old value back.
+  
+  `element-core` exports the rule that all web packages now share, `createPickerDraft`, `holdSubmit` and `onPressOutside`, for adapters.
+- 63d9a90: **React, HTML, Astro, Svelte, Alpine and Blade: text that a date or time picker cannot take stays in the field with the reason, and the form does not send the old value in its place.** Before, the field went back to the last accepted value without a word, so `31/02/2027` followed by Save sent the date from before. Vue has done this since 2026.12.24.
+  
+  - Text that does not fit `format`, a day that does not exist, a blocked day, one end of a pair without the other, and with the swap off an end before the start are refused. The input is marked invalid, the reason is under it and is its custom validity, and the submit is stopped, also with `novalidate`. In HTML, Astro, Svelte, Alpine and Blade the old value is not in the form data either.
+  - A choice in the open panel that **OK** has not confirmed is sent by a press on Save, by Enter and by a submit from a script. Half a pair stops the submit. Escape drops it. **Migration:** a press on the empty page used to drop the choice and now takes it, as leaving the field does; a Cancel button of the page has to write the old value back.
+  - For a page that sends without a form, the reason comes with `onTextError` (React), `ontexterror` (Svelte), the event `ispa:text-error` of the tag (HTML, Astro) or `text-error` (Alpine, Blade), and an empty string when it ends. Save only while it is empty.
+  - Escape in the closed field brings the accepted value back. A new day for the end of a range with a time keeps the time of that end in HTML, Astro and Svelte. A reset of the form brings the first value of a Blade picker back.
+  
+  Not stopped: a button with `formnovalidate`, and `form.submit()` in a script.
+  
+  Blade: text from `old()` that is no date stays in the field and stops the next submit, where it was posted as an empty value. Views of the four pickers that a site has published keep working but show no message: publish them again. The new texts are `datepicker.blocked`, `datepicker.invalid`, `datepicker.choose`, `rangepicker.incomplete`, `timepicker.invalid` and `timepicker.incomplete`, in English and Vietnamese. Plain HTML pages have the same keys with the prefix `ispa.`.
+- 4d41bc3: `confirm` takes `afterClose`, with the meaning it has in Vue: it is called once after the dialog has closed and has given the focus back, whatever closed it.
+- 2d88db8: `ISelect` can search on a server: `onSearch` reports the typed text, `filterOption={false}` leaves the filter to the server, and `optionsFor` names the text that `options` answer, so that the result of an older search cannot be chosen. A chosen value keeps its label when a later answer does not hold it. Without these props the field works as before.
+- 2d88db8: In Vue and Blade, an option with a description takes its accessible name from what it shows: "Binh Tran binh.tran". Before, an `aria-label` put a comma between the two, so that the name was not the text on screen. A test that finds such an option by its exact name needs the name without the comma.
+- 2d88db8: A field whose options come from a server no longer offers the options of an older search as the result of the new one. Before, a person who typed new text and pressed Enter before the answer came chose the first result of the old text. This applies to `ISelect` with `filterOption` set to `false`, and to `IAutoComplete` of Vue: after new text nothing is active until new options come, and while `loading` is on with the old options they stay in sight but cannot be chosen.
+  
+  New and optional: `optionsFor`, the text that `options` answer. With it the field also knows an answer that comes late, a request that failed and the time before a request is sent. A page that sets it should set it together with the options.
+  
+  A chosen value keeps its label when a later answer does not hold it.
+- 7e0f77c: A select with `mode="tags"` no longer loses a tag that was typed and not entered. The text becomes a tag when the person leaves the field, with Tab or with a press elsewhere, and in a submit that leaves the focus in the field. Blade gets this through `element-alpine`.
+  
+  This changes what leaving the field does: before, the text was dropped without a word. Escape drops it, as before. A tag that is chosen already is not added twice, and the name of a disabled option is still dropped. In `mode="multiple"` the text is only a search and is dropped as before.
+- 4fc8d1f: A theme chosen in one tab is shown in the other open tabs of the site. A switch that follows the system no longer stores its own `system` over the choice made in another tab. `element-core` has a new function `showTheme`, which shows a theme and stores nothing.
+- dd2df98: The messages of the toast (`IToast` in Vue and React, `x-ispa::toast` in Blade) are in a landmark while there are any: a region named "Messages" ("Thông báo" in Vietnamese). Before, their buttons were outside every landmark. The announcements are as before.
+
 ## 2026.12.24
 
 ### Minor Changes

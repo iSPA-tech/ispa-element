@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iSPA Element data integrity page</title>
+  </head>
+  <body>
+    <main></main>
+    <!-- A form without a script of its own is really sent, to this frame, so that the page stays. -->
+    <iframe name="sink" title="Answer of the form" hidden></iframe>
+    <script type="module" src="/src/data-integrity/page.ts"></script>
+  </body>
+</html>

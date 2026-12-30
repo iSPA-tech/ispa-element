@@ -2,6 +2,8 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ITimeRangePicker } from '../src/index.ts'
+// The components load this script when they mount. Loaded here first, no case has to wait for the disk.
+import '@ispa-tech/element-html'
 
 afterEach(() => void (document.body.innerHTML = ''))
 

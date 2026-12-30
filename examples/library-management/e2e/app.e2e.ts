@@ -272,6 +272,18 @@ test.describe('books', () => {
     await expect(page.getByRole('region', { name: 'Book list' })).toBeFocused()
   })
 
+  test('after a delete the focus is on the next book, also when the list answers at once', async ({ page }) => {
+    await page.goto('/books?q=mirela')
+    await loaded(page)
+    await expect(count(page)).toHaveText('3 books')
+    await page.getByRole('button', { name: 'Delete Songs for an Empty Theatre' }).click()
+    await delayNext(page, 'books', 0)
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(count(page)).toHaveText('2 books')
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Delete The Colour of Unfinished Rooms' })).toBeFocused()
+  })
+
   test('filters, pages and goes back', async ({ page }) => {
     await page.goto('/books')
     await loaded(page)
@@ -306,7 +318,7 @@ test.describe('readers', () => {
 
   test('says when a reader does not exist', async ({ page }) => {
     await page.goto('/readers/nobody')
-    await expect(page.getByText('Reader not found')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reader not found')
   })
 })
 

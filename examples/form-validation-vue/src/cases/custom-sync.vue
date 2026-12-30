@@ -1,9 +1,6 @@
 <!-- A validator that answers at once: `true` passes; `false`, an Error or a list of errors fails. Returning nothing without calling the callback leaves the form waiting for ever. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 import { isText } from '../narrow'
 

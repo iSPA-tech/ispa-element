@@ -46,11 +46,11 @@
    "value",
    "weekStart"
   ],
-  "events":["onchange"],
+  "events":["onchange","ontexterror"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
-  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","openChange","ok","textError"],"slots":["suffixIcon"]},
+  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
   "unknown":{"events":["focus","blur"]},
   "native_handlers":["onblur","onfocus"],
   "unverified":false,
@@ -78,7 +78,13 @@
    "value":{"type":"Date | null"},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
-  "events":{"onchange":{"type":"(value: Date | null) => void"}},
+  "events":{
+   "onchange":{"type":"(value: Date | null) => void"},
+   "ontexterror":{
+    "type":"(message: string) => void",
+    "doc":"Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form."
+   }
+  },
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
@@ -124,10 +130,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"renamed",
+   "name":"ontexterror",
+   "note":"With the reason, and with an empty string when that ends.",
    "kind":"event",
-   "evidence":[{"file":"packages/svelte/src/components/i-date-picker.svelte","absent":"ontexterror"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/picker.svelte.ts","text":"Why the typed text or the choice was not taken"}]
   },
   {
    "concept":"A time was confirmed with OK",
@@ -231,7 +239,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -250,9 +258,9 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.",
-   "What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. This holds in React, HTML, Astro, Svelte and Blade too. A day needs no time in its text, so a new day has the time 00:00.",
-   "React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message."
+   "In HTML, Astro and Svelte the `min` and `max` of the native input are blocked in the same way, for a typed date too, and also with `novalidate`.",
+   "**The old value is not in the form data** while HTML, Astro, Svelte, Alpine and Blade refuse a text: the native inputs lose their `name`, and the hidden inputs of Blade are disabled, until the refusal ends. A React picker with a `name` posts the text that it shows, never the old one, and a page that sends its own state does so from `onSubmit`, which does not run.",
+   "**Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`."
   ]
  },
  "deprecated":[],

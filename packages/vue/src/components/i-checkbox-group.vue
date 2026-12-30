@@ -16,7 +16,7 @@ import ICheckbox from './i-checkbox.vue'
 defineOptions({ name: 'ICheckboxGroup', inheritAttrs: false })
 
 const props = defineProps({
-  modelValue: { type: Array as PropType<ChoiceValue[]>, default: () => [] },
+  modelValue: { type: Array as PropType<ChoiceValue[] | null>, default: () => [] },
   /** Values, or `{ label, value, disabled }`. Without options, put `i-checkbox` elements with a `value` in the slot. */
   options: { type: Array as PropType<ChoiceOption[]>, default: () => [] },
   disabled: { type: Boolean, default: false },
@@ -31,17 +31,18 @@ const emit = defineEmits(['update:modelValue', 'change'])
 
 const field = useFormField()
 const config = useIspaConfig()
+const chosen = computed(() => props.modelValue ?? [])
 const items = computed(() => props.options.map(normalizeOption))
 const chip = computed(() => props.look === 'chip')
 const limit = computed(() => Math.max(0, Math.floor(props.max) || 0))
-const full = computed(() => limit.value > 0 && props.modelValue.length >= limit.value)
+const full = computed(() => limit.value > 0 && chosen.value.length >= limit.value)
 const maxText = computed(() => config.t('ispa.checkbox-group.max', 'You can choose up to {max}').replace('{max}', String(limit.value)))
 
 provide(CHECKBOX_GROUP, {
-  has: (value) => props.modelValue.includes(value),
+  has: (value) => chosen.value.includes(value),
   toggle(value, checked) {
     // A value joins at the end and leaves in place: the order is the order of choosing.
-    const next = checked ? (props.modelValue.includes(value) ? props.modelValue : [...props.modelValue, value]) : props.modelValue.filter((v) => v !== value)
+    const next = checked ? (chosen.value.includes(value) ? chosen.value : [...chosen.value, value]) : chosen.value.filter((v) => v !== value)
     emit('update:modelValue', next)
     emit('change', next)
     field.onFieldChange()
@@ -49,7 +50,7 @@ provide(CHECKBOX_GROUP, {
   disabled: () => props.disabled,
   name: () => props.name || undefined,
   look: () => props.look,
-  locked: (value) => full.value && !props.modelValue.includes(value),
+  locked: (value) => full.value && !chosen.value.includes(value),
 })
 </script>
 

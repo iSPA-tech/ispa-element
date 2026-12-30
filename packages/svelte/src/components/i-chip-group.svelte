@@ -44,10 +44,13 @@
   const look = $derived(bemClasses(chipGroupRecipe, { size, rows: wrap ? 'wrap' : 'scroll', 'label-hidden': hideLabel }))
   const item = $derived(bemClasses(chipGroupItemRecipe, { size }))
   let chosen = $derived(Array.isArray(value) ? value : [])
+  // Chosen values without a chip, because their option is not loaded yet. They stay in the value, and a form posts them.
+  // Read from `value`: `bind:group` leaves only the values of its boxes in `chosen`.
+  const others = $derived(multiple && Array.isArray(value) ? value.filter((own) => !options.some((option) => String(option.value) === String(own))) : [])
 
   function many() {
-    // The order of the options, whatever order the chips were chosen in.
-    value = options.map((option) => option.value).filter((own) => chosen.includes(own))
+    // The order of the options, whatever order the chips were chosen in, after the values without a chip.
+    value = [...others, ...options.map((option) => option.value).filter((own) => chosen.includes(own))]
     onchange?.(value)
   }
 </script>
@@ -62,6 +65,7 @@
 
 <fieldset {...rest} class={[look.root, className]}>
   <legend class={look.parts.legend}>{label}</legend>
+  {#if name}{#each others as own}<input type="hidden" name={inputName} value={own} />{/each}{/if}
   <div class={look.parts.list}>
     {#each options as option (option.value)}
       <label class={item.root}>

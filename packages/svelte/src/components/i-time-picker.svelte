@@ -27,7 +27,7 @@
     'aria-label'?: string
     onchange?: (value: Date | null) => void
   }
-  let { value = $bindable(), disabled, placeholder, 'aria-label': ariaLabel, list, size, status, allowClear, format, locale, onchange, class: className, style, rootId, ...rest }: Props = $props()
+  let { value = $bindable(), disabled, placeholder, 'aria-label': ariaLabel, list, size, status, allowClear, format, locale, onchange, ontexterror, class: className, style, rootId, ...rest }: Props = $props()
   const sizeName = $derived(recipeValue(pickerRecipe, 'size', size))
   const frame = $derived(
     bemClasses(pickerRecipe, { size: sizeName, height: `h-${sizeName}`, tone: status === 'error' ? 'default' : status, capped: !/(?:^|\s)max-w-/.test(String(className ?? '')) }),
@@ -36,7 +36,7 @@
   const dates = $derived(nativeDate('time', rest.step))
   const sized = $derived(!(className || style))
   behave()
-  const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, allowClear])
+  const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, allowClear], () => ontexterror)
 
   function take(text = '') {
     value = dates.read(text, value)

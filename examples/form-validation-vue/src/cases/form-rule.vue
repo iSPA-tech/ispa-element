@@ -1,9 +1,6 @@
 <!-- Rules in an object of their own. The annotation matters: without it `type: 'number'` widens to `string`, and the `rules` prop refuses it. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput, IInputNumber } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, IInputNumber, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 
 const model = reactive({ title: '', price: null as number | null })

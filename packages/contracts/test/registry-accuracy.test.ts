@@ -23,7 +23,7 @@ describe('the DOM events of an entry', () => {
     expect(rows.length).toBeGreaterThan(8)
     for (const [, names, from] of rows) {
       const tags = [...from!.matchAll(/<ispa-([a-z-]+)>/g)].map((one) => one[1]!)
-      const components = tags.length ? tags : /alert, a tag or a badge/.test(from!) ? ['alert', 'tag', 'badge'] : /toggle button/i.test(from!) ? ['toggle-button'] : []
+      const components = tags.length ? tags : /alert, a tag or a badge/.test(from!) ? ['alert', 'tag', 'badge'] : /toggle button/i.test(from!) ? ['toggle-button'] : /date or time picker/i.test(from!) ? ['date-picker', 'range-picker', 'time-picker', 'time-range-picker'] : []
       expect(components, from).not.toEqual([])
       for (const component of components)
         for (const adapter of ['html', 'astro']) {
@@ -34,7 +34,7 @@ describe('the DOM events of an entry', () => {
   })
 
   it('come through a helper that is handed on, a constant and a shared frame too', () => {
-    for (const adapter of ['html', 'astro']) for (const name of ['date-picker', 'range-picker', 'time-picker']) expect(events(`${adapter}/${name}`), `${adapter}/${name}`).toEqual(['change', 'input'])
+    for (const adapter of ['html', 'astro']) for (const name of ['date-picker', 'range-picker', 'time-picker']) expect(events(`${adapter}/${name}`), `${adapter}/${name}`).toEqual(['change', 'input', 'ispa:text-error'])
     expect(events('blade/theme-switch')).toEqual(['change', 'ispa-theme'])
     expect(events('blade/dropdown')).toContain('open-change')
     expect(json('html/popconfirm').signatures.events['ispa:confirm']).toMatchObject({ calls: ["ask(this, 'ispa:confirm')"], via: [expect.stringContaining('wait')] })
@@ -43,7 +43,7 @@ describe('the DOM events of an entry', () => {
   it('are those a person found in the Blade views and the Alpine scripts', () => {
     const found: Record<string, string[]> = {
       popconfirm: ['cancel', 'confirm', 'open-change'],
-      upload: ['change', 'reject', 'remove'],
+      upload: ['change', 'ispa:reveal', 'reject', 'remove'],
       cascader: ['change', 'dropdownvisiblechange', 'search'],
       tree: ['check', 'expand', 'select'],
       calendar: ['calendar-month', 'calendar-select'],
@@ -52,7 +52,7 @@ describe('the DOM events of an entry', () => {
       input: ['input', 'search'],
       select: ['change', 'search'],
       'auto-complete': ['change', 'search'],
-      'date-picker': ['change', 'ok', 'open-change'],
+      'date-picker': ['change', 'ok', 'open-change', 'text-error'],
       'editable-text': ['ispa-editable-text-cancel', 'ispa-editable-text-change', 'ispa-editable-text-save'],
       slider: ['after-change', 'change'],
       'save-status': ['ispa-save-status-retry'],
@@ -260,7 +260,7 @@ describe('the states of an entry', () => {
       }
     expect(left).toBeGreaterThan(50)
     // A type with a parameter means something only where it is declared.
-    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'options', 'value'] })
+    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'filterOption', 'options', 'value'] })
     expect(json('vue/pagination').checks.defaults).toEqual({ by: 'runtime' })
     // The packed code of an Astro component is compiled, and its defaults are read there; nothing renders it.
     expect(json('astro/popover').checks).toMatchObject({ props: { by: 'types' }, prop_types: { by: 'types' }, defaults: { by: 'code' } })

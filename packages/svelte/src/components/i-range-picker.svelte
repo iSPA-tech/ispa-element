@@ -42,7 +42,7 @@
   const uid = $props.id()
   let {
     value = $bindable(), picker: kind = 'date', showTime, weekStart, presets, disabledDate, disabled, placeholder, 'aria-label': labels, id, list: given, size, status,
-    allowClear, format, locale, onchange, class: className, style, rootId, ...rest
+    allowClear, format, locale, onchange, ontexterror, class: className, style, rootId, ...rest
   }: Props = $props()
   const sizeName = $derived(recipeValue(pickerRecipe, 'size', size))
   const frame = $derived(
@@ -57,7 +57,7 @@
   const look = $derived(bemClasses(rangePickerRecipe, { sized: !(className || style) }))
   const own = $derived(look.parts)
   behave()
-  const picker = pickerTag(() => `${dates.write(value?.[0])}/${dates.write(value?.[1])}`, () => [size, status, format, locale, allowClear, weekStart], () => disabledDate)
+  const picker = pickerTag(() => `${dates.write(value?.[0])}/${dates.write(value?.[1])}`, () => [size, status, format, locale, allowClear, weekStart], () => ontexterror, () => disabledDate)
 
   function take(end: 0 | 1, written = '') {
     const next: [Date | null, Date | null] = [value?.[0] ?? null, value?.[1] ?? null]

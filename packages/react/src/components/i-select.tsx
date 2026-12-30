@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/select
  */
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, selectRecipe } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe } from '@ispa-tech/element-core'
 import {
   forwardRef, useContext, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref, type RefAttributes,
 } from 'react'
@@ -31,6 +31,15 @@ export interface ISelectBaseProps<V extends ISelectValue>
   options?: Array<ISelectOption<V> | ISelectGroup<V>>
   /** Type in the field to filter the options. */
   showSearch?: boolean
+  /** `true` keeps the options whose label holds the typed text; a function decides for each; `false` leaves it to `onSearch`, for a search on a server. */
+  filterOption?: boolean | ((input: string, option: ISelectOption<V>) => boolean)
+  /** The person typed or erased text in the field. Choosing an option or closing the list empties the text without it. */
+  onSearch?: (text: string) => void
+  /**
+   * With `filterOption={false}`: the text that `options` answer. Set it together with them. While another text is typed, the options are shown as
+   * disabled, so that nobody takes a result of the older search for one of the new.
+   */
+  optionsFor?: string | null
   allowClear?: boolean
   /** `xs`, `sm`, `base`, `md` or `lg`. */
   size?: string
@@ -56,7 +65,7 @@ const listOf = <V,>(value: V | V[] | null | undefined): V[] => (value === null |
 
 function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInputElement>) {
   const {
-    options = [], multiple = false, value, defaultValue, onChange, showSearch = false, allowClear, size, status, loading, emptyText, name, placeholder,
+    options = [], multiple = false, value, defaultValue, onChange, showSearch = false, filterOption = true, onSearch, optionsFor, allowClear, size, status, loading, emptyText, name, placeholder,
     disabled = false, className, style, onKeyDown, onBlur, ...rest
   } = props
   const { t } = useIspaConfig()
@@ -82,20 +91,36 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
 
   const all: Array<Row<V>> = options.flatMap((item) => ('options' in item ? item.options.map((option) => ({ ...option, group: item })) : [item]))
   const filter = (text: string) => {
+    if (filterOption === false || !text.trim()) return all
+    if (typeof filterOption === 'function') return all.filter(({ group: _group, ...option }) => filterOption(text.trim(), option as ISelectOption<V>))
     const words = foldText(text.trim())
     return words ? all.filter((option) => foldText(option.label).includes(words)) : all
   }
-  const entry = (own: V): Row<V> => all.find((option) => option.value === own) ?? { value: own, label: String(own) }
+  // The options of the chosen values as they were last listed: a search on a server brings a list without them, and the field keeps their labels.
+  const known = useRef(new Map<V, Row<V>>())
+  const entry = (own: V): Row<V> => all.find((option) => option.value === own) ?? known.current.get(own) ?? { value: own, label: String(own) }
   const selected = chosen.map(entry)
+  known.current = new Map(filterOption === false ? selected.map((option) => [option.value, option]) : [])
+
+  // The last text that `onSearch` told, and what was listed at that moment.
+  const [asked, setAsked] = useState<{ text: string; options: unknown; values: V[] | null }>({ text: '', options: null, values: null })
+  // Once other options have come, the noted ones say nothing more: the page can list them again, as it does after a choice.
+  if (asked.values && !sameValues(asked.values, all.map((option) => option.value))) setAsked({ text: asked.text, options: null, values: null })
+  const oldAnswer =
+    filterOption === false && isOldAnswer({ optionsFor, typed: query, asked: asked.text, loading, before: asked.values, now: all.map((option) => option.value) })
+  /** Not to be chosen: a disabled option, or one of an older search. */
+  const isOff = (option: Row<V> | undefined) => !option || option.disabled === true || oldAnswer
 
   // The rows the keys move through. A handler that changes them writes them here before it moves.
   const rows = useRef(all)
   rows.current = filter(query)
   const choose = useRef<(option: Row<V>) => void>(() => {})
+  const off = useRef(isOff)
+  off.current = isOff
   const [keys] = useState(() =>
     createListbox({
       count: () => rows.current.length,
-      isDisabled: (index) => rows.current[index]?.disabled === true,
+      isDisabled: (index) => off.current(rows.current[index]),
       label: (index) => rows.current[index]?.label ?? '',
       onSelect: (index) => choose.current(rows.current[index]!),
     }),
@@ -103,12 +128,12 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   useEffect(() => keys.subscribe(setActive), [keys])
 
   const rowId = (index: number) => `${id}-option-${index}`
-  const firstEnabled = () => rows.current.findIndex((option) => !option.disabled)
+  const firstEnabled = () => rows.current.findIndex((option) => !isOff(option))
 
   function show() {
     if (open || disabled) return
     keys.reset()
-    const at = rows.current.findIndex((option) => chosen.includes(option.value) && !option.disabled)
+    const at = rows.current.findIndex((option) => chosen.includes(option.value) && !isOff(option))
     keys.setActive(at >= 0 ? at : firstEnabled())
     setOpen(true)
   }
@@ -124,7 +149,8 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   }
   const remove = (own: V) => commit(chosen.filter((item) => item !== own))
   choose.current = (option) => {
-    if (option.disabled) return
+    if (isOff(option)) return
+    known.current.set(option.value, option)
     if (multiple) {
       commit(chosen.includes(option.value) ? chosen.filter((item) => item !== option.value) : [...chosen, option.value])
       setQuery('')
@@ -136,6 +162,25 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
     if (chosen[0] !== option.value) commit([option.value])
     close()
   }
+
+  // Options from a server come and go under the active one: it stays while it is listed, else the first one is active. As long as nothing came after
+  // the typed text, none is: Enter must not take what was listed before it. With `optionsFor` the text alone decides: the answer can be the same array.
+  const listed = useRef<{ query: string; options: unknown; row: Row<V>[]; old: boolean } | null>(null)
+  useBrowserLayoutEffect(() => {
+    if (filterOption !== false) return
+    const before = listed.current
+    listed.current = { query, options, row: rows.current, old: oldAnswer }
+    if (!open || !before) return
+    const sameText = before.query.trim() === query.trim()
+    const told = optionsFor !== undefined && optionsFor !== null
+    // Typed, and not emptied by a choice.
+    const typed = told && !sameText && asked.text === query
+    if (before.options === options && before.old === oldAnswer && !typed) return
+    const waiting = oldAnswer || (!told && query !== '' && asked.options === options)
+    const last = sameText ? before.row[keys.active]?.value : undefined
+    const at = waiting ? -1 : rows.current.findIndex((option) => option.value === last && !isOff(option))
+    keys.setActive(at >= 0 || waiting ? at : firstEnabled())
+  })
 
   // In the top layer, so that no box around the field cuts the list and a dialog does not hide it.
   useBrowserLayoutEffect(() => {
@@ -265,11 +310,17 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
             aria-describedby={cx(field.aria['aria-describedby'], spoken)}
             onChange={(event) => {
               if (!showSearch) return
-              setQuery(event.target.value)
-              rows.current = filter(event.target.value)
+              const text = event.target.value
+              // For a server a space is no other text.
+              const sameText = filterOption === false && text.trim() === query.trim()
+              setQuery(text)
+              rows.current = filter(text)
               setOpen(true)
-              keys.reset()
-              keys.setActive(firstEnabled())
+              if (!sameText) keys.reset()
+              // What a server found for the text before is no match of this one: the effect below goes to the first option of the answer.
+              if (filterOption !== false) keys.setActive(firstEnabled())
+              setAsked(sameText ? { ...asked, text } : { text, options, values: all.map((option) => option.value) })
+              onSearch?.(text)
             }}
             onKeyDown={keyDown}
             onBlur={(event) => {
@@ -323,7 +374,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
           rows.current.map((option, index) => {
             const isChosen = chosen.includes(option.value)
             const look = bemClasses(selectRecipe, {
-              size: false, tone: false, active: index === active, chosen: isChosen, off: option.disabled, child: Boolean(option.group),
+              size: false, tone: false, active: index === active, chosen: isChosen, off: isOff(option), child: Boolean(option.group),
             }).parts
             return (
               <div key={option.value} role="presentation">
@@ -337,7 +388,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
                   className={look.option}
                   role="option"
                   aria-selected={isChosen}
-                  aria-disabled={option.disabled || undefined}
+                  aria-disabled={isOff(option) || undefined}
                   onMouseMove={() => keys.setActive(index)}
                   onClick={() => choose.current(option)}
                 >

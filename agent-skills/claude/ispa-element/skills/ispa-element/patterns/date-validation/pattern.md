@@ -1,20 +1,21 @@
 ---
 title: Validate a date and a date range in a form
 summary: Required, not in the past, end after start, and typed text that is no date is never sent.
-en: [date validation, date field rules, invalid date, end date after start date, no past date, date picker in a form]
-vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắt đầu, không chọn ngày quá khứ, ràng buộc ngày tháng]
+en: [date validation, date field rules, invalid date, end date after start date, no past date, date picker in a form, unreadable date, typed date]
+vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắt đầu, không chọn ngày quá khứ, ràng buộc ngày tháng, ngày không đọc được, dữ liệu cũ]
 vue: [alert, button, date-picker, form, form-item, range-picker]
-no_react: React has no form component, and its date pickers put the last accepted value back without a message, so a page cannot tell that typed text was refused.
+no_react: React has no form component. After 2026.12.24 its pickers keep refused text and stop the submit themselves; check other rules in your form code.
 no_blade: No Blade version was written: check the dates with the rules of the Laravel request.
 ---
 
 ## Dependencies
 
 - Props: `save(values)`, which rejects when it fails, and an optional `initial` value of a saved record.
-- From the release after 2026.12.23. With an older version, a form sends the last accepted date while the field still shows the refused text.
+- From 2026.12.24 in Vue, after 2026.12.24 in the other web adapters. With an older version, the old date is sent or comes back.
 
 ## Behaviour
 
+- After 2026.12.24, in every web adapter a date or time that cannot be read stays in the field with the reason and stops the submit, also with `novalidate`. Without a form, watch `onTextError`, `ontexterror`, `ispa:text-error` or `text-error`. A button with `formnovalidate` and `form.submit()` are not stopped.
 - The values are `YYYY-MM-DD` texts (`value-format`), so they are compared and sent as they are, without a time zone.
 - Text that is no date, a day that does not exist and a past day stay in the field with the reason. The model keeps the last accepted value, and nothing is sent.
 - `finish` gets `{ delivery: 'YYYY-MM-DD', stay: ['YYYY-MM-DD', 'YYYY-MM-DD'] }`.

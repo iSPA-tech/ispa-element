@@ -1,7 +1,11 @@
-/** After a change the control that had the focus may be gone: the focus then goes to `target`, and only then. */
+/**
+ * After a change the control that had the focus may be gone: the focus then goes to `target`, and only then. When the control
+ * leaves just after a dialog has closed, the dialog puts the focus on what stands around it, such as the table: that is no control either.
+ */
 export const keepFocus = (target: () => HTMLElement | null | undefined) =>
   setTimeout(() => {
-    if (document.activeElement && document.activeElement !== document.body) return
+    const at = document.activeElement as HTMLElement | null
+    if (at && at !== document.body && at.tabIndex >= 0) return
     const element = target()
     // A whole list is taller than the window: showing its focus must not move the page.
     element?.focus({ preventScroll: element.tabIndex < 0 })

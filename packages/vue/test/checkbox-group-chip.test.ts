@@ -71,6 +71,14 @@ describe('ICheckboxGroup chip look', () => {
     expect(w.findAll<HTMLInputElement>('input').map((box) => box.element.disabled)).toEqual([true, false])
   })
 
+  it('null, as an API gives for an empty list, is no choice: a click gives a list', async () => {
+    const chosen = ref<string[] | null>(null)
+    const w = mountWith('<ICheckboxGroup v-model="chosen" :max="2" :options="topics" />', { chosen, topics: ['a', 'b'] })
+    expect(w.findAll<HTMLInputElement>('input').map((box) => box.element.checked)).toEqual([false, false])
+    await w.findAll('input')[1]!.setValue(true)
+    expect(chosen.value).toEqual(['b'])
+  })
+
   it('matches its contract', () => {
     expectContract(ICheckboxGroup, 'checkbox-group')
   })

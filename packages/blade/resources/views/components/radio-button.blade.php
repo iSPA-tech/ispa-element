@@ -23,7 +23,7 @@
     $isChecked = $modelValue !== null && $value !== null && $str($modelValue) === $str($value);
     if ($name !== '' && $value !== null && request()->hasSession()) {
         $missing = new \stdClass;
-        $old = old(Support::dotName($name), $missing);
+        $old = Support::old(Support::dotName($name), $missing);
         if ($old !== $missing && ! is_array($old)) {
             $isChecked = $str($old) === $str($value);
         }

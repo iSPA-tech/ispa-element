@@ -264,7 +264,7 @@ const entry: FormFieldEntry = {
   id: () => fieldId.value,
   hasRules: () => mergedRules.value.length > 0 || heldText() !== '',
   heldText,
-  settle: () => held.forEach((text) => text.settle()),
+  settle: (leaveFocused) => held.forEach((text) => text.settle(leaveFocused)),
   focusHeld: () => refusedText()?.focus() === true,
   typing: () => [...held.values()].some((text) => text.typing()),
   required: () => isRequired.value,

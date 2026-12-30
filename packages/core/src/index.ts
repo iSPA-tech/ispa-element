@@ -8,6 +8,7 @@ export { createToastQueue, runToastAction, TOAST_ACTION_MIN_SECONDS, type Toast,
 export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
 export { anchorTo, type Placement } from './anchor.ts'
+export { isOldAnswer, sameValues, type ServerSearch } from './server-search.ts'
 export { createListbox, type ListboxController, type ListboxOptions, type ListboxWindow } from './listbox.ts'
 export {
   RULE_MESSAGES, cloneValue, getValue, nameKey, rulesForTrigger, setValue, toNamePath, validateValue,
@@ -19,6 +20,10 @@ export {
   addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, secondOfDay, startOfDay, weekdayNames, weekStartOf,
   type Picker,
 } from './calendar.ts'
+export {
+  afterPress, createPickerDraft, dayInPair, focusRefused, holdSubmit, leavesWindow, markRefused, onPressOutside, readPickerText, timeDay,
+  type HeldText, type PickerDraft, type PickerDraftOptions, type PickerDraftState, type PickerPair,
+} from './picker-draft.ts'
 export {
   buildNodes, checkState, findNode, pathKey, pathOf, searchNodes, toggleChecked,
   type CascaderFieldNames, type CascaderNode,
@@ -53,7 +58,7 @@ export { countdownParts, countdownTarget, countdownWords, startCountdown, type C
 export { relativeTime } from './relative-time.ts'
 export { qrMatrix, qrPath, qrSvgFile, saveTextFile, type QrLevel } from './qr.ts'
 export { CODE_GROUP_EVENT, chooseCodeTab, readCodeTab, watchCodeTab } from './code-group.ts'
-export { THEME_EVENT, applyTheme, changeTheme, readTheme, resolveTheme, watchSystemTheme, watchTheme, type ThemeChoice } from './theme.ts'
+export { THEME_EVENT, applyTheme, changeTheme, readTheme, resolveTheme, showTheme, watchSystemTheme, watchTheme, type ThemeChoice } from './theme.ts'
 export { networkNotice, watchNetwork, type NetworkNotice } from './network.ts'
 export { isClamped, watchClamp } from './clamp.ts'
 export { editOutcome, type EditOutcome } from './editable.ts'

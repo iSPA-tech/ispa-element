@@ -27,6 +27,7 @@
    "disabled":{"type":"boolean","default":false},
    "allowClear":{"type":"boolean","default":false},
    "filterOption":{"type":"boolean | function","default":true},
+   "optionsFor":{"type":"string","default":null},
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },

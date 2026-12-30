@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/range-picker
 -->
 <script setup lang="ts">
-import { addDays, awaitsOtherEnd, compareDay, formatDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, dayInPair, formatDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -48,6 +48,8 @@ const displayFormat = computed(() => props.format || (timeConfig.value ? `YYYY-M
 const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value)) as Pair)
 const hasValue = computed(() => committed.value[0] !== null || committed.value[1] !== null)
 const isDisabled = (i: number) => field.disabled() || (Array.isArray(props.disabled) ? props.disabled[i] === true : props.disabled)
+// The page fixed this end. Not when the form is disabled: it is while it is saved.
+const closed = (i: 0 | 1) => Array.isArray(props.disabled) && props.disabled[i] === true
 const allDisabled = computed(() => isDisabled(0) && isDisabled(1))
 
 const inputs = ref<HTMLInputElement[]>([])
@@ -58,7 +60,7 @@ const pending = ref<Pair>([null, null])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-const { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
+const { texts, typed, problem, refused, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, missing, take, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
@@ -68,17 +70,16 @@ const { texts, typed, problem, refused, shown, changedText, unread, ahead, accep
   parse: (raw, i) => parse(raw, displayFormat.value, committed.value[i]),
   incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
   allowClear: () => props.allowClear,
-  // Not when the form is disabled: it is while it is saved.
-  closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
+  closed,
   awaits: (pair, i) => awaitsOtherEnd(pair, committed.value, i),
   commit: (pair) => commit(pair),
-  confirmable: () => !!timeConfig.value,
+  blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
 })
 const problemText = computed(() => problem.value[0] || problem.value[1])
 
 function setOpen(next: boolean, which: 0 | 1 = active.value) {
   if (next && allDisabled.value) return
-  if (next) active.value = which
+  if (next) active.value = closed(which) ? (which ? 0 : 1) : which
   if (next === isOpen.value) {
     if (next) viewDate.value = new Date(pending.value[which] ?? committed.value[which] ?? viewDate.value)
     return
@@ -86,7 +87,8 @@ function setOpen(next: boolean, which: 0 | 1 = active.value) {
   isOpen.value = next
   if (next) {
     pending.value = [...(typed.value ?? committed.value)]
-    viewDate.value = new Date(pending.value[which] ?? startOfDay(new Date()))
+    // A missing end opens on the month of the other one.
+    viewDate.value = new Date(pending.value[which] ?? pending.value[which ? 0 : 1] ?? startOfDay(new Date()))
   }
   emit('openChange', next)
 }
@@ -105,7 +107,14 @@ function commit(pair: Pair | null) {
   }
   const [from, to] = pair
   // An end that the page disabled can be missing.
-  const sorted: Pair = from && to && (compareDay(from, to) > 0 || (compareDay(from, to) === 0 && from > to)) ? [to, from] : pair
+  const backwards = !!from && !!to && from > to
+  if (backwards && (closed(0) || closed(1))) {
+    // The swap would change the end that the page fixed.
+    typed.value = pending.value = pair
+    problem.value = ['', t('ispa.timepicker.end_before_start', 'The end is before the start')]
+    return false
+  }
+  const sorted: Pair = backwards ? [to, from] : pair
   accept(sorted)
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value))
   emit('update:modelValue', values)
@@ -118,12 +127,11 @@ function set(date: Date) {
   const k = active.value
   choose(k)
   // The old value of an end whose text was refused is not used.
-  const [from, to] = pending.value.map((d, i) => (refused.value[i] ? null : d)) as Pair
-  // A new start asks for a new end, unless the end was chosen first.
-  const next: Pair = k === 0 ? [date, from ? null : to] : [from, date]
+  const next = dayInPair(pending.value.map((d, i) => (refused.value[i] ? null : d)) as Pair, k, date, closed)
   pending.value = next
-  typed.value = null
-  if (next[0] && next[1]) {
+  // What was typed goes along with the choice.
+  typed.value = typed.value && next
+  if (missing(next) < 0) {
     if (timeConfig.value) return // OK commits once both have a day and a time
     commit(next)
     close()
@@ -139,10 +147,12 @@ function changeTime(date: Date) {
   const next: Pair = [...pending.value]
   next[active.value] = date
   pending.value = next
+  // What was typed goes along with the choice.
+  typed.value = typed.value && next
 }
+const complete = computed(() => pending.value.some(Boolean) && missing(pending.value) < 0)
 function confirm() {
-  if (!textsRead() || !(pending.value[0] && pending.value[1])) return
-  commit(pending.value)
+  if (!textsRead() || !complete.value || !take(pending.value)) return
   emit('ok', pending.value)
   close()
 }
@@ -154,11 +164,11 @@ function usePreset(preset: Preset) {
   close()
 }
 
-// Escape cancels. A press outside drops what was only chosen in the panel, and reads typed text. Tab keeps the draft; it is committed by the blur, if
-// the focus leaves the control.
-function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') pressOutside()
-  else keep()
+// Escape cancels. A press anywhere outside leaves the control: what the fields show is taken, or refused.
+// Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+function dismiss(reason?: 'press' | 'tab') {
+  if (reason === 'tab') keep()
+  else submit()
   setOpen(false)
 }
 const escape = () => {
@@ -178,7 +188,10 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     if (changedText(i)) readText(i)
-    else setOpen(!isOpen.value, i)
+    else if (chosen()) {
+      submit()
+      if (!problemText.value) setOpen(false)
+    } else setOpen(!isOpen.value, i)
   } else if (event.key === 'Escape' && !isOpen.value && unread()) {
     // With the panel closed: only the text goes back, and a dialog around the field stays open.
     event.preventDefault()
@@ -303,7 +316,7 @@ defineExpose({ focus: () => inputs.value[0]?.focus(), blur: () => inputs.value.f
             />
           </div>
           <div v-if="timeConfig" :class="look.footer" data-part="footer">
-            <button type="button" :class="look.ok" :disabled="!(pending[0] && pending[1])" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
+            <button type="button" :class="look.ok" :disabled="!complete" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>
           </div>
         </div>
       </div>

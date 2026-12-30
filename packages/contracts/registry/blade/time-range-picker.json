@@ -45,17 +45,17 @@
    "value",
    "valueFormat"
   ],
-  "events":["change","ok","open-change"],
+  "events":["change","ok","open-change","text-error"],
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","textError"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker. How to use it: props modelValue (a pair), valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder (a pair), separator, allowOvernight, autoSwap, disabled (a flag or a pair), size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format` (default `HH:mm:ss`): `model-value` is `['08:00:00', '17:30:00']`. How it posts. Without JavaScript the two fields are text inputs holding the times in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is before the start the two swap. `auto-swap` does the same and says \"Swapped\" after the end; `:auto-swap=\"false\"` refuses such a pair: both times stay in the fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says \"Next day\"; it wins. Without JavaScript the pair is posted as typed, so the server checks the order too. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input. The panel has no Vue twin label string for its dialog name: it takes the start time text. Vue twin: i-time-range-picker.",
+  "doc":"What it does: Pair of fields that choose a start time and an end time of day, with the columns of the time picker. How to use it: props modelValue (a pair), valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder (a pair), separator, allowOvernight, autoSwap, disabled (a flag or a pair), size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error. Footprint: fluid, min-width 240px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker` with `range`) for the panel; the fields work without it. Values are strings in `value-format` (default `HH:mm:ss`): `model-value` is `['08:00:00', '17:30:00']`. How it posts. Without JavaScript the two fields are text inputs holding the times in `format`, named `name[0]` and `name[1]`: the server parses them with that format (they refill from `old()`, and an error on `name`, `name.0` or `name.1` marks them). With Alpine the visible inputs lose their names and two hidden inputs take them, posting the times in `value-format`. OK commits the start and moves to the end; OK on the end commits the pair, and if the end is before the start the two swap. `auto-swap` does the same and says \"Swapped\" after the end; `:auto-swap=\"false\"` refuses such a pair: both times stay in the fields, the end is marked with the reason, OK is off, and the script posts neither end (the hidden inputs are disabled until the pair is in order). `allow-overnight` keeps the pair and says \"Next day\"; it wins. Without JavaScript the pair is posted as typed, so the server checks the order too. `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input. The panel has no Vue twin label string for its dialog name: it takes the start time text. Text that is not accepted, and half a pair stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden inputs out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event `text-error` gives the reason, and an empty string when it is over. Vue twin: i-time-range-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "allowOvernight":{"default":"false"},
@@ -78,7 +78,8 @@
   "events":{
    "change":{"calls":["new CustomEvent('change', { bubbles: true, detail: model })"]},
    "ok":{"calls":["new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"]},
-   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]}
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]},
+   "text-error":{"calls":["new CustomEvent('text-error', { bubbles: true, detail: reason })"]}
   },
   "slots":{"suffixIcon":{}},
   "models":[{"bind":"x-model"}],
@@ -108,10 +109,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"different",
+   "name":"text-error",
+   "note":"`x-on:text-error`; the reason, or an empty string, is in `$event.detail`.",
    "kind":"event",
-   "evidence":[{"file":"packages/blade/resources/views/components/time-range-picker.blade.php","absent":"text-error"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/picker-shell.ts","text":"new CustomEvent('text-error', { bubbles: true, detail: reason })"}]
   },
   {
    "concept":"Confirmed with OK",
@@ -237,7 +240,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -248,9 +251,7 @@
    {"keys":["Enter","Space"],"action":"choose the focused option"}
   ],
   "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
-  "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[

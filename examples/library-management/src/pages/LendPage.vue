@@ -15,8 +15,8 @@ import { formatDay, today } from '../domain/dates'
 import { borrowDateRefusal, dueDateFor, dueDateRefusal, LOAN_DAYS, LOAN_LIMIT } from '../domain/rules'
 import { PlusIcon } from '../icons'
 import { keepFocus } from '../keep-focus'
+import { showRefusal } from '../server-errors'
 import { useLoader } from '../use-loader'
-import { useServerErrors } from '../use-server-errors'
 import { currentDay } from '../use-today'
 
 const route = useRoute()
@@ -106,12 +106,12 @@ const summary = computed(() => {
 
 const saving = ref(false)
 const saveError = ref('')
-const form = ref<HTMLElement>()
+const root = ref<HTMLElement>()
+const form = ref<InstanceType<typeof IForm>>()
 let sending = false
-const { field, take, clear } = useServerErrors('lend', model, ['readerId', 'bookId', 'borrowed', 'due'], () => form.value)
 
 /** The desk goes on at the first field that is still open. */
-const goTo = (name: 'readerId' | 'bookId') => form.value?.querySelector<HTMLElement>(`#lend_${name}`)?.focus()
+const goTo = (name: 'readerId' | 'bookId') => root.value?.querySelector<HTMLElement>(`#lend_${name}`)?.focus()
 onMounted(() => {
   if (!model.readerId) goTo('readerId')
   else if (!model.bookId) goTo('bookId')
@@ -124,23 +124,14 @@ function added(created: ReaderRow) {
   message.success(`Added ${created.name}, card ${created.card}`)
   model.readerId = created.id
   void readers.reload({ quiet: true })
-  // After the dialog has closed and given the focus back to its button.
-  setTimeout(() => goTo('bookId'))
+  // The dialog has left the page and has given the focus back to its button.
+  void nextTick(() => goTo('bookId'))
 }
 
 async function lend(values: Record<string, unknown>) {
   if (sending) return
-  sending = true
+  sending = saving.value = true
   saveError.value = ''
-  await nextTick()
-  // The picker does not tell the form about text it could not read: the form still holds the old date.
-  if (form.value?.querySelector('#lend_borrowed[aria-invalid="true"], #lend_due[aria-invalid="true"]')) {
-    saveError.value = 'Correct the date marked in red first.'
-    sending = false
-    return
-  }
-  saving.value = true
-  clear()
   const input = values as { readerId: string; bookId: string; borrowed: string; due: string }
   const title = chosenBook.value?.title
   const name = chosenReader.value?.reader.name
@@ -158,7 +149,7 @@ async function lend(values: Record<string, unknown>) {
     await nextTick()
     if (next) goTo('bookId')
   } catch (error) {
-    if (!(await take(error))) saveError.value = (error as Error).message
+    saveError.value = showRefusal(form.value, error, values)
   } finally {
     sending = saving.value = false
   }
@@ -183,11 +174,11 @@ async function returnedFromPanel() {
 
   <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <i-card>
-      <div ref="form">
+      <div ref="root">
         <LoadError v-if="readers.failed.value || books.failed.value" class="mb-4" message="The lists did not load." @retry="readers.reload(), books.reload()" />
-        <i-form name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
+        <i-form ref="form" name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
           <i-alert v-if="saveError" variant="danger" :message="saveError" class="mb-4" />
-          <i-form-item label="Reader" name="readerId" required v-bind="field('readerId', chosenReader?.refusal)">
+          <i-form-item label="Reader" name="readerId" required :help="chosenReader?.refusal ?? undefined" :validate-status="chosenReader?.refusal ? 'error' : undefined">
             <i-select
               v-model="model.readerId"
               show-search
@@ -201,7 +192,7 @@ async function returnedFromPanel() {
               @dropdown-visible-change="!$event && (readerText = '')"
             />
           </i-form-item>
-          <i-form-item label="Book" name="bookId" required v-bind="field('bookId', bookTaken)">
+          <i-form-item label="Book" name="bookId" required :help="bookTaken" :validate-status="bookTaken ? 'error' : undefined">
             <i-select
               v-model="model.bookId"
               show-search
@@ -216,10 +207,10 @@ async function returnedFromPanel() {
             />
           </i-form-item>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            <i-form-item label="Borrow date" name="borrowed" required v-bind="field('borrowed')">
+            <i-form-item label="Borrow date" name="borrowed" required>
               <i-date-picker v-model="model.borrowed" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="borrowedDisabled" />
             </i-form-item>
-            <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`" v-bind="field('due')">
+            <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`">
               <i-date-picker v-model="model.due" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="dueDisabled" />
             </i-form-item>
           </div>

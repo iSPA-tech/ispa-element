@@ -213,7 +213,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -231,7 +231,7 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. When the focus leaves the control, Vue marks the missing end with `ispa.rangepicker.incomplete`. A typed end that is out of order with an end that was not changed waits in its field until the other end is typed or the focus leaves the control."
+   "A submit, or a `validate()` of an `IForm` (Vue), while the panel is open counts what the fields show: a chosen pair is sent, and a new start without an end is refused. That includes a choice which **OK** has not confirmed. A missing end that is opened again shows the month of the other one."
   ]
  },
  "deprecated":[],

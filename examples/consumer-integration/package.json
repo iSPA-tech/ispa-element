@@ -10,8 +10,8 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@ispa-tech/element-tokens": "2026.12.18",
-    "@ispa-tech/element-vue": "2026.12.18",
+    "@ispa-tech/element-tokens": "2026.12.24",
+    "@ispa-tech/element-vue": "2026.12.24",
     "dayjs": "^1.11.0",
     "vue": "^3.5.0"
   },

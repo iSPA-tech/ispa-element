@@ -1,4 +1,5 @@
 import { anchorTo, buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderNode } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 import type { Magics } from './types.ts'
 
 export type CascaderOptions = {
@@ -388,6 +389,11 @@ export function ispaCascader(options: CascaderOptions = {}) {
   return {
     init(this: Magics) {
       root = this.$el
+      const first = paths
+      const stopReset = onFormReset(root, () => {
+        paths = first
+        paint()
+      })
       input = part<HTMLInputElement>('input')
       panel = root.querySelector<HTMLElement>('[role="tree"], [role="listbox"]')
 
@@ -434,6 +440,7 @@ export function ispaCascader(options: CascaderOptions = {}) {
       input?.addEventListener('blur', onBlur)
       panel?.addEventListener('mousedown', keepFocus)
       stop = () => {
+        stopReset()
         root.removeEventListener('mousedown', onMouseDown)
         root.removeEventListener('click', onClick)
         input?.removeEventListener('input', onInput)
