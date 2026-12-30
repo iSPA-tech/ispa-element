@@ -68,7 +68,7 @@
      "({ file: { uid: string; name: string; size?: number | undefined; type?: string | undefined; status?: \"done\" | \"error\" | \"removed\" | \"uploading\" | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: File | undefined; url?: string | undefined; thumbUrl?: string | undefined; }; fileList: { uid: string; name: string; size?: number | undefined; type?: string | undefined; status?: \"done\" | \"error\" | \"removed\" | \"uploading\" | undefined; percent?: number | undefined; response?: unknown; error?: unknown; originFileObj?: { readonly lastModified: number; readonly name: string; readonly webkitRelativePath: string; readonly size: number; readonly type: string; arrayBuffer: () => Promise<ArrayBuffer>; bytes: () => Promise<Uint8Array<ArrayBuffer>>; slice: (start?: number | undefined, end?: number | undefined, contentType?: string | undefined) => Blob; stream: () => ReadableStream<Uint8Array<ArrayBuffer>>; text: () => Promise<string>; } | undefined; url?: string | undefined; thumbUrl?: string | undefined; }[]; })"
     ]
    },
-   "reject":{"calls":["(rejected: File[], reasons: (\"count\" | \"type\")[])"]},
+   "reject":{"calls":["(rejected: File[], reasons: string[])"]},
    "remove":{"calls":["(file: UploadFile)"]},
    "update:fileList":{"calls":["(next: UploadFile[])"]}
   },
@@ -196,7 +196,7 @@
   "file":"packages/contracts/components/upload.md",
   "published":"components/upload.md",
   "status":"beta",
-  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "sections":["Files","Sent with the form in Blade","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
   "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
   "props":{
    "fileList":{"type":"array","default":null},
@@ -222,7 +222,9 @@
    {"keys":["Tab"],"action":"the zone, then the remove button of each file"}
   ],
   "aria":{"role":"button","attributes":["aria-disabled","aria-describedby","aria-label","aria-live","aria-busy","aria-valuenow","aria-valuemin","aria-valuemax"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "With an `action` the form posts the answer of the server for each finished file. While a file still goes up the form is refused: the reason stands under the list and names the files, and the focus goes to the button or the drop zone. The end of the upload, or removing the file, opens the way. Without a list (`:show-upload-list=\"false\"`) a button beside the reason cancels the uploads. A closed panel or a tab around the upload opens to show the reason. `novalidate` on the form does not matter; a button with `formnovalidate` sends the form as it is, without the file. A file whose upload failed does not hold the form: it stays in the list with its reason and is **not posted**, and so is one whose answer has no `path`, `url` or `id`. `form.submit()` in a script asks nothing and is not refused. In Vue the states are in `fileList`, and the page decides."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

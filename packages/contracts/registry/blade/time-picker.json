@@ -27,17 +27,17 @@
   "sources":["packages/blade/resources/views/components/time-picker.blade.php","packages/alpine/src/time-picker.ts"],
   "event_model":"dom",
   "props":["allowClear","disabled","format","hourStep","minuteStep","modelValue","name","placeholder","secondStep","size","status","use12Hours","value","valueFormat"],
-  "events":["change","ok","open-change"],
+  "events":["change","ok","open-change","text-error"],
   "slots":["suffixIcon"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","textError"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps. How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok. Footprint: fluid, min-width 144px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker`) for the panel; the field works without it. Values are strings in `value-format` (default `HH:mm:ss`); `format` is what the field shows. The columns come from `format` (`HH:mm`: hours and minutes only), and `A` or `use-12-hours` gives a 12 hour clock with an AM or PM column. How it posts. Without JavaScript the field is a text input holding the time in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible input loses its `name` and a hidden input takes it, posting the time in `value-format`. `class`, `style` and `x-*` attributes go to the root, every other attribute to the input. The panel has no Vue twin label string for its dialog name: it takes the placeholder text. Vue twin: i-time-picker.",
+  "doc":"What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps. How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error. Footprint: fluid, min-width 144px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaTimePicker`) for the panel; the field works without it. Values are strings in `value-format` (default `HH:mm:ss`); `format` is what the field shows. The columns come from `format` (`HH:mm`: hours and minutes only), and `A` or `use-12-hours` gives a 12 hour clock with an AM or PM column. How it posts. Without JavaScript the field is a text input holding the time in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible input loses its `name` and a hidden input takes it, posting the time in `value-format`. `class`, `style` and `x-*` attributes go to the root, every other attribute to the input. The panel has no Vue twin label string for its dialog name: it takes the placeholder text. Text that is not accepted stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden input out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event `text-error` gives the reason, and an empty string when it is over. Vue twin: i-time-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "disabled":{"default":"false"},
@@ -57,7 +57,8 @@
   "events":{
    "change":{"calls":["new CustomEvent('change', { bubbles: true, detail: model })"]},
    "ok":{"calls":["new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"]},
-   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]}
+   "open-change":{"calls":["new CustomEvent('open-change', { bubbles: true, detail: open })"]},
+   "text-error":{"calls":["new CustomEvent('text-error', { bubbles: true, detail: reason })"]}
   },
   "slots":{"suffixIcon":{}},
   "models":[{"bind":"x-model"}],
@@ -87,10 +88,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"different",
+   "name":"text-error",
+   "note":"`x-on:text-error`; the reason, or an empty string, is in `$event.detail`.",
    "kind":"event",
-   "evidence":[{"file":"packages/blade/resources/views/components/time-picker.blade.php","absent":"text-error"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/picker-shell.ts","text":"new CustomEvent('text-error', { bubbles: true, detail: reason })"}]
   },
   {
    "concept":"Confirmed with OK",
@@ -198,7 +201,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -214,9 +217,7 @@
    "item_role":"option",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-activedescendant","aria-orientation"]
   },
-  "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[

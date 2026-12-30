@@ -92,7 +92,7 @@ test('each group has its own query', () => {
 test('small answers that readers of a real project missed', () => {
   // Found while the library management example was written.
   assert.match(lookup(roots.vue, 'show', 'autocomplete').err, /close names: auto-complete/)
-  assert.match(ok(roots.vue, 'show', 'select', '--notes'), /no behavior notes for this component/)
+  assert.match(ok(roots.vue, 'show', 'count', '--notes'), /no behavior notes for this component/)
   put(roots.vue, 'cols.vue', '<script setup>\nimport { IStatStrip } from "@ispa-tech/element-vue"\n</script>\n<template><IStatStrip :cols="4" /></template>\n')
   // The stand-in package does not export it, which is another line; the value itself is no question.
   assert.doesNotMatch(lookup(roots.vue, 'check', 'cols.vue').out, /computed value/)

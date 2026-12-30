@@ -50,7 +50,7 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens. How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys, selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text \"No data\" without it). `treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them). The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked. Alpine (`ispaTree`) adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load from `load-url` (GET `?key=<node key>`, a JSON list of child nodes). Footprint: fluid, height rows of 24px, 32px with block nodes. Vue twin: i-tree. The Vue `loadData` function and `title` slot cannot cross from Blade: `load-url` and the node's `title` string replace them.",
+  "doc":"What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens. How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys, selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text \"No data\" without it). `treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them). The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked, and one per checked key whose node comes later with `load-url`. Alpine (`ispaTree`) adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load from `load-url` (GET `?key=<node key>`, a JSON list of child nodes). Footprint: fluid, height rows of 24px, 32px with block nodes. Vue twin: i-tree. The Vue `loadData` function and `title` slot cannot cross from Blade: `load-url` and the node's `title` string replace them.",
   "props":{
    "blockNode":{"default":"false"},
    "checkable":{"default":"false"},
@@ -294,7 +294,9 @@
     "aria-multiselectable"
    ]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "In Blade, with `load-url` and a `name`, a key of `checked-keys` whose node is not loaded yet is posted from the start, also without a script; when the node arrives, its own box decides. The tree cannot know under which node such a key belongs, in any package: clearing a parent that is not loaded leaves the saved keys under it checked. Open the node first, or let the server drop them. Without `load-url` a key without a node is not posted."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

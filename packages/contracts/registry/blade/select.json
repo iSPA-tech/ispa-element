@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -49,7 +49,7 @@
   "inherited":[],
   "bindable":[],
   "missing":{
-   "props":["fieldNames","filterOption","maxTagCount","labelInValue"],
+   "props":["fieldNames","filterOption","optionsFor","maxTagCount","labelInValue"],
    "events":["update:modelValue","deselect","clear","dropdownVisibleChange"],
    "slots":["option","tagRender","notFoundContent"]
   },
@@ -58,7 +58,7 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists. How to use it: props name, value (or modelValue), options, mode, multiple, placeholder, disabled, allowClear, showSearch, optionFilterProp, loading, notFoundContent, tokenSeparators, size, status; slots default (`<x-ispa::select-option>`, `<x-ispa::select-opt-group>`). `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...], of groups ['label' => ..., 'options' => [...]], or of plain values. Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker); with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name=\"tags[]\"` for several). Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control. An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only. A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-select.",
+  "doc":"What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists. How to use it: props name, value (or modelValue), options, mode, multiple, placeholder, disabled, allowClear, showSearch, optionFilterProp, loading, notFoundContent, tokenSeparators, size, status; slots default (`<x-ispa::select-option>`, `<x-ispa::select-opt-group>`). `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...], of groups ['label' => ..., 'options' => [...]], or of plain values. Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker); with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name=\"tags[]\"` for several). Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control. An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only. A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, optionsFor, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-select.",
   "props":{
    "allowClear":{"default":"false"},
    "disabled":{"default":"false"},
@@ -168,6 +168,14 @@
    "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"optionFilterProp, loading, notFoundContent"}]
   },
   {
+   "concept":"Which search the options answer",
+   "contract":"optionsFor",
+   "status":"unsupported",
+   "note":"The list is filtered in the browser, so an old option never stands under a new text.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/select.blade.php","text":"maxTagCount, optionsFor, slots option"}]
+  },
+  {
    "concept":"The typed search changed",
    "contract":"search",
    "status":"different",
@@ -231,6 +239,7 @@
    "showSearch":{"type":"boolean","default":false},
    "filterOption":{"type":"boolean | function","default":true},
    "optionFilterProp":{"type":"string","default":"value"},
+   "optionsFor":{"type":"string","default":null},
    "loading":{"type":"boolean","default":false},
    "notFoundContent":{"type":"string","default":""},
    "maxTagCount":{"type":"number","default":null},
@@ -245,8 +254,8 @@
    {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
    {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
    {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
-   {"keys":["Escape"],"action":"close the list and keep the value"},
-   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Escape"],"action":"close the list, drop the typed text and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on; in tags mode the typed text becomes a tag"},
    {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
    {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
    {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
@@ -273,7 +282,8 @@
    ]
   },
   "adapter_notes":[
-   "The highlighted option is named `label, description` (`aria-label` of the option, so `aria-activedescendant` reads both); the picture is decorative. The default filter also matches the label and the description of such an option, so typing a username finds the person. For the admin people picker: label is the person's name, description the username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws without `show-search`, `multiple` or `mode=\"tags\"` shows the label only.",
+   "The option is named by its two lines, the label and then the description, so `aria-activedescendant` reads both; the picture is decorative. The default filter also matches the label and the description of such an option, so typing a username finds the person. For the admin people picker: label is the person's name, description the username. The Blade `select` takes the same keys in its searchable and multiple form; the native `<select>` it draws without `show-search`, `multiple` or `mode=\"tags\"` shows the label only.",
+   "`mode=\"multiple\"` shows the chosen values as tags and keeps the list open. `mode=\"tags\"` also takes what the person types: Enter adds it, and each of `tokenSeparators` ends a tag while typing or pasting. A person who types a tag and goes on without Enter means the tag. So the typed text becomes one, without the spaces around it, when the focus leaves the field, when a press beside the field closes the list, and in a submit that leaves the focus in the field, such as `requestSubmit()` (Vue and Blade). A text that names an option takes that option. A tag that is chosen already stays, and the text goes. The name of a disabled option is dropped, as before: there is no message for it. Escape drops the text, a press on an option takes the option in its place, and another window that comes to the front changes nothing. With the press that leaves the field the value changes at once and the tag is drawn when the press has ended, so that no button moves away from under the pointer. In `multiple` mode the text is only a search and is dropped.",
    "The Blade select with `multiple` or `mode=\"tags\"` posts nothing when it is empty, so an `x-ispa::form` that posts also sends the hidden field `_ispa_fields[]` with its name. After a failed request an absent value then means \"emptied\" only when that name is in the old input; when another form of the page was posted, the select keeps the value the page gives. A disabled select has no marker. A GET form and a `<form>` the page writes itself send nothing extra, and there an absent value keeps the value of the page. Server code that stores `$request->all()` should leave `_ispa_fields` out."
   ]
  },

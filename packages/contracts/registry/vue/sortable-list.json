@@ -48,7 +48,7 @@
    "disabled":{"type":"boolean","default":"false"},
    "itemKey":{"type":"string","default":"'id'","doc":"The field that identifies an item."},
    "itemLabel":{"type":"string | ((item: Row) => string)","default":"'label'","doc":"The field with the text read out in announcements, or a function that returns it."},
-   "modelValue":{"type":"Row[]","default":"[]","doc":"The list. The component never changes it: it emits the new array when an item is dropped."},
+   "modelValue":{"type":"Row[] | null","default":"[]","doc":"The list. The component never changes it: it emits the new array when an item is dropped."},
    "name":{"type":"string","default":"''","doc":"Blade only: the name of the hidden inputs. The Vue adapter has no form to post."}
   },
   "events":{"change":{"type":"(payload: { from: number; to: number; item: Row; }) => void"},"update:modelValue":{"type":"(value: Row[]) => void"}},

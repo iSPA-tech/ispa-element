@@ -187,7 +187,7 @@
   "file":"packages/contracts/components/drawer.md",
   "published":"components/drawer.md",
   "status":"beta",
-  "sections":["Behavior","Motion"],
+  "sections":["Behavior","Motion","Blade: a dialog that is open after a reload"],
   "summary":"Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.",
   "props":{
    "modelValue":{"type":"boolean","default":false},

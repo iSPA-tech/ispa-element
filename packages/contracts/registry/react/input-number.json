@@ -227,7 +227,7 @@
   "file":"packages/contracts/components/input-number.md",
   "published":"components/input-number.md",
   "status":"beta",
-  "sections":["Typing","Stepping","Formatting","Stepper look","In a form","Sizes","Expressive"],
+  "sections":["Typing","What the limits do to a typed value","Stepping","Formatting","Stepper look","In a form","Sizes","Expressive"],
   "summary":"Number field with limits, a step, fixed decimals, and a formatter for units or grouping.",
   "props":{
    "modelValue":{"type":"number | string","default":null},

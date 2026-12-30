@@ -16,15 +16,15 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
-  "defaults":{"by":"render","left":["options"]},
+  "defaults":{"by":"render","left":["filterOption","options"]},
   "event_signatures":{"by":"types","left":["onChange"]},
   "importable":{"by":"types"},
   "models":{"by":"types"},
-  "prop_types":{"by":"types","left":["defaultValue","options","value"]},
+  "prop_types":{"by":"types","left":["defaultValue","filterOption","options","value"]},
   "required":{"by":"types"}
  },
  "source":{"export":"ISelect","file":"packages/react/src/components/i-select.tsx"},
@@ -39,10 +39,12 @@
    "defaultValue",
    "disabled",
    "emptyText",
+   "filterOption",
    "loading",
    "multiple",
    "name",
    "options",
+   "optionsFor",
    "placeholder",
    "showSearch",
    "size",
@@ -50,13 +52,13 @@
    "style",
    "value"
   ],
-  "events":["onBlur","onChange","onKeyDown"],
+  "events":["onBlur","onChange","onKeyDown","onSearch"],
   "slots":[],
   "inherited":[],
   "bindable":[],
   "missing":{
-   "props":["modelValue","fieldNames","mode","filterOption","optionFilterProp","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
-   "events":["update:modelValue","search","deselect","clear","dropdownVisibleChange"],
+   "props":["modelValue","fieldNames","mode","optionFilterProp","notFoundContent","maxTagCount","labelInValue","tokenSeparators"],
+   "events":["update:modelValue","deselect","clear","dropdownVisibleChange"],
    "slots":["default","option","tagRender","notFoundContent"]
   },
   "unknown":{"events":["select","focus"]},
@@ -71,10 +73,19 @@
    "defaultValue":{"type":"V | V[]"},
    "disabled":{"type":"boolean","default":"false"},
    "emptyText":{"type":"string","fallback":["t('ispa.select.empty', 'No data')"],"doc":"Shown when there is no option."},
+   "filterOption":{
+    "type":"boolean | ((input: string, option: ISelectOption<V>) => boolean)",
+    "default":"true",
+    "doc":"`true` keeps the options whose label holds the typed text; a function decides for each; `false` leaves it to `onSearch`, for a search on a server."
+   },
    "loading":{"type":"boolean"},
    "multiple":{"type":"false | true","default":"false"},
    "name":{"type":"string","doc":"A form reads the value from hidden inputs of this name."},
    "options":{"type":"Array<ISelectOption<V> | ISelectGroup<V>>","default":"[]"},
+   "optionsFor":{
+    "type":"string | null",
+    "doc":"With `filterOption={false}`: the text that `options` answer. Set it together with them. While another text is typed, the options are shown as disabled, so that nobody takes a result of the older search for one of the new."
+   },
    "placeholder":{"type":"string"},
    "showSearch":{"type":"boolean","default":"false","doc":"Type in the field to filter the options."},
    "size":{"type":"string","fallback":["'base'"],"doc":"`xs`, `sm`, `base`, `md` or `lg`."},
@@ -85,7 +96,8 @@
   "events":{
    "onBlur":{"type":"FocusEventHandler<HTMLInputElement>"},
    "onChange":{"type":"((value: V | undefined, option: ISelectOption<V> | undefined) => void) | ((value: V[], option: Array<ISelectOption<V>>) => void)"},
-   "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"}
+   "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
+   "onSearch":{"type":"(text: string) => void","doc":"The person typed or erased text in the field. Choosing an option or closing the list empties the text without it."}
   },
   "models":[{"prop":"value","uncontrolled":"defaultValue"}],
   "types":{
@@ -148,10 +160,12 @@
   {
    "concept":"A filter of the page",
    "contract":"filterOption",
-   "status":"unsupported",
-   "note":"The label alone is searched.",
+   "status":"equivalent",
+   "name":"filterOption",
+   "note":"`true` searches the label alone.",
    "kind":"prop",
-   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"foldText(option.label).includes(words)"}]
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"`false` leaves it to `onSearch`, for a search on a server."}]
   },
   {
    "concept":"Markup for one option",
@@ -171,11 +185,22 @@
    "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"aria-busy={loading || undefined}"}]
   },
   {
+   "concept":"Which search the options answer",
+   "contract":"optionsFor",
+   "status":"equivalent",
+   "name":"optionsFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"the text that `options` answer. Set it together with them."}]
+  },
+  {
    "concept":"The typed search changed",
    "contract":"search",
-   "status":"unsupported",
+   "status":"renamed",
+   "name":"onSearch",
    "kind":"event",
-   "evidence":[{"file":"packages/react/src/components/i-select.tsx","absent":"onSearch"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-select.tsx","text":"onSearch?: (text: string) => void"}]
   }
  ],
  "aliases":[],
@@ -227,6 +252,7 @@
    "showSearch":{"type":"boolean","default":false},
    "filterOption":{"type":"boolean | function","default":true},
    "optionFilterProp":{"type":"string","default":"value"},
+   "optionsFor":{"type":"string","default":null},
    "loading":{"type":"boolean","default":false},
    "notFoundContent":{"type":"string","default":""},
    "maxTagCount":{"type":"number","default":null},
@@ -241,8 +267,8 @@
    {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
    {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
    {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
-   {"keys":["Escape"],"action":"close the list and keep the value"},
-   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Escape"],"action":"close the list, drop the typed text and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on; in tags mode the typed text becomes a tag"},
    {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
    {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
    {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
@@ -268,7 +294,9 @@
     "aria-label"
    ]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "React: `onSearch` tells what is typed and erased. There is no event for opening and closing, and the clear button and a choice empty the text without `onSearch`; in Vue the clear button sends `search` with an empty text. A page that wants the full list back after a choice loads it in `onChange`."
+  ]
  },
  "deprecated":[],
  "dependencies":[

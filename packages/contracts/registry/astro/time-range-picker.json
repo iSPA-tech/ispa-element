@@ -19,7 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"event_signatures":{"by":"sent"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
+ "checks":{"event_signatures":{"by":"sent","left":["ispa:text-error"]},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITimeRangePicker","file":"packages/astro/src/components/i-time-range-picker.astro"},
  "api":{
   "names_of":"astro",
@@ -27,11 +27,11 @@
   "sources":["packages/astro/src/components/i-time-range-picker.astro"],
   "event_model":"dom",
   "props":["allowClear","allowOvernight","aria-label","autoSwap","disabled","format","locale","placeholder","presets","rootId","size","status","value","weekStart"],
-  "events":["change","input"],
+  "events":["change","input","ispa:text-error"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","openChange","ok","textError"],"slots":["suffixIcon"]},
+  "missing":{"props":[],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
   "unknown":{"events":["focus","blur"]},
   "unverified":false,
   "notes":["the props type takes any other attribute"]
@@ -57,7 +57,11 @@
    "value":{"type":"string | [ string, string ] | null","doc":"`[from, to]` for a range, else the string that the native input takes."},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
-  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:text-error":{"calls":["new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"]}
+  },
   "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
@@ -77,10 +81,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"different",
+   "name":"ispa:text-error",
+   "note":"An event of the tag; the reason, or an empty string, is in `detail`.",
    "kind":"event",
-   "evidence":[{"file":"packages/astro/src/components/i-time-range-picker.astro","absent":"textError"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/picker.ts","text":"new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"}]
   },
   {"concept":"Confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
@@ -188,7 +194,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -199,9 +205,7 @@
    {"keys":["Enter","Space"],"action":"choose the focused option"}
   ],
   "aria":{"role":"combobox","item_role":"option","attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected"]},
-  "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"time-picker","source":"packages/contracts/components/time-range-picker.md"}]

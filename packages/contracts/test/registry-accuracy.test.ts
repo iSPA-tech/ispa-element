@@ -43,7 +43,7 @@ describe('the DOM events of an entry', () => {
   it('are those a person found in the Blade views and the Alpine scripts', () => {
     const found: Record<string, string[]> = {
       popconfirm: ['cancel', 'confirm', 'open-change'],
-      upload: ['change', 'reject', 'remove'],
+      upload: ['change', 'ispa:reveal', 'reject', 'remove'],
       cascader: ['change', 'dropdownvisiblechange', 'search'],
       tree: ['check', 'expand', 'select'],
       calendar: ['calendar-month', 'calendar-select'],
@@ -260,7 +260,7 @@ describe('the states of an entry', () => {
       }
     expect(left).toBeGreaterThan(50)
     // A type with a parameter means something only where it is declared.
-    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'options', 'value'] })
+    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'filterOption', 'options', 'value'] })
     expect(json('vue/pagination').checks.defaults).toEqual({ by: 'runtime' })
     // The packed code of an Astro component is compiled, and its defaults are read there; nothing renders it.
     expect(json('astro/popover').checks).toMatchObject({ props: { by: 'types' }, prop_types: { by: 'types' }, defaults: { by: 'code' } })

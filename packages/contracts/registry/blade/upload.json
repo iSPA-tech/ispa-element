@@ -19,7 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
+ "checks":{"defaults":{"by":"php"},"event_signatures":{"by":"sent","left":["change","reject","remove"]},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::upload","file":"packages/blade/resources/views/components/upload.blade.php"},
  "api":{
   "names_of":"blade",
@@ -27,7 +27,7 @@
   "sources":["packages/blade/resources/views/components/upload.blade.php","packages/alpine/src/upload.ts"],
   "event_model":"dom",
   "props":["accept","action","csrf","data","disabled","dragger","fileList","headers","listType","maxCount","multiple","name","showUploadList","withCredentials"],
-  "events":["change","reject","remove"],
+  "events":["change","ispa:reveal","reject","remove"],
   "slots":["default"],
   "inherited":[],
   "bindable":[],
@@ -36,7 +36,7 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state. How to use it: props name, fileList, action, data, headers, withCredentials, csrf, accept, multiple, maxCount, listType, showUploadList, disabled, dragger; slots default (a button, or the content of the drop zone). Without JavaScript this is a native `<input type=\"file\">`: it posts the files under `name` (`name[]` with `multiple`) in a normal multipart form, so the surrounding `<x-ispa::form>` needs `enctype=\"multipart/form-data\"`. The default slot (the button or the drop zone) waits `hidden` until Alpine (`ispaUpload`) hides the input and takes over. With Alpine and `action`: each chosen file goes up at once (core `sendFile`, one multipart request per file, the file under the `name` field plus `data`, with `headers`, the CSRF token of `<meta name=\"csrf-token\">` as `X-CSRF-TOKEN` unless the `csrf` prop gives one or `headers` has one, and `with-credentials`). The list shows each file with a progressbar, the reason when it fails and a remove button; the live region announces start, 25% steps and done, a failure goes to the alert region. The native input stops posting its (emptied) files and the answers of the server post instead as hidden `name[]` inputs: the first of `path`, `url` or `id` in the JSON answer (or in its `data`). Without `action` the files stay in the input and post with the form; the list shows them and removes one by rebuilding the input's files. A dropped file joins the files of the input (one at a time without `multiple`); a file that `accept` or `maxCount` leaves out is not posted. `disabled` also comes from the form around it. `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts (default url, else name), 'status' => done|error, 'message' => the reason of an error]. `old('name')` (a list of what was posted) refills the same way, one done file for each value. `class`, `style`, `x-*`, `@*` and ordinary attributes go to the root; `aria-label`, `aria-labelledby`, `aria-describedby` name the input (and the drop zone). Footprint: fluid, the drop zone is 100% wide with 24px of padding. Vue twin: i-upload (and the a-upload-dragger as `dragger`). Not supported from Blade: `beforeUpload` (a function cannot cross), `data` as a function, `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`, `remove`, and `reject` with `{ files }` for what `accept` turned away, on the root).",
+  "doc":"What it does: Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state. How to use it: props name, fileList, action, data, headers, withCredentials, csrf, accept, multiple, maxCount, listType, showUploadList, disabled, dragger; slots default (a button, or the content of the drop zone). Without JavaScript this is a native `<input type=\"file\">`: it posts the files under `name` (`name[]` with `multiple`) in a normal multipart form, so the surrounding `<x-ispa::form>` needs `enctype=\"multipart/form-data\"`. The default slot (the button or the drop zone) waits `hidden` until Alpine (`ispaUpload`) hides the input and takes over. With Alpine and `action`: each chosen file goes up at once (core `sendFile`, one multipart request per file, the file under the `name` field plus `data`, with `headers`, the CSRF token of `<meta name=\"csrf-token\">` as `X-CSRF-TOKEN` unless the `csrf` prop gives one or `headers` has one, and `with-credentials`). The list shows each file with a progressbar, the reason when it fails and a remove button; the live region announces start, 25% steps and done, a failure goes to the alert region. The native input stops posting its (emptied) files and the answers of the server post instead as hidden `name[]` inputs: the first of `path`, `url` or `id` in the JSON answer (or in its `data`). Without `action` the files stay in the input and post with the form; the list shows them and removes one by rebuilding the input's files. A form that is sent while a file still goes up is refused with the reason under the list, and without a list with a button that cancels the upload; a file whose upload failed stays listed and is not posted. A dropped file joins the files of the input (one at a time without `multiple`); a file that `accept` or `maxCount` leaves out is not posted. `disabled` also comes from the form around it. `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts (default url, else name), 'status' => done|error, 'message' => the reason of an error]. `old('name')` (a list of what was posted) refills the same way, one done file for each value. `class`, `style`, `x-*`, `@*` and ordinary attributes go to the root; `aria-label`, `aria-labelledby`, `aria-describedby` name the input (and the drop zone). Footprint: fluid, the drop zone is 100% wide with 24px of padding. Vue twin: i-upload (and the a-upload-dragger as `dragger`). Not supported from Blade: `beforeUpload` (a function cannot cross), `data` as a function, `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`, `remove`, and `reject` with `{ files }` for what `accept` turned away, on the root).",
   "props":{
    "accept":{"default":"''"},
    "action":{"default":"''"},
@@ -61,6 +61,7 @@
     ],
     "via":["new CustomEvent(name, { detail, bubbles: true })"]
    },
+   "ispa:reveal":{"calls":["new CustomEvent(REVEAL_EVENT, { bubbles: true })"]},
    "reject":{"calls":["dispatch('reject', { files: rejected })"],"via":["new CustomEvent(name, { detail, bubbles: true })"]},
    "remove":{"calls":["dispatch('remove', snapshot(item))"],"via":["new CustomEvent(name, { detail, bubbles: true })"]}
   },
@@ -199,7 +200,7 @@
   "file":"packages/contracts/components/upload.md",
   "published":"components/upload.md",
   "status":"beta",
-  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "sections":["Files","Sent with the form in Blade","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
   "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
   "props":{
    "fileList":{"type":"array","default":null},

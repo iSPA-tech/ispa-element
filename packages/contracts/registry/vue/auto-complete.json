@@ -33,7 +33,7 @@
   "available":true,
   "sources":["packages/vue/src/components/i-auto-complete.vue"],
   "event_model":"emit",
-  "props":["allowClear","disabled","filterOption","modelValue","options","placeholder","size","status"],
+  "props":["allowClear","disabled","filterOption","modelValue","options","optionsFor","placeholder","size","status"],
   "events":["blur","change","clear","dropdownVisibleChange","focus","search","select","update:modelValue"],
   "slots":[],
   "inherited":[],
@@ -49,6 +49,11 @@
    "filterOption":{"type":"Filter","default":"true","doc":"`true` keeps the suggestions that contain the typed text; a function decides; `false` shows them as given."},
    "modelValue":{"type":"string | number | null","default":"''"},
    "options":{"type":"unknown[]","default":"[]","doc":"Suggestions: strings, or `{ value, label }`. Choosing one puts its value in the field."},
+   "optionsFor":{
+    "type":"string | null",
+    "default":"null",
+    "doc":"With `filterOption` false: the text that `options` answer. While another text is typed, the suggestions are shown as disabled."
+   },
    "placeholder":{"type":"string","default":"''"},
    "size":{"type":"string","default":"'base'"},
    "status":{"type":"string","default":"''","doc":"`error` or `warning`. Inside a form item, the item's state applies when this is empty."}
@@ -185,6 +190,7 @@
    "disabled":{"type":"boolean","default":false},
    "allowClear":{"type":"boolean","default":false},
    "filterOption":{"type":"boolean | function","default":true},
+   "optionsFor":{"type":"string","default":null},
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },

@@ -183,7 +183,9 @@
    {"keys":["ArrowDown","ArrowRight","ArrowUp","ArrowLeft"],"action":"single: move to the next or previous chip and choose it (native radios)"}
   ],
   "aria":{"role":"group","attributes":["aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "`multiple` off (default): radios, one value; `v-model` is that value. There is no \"none\" state: add an \"All\" option when the page needs one. `multiple` on: checkboxes; `v-model` is an array, in the order of `options`. Vue, React, Svelte, React Native and Flutter keep a value that has no option (not loaded yet) first in the list, and with a `name` a native form posts it. A key that the server has deleted never gets an option, and the person cannot take it away. When the server refuses such keys, drop them when everything is loaded: `value = value.filter((v) => options.some((o) => o.value === v))`."
+  ]
  },
  "deprecated":[],
  "dependencies":[
