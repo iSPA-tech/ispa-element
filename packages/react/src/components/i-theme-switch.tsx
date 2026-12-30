@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/theme-switch.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/theme-switch
  */
-import { applyTheme, bemClasses, changeTheme, readTheme, resolveTheme, rovingKeys, themeSwitchRecipe, watchSystemTheme, watchTheme, type ThemeChoice } from '@ispa-tech/element-core'
+import { bemClasses, changeTheme, readTheme, resolveTheme, rovingKeys, showTheme, themeSwitchRecipe, watchSystemTheme, watchTheme, type ThemeChoice } from '@ispa-tech/element-core'
 import { useRef, useState, type HTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -43,7 +43,7 @@ export function IThemeSwitch({ variant, label, onChange, className, ...rest }: I
     show(now)
     // Every switch of the page, this one too, raises the event that this hears.
     const stopTheme = watchTheme(show)
-    const stopSystem = watchSystemTheme(() => now === 'system' && applyTheme('system'))
+    const stopSystem = watchSystemTheme(() => now === 'system' && showTheme('system'))
     return () => {
       stopTheme()
       stopSystem()

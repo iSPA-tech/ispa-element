@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyTheme, changeTheme, readTheme, resolveTheme, watchSystemTheme, watchTheme } from '../src/theme.ts'
+import { applyTheme, changeTheme, readTheme, resolveTheme, showTheme, watchSystemTheme, watchTheme } from '../src/theme.ts'
 
 type Listener = (event: { matches: boolean }) => void
 let dark = false
@@ -93,6 +93,34 @@ describe('theme', () => {
     applyTheme('system')
     stop()
     applyTheme('light')
+    expect(heard).toEqual(['dark', 'system'])
+  })
+
+  it('showTheme applies and tells it, and stores nothing', () => {
+    localStorage.setItem('ispa.theme', 'light')
+    const heard: string[] = []
+    const stop = watchTheme((choice) => heard.push(choice))
+    dark = true
+    showTheme('system')
+    stop()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(heard).toEqual(['system'])
+    expect(localStorage.getItem('ispa.theme')).toBe('light')
+  })
+
+  it('watchTheme shows a choice that another tab stored, and passes over other keys', () => {
+    const heard: string[] = []
+    const stop = watchTheme((choice) => heard.push(choice))
+    localStorage.setItem('ispa.theme', 'dark')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'cart' }))
+    expect(heard).toEqual([])
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ispa.theme', newValue: 'dark' }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    localStorage.clear()
+    window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    expect(document.documentElement.dataset.theme).toBe('light')
+    stop()
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ispa.theme' }))
     expect(heard).toEqual(['dark', 'system'])
   })
 

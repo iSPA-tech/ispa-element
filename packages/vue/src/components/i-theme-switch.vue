@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { changeTheme, readTheme, resolveTheme, rovingKeys, watchSystemTheme, watchTheme, applyTheme, type ThemeChoice } from '@ispa-tech/element-core'
+import { changeTheme, readTheme, resolveTheme, rovingKeys, watchSystemTheme, watchTheme, showTheme, type ThemeChoice } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
 
@@ -72,7 +72,7 @@ onMounted(() => {
   stop = [
     watchSystemTheme(() => {
       if (choice.value !== 'system') return
-      applyTheme('system')
+      showTheme('system')
       sync()
     }),
     // Another switch on the page changed the theme.

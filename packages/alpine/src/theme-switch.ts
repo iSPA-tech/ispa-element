@@ -1,4 +1,4 @@
-import { applyTheme, changeTheme, readTheme, resolveTheme, rovingKeys, watchSystemTheme, watchTheme, type ThemeChoice } from '@ispa-tech/element-core'
+import { changeTheme, readTheme, resolveTheme, rovingKeys, showTheme, watchSystemTheme, watchTheme, type ThemeChoice } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 const CHOICES: ThemeChoice[] = ['light', 'dark', 'system']
@@ -25,7 +25,7 @@ export function ispaThemeSwitch() {
       stop = [
         watchSystemTheme(() => {
           if (self.choice !== 'system') return
-          applyTheme('system')
+          showTheme('system')
           self.shown = resolveTheme('system')
         }),
         // Another switch on the page changed the theme.
