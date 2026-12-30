@@ -1,7 +1,7 @@
 ---
 title: Stop a form from being sent twice
 summary: Send-once in Blade, a busy button in Vue and React.
-en: [send once, double submit, submit twice, double click submit, prevent duplicate submit, busy state while saving, idempotency]
+en: [send once, double submit, submit twice, double click submit, prevent duplicate submit, busy state while saving, idempotency, form must not submit twice]
 vi: [gửi hai lần, chặn gửi hai lần, bấm lưu hai lần, gửi trùng, nhấn đúp nút gửi]
 ---
 
@@ -23,4 +23,5 @@ vi: [gửi hai lần, chặn gửi hai lần, bấm lưu hai lần, gửi trùng
 ## Common mistakes
 
 - Disabling the button by hand: its `name` and `value` leave the request.
+- Calling `form.submit()` in a script: use `form.requestSubmit()`. A button with `formnovalidate` is held like any other.
 - Relying on it for a payment or an order: `form.submit()` in a script is neither stopped nor counted, and a second tab or a repeated request still arrives twice. The server has to refuse the duplicate (unique index or idempotency key).

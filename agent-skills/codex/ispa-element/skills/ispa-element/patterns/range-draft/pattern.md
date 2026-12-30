@@ -23,4 +23,4 @@ vi: [khoảng ngày đang chọn dở, chưa bấm ok đã lưu, chọn dở khi
 ## Common mistakes
 
 - A Cancel button of the page that only closes: a press on it commits first, so write the old value back.
-- Expecting `formnovalidate` or `form.submit()` to be checked: they are not.
+- Expecting a check with `formnovalidate`: the event comes, the pickers are not asked. `form.submit()` raises no event at all. The server checks both.

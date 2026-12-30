@@ -22,3 +22,4 @@ vi: [ô nhập số, giới hạn số, tự đổi số đã nhập, giá trị
 ## Common mistakes
 
 - Relying on `min` and `max` as validation: check on the server.
+- Vue, saving after `await form.validate()` with the focus still in the field (Ctrl+S, autosave): from the release after 2026.12.25 the call rejects when the typed text is not the value yet. Older releases give the value before. Submit the form instead: that reads the text first.
