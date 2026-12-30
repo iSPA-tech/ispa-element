@@ -1,7 +1,8 @@
 {{--
   What it does: Panel that slides in from an edge of the screen over the page, with a title, a body and an optional footer, on a native modal dialog element.
-  How to use it: props id, open, title, placement, width, height, footer, closable, maskClosable, keyboard, rootClassName; slots default, title, extra, footer.
+  How to use it: props id, open, opener, title, placement, width, height, footer, closable, maskClosable, keyboard, rootClassName; slots default, title, extra, footer.
   Footprint: fixed, min-width 378px wide on the left and right, at most the viewport width; the full height on the left and right, 378px on the top and bottom.
+  `opener` is the id of the control that the focus goes to on close when the dialog was not opened by a press: after a reload with `open`.
   Vue twin: i-drawer. Closed it is a closed <dialog>: nothing shows without JavaScript; `open` renders it open. Open it
   from any element with `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. The close
   button, Escape and the dark area raise `ispa-close` on the dialog (cancelable: `.prevent` keeps it open); without that
@@ -11,6 +12,7 @@
 @props([
     'id' => '',
     'open' => false,
+    'opener' => '',
     'title' => '',
     'placement' => 'right',
     'width' => 378,
@@ -40,7 +42,7 @@
     $placeClass = $places[$known ? $placement : 'right'];
     $length = fn ($size) => is_numeric($size) ? $size.'px' : (string) $size;
     $size = ($known && ! in_array($placement, ['left', 'right'], true)) ? 'height: '.$length($height) : 'width: '.$length($width);
-    $config = json_encode(['event' => 'close', 'keyboard' => (bool) $keyboard, 'maskClosable' => (bool) $maskClosable], JSON_UNESCAPED_SLASHES);
+    $config = json_encode(['event' => 'close', 'keyboard' => (bool) $keyboard, 'maskClosable' => (bool) $maskClosable] + (filled($opener) ? ['opener' => (string) $opener] : []), JSON_UNESCAPED_SLASHES);
 @endphp
 {{-- `cancel` is the browser's event for Escape: the dialog component prevents it and asks the page (see dialog.ts). --}}
 <dialog

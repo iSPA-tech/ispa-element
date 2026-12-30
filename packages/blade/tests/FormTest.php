@@ -43,6 +43,16 @@ class FormTest extends TestCase
         $this->assertTrue($dom->query('//form/fieldset')->item(0)->hasAttribute('disabled'));
     }
 
+    public function test_send_once_is_an_attribute_for_the_script_and_off_by_default(): void
+    {
+        $form = fn (string $props) => $this->dom($this->render("<x-ispa::form method=\"post\" {$props}>x</x-ispa::form>"))->query('//form')->item(0);
+        $this->assertFalse($form('')->hasAttribute('data-send-once'));
+        $this->assertFalse($form(':send-once="false"')->hasAttribute('data-send-once'));
+        $this->assertTrue($form('send-once')->hasAttribute('data-send-once'));
+        $this->assertSame('', $form('send-once')->getAttribute('data-send-once'));
+        $this->assertSame('5000', $form('send-once="5000"')->getAttribute('data-send-once'));
+    }
+
     private const SUMMARY_FORM = '<x-ispa::form method="post" error-summary>
         <x-ispa::form-item name="title" label="Title"><input name="title"></x-ispa::form-item>
         <x-ispa::form-item name="user[email]" label="Email"><input name="user[email]"></x-ispa::form-item>

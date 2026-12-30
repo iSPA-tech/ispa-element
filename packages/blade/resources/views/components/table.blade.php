@@ -1,7 +1,7 @@
 {{--
   What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
   How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader,
-  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state).
+  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state), and `@ispaCell('key')` for the cells of a column.
   Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins).
   Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state
   and the toggles of tree and expandable rows.
@@ -15,8 +15,9 @@
   when it holds every row; give `total` above the row count when the rows are already the page.
   Selection: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`). Each row is a native checkbox
   named `{row-selection-name}[]` (default `selected`; a radio posts `{row-selection-name}`) whose value is the row key, so a plain form posts the checked keys.
-  Cell slot mechanism: a Blade slot is rendered once, before the component runs, and cannot take arguments, so the Vue `bodyCell` slot is the `cells` prop: an array
-  of closures keyed by column key, `fn ($record, $index) => ...`, whose result is escaped unless it is a `Htmlable` (an `HtmlString`, `new HtmlString(Blade::render(...))`).
+  Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag, with any Blade in it. It is drawn for every row with
+  `$record`, `$value` (the field of the column) and `$index`, and sees the variables of the page; `{{ }}` escapes as everywhere. It wins over `cells`: an array
+  of closures keyed by column key, `fn ($record, $index) => ...`, whose result is escaped unless it is a `Htmlable` (a `view('cells.actions', [...])`, an `HtmlString`).
   `expanded-row-render` is the same kind of closure for the expanded row. Tree rows: records with a `children` list render indented with a toggle; the server writes
   the expanded state (`default-expand-all-rows`, `expanded-row-keys`, `default-expanded-row-keys`) and hides the children of collapsed rows.
   Not supported: functions for `rowClassName`, `customRow`, `rowExpandable`, `rowKey` and `sorter`; `responsive` columns; the shadow of fixed columns while scrolling.
@@ -192,18 +193,30 @@
     $skeletonRows = max(1, min(10, $pagePart ? $pagePart['pageSize'] : 10));
     $spinning = (bool) $loading;
 
-    // A cell's content: the closure of its column, else the field; closures return text (escaped) or Htmlable (as is).
-    $cellHtml = function (array $column, int $index, $record, int $position) use ($cells): string {
+    // A cell's content: its `@ispaCell`, else the closure of its column, else the field; closures return text (escaped) or Htmlable (as is).
+    $cellSlots = $__laravel_slots ?? [];
+    $cellHtml = function (array $column, int $index, $record, int $position) use ($cells, $cellSlots): string {
         $key = Tables::columnKey($column, $index);
+        $value = data_get($record, is_array($path = $column['dataIndex'] ?? null) ? implode('.', $path) : (string) $path);
+        if (($cellSlots['cell:'.$key] ?? null) instanceof \Closure) {
+            ob_start();
+            try {
+                $cellSlots['cell:'.$key]($record, $value, $position);
+            } finally {
+                $html = (string) ob_get_clean();
+            }
+
+            return trim($html);
+        }
         if (isset($cells[$key]) && is_callable($cells[$key])) {
             $out = $cells[$key]($record, $position);
 
             return $out instanceof \Illuminate\Contracts\Support\Htmlable ? $out->toHtml() : e((string) $out);
         }
 
-        return e(Tables::text(data_get($record, is_array($path = $column['dataIndex'] ?? null) ? implode('.', $path) : (string) $path)));
+        return e(Tables::text($value));
     };
-    $titleHtml = fn ($column) => $column['title'] instanceof \Illuminate\Contracts\Support\Htmlable ? $column['title']->toHtml() : e((string) ($column['title'] ?? ''));
+    $titleHtml = fn ($column) => ($column['title'] ?? null) instanceof \Illuminate\Contracts\Support\Htmlable ? $column['title']->toHtml() : e((string) ($column['title'] ?? ''));
     $columnClass = fn (array $column) => array_filter([$column['className'] ?? null, $column['class'] ?? null]);
     $fixedClass = fn (array $column) => Tables::fixedSide($column) ? 'sticky z-[2]' : '';
     $expandButton = 'relative inline-flex size-[17px] scale-[0.94] items-center justify-center rounded-sm border border-[#f0f0f0] bg-surface text-ink/88 hover:border-current focus-visible:border-current dark:border-border';

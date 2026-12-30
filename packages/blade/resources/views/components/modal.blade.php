@@ -1,7 +1,8 @@
 {{--
   What it does: Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.
-  How to use it: props id, open, title, width, footer, okText, cancelText, okType, okButtonProps, okForm, confirmLoading, maskClosable, centered, fullscreen, closable, keyboard, wrapClassName; slots default, title, footer.
+  How to use it: props id, open, opener, title, width, footer, okText, cancelText, okType, okButtonProps, okForm, confirmLoading, maskClosable, centered, fullscreen, closable, keyboard, wrapClassName; slots default, title, footer.
   Footprint: fixed, min-width 520px by default, at most the viewport width minus 32px, height the content; 100px from the top, or centered.
+  `opener` is the id of the control that the focus goes to on close when the dialog was not opened by a press: after a reload with `open`.
   Vue twin: i-modal. A closed modal is a closed <dialog>: nothing shows without JavaScript. `open` renders it open (the
   page's no-JS state: put a form in the body and give `ok-form` its id so OK submits it). Open it from any element with
   `$dispatch('ispa-dialog-open', { id: 'the-id' })`, close it with `ispa-dialog-close`. OK, Cancel, the close button, Escape
@@ -15,6 +16,7 @@
 @props([
     'id' => '',
     'open' => false,
+    'opener' => '',
     'title' => '',
     'width' => 520,
     'footer' => true,
@@ -45,7 +47,7 @@
     $length = is_numeric($width) ? $width.'px' : (string) $width;
     $length = preg_replace('/^(\d+(?:\.\d+)?)%$/', '$1vw', $length);
     $layout = $fullscreen ? 'h-full items-stretch' : ($centered ? 'items-center px-4 py-6' : 'items-start px-4 pt-[100px] pb-6');
-    $config = json_encode(['event' => 'cancel', 'keyboard' => (bool) $keyboard, 'maskClosable' => (bool) $maskClosable], JSON_UNESCAPED_SLASHES);
+    $config = json_encode(['event' => 'cancel', 'keyboard' => (bool) $keyboard, 'maskClosable' => (bool) $maskClosable] + (filled($opener) ? ['opener' => (string) $opener] : []), JSON_UNESCAPED_SLASHES);
     // Rendered as loading, it stays so; otherwise the script says when.
     $busy = $confirmLoading ? 'true' : 'waiting';
 @endphp

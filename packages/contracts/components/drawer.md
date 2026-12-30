@@ -93,3 +93,9 @@ The panel slides in from the edge it is on: from the right edge to the left for 
 `left`, and in the same way from the top and the bottom (`animate-drawer-in`, 280ms, `ease-smooth`; a spring would overshoot past
 the screen edge). It is solid from the first moment, and only the dark area behind it fades in. This is the same with and without
 `data-motion="expressive"`. With reduced motion the drawer is there at once. There is no exit animation.
+
+## Blade: a dialog that is open after a reload
+
+`open` renders the dialog open, for example after a refused form. No press opened it, so there is no control for the focus to go back to. `opener` is the id of
+that control: it gets the focus when the dialog closes, also when something else on the page had taken the focus on load. A dialog that a press opens still gives
+the focus back to what was pressed; `opener` is only for when nothing was.

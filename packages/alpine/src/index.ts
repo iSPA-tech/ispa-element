@@ -1,4 +1,5 @@
 import { guardBusyButtons } from './busy-button.ts'
+import { guardSendOnce } from './send-once.ts'
 import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
@@ -96,11 +97,12 @@ const magicToast = {
  *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
- * It also stops presses of a loading button (`guardBusyButtons`).
+ * It also stops presses of a loading button (`guardBusyButtons`) and the second submit of a form with `send-once` (`guardSendOnce`).
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   guardBusyButtons()
+  guardSendOnce()
   Alpine.directive('ispa-reveal', reveal)
   Alpine.directive('ispa-count', count)
   Alpine.data('ispaImage', ispaImage)

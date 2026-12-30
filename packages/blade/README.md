@@ -61,11 +61,12 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 - Every component renders its final state on the server. A page is readable and usable before Alpine starts.
 - `segmented`, `switch` and a dismissible `alert` bind their value with `x-model` on the tag and dispatch `change` (or `close`).
 - OK of a `modal` closes it at once. To save first, hand over the promise: `x-on:ispa-ok="$event.detail.wait(save())"`. OK is busy and the person cannot close the dialog until the promise settles; it closes when the promise fulfils and stays open when it rejects. With `ok-form` the form is sent when the promise fulfils.
+- `<x-ispa::form send-once>` stops a second submit while the first is on its way, and `form-key` keeps the errors and the old input of forms with the same field names apart. `@ispaCell('key') ... @endIspaCell` inside a `table` draws the cells of a column with any component. See [docs/forms.md](docs/forms.md), with a controller and a view that run.
 - Put one `<x-ispa::toast />` in the layout; raise a message with `$ispaToast.success('Saved')`.
 - With `x-model` on a component (they declare `x-modelable`), do not give the page variable the same name as the component's own property on the same element (`open` on dropdown, popover, popconfirm and tooltip; `value` on the form controls): the expression would bind the component to itself. Use `isOpen`, `selected`, and so on.
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.
 - A cascader posts its path in two shapes (a string such as `2/22` without JavaScript, `name[]` parts with Alpine): read either with `\IspaTech\Element\Blade\Support::cascaderPath($request->input('area'))`, which returns the array of values (pass `true` as the second argument for `multiple`).
-- Not in Blade: `chart`, and the small chart of the stat tile (`spark`, `spark-slot`), which needs it. Props that take a function in Vue (`rowClassName`, `filterOption`, `disabledDate`, `loadData`, ...) have a Blade form: `cells` closures on `table`, `load-url` on `tree`, `disabled-dates` on the pickers; each component's header comment says which.
+- Not in Blade: `chart`, and the small chart of the stat tile (`spark`, `spark-slot`), which needs it. Props that take a function in Vue (`rowClassName`, `filterOption`, `disabledDate`, `loadData`, ...) have a Blade form: `@ispaCell` or `cells` closures on `table`, `load-url` on `tree`, `disabled-dates` on the pickers; each component's header comment says which.
 
 ## Embeds and the YouTube picture
 
