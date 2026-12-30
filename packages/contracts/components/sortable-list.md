@@ -42,6 +42,8 @@ For an ordered set the visitor arranges: the rows of a repeater, the steps of a 
 works from the keyboard, so drag and drop is never the only way.
 
 - `modelValue` is the list. The component never changes it; it emits the new array on a drop (`v-model`).
+  A change of the page is shown, also one made in place (`push`, `splice`). While an item is held or dragged it waits: the drop keeps the
+  new order for the rows that are still there, with the new and changed rows of the page; Escape shows the list of the page.
 - `itemKey` names the field that identifies an item (default `id`). `itemLabel` names the field with the text read out
   in announcements and in the name of the handle (default `label`), or is a function that returns it.
 - The `item` slot draws the content of a row (`{ item, index }`). Without it the row shows the label.

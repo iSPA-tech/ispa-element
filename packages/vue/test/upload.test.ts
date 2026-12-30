@@ -402,6 +402,16 @@ describe('checks of beforeUpload that answer late', () => {
   })
 })
 
+it('a file that the page adds to its list in place is shown, and stays when the person removes another', async () => {
+  const list = ref([{ uid: '1', name: 'a.txt', status: 'done' }])
+  const w = mountWith('<IUpload v-model:file-list="list"><button>Choose</button></IUpload>', { list })
+  list.value.push({ uid: '2', name: 'b.txt', status: 'done' })
+  await flushPromises()
+  expect(w.findAll('[data-part="name"]').map((el) => el.text())).toEqual(['a.txt', 'b.txt'])
+  await w.get('[data-part="remove"]').trigger('click')
+  expect(list.value.map((f) => f.uid)).toEqual(['2'])
+})
+
 it('a list that the page empties with undefined or null, as a form reset does, is shown empty', async () => {
   for (const empty of [undefined, null]) {
     const list = ref<unknown>([{ uid: '1', name: 'a.txt', status: 'done' }])

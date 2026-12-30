@@ -40,13 +40,27 @@ const state = ref<SortableState>(sortableIdle())
 const live = ref('')
 const dragging = ref(false)
 
-// A new list from the page replaces the working order, unless an item is in the hand.
+// The list of the page replaces the working order, also when the page changed it in place. While an item is in the hand it waits for the drop.
+let waiting: Row[] | null = null
 watch(
-  () => props.modelValue,
+  () => [...(props.modelValue ?? [])],
   (value) => {
-    if (!state.value.held && !dragging.value) order.value = [...(value ?? [])]
+    if (state.value.held || dragging.value) waiting = value
+    else order.value = value
   },
 )
+/** The move is over: the rows of the page that waited, in the order of the move, or as they are when it was cancelled. */
+function takeWaiting(moved: boolean) {
+  if (!waiting) return
+  const page = waiting
+  waiting = null
+  if (!moved) return void (order.value = page)
+  const rows = new Map(page.map((row) => [keyOf(row), row]))
+  const known = new Set(order.value.map(keyOf))
+  const next = order.value.filter((row) => rows.has(keyOf(row))).map((row) => rows.get(keyOf(row))!)
+  page.forEach((row, index) => known.has(keyOf(row)) || next.splice(index, 0, row))
+  order.value = next
+}
 
 const keyOf = (item: Row) => String(item[props.itemKey] ?? '')
 const labelOf = (item: Row | undefined) => {
@@ -80,8 +94,13 @@ async function focusHandle(key: string) {
 }
 
 function commit(from: number, to: number) {
+  const key = keyOf(order.value[to] as Row)
+  takeWaiting(true)
+  const at = order.value.findIndex((row) => keyOf(row) === key)
+  // The page took the item away while it was held: there is no move to tell of.
+  if (at < 0) return
   emit('update:modelValue', [...order.value])
-  emit('change', { from, to, item: order.value[to] as Row })
+  emit('change', { from, to: at, item: order.value[at] as Row })
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {
@@ -97,6 +116,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   state.value = step.state
   announce(step.note, step.note === 'cancelled' ? before.from : step.state.index)
   if (step.commit) commit(step.commit.from, step.commit.to)
+  if (!step.state.held) takeWaiting(false)
   if (step.handled) void focusHandle(key)
 }
 
@@ -112,6 +132,7 @@ function onClick(index: number) {
   state.value = step.state
   announce(step.note!, index)
   if (step.commit) commit(step.commit.from, step.commit.to)
+  if (!step.state.held) takeWaiting(false)
   void focusHandle(key)
 }
 
@@ -135,10 +156,11 @@ function onPointerdown(event: PointerEvent, index: number) {
     event,
     onEnd: (result, press) => {
       dragging.value = false
-      if (press) return
+      if (press) return takeWaiting(false)
       dragged = true
       if (!result) {
         announce('cancelled', index)
+        takeWaiting(false)
       } else {
         order.value = moveItem(order.value, result.from, result.to)
         announce('dropped', result.to)

@@ -59,7 +59,8 @@ const several = computed(() => props.multiple || (props.maxCount !== null && pro
 // The files are the page's (`v-model:fileList`), or kept here when it does not bind them.
 const files = ref<UploadFile[]>([...(props.fileList ?? [])])
 // A page that empties its list with `null` or `undefined`, as a form reset does, has no files either.
-watch(() => props.fileList, (next) => (files.value = next ?? []))
+// The copy also tells of a file that the page adds or takes away in place.
+watch(() => [...(props.fileList ?? [])], (next) => (files.value = next))
 const aborts = new Map<string, () => void>()
 const buckets = new Map<string, number>()
 
