@@ -107,11 +107,46 @@ describe('the checks', () => {
     const ci = flows['ci.yml']
     expect('pull_request' in ci.on).toBe(true)
     expect(ci.on.pull_request).toBeNull()
-    expect(Object.keys(ci.jobs)).toEqual(['verify'])
     expect(ci.jobs.verify).not.toHaveProperty('name')
-    expect(ci.jobs.verify).not.toHaveProperty('if')
     expect(MAIN).toEqual({ path: '.github/workflows/ci.yml', branch: 'main', job: 'verify' })
     expect(ci.on.push.branches).toEqual(['main'])
+  })
+
+  it('"verify" passes only when every other job passed, and is never skipped', () => {
+    const { verify, ...others } = flows['ci.yml'].jobs
+    expect(verify.needs).toEqual(Object.keys(others))
+    // GitHub skips a job whose needs failed, and branch protection takes a skipped check for a passed one.
+    expect(verify.if).toBe('always()')
+    const [step, ...more] = verify.steps
+    expect(more).toEqual([])
+    expect(step.env).toEqual({ RESULTS: "${{ join(needs.*.result, ' ') }}" })
+    expect(step.run).toContain(`test "$RESULTS" = "${Object.keys(others).map(() => 'success').join(' ')}"`)
+    for (const [id, job] of Object.entries(others)) {
+      expect(job, id).not.toHaveProperty('if')
+      expect(job, id).not.toHaveProperty('needs')
+      expect(job, id).not.toHaveProperty('continue-on-error')
+      // Only the second run of failed cases, which starts after the job is red.
+      for (const step of steps(job)) if ('continue-on-error' in step) expect(step.if).toMatch(/^failure\(\) && /)
+    }
+  })
+
+  it('runs every check, and every part of each gate', () => {
+    const { checks, unit, gate } = flows['ci.yml'].jobs
+    const runs = [...steps(checks), ...steps(unit)].map(({ run }) => run)
+    for (const run of ['pnpm lint', 'node scripts/native.mjs --check', 'pnpm registry:check', 'pnpm registry:verify', 'pnpm skills:test', 'pnpm --filter @ispa-tech/element-react-native test', 'composer test', 'pnpm test'])
+      expect(runs).toContain(run)
+    expect(steps(gate).find(({ id }) => id === 'gate').run).toBe('pnpm ${{ matrix.script }} --fully-parallel --shard=${{ matrix.part }}')
+    const parts = {}
+    for (const { adapter, script, part } of gate.strategy.matrix.include) {
+      expect(script).toBe(adapter === 'vue' ? 'gate' : `gate:${adapter}`)
+      ;(parts[adapter] ??= []).push(part)
+    }
+    expect(Object.keys(parts)).toEqual(['vue', 'react', 'blade', 'behaviour', 'forced-colors', 'stacked-modal'])
+    for (const [adapter, list] of Object.entries(parts)) expect(list, adapter).toEqual(list.map((_, i) => `${i + 1}/${list.length}`))
+  })
+
+  it('a new push ends the run of a pull request, and never one of v2 or main', () => {
+    expect(flows['ci.yml'].concurrency).toEqual({ group: "ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}", 'cancel-in-progress': true })
   })
 
   it('the guard looks for the job that integrate.yml really has', () => {

@@ -1,6 +1,7 @@
 name: CI
 
-# The job name `verify` is the required check of the branch protection on `v2`; do not rename it.
+# The checks run side by side on machines of their own. The last job, `verify`, passes only when all of them did. Its name is the required
+# check of the branch protection on `v2`, and the release guard looks for it; do not rename it.
 # For a push to `v2`, integrate.yml calls this file, so that push is not listed here: it would run the same checks twice.
 on:
   pull_request:
@@ -13,90 +14,147 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request ends the run of the one before. Every other run has a group of its own, so a commit of `v2` or `main`
+# always keeps its answer.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  # Everything that needs no page in a browser, but for the unit tests.
+  checks:
     runs-on: ubuntu-latest
-    # A hung browser or server ends here and not after the six hours a job may run.
-    timeout-minutes: 75
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@v4
+      - &pnpm
+        uses: pnpm/action-setup@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm lint
       # The tokens and texts of the Flutter and the React Native package come from this repository.
       - run: node scripts/native.mjs --check
       # The stored registry of packages/contracts follows the contracts and the adapters.
       - run: pnpm registry:check
-      # The browsers of Playwright, by the version in the lockfile. The install below still runs: it adds the system packages.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
-      # Chromium before the unit tests: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
-      - run: pnpm --filter @ispa-tech/element-gate exec playwright install --with-deps chromium
-      # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
-      - run: pnpm build
+      - &build
+        run: pnpm build
       # The registry check below reads the props of the Blade views with PHP itself.
-      - uses: shivammathur/setup-php@v2
+      - &php
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: intl
       # The registry against the packed packages, their types and the events that run: `registry:check` compares its generator with itself.
       # About a minute; it downloads nothing.
       - run: pnpm registry:verify
-      - run: pnpm test
       # The wrappers of the agent skill follow agent-skills/shared, and one test runs its lookup script on the packages built above.
       # Node alone, no download. With CI set, that test fails rather than skips when the packages are not built.
       - run: pnpm skills:test
       - run: pnpm --filter @ispa-tech/element-react-native test
-      - run: pnpm gate
-      - run: pnpm gate:react
-      - run: composer install --no-interaction --no-progress
+      - &composer
+        run: composer install --no-interaction --no-progress
         working-directory: packages/blade
       - run: composer test
         working-directory: packages/blade
-      - run: pnpm gate:blade
-      # What only a real browser shows. No retries: a case that fails once fails the job. After a failure the failed cases run
-      # once more so that the log says whether they fail again; the job stays red either way.
-      - run: pnpm gate:behaviour
-        id: behaviour
-      - name: Run the failed behaviour cases again (report only)
-        if: failure() && steps.behaviour.outcome == 'failure'
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      # The browsers of Playwright, by the version in the lockfile. The install below downloads one only when the cache has none.
+      - &browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      # Chromium for the unit tests too: apps/docs/test/ticker-pause-cascade.test.ts checks the cascade in a real browser.
+      # Without `--with-deps`: the machine has the libraries already, because Chrome is installed on it. The option only added fonts for other
+      # scripts, from a mirror that once needed ten minutes for them.
+      - &chromium
+        run: pnpm --filter @ispa-tech/element-gate exec playwright install chromium
+      # Before the unit tests: the Svelte and the Shopify tests use the compiled styles of packages/css.
+      - *build
+      - *php
+      - run: pnpm test
+
+  # What only a real browser shows. A long gate is cut into parts of about four minutes, each on its own machine: still one worker, because
+  # the reduced-motion check must not compete for frames. `--fully-parallel` lets a part end inside a file; with one worker it runs nothing
+  # at the same time. Keep the parts of one gate complete, 1/n to n/n: scripts/test/workflows.test.mjs checks that.
+  gate:
+    name: gate ${{ matrix.adapter }} ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    # A hung browser or server ends here and not after the six hours a job may run.
+    timeout-minutes: 20
+    strategy:
+      # One failure does not hide the others.
+      fail-fast: false
+      matrix:
+        include:
+          - { adapter: vue, script: gate, part: 1/4 }
+          - { adapter: vue, script: gate, part: 2/4 }
+          - { adapter: vue, script: gate, part: 3/4 }
+          - { adapter: vue, script: gate, part: 4/4 }
+          - { adapter: react, script: 'gate:react', part: 1/2 }
+          - { adapter: react, script: 'gate:react', part: 2/2 }
+          - { adapter: blade, script: 'gate:blade', part: 1/2 }
+          - { adapter: blade, script: 'gate:blade', part: 2/2 }
+          - { adapter: behaviour, script: 'gate:behaviour', part: 1/1 }
+          - { adapter: forced-colors, script: 'gate:forced-colors', part: 1/1 }
+          - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 1/4 }
+          - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 2/4 }
+          - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 3/4 }
+          - { adapter: stacked-modal, script: 'gate:stacked-modal', part: 4/4 }
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *browsers
+      - *chromium
+      - *build
+      # The Blade pages are rendered before the gates that open them.
+      - *php
+      - *composer
+      # No retries: a case that fails once fails the job. After a failure the failed cases run once more so that the log says whether
+      # they fail again; the job stays red either way.
+      - run: pnpm ${{ matrix.script }} --fully-parallel --shard=${{ matrix.part }}
+        id: gate
+      - name: Run the failed cases again (report only)
+        if: failure() && steps.gate.outcome == 'failure'
         continue-on-error: true
         env:
-          GATE_ADAPTER: behaviour
+          GATE_ADAPTER: ${{ matrix.adapter }}
         run: |
           cp -R packages/gate/output/results packages/gate/output/first-failure
           pnpm --filter @ispa-tech/element-gate gate --last-failed
-      - run: pnpm gate:forced-colors
-        id: forced-colors
-      - name: Run the failed forced-colours cases again (report only)
-        if: failure() && steps.forced-colors.outcome == 'failure'
-        continue-on-error: true
-        env:
-          GATE_ADAPTER: forced-colors
-        run: |
-          cp -R packages/gate/output/results packages/gate/output/first-failure
-          pnpm --filter @ispa-tech/element-gate gate --last-failed
-      - run: pnpm gate:stacked-modal
-        id: stacked-modal
-      - name: Run the failed stacked-modal cases again (report only)
-        if: failure() && steps.stacked-modal.outcome == 'failure'
-        continue-on-error: true
-        env:
-          GATE_ADAPTER: stacked-modal
-        run: |
-          cp -R packages/gate/output/results packages/gate/output/first-failure
-          pnpm --filter @ispa-tech/element-gate gate --last-failed
-      # Traces and screenshots of failed cases, of whichever gate stopped the job.
+      # Traces and screenshots of failed cases.
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: gate-failures-${{ github.run_attempt }}
+          name: gate-failures-${{ strategy.job-index }}-${{ github.run_attempt }}
           path: packages/gate/output/
           if-no-files-found: ignore
           retention-days: 7
+
+  # `always()`: without it GitHub skips this job when one above fails, and branch protection takes a skipped check for a passed one.
+  verify:
+    needs: [checks, unit, gate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "checks, unit, gate: $RESULTS"
+          test "$RESULTS" = "success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
