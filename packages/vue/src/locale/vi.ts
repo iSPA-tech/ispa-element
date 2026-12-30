@@ -268,6 +268,7 @@ const vi: Record<string, string> = {
   'ispa.timepicker.start': 'Giờ bắt đầu',
   'ispa.timepicker.swapped': 'Đã đổi thứ tự hai giờ',
   'ispa.toast.count': '{count} lần',
+  'ispa.toast.label': 'Thông báo',
   'ispa.toast.dismiss': 'Đóng thông báo',
   'ispa.toc.title': 'Trong trang này',
   'ispa.tree.empty': 'Không có dữ liệu',

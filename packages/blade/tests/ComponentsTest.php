@@ -41,9 +41,11 @@ class ComponentsTest extends TestCase
             'formatter' => 'A function in Vue; Blade cannot take a function prop.',
             'parser' => 'A function in Vue; Blade cannot take a function prop.',
         ],
+        'auto-complete' => ['optionsFor' => 'For suggestions that a server sends while the person types; Blade has its suggestions in the markup.'],
         'select' => [
             'fieldNames' => 'Maps option keys for a client-side options array; the Blade options prop has the label/value shape.',
             'filterOption' => 'A function in Vue; Blade cannot take a function prop.',
+            'optionsFor' => 'For options that a server sends while the person types; Blade has its options in the markup.',
             'labelInValue' => 'Changes the shape of a client-side value; the form posts plain values.',
             'maxTagCount' => 'Truncates the tag list while the user selects; not ported to the Blade combobox.',
         ],

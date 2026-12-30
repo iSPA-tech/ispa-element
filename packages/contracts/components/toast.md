@@ -33,6 +33,7 @@ motion:
     reduced: the loading ring stands still
 footprint: { width: fixed, min_width: 'full width up to 640px, 384px from 640px' }
 strings:
+  ispa.toast.label: Messages
   ispa.toast.dismiss: Dismiss
   ispa.toast.count: '{count} times'
 depends_on: []
@@ -123,7 +124,8 @@ when the host appears.
 The host keeps two hidden live regions. A new message is copied into the polite one, or into the assertive one
 when it is an error, so a screen reader announces errors at once and everything else when it is free.
 Several messages raised together are written one after the other, about 150ms apart, so each is announced.
-The visible messages are not live regions themselves; they stay reachable for reading and for their buttons.
+The visible messages are not live regions themselves; they stay reachable for reading and for their buttons. While there is one, their list is
+a landmark (`role="region"`, named by the string `ispa.toast.label`), so a person who hears of a message can go to its button. Without messages there is none.
 
 Do not put the only way to do something in a toast: it leaves. An Undo is fine when the page also offers one. The
 action label is plain text; it is not announced twice, because the live regions read only the message.

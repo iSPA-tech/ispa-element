@@ -63,6 +63,7 @@ export function ispaSelect(options: SelectOptions = {}) {
   let stopAnchor: (() => void) | null = null
   let stopListbox: (() => void) | null = null
   let stopListening: (() => void) | null = null
+  let takeText: () => void = () => {}
   let read: () => string[] = () => []
   let write: (values: string[]) => void = () => {}
 
@@ -170,6 +171,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       }
     }
 
+    if (held) return syncText()
     if (multiple) {
       const list = part('tag-list')
       const template = root.querySelector<HTMLTemplateElement>('template[data-part="tag-template"]')
@@ -220,7 +222,7 @@ export function ispaSelect(options: SelectOptions = {}) {
 
   const onOutside = (event: Event) => {
     const target = event.target as Node
-    if (!root.contains(target)) close()
+    if (!root.contains(target)) leave(true)
   }
 
   function open() {
@@ -258,6 +260,28 @@ export function ispaSelect(options: SelectOptions = {}) {
     listbox.reset()
     setSearch('', false)
   }
+
+  /** The person goes on elsewhere: a tag that was typed and not entered is taken. Closing alone, as Escape does, drops the text. */
+  function leave(pressed = false) {
+    if (pressed && tags && input?.value.trim()) {
+      held = true
+      RELEASES.forEach((type) => document.addEventListener(type, onRelease, true))
+    }
+    takeText()
+    close()
+  }
+  // A new tag can make the field higher and move what is under it. With the press that leaves the field the value and the hidden inputs change at once,
+  // and the tag is drawn when the press has ended: a button would not be under the pointer any more and get no click.
+  let held = false
+  const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
+  const unwait = () => RELEASES.forEach((type) => document.removeEventListener(type, onRelease, true))
+  const onRelease = () =>
+    void setTimeout(() => {
+      unwait()
+      if (!held) return
+      held = false
+      sync()
+    })
 
   // ---- typing ----------------------------------------------------------------------------------------------------
 
@@ -333,6 +357,17 @@ export function ispaSelect(options: SelectOptions = {}) {
         input?.focus()
       }
 
+      // In tags mode the typed text becomes a tag, as with Enter. One that is there already, or names a disabled option, is dropped.
+      takeText = () => {
+        // From the input itself: a reset of the form empties it.
+        const text = input?.value.trim() ?? ''
+        if (!tags || !text || disabled) return
+        setSearch('', false)
+        const entry = entries.find((item) => item.label === text || item.value === text)
+        const value = entry?.value ?? text
+        if (!entry?.disabled && !read().includes(value)) commit([...read(), value], self)
+      }
+
       const onKeydown = (event: KeyboardEvent) => {
         if (disabled || event.isComposing) return
         const key = event.key
@@ -359,7 +394,7 @@ export function ispaSelect(options: SelectOptions = {}) {
           close()
           return
         }
-        if (key === 'Tab') return close()
+        if (key === 'Tab') return leave()
         if (key === 'Backspace') return removeLast()
         if (key === 'Enter' && active < 0) {
           event.preventDefault()
@@ -409,7 +444,11 @@ export function ispaSelect(options: SelectOptions = {}) {
         if (index >= 0) listbox.setActive(index)
       }
       const keepFocus = (event: Event) => event.preventDefault()
-      const onBlur = () => close()
+      // Another window came to the front: the field still has the focus of this page, and a tag that is half typed stays as it is.
+      const onBlur = () => (tags && input?.value.trim() && document.activeElement === input ? undefined : leave())
+      // A submit that leaves the focus in the field. The hidden inputs are written at once, before the browser reads the form.
+      const form = tags ? input?.form : null
+      const onSubmit = () => takeText()
 
       root.addEventListener('mousedown', onMouseDown)
       root.addEventListener('click', onClick)
@@ -418,7 +457,9 @@ export function ispaSelect(options: SelectOptions = {}) {
       input?.addEventListener('blur', onBlur)
       panel?.addEventListener('mousedown', keepFocus)
       panel?.addEventListener('mousemove', onMove)
+      form?.addEventListener('submit', onSubmit, true)
       stopListening = () => {
+        form?.removeEventListener('submit', onSubmit, true)
         root.removeEventListener('mousedown', onMouseDown)
         root.removeEventListener('click', onClick)
         input?.removeEventListener('input', onInput)
@@ -436,6 +477,8 @@ export function ispaSelect(options: SelectOptions = {}) {
 
     destroy() {
       document.removeEventListener('pointerdown', onOutside, true)
+      unwait()
+      held = false
       stopAnchor?.()
       stopListbox?.()
       stopListening?.()

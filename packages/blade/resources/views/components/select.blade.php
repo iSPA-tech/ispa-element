@@ -6,7 +6,7 @@
   with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name="tags[]"` for several).
   Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control.
   An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only.
-  A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root).
+  A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, optionsFor, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root).
   Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Vue twin: i-select.
 --}}
@@ -278,7 +278,7 @@
                         role="option"
                         aria-selected="{{ $isChosen ? 'true' : 'false' }}"
                         @if ($entry['disabled']) aria-disabled="true" @endif
-                        @if (($entry['description'] ?? '') !== '') aria-label="{{ $entry['label'] }}, {{ $entry['description'] }}" data-description="{{ $entry['description'] }}" @endif
+                        @if (($entry['description'] ?? '') !== '') data-description="{{ $entry['description'] }}" @endif
                         data-value="{{ $entry['value'] }}"
                         data-label="{{ $entry['label'] }}"
                         data-group="{{ $entry['group'] }}"

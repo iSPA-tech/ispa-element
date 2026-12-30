@@ -268,6 +268,7 @@ const en: Record<string, string> = {
   'ispa.timepicker.start': 'Start time',
   'ispa.timepicker.swapped': 'Swapped',
   'ispa.toast.count': '{count} times',
+  'ispa.toast.label': 'Messages',
   'ispa.toast.dismiss': 'Dismiss',
   'ispa.toc.title': 'On this page',
   'ispa.tree.empty': 'No data',

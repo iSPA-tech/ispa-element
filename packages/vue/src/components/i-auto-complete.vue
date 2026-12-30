@@ -1,6 +1,6 @@
 <!--
   What it does: Text field that suggests values while the person types; any text is allowed.
-  How to use it: props modelValue, options, placeholder, disabled, allowClear, filterOption, size, status; slots none; events update:modelValue, change, search, select, clear, dropdownVisibleChange, focus, blur.
+  How to use it: props modelValue, options, placeholder, disabled, allowClear, filterOption, optionsFor, size, status; slots none; events update:modelValue, change, search, select, clear, dropdownVisibleChange, focus, blur.
   Footprint: fluid, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.tech/components/auto-complete
@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -30,6 +30,8 @@ const props = defineProps({
   allowClear: { type: Boolean, default: false },
   /** `true` keeps the suggestions that contain the typed text; a function decides; `false` shows them as given. */
   filterOption: { type: [Boolean, Function] as PropType<Filter>, default: true },
+  /** With `filterOption` false: the text that `options` answer. While another text is typed, the suggestions are shown as disabled. */
+  optionsFor: { type: String as PropType<string | null>, default: null },
   size: { type: String, default: 'base' },
   /** `error` or `warning`. Inside a form item, the item's state applies when this is empty. */
   status: { type: String, default: '' },
@@ -67,12 +69,16 @@ const visible = computed<SelectEntry[]>(() => {
   if (typeof props.filterOption === 'function') return entries.value.filter((entry) => (props.filterOption as (i: string, o: Record<string, unknown>) => boolean)(typed, entry.raw))
   return entries.value.filter((entry) => String(entry.value).toLowerCase().includes(typed.toLowerCase()))
 })
+/** The last text of a `search` event: the text also changes by a choice, which asks for nothing. */
+const asked = ref('')
+const oldAnswer = computed(() => props.filterOption === false && isOldAnswer({ optionsFor: props.optionsFor, typed: text.value, asked: asked.value }))
+const isOff = (entry: SelectEntry) => entry.disabled || oldAnswer.value
 // The list shows only while there is something to suggest.
 const isOpen = computed(() => wanted.value && visible.value.length > 0 && !off.value)
 
 const listbox = createListbox({
   count: () => visible.value.length,
-  isDisabled: (index) => visible.value[index]?.disabled === true,
+  isDisabled: (index) => !visible.value[index] || isOff(visible.value[index]),
   onSelect: (index) => choose(visible.value[index]!),
 })
 const stopListbox = listbox.subscribe((index) => {
@@ -101,7 +107,7 @@ watch(isOpen, async (now) => {
     listbox.reset()
   }
 })
-watch(visible, () => listbox.setActive(-1))
+watch([visible, oldAnswer], () => listbox.setActive(-1))
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
   stopAnchor?.()
@@ -115,7 +121,7 @@ function set(value: string) {
   field.onFieldChange()
 }
 function choose(entry: SelectEntry) {
-  if (entry.disabled) return
+  if (isOff(entry)) return
   set(String(entry.value))
   emit('select', entry.value, entry.raw)
   // Focus first: taking the focus asks for the list, and the choice has just answered it.
@@ -124,6 +130,9 @@ function choose(entry: SelectEntry) {
 }
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
+  // The active suggestion belongs to the text before. Suggestions of a server are still the same now.
+  listbox.setActive(-1)
+  asked.value = value
   set(value)
   emit('search', value)
   wanted.value = true
@@ -233,11 +242,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :id="optionId(index)"
           :key="String(entry.value)"
           class="flex h-8 cursor-pointer items-center rounded-md px-3"
-          :class="[entry.disabled ? 'cursor-not-allowed text-ink-faint' : null, index === active && !entry.disabled ? 'bg-surface-sunken inset-ring-2 inset-ring-focus' : null, index < STAGGER_LIMIT ? OPTION_STAGGER : null]"
+          :class="[isOff(entry) ? 'cursor-not-allowed text-ink-faint' : null, index === active && !isOff(entry) ? 'bg-surface-sunken inset-ring-2 inset-ring-focus' : null, index < STAGGER_LIMIT ? OPTION_STAGGER : null]"
           :style="index < STAGGER_LIMIT ? { '--i': index } : undefined"
           role="option"
           :aria-selected="index === active ? 'true' : 'false'"
-          :aria-disabled="entry.disabled ? 'true' : undefined"
+          :aria-disabled="isOff(entry) ? 'true' : undefined"
           @mousemove="listbox.setActive(index)"
           @click="choose(entry)"
         >

@@ -44,8 +44,11 @@ For the header or footer of a public site.
   to light or dark, whichever is not shown now, and the choice is then fixed (no longer `system`).
 - The choice is kept in `localStorage['ispa.theme']` as `light`, `dark` or `system` (the default). The component puts the
   resolved theme on `<html data-theme="light|dark">`; the dark tokens answer to `data-theme="dark"`.
-- With `system` the page follows the OS while it is open, and switches when the OS does.
-- Several switches on one page (header and footer) stay in step: each follows `applyTheme` through the window event `ispa-theme`.
+- With `system` the page follows the OS while it is open, and switches when the OS does. That is not a choice of the person, so nothing is stored.
+- A choice made in one tab is shown in the other open tabs of the site, which share the stored choice. `change` is raised only in the tab where it was made.
+- Only a page with a theme switch, or one that called `watchTheme`, follows another tab. `watchTheme` also shows the choice; the callback only hears of it.
+- Several switches on one page (header and footer) stay in step: each follows `applyTheme` and `showTheme` (which does not store)
+  through the window event `ispa-theme`.
 - Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.
 - Blocked storage is ignored: the theme still changes, but is not remembered.
 

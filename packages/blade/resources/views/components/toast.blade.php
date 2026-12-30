@@ -10,7 +10,8 @@
     {{-- The two live regions exist before any message, which is what makes a screen reader announce reliably. --}}
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer" x-text="polite"></div>
     <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer" x-text="assertive"></div>
-    <div class="flex flex-col gap-2">
+    {{-- A landmark while there is a message, so that its buttons are found from anywhere in the page. --}}
+    <div class="flex flex-col gap-2" data-label="{{ __('ispa-element::element.toast.label') }}" :role="list.length ? 'region' : null" :aria-label="list.length ? $el.dataset.label : null">
         <template x-for="item in list" :key="item.id">
             <div
                 class="pointer-events-auto flex translate-x-(--dx) touch-pan-y animate-slide-in items-start gap-3 rounded-lg bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border expressive:[animation-duration:280ms] depth:bg-glass depth:backdrop-blur-md depth:inset-ring-glass-line depth:shadow-lift"

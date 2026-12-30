@@ -203,7 +203,8 @@ export function IToast({ className, ...rest }: IToastProps) {
       {/* Here before any message, which is what makes a screen reader announce reliably. The messages themselves are not live regions. */}
       <div ref={polite} className={parts['sr-only']} role="status" aria-live="polite" aria-atomic="true" data-part="announcer" />
       <div ref={assertive} className={parts['sr-only']} role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer" />
-      <div className={parts.list}>
+      {/* A landmark while there is a message, so that its buttons are found from anywhere in the page. */}
+      <div className={parts.list} role={list.length ? 'region' : undefined} aria-label={list.length ? t('ispa.toast.label', 'Messages') : undefined}>
         {list.map((toast) => {
           const look = bemClasses(toastRecipe, { tone: toast.variant, leaving: toast.leaving }).parts
           return (
