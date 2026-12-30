@@ -3,3 +3,4 @@ const list = () => document.querySelector('[data-rows]')!
 const number = () => [...list().children].forEach((row, i) => row.querySelectorAll<HTMLInputElement>('[name^="rows["]').forEach((el) => (el.name = el.name.replace(/^rows\[\d+\]/, `rows[${i}]`))))
 document.querySelector('[data-last-first]')!.addEventListener('click', () => (list().prepend(list().lastElementChild!), number()))
 document.querySelector('[data-remove-first]')!.addEventListener('click', () => (list().firstElementChild!.remove(), number()))
+export {}

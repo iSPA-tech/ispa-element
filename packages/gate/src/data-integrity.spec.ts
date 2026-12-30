@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 
 // What a form sends when the person did not finish, was too fast, or an answer came late. Real components in real forms, driven through the page; the
 // test is the server, so it decides when an answer comes and in which order. The pages are in apps/docs/src/data-integrity; the Astro ones are in
-// packages/astro/test/behaviour. The groups A to J are those of the goal; `COVERAGE` below says which adapter runs which, and why not.
+// packages/astro/test/behaviour. The groups A to J are those of the goal; `NOT_COVERED` below says which adapter runs which, and why not.
 
 type Adapter = 'vue' | 'react' | 'svelte' | 'html' | 'blade' | 'astro'
 const ADAPTERS: Adapter[] = ['vue', 'react', 'svelte', 'html', 'blade', 'astro']
@@ -78,7 +78,7 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
     /** The question for a text, once it has been asked. */
     async asked(text: string) {
       await expect.poll(() => questions.map((one) => one.text), { message: 'questions' }).toContain(text)
-      return questions.findLast((one) => one.text === text)!
+      return questions.filter((one) => one.text === text).at(-1)!
     },
     /** The one request there is, or the last of `count`. */
     async sent(count = 1): Promise<Request> {
@@ -403,7 +403,7 @@ test('I blade: a reset puts every control back, in what it shows and in what it 
   const form = await open(page, 'blade', 'every')
   const control = (name: string) => page.locator(`[data-control="${name}"]`)
   const names = await page.locator('[data-control]').evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.control!))
-  const sends = () => page.evaluate(() => [...new FormData(document.querySelector('form')!)].map(([name, value]) => [name.replace(/\[.*$/, ''), String(value)]))
+  const sends = () => page.evaluate(() => [...new FormData(document.querySelector('form')!)].map(([name, value]) => [name.replace(/\[.*$/, ''), value instanceof File ? value.name : value]))
   const now = async () => {
     const data = await sends()
     return Object.fromEntries(await Promise.all(names.map(async (name) => [name, { sends: data.filter(([key]) => key === name).map(([, value]) => value), shows: await control(name).ariaSnapshot() }])))
@@ -440,6 +440,7 @@ test('I blade: a reset puts every control back, in what it shows and in what it 
     range: () => type(combobox('range', 1), '25/01/2026'),
     time: () => type(combobox('time'), '10:10'),
     times: () => type(combobox('times', 1), '18:00'),
+    upload: () => control('upload').locator('input[type="file"]').setInputFiles({ name: 'new.txt', mimeType: 'text/plain', buffer: Buffer.from('new') }),
     order: async () => {
       await control('order').getByRole('button').first().focus()
       for (const key of ['Space', 'ArrowDown', 'Space']) await page.keyboard.press(key)

@@ -6,8 +6,8 @@ import { modelIs, send } from './record.ts'
 // The rule asks the server whether the title is free.
 const model = reactive({ title: 'Dune' })
 modelIs(() => model)
-const free = async (_rule: unknown, value: string) => {
-  const { taken } = await (await fetch(`/data-integrity-search?q=${encodeURIComponent(value)}`)).json()
+const free = async (_rule: unknown, value: unknown) => {
+  const { taken } = await (await fetch(`/data-integrity-search?q=${encodeURIComponent(String(value))}`)).json()
   if (taken) throw new Error('Taken')
 }
 </script>

@@ -26,5 +26,6 @@
   <div data-control="range"><x-ispa::range-picker name="range" format="DD/MM/YYYY" value-format="YYYY-MM-DD" :value="['2026-01-10', '2026-01-20']" /></div>
   <div data-control="time"><x-ispa::time-picker name="time" aria-label="Time" format="HH:mm" value-format="HH:mm" value="09:00" /></div>
   <div data-control="times"><x-ispa::time-range-picker name="times" format="HH:mm" value-format="HH:mm" :model-value="['08:00', '17:30']" /></div>
+  <div data-control="upload"><x-ispa::upload name="upload" aria-label="Upload"><button type="button">Choose a file</button></x-ispa::upload></div>
   <div data-control="order"><x-ispa::sortable-list name="order"><x-ispa::sortable-list.item value="1" label="First">First</x-ispa::sortable-list.item><x-ispa::sortable-list.item value="2" label="Second">Second</x-ispa::sortable-list.item></x-ispa::sortable-list></div>
 </x-ispa::form>
