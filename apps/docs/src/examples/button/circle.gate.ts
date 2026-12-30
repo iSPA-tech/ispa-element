@@ -5,6 +5,8 @@ const HEIGHTS: Record<string, number> = { xs: 24, sm: 28, md: 36, lg: 40 }
 /** Every button with an icon alone is as wide as it is high, at the height of its size, with its icon in the middle; one with text is a pill. */
 export const gateActions = [
   async (page: Page) => {
+    // The buttons have a transition on everything, so the stylesheet that arrives animates the corners too.
+    await page.locator('[data-circles]').first().evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((one) => one instanceof CSSTransition).map((one) => one.finished)))
     const buttons = await page.locator('[data-circles] :is(button, a)').evaluateAll((all) =>
       all.map((el) => {
         const box = el.getBoundingClientRect()
