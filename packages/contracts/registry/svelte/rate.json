@@ -162,7 +162,7 @@
    {"keys":["Home","End"],"action":"no stars, all stars"}
   ],
   "aria":{"role":"slider","attributes":["aria-valuemin","aria-valuemax","aria-valuenow","aria-valuetext","aria-labelledby","aria-label","aria-readonly"]},
-  "adapter_notes":[]
+  "adapter_notes":["In a form a score of 0 posts `0` in React and Blade. Svelte, Astro and HTML have a radio per star, so 0 posts nothing there: a missing name means 0."]
  },
  "deprecated":[],
  "dependencies":[],

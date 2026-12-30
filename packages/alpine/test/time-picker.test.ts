@@ -148,7 +148,7 @@ describe('ispaTimePicker', () => {
     expect(hidden(host)[0]!.value).toBe('2024-05-05 07:45')
   })
 
-  it('typing a time commits it and text that does not fit goes back', async () => {
+  it('typing a time commits it and text that does not fit stays with the reason', async () => {
     const host = await mount(single({ format: 'HH:mm', valueFormat: 'HH:mm' }, '10:30'))
     const input = host.querySelector<HTMLInputElement>('input')!
     input.value = '07:45'
@@ -158,7 +158,7 @@ describe('ispaTimePicker', () => {
     input.value = '25:99'
     key(input, 'Enter')
     await flush()
-    expect(input.value).toBe('07:45')
+    expect([input.value, input.validationMessage]).toEqual(['25:99', 'Use the format HH:mm'])
   })
 })
 
@@ -235,13 +235,17 @@ describe('a time range with the end before the start', () => {
     expect(line('error')).toBe('')
   })
 
-  it('with autoSwap false a form sends neither end while the pair is refused, also a pair of the page', async () => {
+  it('with autoSwap false a form sends a pair of the page, and neither end of a pair that was refused', async () => {
     const json = JSON.stringify({ range: true, format: 'HH:mm', valueFormat: 'HH:mm', value: ['18:00', '09:00'], allowClear: true, autoSwap: false })
     await mount(`<form><input name="title" value="t">${pair({}).replace(/x-data='[^']*'/, `x-data='ispaTimePicker(${json})'`)}</form>`)
     const form = document.querySelector('form')!
     const sent = () => [...new FormData(form)]
-    expect(sent()).toEqual([['title', 't']])
+    expect(sent()).toEqual([['title', 't'], ['open[0]', '18:00'], ['open[1]', '09:00']])
     const end = form.querySelector<HTMLInputElement>('input[data-part="end"]')!
+    end.value = '10:00'
+    key(end, 'Enter')
+    await flush()
+    expect(sent()).toEqual([['title', 't']])
     end.value = '20:00'
     key(end, 'Enter')
     await flush()

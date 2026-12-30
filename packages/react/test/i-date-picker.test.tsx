@@ -56,11 +56,12 @@ describe('IDatePicker', () => {
     expect(input().value).toBe('2027-01-02')
   })
 
-  it('puts the value back for text that does not fit, a disabled day and a value the page keeps', () => {
+  it('keeps text that does not fit and a disabled day with the reason, and shows the value that the page keeps', () => {
     mount({ disabledDate: (d) => d.getDay() === 0 })
-    for (const text of ['nonsense', '2026-13-40', '2026-12-20']) {
+    for (const [text, reason] of [['nonsense', 'Use the format YYYY-MM-DD'], ['2026-13-40', 'Use the format YYYY-MM-DD'], ['2026-12-20', 'This date is not available']] as const) {
       type(text)
-      expect(input().value).toBe('2026-12-14')
+      expect([input().value, input().validationMessage, input().getAttribute('aria-invalid')]).toEqual([text, reason, 'true'])
+      expect(document.getElementById(input().getAttribute('aria-describedby')!)!.textContent).toBe(reason)
     }
     expect(changes).not.toHaveBeenCalled()
     cleanup()

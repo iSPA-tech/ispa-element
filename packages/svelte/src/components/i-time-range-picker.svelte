@@ -34,7 +34,7 @@
     /** Keep an end before the start as entered and say "Next day". Wins over `autoSwap`. */
     allowOvernight?: boolean
   }
-  let { value = $bindable(), disabled, placeholder, 'aria-label': labels, id, list, size, status, allowClear, format, locale, onchange, autoSwap, allowOvernight, class: className, style, rootId, ...rest }: Props = $props()
+  let { value = $bindable(), disabled, placeholder, 'aria-label': labels, id, list, size, status, allowClear, format, locale, onchange, ontexterror, autoSwap, allowOvernight, class: className, style, rootId, ...rest }: Props = $props()
   const sizeName = $derived(recipeValue(pickerRecipe, 'size', size))
   const frame = $derived(
     bemClasses(pickerRecipe, { size: sizeName, height: `${autoSwap === false && !allowOvernight ? 'noted' : 'h'}-${sizeName}`, tone: status === 'error' ? 'default' : status, capped: !/(?:^|\s)max-w-/.test(String(className ?? '')) }),
@@ -47,7 +47,7 @@
   const look = $derived(bemClasses(timeRangePickerRecipe, { sized: !(className || style) }))
   const own = $derived(look.parts)
   behave()
-  const picker = pickerTag(() => `${dates.write(value?.[0])}/${dates.write(value?.[1])}`, () => [size, status, format, locale, allowClear])
+  const picker = pickerTag(() => `${dates.write(value?.[0])}/${dates.write(value?.[1])}`, () => [size, status, format, locale, allowClear], () => ontexterror)
 
   function take(end: 0 | 1, written = '') {
     const next: [Date | null, Date | null] = [value?.[0] ?? null, value?.[1] ?? null]

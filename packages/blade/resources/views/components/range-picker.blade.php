@@ -1,6 +1,6 @@
 {{--
   What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.
-  How to use it: props modelValue (a pair), valueFormat, format, picker, showTime, allowClear, placeholder (a pair), separator, presets, disabled (a flag or a pair), size, status; also name, value, disabledDates, min, max; slot suffixIcon; events (Alpine, on the root) change, open-change, ok.
+  How to use it: props modelValue (a pair), valueFormat, format, picker, showTime, allowClear, placeholder (a pair), separator, presets, disabled (a flag or a pair), size, status; also name, value, disabledDates, min, max; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error.
   Footprint: fluid, min-width 288px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it.
   Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`, a preset value is a pair too.
@@ -10,6 +10,9 @@
   the end; if the end is before the start the two swap, so the start is never after the end.
   `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function.
   `class`, `style` and `x-*` attributes go to the root, every other attribute to the first input.
+  Text that is not accepted or that names a blocked day, and half a pair stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden
+  inputs out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event
+  `text-error` gives the reason, and an empty string when it is over.
   Vue twin: i-range-picker.
 --}}
 @props([
@@ -78,8 +81,8 @@
     ], JSON_UNESCAPED_UNICODE);
     $inputClass = 'h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed';
 @endphp
-<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-72')])->merge(['x-data' => "ispaDatePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
-    <span class="flex h-full min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $allDisabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring @if ($allDisabled) aria-disabled="true" @endif>
+<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', Pickers::ROOT, Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-72')])->merge(['x-data' => "ispaDatePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
+    <span class="flex {{ Pickers::FIELD_NOTED[$s] }} min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $allDisabled ? Support::FIELD_DISABLED : Pickers::FIELD_INVALID }}" data-part="field" data-focus-ring @if ($allDisabled) aria-disabled="true" @endif>
         @foreach ([0, 1] as $i)
             @if ($i === 1)
                 <span class="flex shrink-0 items-center text-ink-faint" aria-hidden="true" data-part="separator">
@@ -106,5 +109,6 @@
         @endforeach
         {!! Pickers::partial('suffix', ['canClear' => $allowClear && ! $allDisabled, 'icon' => 'calendar', 'suffix' => $suffixIcon ?? null, 'clearLabel' => __('ispa-element::element.datepicker.clear')]) !!}
     </span>
+    {!! Pickers::partial('error', ['id' => $id, 'kind' => 'datepicker']) !!}
     {!! Pickers::partial('calendar', ['panelId' => $panelId, 'presets' => $choices, 'time' => $time !== null, 'today' => false]) !!}
 </span>

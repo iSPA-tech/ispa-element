@@ -114,10 +114,11 @@ describe.each(Object.keys(MODES) as Mode[])('time range, %s', (mode) => {
       check(made, mode === 'refuse' ? { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED } : PAST_MIDNIGHT[mode])
     })
 
-    it('text that is no time goes back, and the form sends the old pair', () => {
+    it('text that is no time stays with the reason, and the form sends neither end', () => {
       const made = make(tag)
       put(made.start, '25:99', name, null)
-      check(made, { sent: OLD })
+      expect([made.sent(), made.shown(), made.error()]).toEqual([NONE, ['25:99', '17:30'], 'Use the format HH:mm'])
+      expect([made.start, made.end].map((input) => input.getAttribute('aria-invalid'))).toEqual(['true', null])
     })
 
     it('both ends the same time', () => {
@@ -219,10 +220,11 @@ describe('auto-swap="false"', () => {
   })
 
   it('gives the names back when the tag is removed, and when it takes an option that accepts the pair', () => {
-    const made = make(tag, ['18:00', '09:00'])
+    const made = make(tag)
+    both(made, ['18:00', '09:00'], 'Tab')
     expect(made.sent()).toEqual(NONE)
     made.el.setAttribute('allow-overnight', '')
-    expect(made.sent()).toEqual(['18:00', '09:00'])
+    expect(made.sent()).toEqual(OLD)
     made.el.removeAttribute('allow-overnight')
     expect(made.sent()).toEqual(NONE)
     const inputs = natives(made)
@@ -230,8 +232,8 @@ describe('auto-swap="false"', () => {
     expect(inputs.map((native) => native.name)).toEqual(['from', 'to'])
   })
 
-  it('marks a value of the page in that order, and a preset in that order is not taken', () => {
-    check(make(tag, ['18:00', '09:00']), { sent: NONE, shown: ['18:00', '09:00'], error: REFUSED })
+  it('marks a value of the page in that order and sends it, and a preset in that order is not taken', () => {
+    check(make(tag, ['18:00', '09:00']), { sent: ['18:00', '09:00'], shown: ['18:00', '09:00'], error: REFUSED })
     document.body.innerHTML = ''
     const made = make(tag, OLD, 'time', '<datalist id="quick"><option value="22:00/06:00">Night</option></datalist>')
     made.el.querySelector('input[type="time"]')!.setAttribute('list', 'quick')

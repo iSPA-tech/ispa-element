@@ -56,14 +56,14 @@ describe('ITimePicker', () => {
     expect(errors).not.toHaveBeenCalled()
   })
 
-  it('reads typed text, goes back for text that does not fit and clears for none', () => {
+  it('reads typed text, keeps text that does not fit with the reason and clears for none', () => {
     mount()
     const type = (text: string) => {
       fireEvent.change(input(), { target: { value: text } })
       fireEvent.keyDown(input(), { key: 'Enter' })
     }
     type('nonsense')
-    expect(input().value).toBe('08:30')
+    expect([input().value, input().validationMessage]).toEqual(['nonsense', 'Use the format HH:mm'])
     expect(changes).not.toHaveBeenCalled()
     type('10:15')
     expect(input().value).toBe('10:15')

@@ -1327,15 +1327,16 @@ for (const adapter of ['html', 'html-build', 'alpine', 'svelte', 'blade', 'astro
     await expect(page.getByText('The end is before the start')).toBeVisible()
     await expect(start).toHaveValue('08:00')
     await expect(end).toHaveValue('07:00')
+    // Not even the rest of the form: the person would take the pair for saved.
     await button(page, 'Save').click()
-    await expect.poll(() => posted.length).toBe(1)
-    expect(posted[0]).toEqual([['title', 'Shift']])
+    await page.waitForTimeout(150)
+    expect(posted).toEqual([])
 
     await end.fill('18:00')
     await end.press('Enter')
     await button(page, 'Save').click()
-    await expect.poll(() => posted.length).toBe(2)
-    expect(posted[1]!.map(([, value]) => value)).toEqual(['Shift', '08:00', '18:00'])
+    await expect.poll(() => posted.length).toBe(1)
+    expect(posted[0]!.map(([, value]) => value)).toEqual(['Shift', '08:00', '18:00'])
   })
 }
 
@@ -1603,6 +1604,55 @@ test.describe('vue: typed text that a picker cannot accept', () => {
         await expect(end).toHaveAccessibleDescription('Enter both dates')
       })
 
+      test('range with a time: the pair chosen in the open panel is sent by a press on Save, and half of one is refused', async ({ page }) => {
+        const { field, end, save, sent, refuses } = await open(page, at('&kind=range-time'))
+        await field.click()
+        await page.locator('[data-date="2026-01-16"]').click()
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(end, '', 'Enter both dates')
+        await expect(field).toHaveValue('16/01/2026 08:00')
+        await end.click()
+        await page.locator('[data-date="2026-01-18"]').click()
+        await save()
+        expect(await sent()).toEqual([['2026-01-16 08:00', '2026-01-18 17:00']])
+      })
+
+      for (const [kind, choice, value] of [['date-time', '[data-date="2026-01-16"]', '2026-01-16 08:00'], ['time', '[data-column="hour"] [data-value="9"]', '09:00'], ['time-range', '[data-column="hour"] [data-value="9"]', ['09:00', '17:30']]] as const)
+        test(`${kind}: what is chosen in the open panel is sent by a press on Save`, async ({ page }) => {
+          const { field, save, sent } = await open(page, at(`&kind=${kind}`))
+          await field.click()
+          await page.locator(choice).click()
+          await save()
+          expect(await sent()).toEqual([value])
+        })
+
+      test('range with a time: Escape drops the pair, for good, and a press on the empty page takes it', async ({ page }) => {
+        const { field, save, sent } = await open(page, at('&kind=range-time'))
+        for (const [leave, start] of [[() => field.press('Escape'), '10/01/2026 08:00'], [() => page.mouse.click(1200, 700), '16/01/2026 08:00']] as const) {
+          await field.click()
+          await page.locator('[data-date="2026-01-16"]').click()
+          await page.locator('[data-date="2026-01-18"]').click()
+          await leave()
+          await expect(page.locator('[data-date="2026-01-16"]')).toBeHidden()
+          await expect(field).toHaveValue(start)
+          await save()
+        }
+        expect(await sent()).toEqual([['2026-01-10 08:00', '2026-01-20 17:00'], ['2026-01-16 08:00', '2026-01-18 17:00']])
+      })
+
+      test('time-range: a typed end that waits, and then the old time in the panel: what is shown is sent', async ({ page }) => {
+        const { field, end, save, sent } = await open(page, at('&kind=time-range'))
+        await field.fill('18:00')
+        await field.press('Enter')
+        await field.click()
+        await page.locator('[data-column="hour"] [data-value="8"]').click()
+        await expect(field).toHaveValue('08:00')
+        await expect(end).toHaveValue('17:30')
+        await save()
+        expect(await sent()).toEqual([['08:00', '17:30']])
+      })
+
       for (const how of ['requestSubmit()', 'button.click()'] as const)
         test(`a date that is still being typed is sent once by a script (${how})`, async ({ page }) => {
           const { field, submit, sent } = await open(page, at())
@@ -1623,6 +1673,19 @@ test.describe('vue: typed text that a picker cannot accept', () => {
         expect(await sent()).toEqual([['08:00', '17:30']])
       })
     })
+
+  test('no form: a button that saves the model has the pair of the open panel, and the reason comes before the press for half of one', async ({ page }) => {
+    const { field, save, ask, sent } = await open(page, '&form=none&kind=range-time')
+    await field.click()
+    await page.locator('[data-date="2026-01-16"]').click()
+    await save()
+    expect(await ask('textErrors')).toEqual(['Enter both dates'])
+    await field.click()
+    await page.locator('[data-date="2026-01-16"]').click()
+    await page.locator('[data-date="2026-01-18"]').click()
+    await save()
+    expect(await sent()).toEqual([['2026-01-10 08:00', '2026-01-20 17:00'], ['2026-01-16 08:00', '2026-01-18 17:00']])
+  })
 
   test('iform: finishFailed and validate() name the field once, with the reason, in place of its rules', async ({ page }) => {
     const { field, save, ask, sent } = await open(page, '&required=on&empty=on')
@@ -1735,3 +1798,129 @@ test.describe('drawer header', () => {
           ).toEqual({ extra: false, title: false })
       })
 })
+
+// The same rule in the other adapters: a form that the browser sends, also with `novalidate`, never has the old value of a picker whose fields show something else.
+for (const adapter of ['react', 'html', 'svelte', 'astro', 'blade'])
+  test.describe(`${adapter}: what a picker shows is what the form sends`, () => {
+    const OLD = ['2026-01-15', '2026-01-10 08:00', '2026-01-20 17:00']
+
+    async function open(page: Page) {
+      const posted: string[][] = []
+      await page.route('**/behaviour-sent*', (route) => {
+        posted.push([...new URL(route.request().url()).searchParams.values()].map((value) => value.replace('T', ' ')))
+        return route.fulfill({ status: 204 })
+      })
+      await page.goto(adapter in rendered ? `${rendered[adapter]}/picker-draft.html` : `/behaviour.html?page=${adapter}-picker-draft`)
+      const [due, start, end] = [page.getByRole('combobox', { name: 'Due' }), page.getByRole('combobox', { name: 'Start date' }), page.getByRole('combobox', { name: 'End date' })]
+      await expect(end).toHaveValue('2026-01-20 17:00')
+      return {
+        due, start, end,
+        save: () => press(page, 'Save'),
+        day: (date: string) => page.locator(`[data-date="${date}"]`).locator('visible=true').click(),
+        async sent() {
+          // Longer than the browser takes to start a request, so that one too many is seen.
+          await page.waitForTimeout(150)
+          return posted
+        },
+        async refuses(field: ReturnType<Page['getByRole']>, text: string, message: string) {
+          await expect(field).toHaveValue(text)
+          await expect(field).toHaveAttribute('aria-invalid', 'true')
+          await expect(field).toHaveAccessibleDescription(message)
+          await expect(field).toBeFocused()
+        },
+      }
+    }
+
+    for (const novalidate of [false, true])
+      test(`text that is no date stays, with the reason under a field of the same height, and nothing is sent${novalidate ? ', with novalidate' : ''}`, async ({ page }) => {
+        const { due, save, sent, refuses } = await open(page)
+        if (novalidate) await page.evaluate(() => (document.querySelector('form')!.noValidate = true))
+        const box = page.locator('[data-part="field"], .ispa-picker__field').first()
+        const before = (await box.boundingBox())!
+        await due.click()
+        await due.fill('31/02/2027')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(due, '31/02/2027', 'Use the format DD/MM/YYYY')
+        const reason = (await page.getByText('Use the format DD/MM/YYYY').boundingBox())!
+        expect((await box.boundingBox())!.height).toBe(before.height)
+        expect(reason.y).toBeGreaterThanOrEqual(before.y + before.height)
+        // A script that reads the form has no old date either.
+        if (adapter !== 'react') expect(await page.evaluate(() => new FormData(document.querySelector('form')!).has('due'))).toBe(false)
+        await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+        expect(await sent()).toEqual([])
+        await due.fill('29/02/2028')
+        await save()
+        expect(await sent()).toEqual([['2028-02-29', ...OLD.slice(1)]])
+        await expect(due).not.toHaveAttribute('aria-invalid')
+      })
+
+    test('a pair chosen in the open panel is sent by a press on Save, and half of one is refused', async ({ page }) => {
+      const { start, end, day, save, sent, refuses } = await open(page)
+      await start.click()
+      await day('2026-01-16')
+      await save()
+      expect(await sent()).toEqual([])
+      await refuses(end, '', 'Enter both dates')
+      await expect(start).toHaveValue('2026-01-16 08:00')
+      await end.click()
+      await day('2026-01-18')
+      await save()
+      expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
+    })
+
+    test('a press on the empty page takes the pair of the open panel, and refuses half of one', async ({ page }) => {
+      const { start, end, day, save, sent } = await open(page)
+      await start.click()
+      await day('2026-01-16')
+      await page.getByText('Plain text').click()
+      await expect(end).toHaveAccessibleDescription('Enter both dates')
+      await end.click()
+      await day('2026-01-18')
+      await page.getByText('Plain text').click()
+      await expect(end).not.toHaveAttribute('aria-invalid')
+      await expect(start).toHaveValue('2026-01-16 08:00')
+      await save()
+      expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
+    })
+
+    test('a finger that scrolls the page beside the open panel neither closes it nor takes or drops the choice', async ({ browser, browserName, baseURL }) => {
+      test.skip(browserName !== 'chromium', 'only the protocol of Chromium can scroll with a finger')
+      const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 1280, height: 600 } })
+      const page = await context.newPage()
+      const { start, end, day, sent } = await open(page)
+      await page.evaluate(() => (document.body.style.paddingBottom = '2000px'))
+      await start.click()
+      await day('2026-01-16')
+      const client = await context.newCDPSession(page)
+      await client.send('Input.synthesizeScrollGesture', { x: 1200, y: 400, yDistance: -60, gestureSourceType: 'touch' })
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+      await day('2026-01-18')
+      await expect(start).toHaveValue('2026-01-16 08:00')
+      await page.touchscreen.tap(1200, 400)
+      await expect(page.locator('[data-date="2026-01-18"]').locator('visible=true')).toHaveCount(0)
+      await expect(end).toHaveValue('2026-01-18 17:00')
+      await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+      expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
+      await context.close()
+    })
+
+    test('Escape and a reset bring the old value back, for good', async ({ page }) => {
+      const { due, start, day, save, sent } = await open(page)
+      await start.click()
+      await day('2026-01-16')
+      await day('2026-01-18')
+      await start.press('Escape')
+      await expect(start).toHaveValue('2026-01-10 08:00')
+      await due.fill('soon')
+      await due.press('Enter')
+      await expect(due).toHaveAttribute('aria-invalid', 'true')
+      await button(page, 'Reset').click()
+      // A bound input of Svelte has no default value: a reset empties it, and the page has `null`.
+      const empty = adapter === 'svelte'
+      await expect(due).toHaveValue(empty ? '' : '15/01/2026')
+      await expect(due).not.toHaveAttribute('aria-invalid')
+      await save()
+      expect(await sent()).toEqual([empty ? ['', '', ''] : OLD])
+    })
+  })

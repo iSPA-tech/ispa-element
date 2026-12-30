@@ -1,7 +1,8 @@
 {{--
   What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
   How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader,
-  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state), and `@ispaCell('key')` for the cells of a column.
+  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state).
+  `@ispaCell('key')` writes the cells of a column.
   Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins).
   Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state
   and the toggles of tree and expandable rows.

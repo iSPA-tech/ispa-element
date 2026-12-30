@@ -23,7 +23,7 @@ states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, Now, OK); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowUp, ArrowDown], action: 'in a column: move to the previous or next option', wraps: false }
   - { keys: [ArrowLeft, ArrowRight], action: 'move to the previous or next column' }
@@ -64,10 +64,11 @@ adds seconds, and `use12Hours` (or an `A` or `a` token) adds an AM and PM column
 
 The panel works on a draft: nothing is emitted while the choice is being made.
 
-- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
-- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.
-- **Typed text.** A press outside does not cancel typed text: it is read, as when the field is left. A person who types a date and presses a submit button has not cancelled it.
-- **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
+- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field: it takes a valid typed value, and what was chosen in the open panel. A preset is a complete choice and commits at once. A range commits once, with both ends.
+- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. Nothing else cancels: a control that means to cancel says so.
+- **Leaving.** Tab out of the control, leaving its field, and a press outside are one thing, whatever is pressed: a button, another field or the empty page. A complete and valid choice commits, before the press does its work, and typed text is read. Half a pair, or a value that is refused, stays in the fields, marked invalid with the reason. A submit from a script does the same. Moving between the two fields of a range keeps the draft, and so does a change to another window.
+- **Touch.** A finger acts when it is lifted. One that scrolls the page is no press: the panel stays open and the choice stays as it is.
+- **Refused is refused everywhere.** A blocked value is refused by **OK**, by Enter, by leaving and by a submit alike, whether it was typed or chosen.
 - **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
 
 ## Value
@@ -90,6 +91,8 @@ Enter or leaving the field reads the text with `format`; text that does not fit 
 marked invalid, with `ispa.timepicker.invalid` under it. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel.
 
 ## Text that is not accepted
+
+A value with no date, such as `02:30`, has no clock change: it is sent as it is shown on every day of the year. A `Date` or a dayjs value has a day, and an hour that this day skips is refused.
 
 As in the [date picker](date-picker.md#text-that-is-not-accepted): the model keeps the last accepted time, a form is not sent, and `textError` tells a page without a form. A typed time keeps the day of the value; without a value it is of today.
 

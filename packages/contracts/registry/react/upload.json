@@ -18,7 +18,7 @@
   "file":"packages/contracts/components/upload.md",
   "published":"components/upload.md",
   "status":"beta",
-  "sections":["Files","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
+  "sections":["Files","Sent with the form in Blade","Without an action in Blade","List","Drop zone","Announcements","Expressive"],
   "summary":"Chooses files with a button or a drop zone, sends them to a server with progress, and lists them with their state.",
   "props":{
    "fileList":{"type":"array","default":null},

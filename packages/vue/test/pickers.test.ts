@@ -795,20 +795,31 @@ describe('draft, commit and cancel', () => {
   const fields = (w: W) => w.findAll<HTMLInputElement>('input[role="combobox"]').map((i) => i.element.value)
 
   describe.each(cases)('$tag', ({ tag, attrs, value, choose, done }) => {
-    it.each(['Escape', 'a press outside'])('%s drops the draft: nothing is emitted and the field is restored', async (how) => {
+    it('Escape drops the draft: nothing is emitted and the field is restored', async () => {
       const { w, v, changes } = mounted(tag, attrs, value)
       await flushPromises()
       const before = fields(w)
       await open(w)
       await choose()
       expect(changes).not.toHaveBeenCalled()
-      if (how === 'Escape') await keyOn(input(w).element, 'Escape')
-      else await outside()
+      await keyOn(input(w).element, 'Escape')
       await blurTo(w, 0)
       expect(panel()).toBeNull()
       expect(fields(w)).toEqual(before)
       expect(v.value).toEqual(value)
       expect(changes).not.toHaveBeenCalled()
+    })
+
+    it('a press outside takes the draft, once', async () => {
+      const { w, v, changes } = mounted(tag, attrs, value)
+      await flushPromises()
+      await open(w)
+      await choose()
+      await outside()
+      await blurTo(w, 0)
+      expect(panel()).toBeNull()
+      expect(v.value).toEqual(done)
+      expect(changes).toHaveBeenCalledTimes(1)
     })
 
     it('Escape drops typed text, also when it was refused and the panel is closed', async () => {

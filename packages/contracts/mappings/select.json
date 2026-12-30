@@ -88,7 +88,7 @@
         "svelte": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
         "html": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
         "astro": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."},
-        "blade": {"status": "unsupported", "evidence": ["absent: optionsFor"], "note": "The list is filtered in the browser, so an old option never stands under a new text."}
+        "blade": {"status": "unsupported", "evidence": ["source: maxTagCount, optionsFor, slots option"], "note": "The list is filtered in the browser, so an old option never stands under a new text."}
       }
     },
     {

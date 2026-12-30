@@ -23,7 +23,8 @@ export class IspaForm extends IspaElement {
     }
     const show = (control: Control) => {
       const help = helpOf(control)
-      if (!help) return
+      // A picker says itself why it did not take a text.
+      if (!help || (control.validity.customError && control.closest('ispa-picker'))) return
       const wrong = !control.validity.valid
       // Radios and boxes that share a name are one field.
       const group = 'name' in control && control.name && (control.type === 'radio' || control.type === 'checkbox') ? control.form?.elements.namedItem(control.name) : null

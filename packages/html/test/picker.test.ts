@@ -111,12 +111,12 @@ describe('<ispa-picker>', () => {
     expect([range.native.value, range.last.value]).toEqual(['2023-05-06', '2024-05-07'])
   })
 
-  it('reads typed text on Enter and on leaving the field; what is no date goes back', () => {
+  it('reads typed text on Enter and on leaving the field; what is no date stays with the reason', () => {
     const { input, native } = make('<input type="date" value="2026-12-14">', 'format="DD/MM/YYYY"')
     type(input, '01/02/2027')
     expect(native.value).toBe('2027-02-01')
     type(input, 'soon')
-    expect(input.value).toBe('01/02/2027')
+    expect([input.value, input.validationMessage, native.value]).toEqual(['soon', 'Use the format DD/MM/YYYY', '2027-02-01'])
     input.value = ''
     input.dispatchEvent(new Event('blur'))
     expect(native.value).toBe('')

@@ -6,13 +6,14 @@
  * time-range-picker.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
-import { awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, readPickerText, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField, useForwarded } from '../field'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
+import { usePickerDraft } from '../pickers/use-picker-draft'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disabled' | 'readOnly' | 'placeholder' | 'onFocus' | 'onBlur' | 'className' | 'style'
 
@@ -20,6 +21,7 @@ type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disab
 export interface ITimeRangePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, OwnProps> {
   /** Only the time of day of the two dates counts. */
   value?: [Date | null, Date | null] | null
+  /** Both dates, or null. An end that the page disabled with nothing in it is null in the pair. */
   onChange?: (value: [Date, Date] | null) => void
   format?: string
   use12Hours?: boolean
@@ -45,6 +47,8 @@ export interface ITimeRangePickerProps extends Omit<InputHTMLAttributes<HTMLInpu
   onOpenChange?: (open: boolean) => void
   /** The pair was confirmed with OK. */
   onOk?: (value: [Date, Date]) => void
+  /** Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form. */
+  onTextError?: (message: string) => void
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void
   className?: string
@@ -56,20 +60,9 @@ type Pair = [Date | null, Date | null]
 const ENDS = [0, 1] as const
 const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
 
-/** State that handlers running one after another read before the next render. */
-function useLive<T>(initial: T) {
-  const [state, setState] = useState(initial)
-  const now = useRef(state)
-  const set = (next: T) => {
-    now.current = next
-    setState(next)
-  }
-  return [state, now, set] as const
-}
-
 export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   value, onChange, format = 'HH:mm:ss', use12Hours = false, hourStep = 1, minuteStep = 1, secondStep = 1, allowClear = true, placeholder, separator, allowOvernight = false, autoSwap, disabled = false,
-  readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+  readOnly = false, size, status, locale = 'en-US', onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: ITimeRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
@@ -89,29 +82,43 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   const off = (end: End) => (Array.isArray(disabled) ? disabled[end] === true : disabled)
   const allOff = off(0) && off(1)
 
-  const [isOpen, openNow, setIsOpen] = useLive(false)
-  const [active, activeNow, setActive] = useLive<End>(0)
-  const [pending, pendingNow, setPending] = useLive<Pair>([null, null])
-  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-  const committedKey = `${committed[0]?.getTime()}|${committed[1]?.getTime()}`
-  const [, typedNow, setTyped] = useLive<{ key: string; pair: Pair } | null>(null)
-  // Typed text that was not read yet; it goes when the fields would show something else.
-  const [, editNow, setEdit] = useLive<{ key: string; texts: [string, string] } | null>(null)
-  const [focusRequest, setFocusRequest] = useState(0)
-
-  // The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
-  const valueNow = (): Pair => (typedNow.current?.key === committedKey ? typedNow.current.pair : committed)
-  const shownNow = (): Pair => (openNow.current ? pendingNow.current : valueNow())
-  const keyOf = (pair: Pair) => `${pair[0]?.getTime()}|${pair[1]?.getTime()}|${format}|${locale}`
-  const textsNow = (): [string, string] => {
-    const pair = shownNow()
-    return editNow.current?.key === keyOf(pair) ? editNow.current.texts : [show(pair[0]), show(pair[1])]
+  const [active, setActiveState] = useState<End>(0)
+  // Handlers that run one after another read it before the next render.
+  const activeNow = useRef<End>(0)
+  const setActive = (end: End) => {
+    activeNow.current = end
+    setActiveState(end)
   }
-  const texts = textsNow()
   const reversed = ([from, to]: Pair) => !!from && !!to && seconds(from) > seconds(to)
   /** An end before the start that the page does not want: it stays as entered and is not a value. */
   const refused = (pair: Pair) => !allowOvernight && autoSwap === false && reversed(pair)
+  const orderError = (pair: Pair) => (refused(pair) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : '')
   const [swapped, setSwapped] = useState(false)
+  const draft = usePickerDraft({
+    count: 2,
+    inputs: () => inputs.current,
+    off: allOff || readOnly,
+    onTextError,
+    errorId: `${panelId}-error`,
+    value: () => committed,
+    show,
+    read: (raw, end) => readPickerText(raw, { format, kind: 'timepicker', current: committed[end], locale, text: t }),
+    incomplete: () => t('ispa.timepicker.incomplete', 'Enter both times'),
+    // An end that the page fixed is not swapped either.
+    backwards: (pair) => orderError(pair) || (!allowOvernight && reversed(pair) && (off(0) || off(1)) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
+    also: orderError,
+    order: (pair) => (!allowOvernight && reversed(pair) ? [pair[1], pair[0]] : pair),
+    allowClear: () => allowClear,
+    closed: off,
+    awaits: (pair, end) => !allowOvernight && awaitsOtherEnd(pair, committed, end, seconds),
+    commit: (pair, entered) => {
+      setSwapped(pair[0] !== entered[0])
+      onChange?.(pair.some(Boolean) ? (pair as [Date, Date]) : null)
+    },
+  })
+  const { isOpen, openNow } = draft
+  const pending = draft.pending()
+  const [focusRequest, setFocusRequest] = useState(0)
   // It is said of the pair in the fields: without a value there is none, also when the page took the value away.
   const hasPair = committed[0] !== null && committed[1] !== null
   useEffect(() => {
@@ -121,95 +128,33 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   function setOpen(next: boolean, which: End = activeNow.current) {
     if (next && (allOff || readOnly)) return
     if (next) setActive(which)
-    if (next === openNow.current) return
+    if (!draft.setOpen(next)) return
     if (next) {
-      setPending([...valueNow()])
       setFocusRequest(0)
       setSwapped(false)
     }
-    setIsOpen(next)
     onOpenChange?.(next)
   }
   const close = () => {
     setOpen(false)
     inputs.current[activeNow.current]?.focus()
   }
-
-  function commit(pair: [Date, Date] | null) {
-    if (pair && refused(pair)) {
-      setEdit(null)
-      setTyped({ key: committedKey, pair })
-      setPending(pair)
-      return null
-    }
-    setTyped(null)
-    setEdit(null)
-    if (!pair) {
-      setSwapped(false)
-      setPending([null, null])
-      onChange?.(null)
-      return null
-    }
-    const swap = !allowOvernight && reversed(pair)
-    setSwapped(swap)
-    const sorted: [Date, Date] = swap ? [pair[1], pair[0]] : pair
-    setPending(sorted)
-    onChange?.(sorted)
-    return sorted
-  }
-  function changeTime(date: Date) {
-    const next: Pair = [...pendingNow.current]
-    next[activeNow.current] = date
-    setPending(next)
-  }
-  // OK on the start moves to the end; OK on the end commits the pair.
+  const changeTime = (date: Date) => draft.take(activeNow.current, ([start, end]) => (activeNow.current ? [start, date] : [date, end]))
+  // OK on the start moves to the end, unless the page fixed it; OK on the end commits the pair.
   function confirm() {
-    if (!pendingNow.current[activeNow.current]) return
-    if (activeNow.current === 0) {
+    if (!draft.pending()[activeNow.current]) return
+    if (activeNow.current === 0 && !off(1)) {
       setActive(1)
       // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
       if (document.activeElement?.closest('.ispa-picker-panel')) setFocusRequest((n) => n + 1)
       return
     }
-    const [start, end] = pendingNow.current
-    if (!start || !end || refused([start, end])) return
-    const sorted = commit([start, end])!
-    onOk?.(sorted)
+    const pair = draft.confirm()
+    if (!pair) return
+    onOk?.(pair as [Date, Date])
     close()
   }
 
-  // Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
-  function readText(end: End) {
-    const all = textsNow()
-    const raw = all[end].trim()
-    // Emptying both fields clears the value; emptying one goes back.
-    if (!raw && allowClear && !all[end === 0 ? 1 : 0].trim()) {
-      commit(null)
-      return
-    }
-    const date = raw ? parseDate(raw, format, committed[end] ?? undefined, locale) : null
-    const next: Pair = [...shownNow()]
-    setEdit(null)
-    if (!date) return
-    next[end] = date
-    if (next[0] && next[1] && (allowOvernight || !awaitsOtherEnd(next, committed, end, seconds))) commit([next[0], next[1]])
-    else {
-      setSwapped(false)
-      setTyped({ key: committedKey, pair: next })
-      setPending(next)
-    }
-  }
-  const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
-  /** The focus leaves the control: a pair that waited for its other end is the value now. */
-  function commitTyped() {
-    const [from, to] = typedNow.current?.key === committedKey ? typedNow.current.pair : [null, null]
-    if (from && to) commit([from, to])
-  }
-  // Closing shows the value again, so the text typed so far is read first.
-  function dismiss() {
-    if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
-    setOpen(false)
-  }
   function keyDown(event: KeyboardEvent<HTMLInputElement>, end: End) {
     onKeyDown?.(event)
     if (event.nativeEvent.isComposing || off(end)) return
@@ -219,43 +164,44 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
       setFocusRequest((n) => n + 1)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      if (!readOnly && changedText(end)) readText(end)
-      else setOpen(!openNow.current, end)
+      if (!readOnly && draft.unread(end)) draft.read(end)
+      else if (draft.chosen()) {
+        draft.submit()
+        if (!draft.message()) setOpen(false)
+      } else setOpen(!openNow.current, end)
+    } else if (event.key === 'Escape' && !openNow.current && draft.ahead()) {
+      // With the panel closed: only the text goes back, and a dialog around the field stays open.
+      event.preventDefault()
+      event.stopPropagation()
+      draft.cancel()
     }
   }
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!readOnly && changedText(end)) readText(end)
-    if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) commitTyped()
+    if (!readOnly && !leavesWindow(event.currentTarget)) {
+      if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) draft.settle()
+      else if (draft.unread(end)) draft.read(end)
+    }
     onBlur?.(event)
   }
 
   const open = isOpen && !allOff && !readOnly
   const look = bemClasses(timeRangePickerRecipe).parts
   const inputClass = bemClasses(pickerRecipe).parts.input
-  const now = shownNow()
-  const error = refused(now) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''
-  // The line after the end and the reason are there from the start, empty, so that a screen reader hears them change.
+  const now = draft.shown()
+  // The line after the end is there from the start, empty, so that a screen reader hears it change.
   const says = allowOvernight || autoSwap === true
-  const hint = allowOvernight ? (reversed(now) ? t('ispa.timepicker.next_day', 'Next day') : '') : swapped ? t('ispa.timepicker.swapped', 'Swapped') : ''
-  const ids = { hint: `${panelId}-hint`, error: `${panelId}-error` }
-  const endAria = {
-    'aria-describedby': [second['aria-describedby'], hint && says && ids.hint, error && ids.error].filter(Boolean).join(' ') || undefined,
-    ...(error && { 'aria-invalid': true as const }),
-  }
+  const hint = allowOvernight ? (reversed(now) ? t('ispa.timepicker.next_day', 'Next day') : '') : swapped && !draft.typed() ? t('ispa.timepicker.swapped', 'Swapped') : ''
+  const hintId = `${panelId}-hint`
+  const describedBy = [second['aria-describedby'], hint && says && hintId].filter(Boolean).join(' ') || undefined
   const names = [placeholder?.[0] || t('ispa.timepicker.start', 'Start time'), placeholder?.[1] || t('ispa.timepicker.end', 'End time')] as const
 
   return (
     <PickerShell
       open={open}
       size={size}
-      status={error ? 'error' : field.status}
-      noted={error !== ''}
-      note={autoSwap === false && (
-        <span id={ids.error} className={error ? look.error : undefined} aria-live="polite" data-part="error">
-          {error}
-        </span>
-      )}
+      status={draft.invalid ? 'error' : field.status}
+      {...draft.shell}
       disabled={allOff}
       extraClass={bemClasses(timeRangePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -265,22 +211,22 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
       clearLabel={t('ispa.timepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.timepicker.panel', 'Time')}
-      onClose={() => {
-        dismiss()
-        // A press outside while the focus is in the panel: no field will blur.
-        if (!inputs.current.includes(document.activeElement as HTMLInputElement | null)) commitTyped()
+      onClose={(how) => {
+        // Tab may only go to the other field: the blur decides.
+        if (how === 'tab') draft.keep()
+        else draft.submit()
+        setOpen(false)
       }}
       onEscape={() => {
-        setTyped(null)
-        setEdit(null)
+        draft.cancel()
         close()
       }}
       onLeave={() => {
-        dismiss()
-        inputs.current[activeNow.current]?.focus()
+        draft.keep()
+        close()
       }}
       onClear={() => {
-        commit(null)
+        draft.commit([null, null])
         setOpen(false)
       }}
       panel={
@@ -315,10 +261,10 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
         ),
         <input
           key={end}
-          {...(end === 0 ? { ...rest, ...field.aria } : { ...second, ...endAria })}
+          {...(end === 0 ? { ...rest, ...field.aria, ...draft.aria(0, field.aria['aria-describedby']) } : { ...second, 'aria-describedby': describedBy, ...draft.aria(1, describedBy, draft.problems[1] !== '' || refused(now)) })}
           ref={end ? setEnd : setStart}
           className={cx(inputClass, isOpen && active === end && look.current)}
-          value={texts[end]}
+          value={draft.text(end)}
           type="text"
           role="combobox"
           autoComplete="off"
@@ -330,11 +276,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
           disabled={off(end)}
           readOnly={readOnly}
           data-part={end === 0 ? 'start' : 'end'}
-          onChange={(event) => {
-            const next = textsNow().slice() as [string, string]
-            next[end] = event.target.value
-            setEdit({ key: keyOf(shownNow()), texts: next })
-          }}
+          onChange={(event) => draft.input(end, event.target.value)}
           onClick={(event) => {
             onClick?.(event)
             setOpen(true, end)
@@ -345,7 +287,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
         />,
       ])}
       {says && (
-        <span id={ids.hint} className={hint ? look.hint : undefined} aria-live="polite" data-part="hint">
+        <span id={hintId} className={hint ? look.hint : undefined} aria-live="polite" data-part="hint">
           {hint}
         </span>
       )}

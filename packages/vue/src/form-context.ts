@@ -1,4 +1,4 @@
-import type { FormRule, NamePath, NameSegment, RuleResult } from '@ispa-tech/element-core'
+import type { FormRule, HeldText as CoreHeldText, NamePath, NameSegment, RuleResult } from '@ispa-tech/element-core'
 import { inject, type ComputedRef, type InjectionKey } from 'vue'
 import type { FormFieldContext } from './form-field'
 
@@ -113,7 +113,7 @@ export type LoneItem = {
 export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
 
 /** Text in a control that is not its value, because the control could not accept it: a date that does not exist. `focus` says whether the control took it, `typing` whether there is text that is not the value. See `useHeldText`. */
-export type HeldText = { message: () => string; settle: (leaveFocused?: boolean) => void; cancel: () => void; hush: () => void; focus: () => boolean; typing: () => boolean }
+export type HeldText = Omit<CoreHeldText, 'settle' | 'report'> & { settle: (leaveFocused?: boolean) => void; cancel: () => void; hush: () => void }
 /**
  * Where a control tells its form item of such text. `asked`: the form asks the item before it hands a value over; otherwise the control has to
  * stop the submit itself. Kept beside the context, because the context is public.

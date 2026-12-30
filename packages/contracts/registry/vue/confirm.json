@@ -103,7 +103,7 @@
   ],
   "aria":{"role":"alertdialog","attributes":["aria-labelledby","aria-describedby","aria-busy"]},
   "adapter_notes":[
-   "In `onOk` and `onCancel` the dialog is still open, so the page behind it cannot take the focus. `afterClose` runs after the dialog has closed and has given the focus back: after OK, Cancel, Escape and `destroy()`, and not while a rejected `onOk` keeps the dialog open. When another dialog is still open it waits until the last one has closed; the calls then come in the order in which the dialogs closed. It is an option of `confirm` and `Modal.*` in Vue, with the name of the event of the [modal](modal.md)."
+   "In `onOk` and `onCancel` the dialog is still open, so the page behind it cannot take the focus. `afterClose` runs after the dialog has closed and has given the focus back: after OK, Cancel, Escape and `destroy()`, and not while a rejected `onOk` keeps the dialog open. When another dialog is still open it waits until the last one has closed; the calls then come in the order in which the dialogs closed. It is an option of `confirm` and `Modal.*` in Vue and of `confirm` in React, with the name of the event of the [modal](modal.md)."
   ]
  },
  "deprecated":[],

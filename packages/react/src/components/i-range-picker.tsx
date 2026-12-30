@@ -6,7 +6,7 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/range-picker
  */
-import { addDays, awaitsOtherEnd, bemClasses, formatDate, parseDate, pickerRecipe, rangePickerRecipe, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, rangePickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -14,6 +14,7 @@ import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
 import { PickerShell, setsWidth } from '../pickers/picker-shell'
 import { TimePanel } from '../pickers/time-panel'
+import { usePickerDraft } from '../pickers/use-picker-draft'
 import type { IDatePickerTime } from './i-date-picker'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disabled' | 'readOnly' | 'placeholder' | 'onFocus' | 'onBlur' | 'className' | 'style'
@@ -21,6 +22,7 @@ type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'size' | 'type' | 'disab
 /** `className` and `style` go to the root; every other attribute goes to the first input. */
 export interface IRangePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, OwnProps> {
   value?: [Date | null, Date | null] | null
+  /** Both dates, or null. An end that the page disabled with nothing in it is null in the pair. */
   onChange?: (value: [Date, Date] | null) => void
   format?: string
   picker?: Picker
@@ -44,6 +46,8 @@ export interface IRangePickerProps extends Omit<InputHTMLAttributes<HTMLInputEle
   onOpenChange?: (open: boolean) => void
   /** A range with a time was confirmed. */
   onOk?: (value: [Date, Date]) => void
+  /** Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form. */
+  onTextError?: (message: string) => void
   onFocus?: (event: FocusEvent<HTMLInputElement>) => void
   onBlur?: (event: FocusEvent<HTMLInputElement>) => void
   className?: string
@@ -57,20 +61,9 @@ const DEFAULT_FORMAT: Record<Picker, string> = { date: 'YYYY-MM-DD', week: 'GGGG
 const valid = (date: Date | null | undefined): Date | null => (date && !Number.isNaN(date.getTime()) ? new Date(date) : null)
 const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
 
-/** State that handlers running one after another read before the next render. */
-function useLive<T>(initial: T) {
-  const [state, setState] = useState(initial)
-  const now = useRef(state)
-  const set = (next: T) => {
-    now.current = next
-    setState(next)
-  }
-  return [state, now, set] as const
-}
-
 export const IRangePicker = forwardRef(function IRangePicker({
   value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, separator, presets = [], disabledDate, disabled = false, readOnly = false,
-  size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
+  size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: IRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
   const panelId = useId()
@@ -94,44 +87,50 @@ export const IRangePicker = forwardRef(function IRangePicker({
   const off = (end: End) => (Array.isArray(disabled) ? disabled[end] === true : disabled)
   const allOff = off(0) && off(1)
 
-  const [isOpen, openNow, setIsOpen] = useLive(false)
-  const [active, activeNow, setActive] = useLive<End>(0)
-  const [pending, pendingNow, setPending] = useLive<Pair>([null, null])
-  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-  const committedKey = `${committed[0]?.getTime()}|${committed[1]?.getTime()}`
-  const [, typedNow, setTyped] = useLive<{ key: string; pair: Pair } | null>(null)
-  // Typed text that was not read yet; it goes when the fields would show something else.
-  const [, editNow, setEdit] = useLive<{ key: string; texts: [string, string] } | null>(null)
+  const [active, setActiveState] = useState<End>(0)
+  // Handlers that run one after another read it before the next render.
+  const activeNow = useRef<End>(0)
+  const setActive = (end: End) => {
+    activeNow.current = end
+    setActiveState(end)
+  }
+  const draft = usePickerDraft({
+    count: 2,
+    inputs: () => inputs.current,
+    off: allOff || readOnly,
+    onTextError,
+    errorId: `${panelId}-error`,
+    value: () => committed,
+    show,
+    read: (raw, end) => readPickerText(raw, { format: displayFormat, blocked, current: committed[end], locale, text: t }),
+    blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
+    incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
+    backwards: ([start, end]) => (start && end && start > end && (off(0) || off(1)) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
+    order: ([start, end]) => (start && end && start > end ? [end, start] : [start, end]),
+    allowClear: () => allowClear,
+    closed: off,
+    awaits: (pair, end) => awaitsOtherEnd(pair, committed, end),
+    commit: (pair) => onChange?.(pair.some(Boolean) ? (pair as [Date, Date]) : null),
+  })
+  const { isOpen, openNow } = draft
+  const pending = draft.pending()
   const [viewDate, setViewDate] = useState(() => startOfDay(new Date()))
   const [hover, setHover] = useState<Date | null>(null)
   const [focusRequest, setFocusRequest] = useState(0)
 
-  // The fields show the pair being chosen while the panel is open, and the value (or the half that was typed) otherwise.
-  const valueNow = (): Pair => (typedNow.current?.key === committedKey ? typedNow.current.pair : committed)
-  const shownNow = (): Pair => (openNow.current ? pendingNow.current : valueNow())
-  const keyOf = (pair: Pair) => `${pair[0]?.getTime()}|${pair[1]?.getTime()}|${displayFormat}|${locale}`
-  const textsNow = (): [string, string] => {
-    const pair = shownNow()
-    return editNow.current?.key === keyOf(pair) ? editNow.current.texts : [show(pair[0]), show(pair[1])]
-  }
-  const texts = textsNow()
-
   function setOpen(next: boolean, which: End = activeNow.current) {
     if (next && (allOff || readOnly)) return
     if (next) setActive(which)
-    if (next === openNow.current) {
-      const date = next ? (pendingNow.current[which] ?? committed[which]) : null
-      if (date) setViewDate(date)
-      return
-    }
+    const turned = draft.setOpen(next)
+    const held = draft.pending()
+    // A missing end opens on the month of the other one.
+    const date = next ? (held[which] ?? (turned ? (held[which ? 0 : 1] ?? startOfDay(new Date())) : committed[which])) : null
+    if (date) setViewDate(date)
+    if (!turned) return
     if (next) {
-      const pair: Pair = [...valueNow()]
-      setPending(pair)
-      setViewDate(pair[which] ?? startOfDay(new Date()))
       setHover(null)
       setFocusRequest(0)
     }
-    setIsOpen(next)
     onOpenChange?.(next)
   }
   const close = () => {
@@ -139,88 +138,34 @@ export const IRangePicker = forwardRef(function IRangePicker({
     inputs.current[activeNow.current]?.focus()
   }
 
-  function commit(pair: [Date, Date] | null) {
-    setTyped(null)
-    setEdit(null)
-    if (!pair) {
-      setPending([null, null])
-      onChange?.(null)
-      return null
-    }
-    const sorted: [Date, Date] = pair[0] > pair[1] ? [pair[1], pair[0]] : pair
-    setPending(sorted)
-    onChange?.(sorted)
-    return sorted
-  }
-  function set(date: Date) {
-    const end = activeNow.current
-    // A new start asks for a new end, unless the end was chosen first.
-    const next: Pair = end === 0 ? [date, pendingNow.current[0] ? null : pendingNow.current[1]] : [pendingNow.current[0], date]
-    setPending(next)
-    setTyped(null)
-    setEdit(null)
-    if (next[0] && next[1]) {
-      if (time) return // OK commits once both have a day and a time
-      commit([next[0], next[1]])
-      close()
-    } else setActive(end === 0 ? 1 : 0)
-  }
   function pick(date: Date) {
     if (picker === 'week') date = addDays(date, -((date.getDay() - firstDay + 7) % 7))
     setViewDate(date)
-    set(time ? withTime(date, pendingNow.current[activeNow.current] ?? committed[activeNow.current]) : date)
+    const end = activeNow.current
+    if (time) date = withTime(date, draft.pending()[end] ?? committed[end])
+    const next = draft.chooseDay(end, date)
+    if (next >= 0) setActive(next as End)
+    else if (!time) {
+      // With a time, OK commits once both have a day and a time.
+      draft.commit(draft.pending())
+      close()
+    }
   }
-  function changeTime(date: Date) {
-    const next: Pair = [...pendingNow.current]
-    next[activeNow.current] = date
-    setPending(next)
-  }
+  const changeTime = (date: Date) => draft.take(activeNow.current, ([start, end]) => (activeNow.current ? [start, date] : [date, end]))
   function confirm() {
-    const [start, end] = pendingNow.current
-    if (!start || !end) return
-    const sorted = commit([start, end])!
-    onOk?.(sorted)
+    const pair = draft.confirm()
+    if (!pair) return
+    onOk?.(pair as [Date, Date])
     close()
   }
   function usePreset(preset: [Date, Date]) {
     const start = valid(preset[0])
     const end = valid(preset[1])
     if (!start || !end) return
-    commit([start, end])
+    draft.commit([start, end])
     close()
   }
 
-  // Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
-  function readText(end: End) {
-    const all = textsNow()
-    const raw = all[end].trim()
-    // Emptying both fields clears the value; emptying one goes back.
-    if (!raw && allowClear && !all[end === 0 ? 1 : 0].trim()) {
-      commit(null)
-      return
-    }
-    const date = raw ? parseDate(raw, displayFormat, committed[end] ?? undefined, locale) : null
-    const next: Pair = [...shownNow()]
-    setEdit(null)
-    if (!date || blocked(date)) return
-    next[end] = date
-    if (next[0] && next[1] && !awaitsOtherEnd(next, committed, end)) commit([next[0], next[1]])
-    else {
-      setTyped({ key: committedKey, pair: next })
-      setPending(next)
-    }
-  }
-  const changedText = (end: End) => textsNow()[end].trim() !== show(shownNow()[end])
-  /** The focus leaves the control: a pair that waited for its other end is the value now. */
-  function commitTyped() {
-    const [from, to] = typedNow.current?.key === committedKey ? typedNow.current.pair : [null, null]
-    if (from && to) commit([from, to])
-  }
-  // Closing shows the value again, so the text typed so far is read first.
-  function dismiss() {
-    if (!readOnly) for (const end of ENDS) if (changedText(end)) readText(end)
-    setOpen(false)
-  }
   function keyDown(event: KeyboardEvent<HTMLInputElement>, end: End) {
     onKeyDown?.(event)
     if (event.nativeEvent.isComposing || off(end)) return
@@ -230,14 +175,24 @@ export const IRangePicker = forwardRef(function IRangePicker({
       setFocusRequest((n) => n + 1)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      if (!readOnly && changedText(end)) readText(end)
-      else setOpen(!openNow.current, end)
+      if (!readOnly && draft.unread(end)) draft.read(end)
+      else if (draft.chosen()) {
+        draft.submit()
+        if (!draft.message()) setOpen(false)
+      } else setOpen(!openNow.current, end)
+    } else if (event.key === 'Escape' && !openNow.current && draft.ahead()) {
+      // With the panel closed: only the text goes back, and a dialog around the field stays open.
+      event.preventDefault()
+      event.stopPropagation()
+      draft.cancel()
     }
   }
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!readOnly && changedText(end)) readText(end)
-    if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) commitTyped()
+    if (!readOnly && !leavesWindow(event.currentTarget)) {
+      if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) draft.settle()
+      else if (draft.unread(end)) draft.read(end)
+    }
     onBlur?.(event)
   }
 
@@ -250,7 +205,8 @@ export const IRangePicker = forwardRef(function IRangePicker({
     <PickerShell
       open={open}
       size={size}
-      status={field.status}
+      status={draft.invalid ? 'error' : field.status}
+      {...draft.shell}
       disabled={allOff}
       extraClass={bemClasses(rangePickerRecipe, { sized: !setsWidth(className) }).root}
       className={className}
@@ -259,22 +215,22 @@ export const IRangePicker = forwardRef(function IRangePicker({
       clearLabel={t('ispa.datepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
-      onClose={() => {
-        dismiss()
-        // A press outside while the focus is in the panel: no field will blur.
-        if (!inputs.current.includes(document.activeElement as HTMLInputElement | null)) commitTyped()
+      onClose={(how) => {
+        // Tab may only go to the other field: the blur decides.
+        if (how === 'tab') draft.keep()
+        else draft.submit()
+        setOpen(false)
       }}
       onEscape={() => {
-        setTyped(null)
-        setEdit(null)
+        draft.cancel()
         close()
       }}
       onLeave={() => {
-        dismiss()
-        inputs.current[activeNow.current]?.focus()
+        draft.keep()
+        close()
       }}
       onClear={() => {
-        commit(null)
+        draft.commit([null, null])
         setOpen(false)
       }}
       panel={
@@ -309,7 +265,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
             </div>
             {time && (
               <div className={look.footer} data-part="footer">
-                <button type="button" className={look.ok} disabled={!(pending[0] && pending[1])} data-part="ok" onClick={confirm}>
+                <button type="button" className={look.ok} disabled={!draft.complete()} data-part="ok" onClick={confirm}>
                   {t('ispa.datepicker.ok', 'OK')}
                 </button>
               </div>
@@ -330,10 +286,10 @@ export const IRangePicker = forwardRef(function IRangePicker({
         ),
         <input
           key={end}
-          {...(end === 0 ? { ...rest, ...field.aria } : second)}
+          {...(end === 0 ? { ...rest, ...field.aria, ...draft.aria(0, field.aria['aria-describedby']) } : { ...second, ...draft.aria(1, second['aria-describedby']) })}
           ref={end ? setEnd : setStart}
           className={cx(inputClass, isOpen && active === end && look.current)}
-          value={texts[end]}
+          value={draft.text(end)}
           type="text"
           role="combobox"
           autoComplete="off"
@@ -345,11 +301,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
           disabled={off(end)}
           readOnly={readOnly}
           data-part={end === 0 ? 'start' : 'end'}
-          onChange={(event) => {
-            const next = textsNow().slice() as [string, string]
-            next[end] = event.target.value
-            setEdit({ key: keyOf(shownNow()), texts: next })
-          }}
+          onChange={(event) => draft.input(end, event.target.value)}
           onClick={(event) => {
             onClick?.(event)
             setOpen(true, end)
