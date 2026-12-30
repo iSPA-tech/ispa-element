@@ -5,7 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { rank, vocabulary } from './find.mjs'
 import { baseName, closure, declared, exportsOf, importLine, namedIn, origin, outside, printTypes, SHORT, sized, typeLine } from './named-types.mjs'
 import { parsedTags } from './parsers.mjs'
-import { pattern } from './patterns.mjs'
+import { match, pattern } from './patterns.mjs'
 import { findUp, pathArg, shownPath, textOf } from './paths.mjs'
 import { projectFindings } from './project-check.mjs'
 
@@ -349,6 +349,9 @@ function find(options, proj, reg) {
   const related = [...new Set(fits.slice(0, 2).flatMap((f) => f.own.related ?? []))].filter((name) => known.has(name) && has(name) !== false && !printed.has(name))
   if (related.length) out.push(`related: ${related.join(', ')}`)
   if (fits.length) out.push(`next: show ${fits.slice(0, 3).map((f) => f.name).join(' ')}`)
+  // A need that is a situation, not a component: point to the pattern or guide.
+  const situation = match(question).fits[0]
+  if (situation) out.push(`pattern: ${situation.id} (\`pattern ${situation.id}\`)`)
   return out.join('\n')
 }
 

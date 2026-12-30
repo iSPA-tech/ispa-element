@@ -1,6 +1,6 @@
 ---
 title: A table with a record detail dialog
-summary: Open a record from a table, edit or delete it, and keep the focus when its row is gone.
+summary: Open, edit or delete a record from a table, keeping the focus.
 en: [record detail, master detail, view record, detail dialog, row details, open a record from a table]
 vi: [xem chi tiết bản ghi, chi tiết dòng trong bảng, danh sách và chi tiết, hộp thoại chi tiết, mở bản ghi từ bảng]
 vue: [alert, button, form, form-item, input, modal, popconfirm, table]
