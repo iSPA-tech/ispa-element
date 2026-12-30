@@ -826,7 +826,7 @@
   {
    "id": "remote-select",
    "title": "Select with options from the server",
-   "summary": "Search as the person types and keep the chosen label.",
+   "summary": "Search as you type and keep the chosen label.",
    "en": [
     "remote select",
     "async select",

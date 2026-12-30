@@ -1,6 +1,6 @@
 ---
 title: Select with options from the server
-summary: Search as the person types and keep the chosen label.
+summary: Search as you type and keep the chosen label.
 en: [remote select, async select, autocomplete from api, search select, select users from server, server search, server-side search, wrong option chosen, stale search results, block old results, options-for, optionsFor]
 vi: [chọn từ máy chủ, tìm và chọn người dùng, chọn có tìm kiếm từ xa, tìm kiếm server, tìm kiếm phía máy chủ, chọn nhầm, kết quả tìm kiếm cũ, dữ liệu cũ]
 vue: [select]
