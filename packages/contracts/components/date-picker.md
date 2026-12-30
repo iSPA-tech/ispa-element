@@ -23,7 +23,7 @@ states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
@@ -93,8 +93,9 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
 
 The panel works on a draft: nothing is emitted while the choice is being made.
 
-- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
-- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.
+- **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field: it takes a valid typed value, and what was chosen in the open panel. A preset is a complete choice and commits at once. A range commits once, with both ends.
+- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside on the empty page, on nothing that acts, closes the panel and drops what was only chosen in it.
+- **Going on.** A press outside on something that acts or takes text (a button, a link, another field, a label) is no cancel: the person goes on with what the fields show. A complete and valid choice commits, before the press does its work. Half a pair stays, marked invalid. So a choice without **OK** followed by a press on Save is sent, and so is one followed by Enter or by a submit from a script.
 - **Typed text.** A press outside does not cancel typed text: it is read, as when the field is left. A person who types a date and presses a submit button has not cancelled it.
 - **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
 - **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
@@ -115,20 +116,21 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 
 ## Text that is not accepted
 
-Vue only. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit or `validate()` that leaves no field first.
+This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit or `validate()` that leaves no field first.
 What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:
 
 - The text stays in the field, which is marked invalid with the reason under it. Nothing is guessed. The refusal ends when the text is corrected or emptied, when Escape drops it, when a value is chosen in the panel, when the page writes another value, and with a reset. Text that a person is still typing also goes when the page disables the picker: the field then shows the value that is sent.
-- What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. This holds in React, HTML, Astro, Svelte and Blade too. A day needs no time in its text, so a new day has the time 00:00.
+- What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. A day needs no time in its text, so a new day has the time 00:00.
 - **The model keeps the last accepted value** and nothing is emitted for the text, so no code of the page meets a `null` that nobody chose. Whoever sends has to know that the field shows something else:
-- **In a named item of an `IForm`** the form asks the field. A submit gives `finishFailed` with the item and the reason in `errorFields`, in place of what its rules say about the old value, and focuses the field; `validate()` rejects in the same way. `clearValidate()` takes the message away and not the text, which is refused again at the next submit. The `submit` event of the form still comes first: send in `finish`.
-- **In an item without a name, or in none**, the picker stops the submit of the `IForm` itself, without `finishFailed`. `validate()` of the whole form rejects too, with `name: []` for that picker; `validate(names)` does not ask it.
-- **In any other form** the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, the submit is stopped once and made again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` sends the form as it is.
+- **In a named item of an `IForm` (Vue)** the form asks the field. A submit gives `finishFailed` with the item and the reason in `errorFields`, in place of what its rules say about the old value, and focuses the field; `validate()` rejects in the same way. `clearValidate()` takes the message away and not the text, which is refused again at the next submit. The `submit` event of the form still comes first: send in `finish`.
+- **In an item without a name, or in none (Vue)**, the picker stops the submit of the `IForm` itself, without `finishFailed`. `validate()` of the whole form rejects too, with `name: []` for that picker; `validate(names)` does not ask it.
+- **In any other form, and in every form of the other packages**, the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, or a choice that **OK** has not confirmed, Vue, and Blade with `x-model`, stop the submit once and make it again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` sends the form as it is, and `form.submit()` in a script asks nobody.
 - **A picker that goes away takes the refusal along**, as in a wizard that takes its steps away with `v-if`: the model still has the old value, and `textError` gives an empty string. Call `validate()` before you change the step. `KeepAlive` keeps the refusal, but nobody sees it: a submit is stopped and `textError` gives the reason again.
-- **Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty.
+- **The old value is not in the form data** while HTML, Astro, Svelte, Alpine and Blade refuse a text: the native inputs lose their `name`, and the hidden inputs of Blade are disabled, until the refusal ends. A React picker with a `name` posts the text that it shows, never the old one, and a page that sends its own state does so from `onSubmit`, which does not run.
+- **Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`.
+- **A page that sets its own custom validity** on the input keeps it: a picker takes away only what it set.
+- **Text that the server wrote back** (Blade, `old()`) and that is no date is typed text: it stays, and the form is not sent with an empty value in its place.
 - A picker that the page disables takes no part. A disabled `IForm` still asks its pickers, because a form is disabled while it is saved.
-
-React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message.
 
 ## Focus in the panel
 

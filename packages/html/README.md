@@ -140,6 +140,7 @@ All of them bubble. "Can wait" means that the page can call `preventDefault()`, 
 | `ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>` | Can wait. When the promise fails, the press goes no further. |
 | `ispa:save`, `ispa:cancel` | `<ispa-editable-text>` | `value`. Can wait. A text that the promise gives is the reason why it was not saved. |
 | `ispa:finish` | `<ispa-countdown>` | |
+| `ispa:text-error` | A date or time picker | Why the typed text or the choice was not taken, and an empty string when that ends. A form is stopped without it; a page that sends by script saves only while it is empty. |
 | `ispa:open`, `ispa:close` | `<ispa-lightbox>` | |
 
 ```html

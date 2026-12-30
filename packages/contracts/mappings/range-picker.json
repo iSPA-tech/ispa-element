@@ -34,11 +34,11 @@
     {
       "concept": "Typed text was refused, with the reason", "kind": "event", "contract": "textError",
       "adapters": {
-        "react": {"status": "unsupported", "evidence": ["absent: onTextError"], "note": "The last accepted value comes back into the field, without a message."},
-        "svelte": {"status": "unsupported", "evidence": ["absent: ontexterror"], "note": "The last accepted value comes back into the field, without a message."},
-        "html": {"status": "unsupported", "evidence": ["absent: text-error"], "note": "The last accepted value comes back into the field, without a message."},
-        "astro": {"status": "unsupported", "evidence": ["absent: textError"], "note": "The last accepted value comes back into the field, without a message."},
-        "blade": {"status": "unsupported", "evidence": ["absent: text-error"], "note": "The last accepted value comes back into the field, without a message."}
+        "react": {"status": "renamed", "kind": "event", "name": "onTextError", "evidence": ["source: Why the typed text or the choice was not taken"], "note": "With the reason, and with an empty string when that ends."},
+        "svelte": {"status": "renamed", "kind": "event", "name": "ontexterror", "evidence": ["packages/svelte/src/picker.svelte.ts: Why the typed text or the choice was not taken"], "note": "With the reason, and with an empty string when that ends."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:text-error", "evidence": ["packages/html/src/picker.ts: new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"], "note": "An event of the tag; the reason, or an empty string, is in `detail`."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:text-error", "evidence": ["packages/html/src/picker.ts: new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"], "note": "An event of the tag; the reason, or an empty string, is in `detail`."},
+        "blade": {"status": "different", "kind": "event", "name": "text-error", "evidence": ["packages/alpine/src/picker-shell.ts: new CustomEvent('text-error', { bubbles: true, detail: reason })"], "note": "`x-on:text-error`; the reason, or an empty string, is in `$event.detail`."}
       }
     },
     {
