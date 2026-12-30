@@ -23,6 +23,12 @@ describe('IChipGroup', () => {
     return <IChipGroup label="Type" options={options} {...props} value={value} onChange={(next) => (changes(next), setValue(next))} />
   }
 
+  it('keeps a value whose option is not there yet when multiple', () => {
+    mount(<Controlled multiple initial={['later', 'b']} />)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Alpha' }))
+    expect(changes).toHaveBeenLastCalledWith(['later', 'a', 'b'])
+  })
+
   it('gives a list in option order when multiple, under the name of the group', () => {
     mount(<Controlled multiple name="type" initial={['b']} />)
     fireEvent.click(screen.getByRole('checkbox', { name: 'Alpha' }))

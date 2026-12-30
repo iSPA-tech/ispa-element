@@ -39,6 +39,7 @@ For a filter bar or a short pick-list: categories, tags, a type of place, a time
 - `options` is a list of `{ value, label, count?, disabled? }`. `count` is shown after the label in muted text, as `(12)`.
 - `multiple` off (default): radios, one value; `v-model` is that value. There is no "none" state: add an "All" option
   when the page needs one. `multiple` on: checkboxes; `v-model` is an array, in the order of `options`.
+  Vue and React keep a value that has no option (not loaded yet) first in the list.
 - `name` is the form field name. In `multiple` mode the inputs are named `name[]`, so a GET form sends
   `type[]=a&type[]=b` and a single group sends one value. This works with script off.
 - `label` is required and names the group. It is a visible `legend` unless `hideLabel` is on, then it is for screen

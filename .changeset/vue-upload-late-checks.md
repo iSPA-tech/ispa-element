@@ -1,0 +1,5 @@
+---
+"@ispa-tech/element-vue": patch
+---
+
+Upload: a `beforeUpload` check that answers late no longer puts an older file in the place of a newer one, goes past `maxCount` or starts an upload after the control has left the page, and a file list that the page sets to `null` or `undefined` (a form reset) is shown empty.

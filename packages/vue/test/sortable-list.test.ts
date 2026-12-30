@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, ref } from 'vue'
 import { ISortableList, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
@@ -27,6 +28,67 @@ describe('ISortableList', () => {
     expect(handles(w).map((h) => h.attributes('aria-label'))).toEqual(['Move Mass times', 'Move Lễ Giáng Sinh', 'Move Contact'])
     expect(handles(w)[0]!.attributes('aria-pressed')).toBe('false')
     expect(handles(w)[0]!.classes()).toContain('touch-none')
+  })
+
+  it('null, as an API gives for an empty list, is an empty list', async () => {
+    const w = mountIt({ modelValue: null })
+    expect(w.findAll('ul > li')).toHaveLength(0)
+    await w.setProps({ modelValue: ITEMS })
+    await w.setProps({ modelValue: null })
+    expect(w.findAll('ul > li')).toHaveLength(0)
+  })
+
+  describe('a list that the page changes', () => {
+    const row = (id: string, label = id) => ({ id, label })
+    function live() {
+      const rows = ref([row('a'), row('b'), row('c')])
+      const change = vi.fn()
+      const w = mount({ components: { ISortableList }, setup: () => ({ rows, change }), template: '<ISortableList v-model="rows" @change="change" />' }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+      const press = (at: number, key: string) => w.findAll('[data-part="handle"]')[at]!.trigger('keydown', { key })
+      return { rows, change, w, press, shown: () => w.findAll('li').map((li) => li.attributes('data-key')), model: () => rows.value.map((r) => r.id) }
+    }
+
+    it('in place, with push or splice, is shown and is not lost with the next move', async () => {
+      const f = live()
+      f.rows.value.push(row('d'))
+      f.rows.value.splice(1, 1)
+      await nextTick()
+      expect(f.shown()).toEqual(['a', 'c', 'd'])
+      await f.press(0, ' ')
+      await f.press(0, 'End')
+      await f.press(2, ' ')
+      expect(f.model()).toEqual(['c', 'd', 'a'])
+    })
+
+    it('while an item is in the hand: the drop keeps the new rows, the new values and the rows that are gone', async () => {
+      const f = live()
+      await f.press(0, ' ')
+      await f.press(0, 'ArrowDown')
+      f.rows.value = [row('a', 'A new'), row('c'), row('d')]
+      await nextTick()
+      expect(f.shown()).toEqual(['b', 'a', 'c'])
+      await f.press(1, ' ')
+      expect(f.model()).toEqual(['a', 'c', 'd'])
+      expect(f.rows.value[0]!.label).toBe('A new')
+      expect(f.shown()).toEqual(['a', 'c', 'd'])
+    })
+
+    it('while an item is in the hand: Escape shows the list of the page, and an item that is gone is not dropped', async () => {
+      const f = live()
+      await f.press(0, ' ')
+      f.rows.value = [row('b'), row('c')]
+      await nextTick()
+      await f.press(0, 'Escape')
+      expect(f.shown()).toEqual(['b', 'c'])
+      await f.press(1, ' ')
+      await f.press(1, 'Home')
+      f.rows.value = [row('b'), row('d')]
+      await nextTick()
+      await f.press(0, ' ')
+      expect(f.model()).toEqual(['b', 'd'])
+      expect(f.shown()).toEqual(['b', 'd'])
+      expect(f.change).not.toHaveBeenCalled()
+    })
   })
 
   it('points every handle to the visually hidden instructions', () => {
