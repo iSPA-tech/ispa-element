@@ -256,7 +256,9 @@
    {"keys":["Enter"],"action":"clamp and round the typed text, then emit pressEnter"}
   ],
   "aria":{"role":"spinbutton","attributes":["aria-valuenow","aria-valuemin","aria-valuemax","aria-invalid","aria-describedby","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "Vue and React: a form that is submitted while the person is still in the field settles it first in the same way, so what is sent is what the field shows. When the page has the new number only with a later render, the submit is made again after it: the page hears one `submit`. A React page that does not take the number gets the submit after a second."
+  ]
  },
  "deprecated":[],
  "dependencies":[
