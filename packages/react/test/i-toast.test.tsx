@@ -45,6 +45,27 @@ describe('message', () => {
     expect(toasts()).toHaveLength(0)
   })
 
+  it.each(['pointer', 'focus'])('lets a message go that the %s held when its host left the page', async (by) => {
+    const view = page()
+    raise(() => message.success('Saved'))
+    if (by === 'pointer') fireEvent.mouseEnter(toasts()[0]!)
+    else act(() => dismiss(0).focus())
+    view.unmount()
+    page()
+    expect(texts()).toEqual(['Saved'])
+    await pass(10_000)
+    expect(texts()).toEqual([])
+  })
+
+  it('announces a message that becomes an error with the same words', async () => {
+    page()
+    raise(() => message.loading({ content: 'Publish', key: 'a', duration: 0 }))
+    await pass(500)
+    raise(() => message.error({ content: 'Publish', key: 'a' }))
+    await pass(500)
+    expect(said('assertive')).toBe('Publish')
+  })
+
   it('takes a duration, a callback in either place, and the object form', async () => {
     page()
     const closed = vi.fn()

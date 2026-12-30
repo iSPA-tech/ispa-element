@@ -6,7 +6,7 @@
  * Docs: https://element.ispa.tech/components/confirm
  */
 import { bemClasses, confirmRecipe, modalDialog, STATUS_ICONS } from '@ispa-tech/element-core'
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type HTMLAttributes, type RefObject } from 'react'
+import { useId, useRef, useState, useSyncExternalStore, type HTMLAttributes, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useIspaConfig } from '../config'
 import { answerCancel, answerOk, noDialogs, openDialogs, subscribe, type ConfirmEntry } from '../confirm'
@@ -24,9 +24,10 @@ export function IConfirm({ className, ...rest }: IConfirmProps) {
   const open = entry !== undefined
   const id = useId()
   const ids = { title: `${id}-title`, content: `${id}-content`, field: `${id}-field` }
-  // The dialog is a portal, which a server cannot render: it is built the first time it opens, and kept.
+  // The dialog is a portal, which a server cannot render: it is built the first time it opens, and kept. Before the browser paints: until it is
+  // open the page can still be pressed, and a double press would ask twice.
   const [built, setBuilt] = useState(false)
-  useEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (open) setBuilt(true)
   }, [open])
 
@@ -111,6 +112,8 @@ function Question({ entry: { id, config, busy }, ids, start, answer }: QuestionP
   // One text with a place in it, because the words stand in another order in other languages.
   const [before, after] = t('ispa.confirm.type-to-confirm', 'Type {text} to confirm').split('{text}')
   const cancels = config.okCancel !== false
+  // While it is busy Cancel is disabled and cannot take the focus.
+  const onCancel = danger && !busy
   const on = (ref: RefObject<HTMLElement | null>) => ref as RefObject<HTMLButtonElement | null>
 
   return (
@@ -143,6 +146,7 @@ function Question({ entry: { id, config, busy }, ids, start, answer }: QuestionP
                 className={parts.field}
                 type="text"
                 value={typed}
+                readOnly={busy}
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -160,11 +164,11 @@ function Question({ entry: { id, config, busy }, ids, start, answer }: QuestionP
       </div>
       <div className={parts.actions} data-part="actions">
         {cancels && (
-          <IButton ref={danger ? on(answer) : undefined} className={parts.answer} size="base" disabled={busy} data-part="cancel" onClick={() => answerCancel(id)}>
+          <IButton ref={onCancel ? on(answer) : undefined} className={parts.answer} size="base" disabled={busy} data-part="cancel" onClick={() => answerCancel(id)}>
             {config.cancelText || t('ispa.confirm.cancel', 'Cancel')}
           </IButton>
         )}
-        <IButton ref={danger && cancels ? undefined : on(answer)} className={parts.answer} size="base" variant="primary" danger={danger} loading={busy} disabled={off} data-part="ok" onClick={ok}>
+        <IButton ref={onCancel && cancels ? undefined : on(answer)} className={parts.answer} size="base" variant="primary" danger={danger} loading={busy} disabled={off} data-part="ok" onClick={ok}>
           {config.okText || t('ispa.confirm.ok', 'OK')}
         </IButton>
       </div>

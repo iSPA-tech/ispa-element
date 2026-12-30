@@ -47,7 +47,7 @@ export function IToast({ className, ...rest }: IToastProps) {
   const assertive = useRef<HTMLDivElement>(null)
   const voices = useRef<{ polite: ReturnType<typeof createAnnouncer>; assertive: ReturnType<typeof createAnnouncer> } | null>(null)
   // A message is announced once, and again when it is replaced or counted again.
-  const announced = useRef(new Map<string, { content: ReactNode; count?: number }>())
+  const announced = useRef(new Map<string, { content: ReactNode; count?: number; variant: Shown['variant'] }>())
   // The message that had the focus before the list changed, and where the focus was before it came into the stack.
   const held = useRef<{ id: string; index: number } | null>(null)
   const returnTo = useRef<HTMLElement | null>(null)
@@ -120,6 +120,8 @@ export function IToast({ className, ...rest }: IToastProps) {
       speak.polite.stop()
       speak.assertive.stop()
       said.clear()
+      // No pointer or focus will leave a message that is gone from the page: the next host must not get it held.
+      for (const { id } of shown.current) (queue.resume(id), queue.resume(id, 'focus'))
       shown.current = []
     }
   }, [container, queue])
@@ -134,8 +136,8 @@ export function IToast({ className, ...rest }: IToastProps) {
     for (const id of announced.current.keys()) if (!live.some((toast) => toast.id === id)) announced.current.delete(id)
     for (const toast of live) {
       const said = announced.current.get(toast.id)
-      if (said && said.content === toast.content && said.count === toast.count) continue
-      announced.current.set(toast.id, { content: toast.content, count: toast.count })
+      if (said && said.content === toast.content && said.count === toast.count && said.variant === toast.variant) continue
+      announced.current.set(toast.id, { content: toast.content, count: toast.count, variant: toast.variant })
       // The words that were drawn, whatever the content is made of.
       const text = item(toast.id)?.querySelector('[data-part="content"]')?.textContent?.trim() ?? ''
       voices.current?.[toast.variant === 'danger' ? 'assertive' : 'polite'].say(toast.count ? `${text}, ${countText(toast.count)}` : text)

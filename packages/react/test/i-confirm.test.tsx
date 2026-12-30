@@ -53,6 +53,37 @@ describe('confirm', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Page' }))
   })
 
+  it('is on the page before the next task, so a second press on the opener cannot ask twice', async () => {
+    page()
+    const flag = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+    flag.IS_REACT_ACT_ENVIRONMENT = false
+    try {
+      handles.push(confirm({ title: 'Delete?' }))
+      for (let i = 0; i < 20; i++) await Promise.resolve()
+      expect(document.querySelector('dialog')?.open).toBe(true)
+    } finally {
+      flag.IS_REACT_ACT_ENVIRONMENT = true
+    }
+  })
+
+  it('keeps the typed text and the focus in the dialog while it is busy', async () => {
+    page()
+    const work = wait()
+    ask({ title: 'Delete?', okType: 'danger', confirmText: 'Dune', onOk: () => work.promise })
+    fireEvent.change(part('field'), { target: { value: 'Dune' } })
+    act(() => part('ok').click())
+    expect((part('field') as unknown as HTMLInputElement).readOnly).toBe(true)
+    await work.reject()
+    expect(document.activeElement).toBe(part('cancel'))
+    const busy = wait()
+    ask({ title: 'Remove?', okType: 'danger', onOk: () => busy.promise })
+    act(() => part('ok').click())
+    const over = ask({ title: 'Over' })
+    act(() => over.destroy())
+    expect(document.activeElement).toBe(part('ok'))
+    await busy.fulfil()
+  })
+
   it('opens again after it was closed, with OK and with Cancel', () => {
     page()
     const said: string[] = []
