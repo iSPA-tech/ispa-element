@@ -5,6 +5,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { api } from '../api'
 import { SIMULATE_LABELS, type SimulateMode } from '../data/api'
 import { BookIcon, LendIcon, LoansIcon, ReadersIcon, TodayIcon } from '../icons'
+import { useDemoReset } from '../use-demo-reset'
 
 const emit = defineEmits<{ navigate: []; changed: [] }>()
 const route = useRoute()
@@ -37,19 +38,7 @@ function empty() {
     },
   })
 }
-function reset() {
-  confirm({
-    title: 'Reset the demo data?',
-    content: 'Every book, loan and change you made is replaced with the starting data.',
-    okText: 'Reset data',
-    okType: 'danger',
-    onOk: () => {
-      api.reset()
-      message.success('Demo data reset')
-      emit('changed')
-    },
-  })
-}
+const reset = useDemoReset(() => emit('changed'))
 </script>
 
 <template>
