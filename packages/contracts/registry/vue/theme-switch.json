@@ -102,7 +102,7 @@
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
   "adapter_notes":[
    "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
-   "Vue: call `applyTheme(readTheme())` in the app entry, before `mount`. Both functions come from `@ispa-tech/element-vue`, from the release after 2026.12.25. In an earlier release, import them from `@ispa-tech/element-core` and add that package to your own dependencies at the same version."
+   "Vue: call `applyTheme(readTheme())` in the app entry, before `mount`. Both functions come from `@ispa-tech/element-vue`, from 2026.12.26. In an earlier release, import them from `@ispa-tech/element-core` and add that package to your own dependencies at the same version."
   ]
  },
  "deprecated":[],

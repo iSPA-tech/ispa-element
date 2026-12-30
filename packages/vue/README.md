@@ -82,7 +82,7 @@ import { applyTheme, readTheme } from '@ispa-tech/element-vue'
 applyTheme(readTheme())
 ```
 
-The adapter exports these two functions from the release after 2026.12.25. In an earlier release, import them from `@ispa-tech/element-core` and add it to your own dependencies at the same version; without that, pnpm cannot find the import. Give the page the colours of the tokens as well: `body { background: var(--color-bg); color: var(--color-ink); }`.
+The adapter exports these two functions from 2026.12.26. In an earlier release, import them from `@ispa-tech/element-core` and add it to your own dependencies at the same version; without that, pnpm cannot find the import. Give the page the colours of the tokens as well: `body { background: var(--color-bg); color: var(--color-ink); }`.
 
 ## Tailwind setup
 

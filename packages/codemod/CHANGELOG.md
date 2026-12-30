@@ -1,5 +1,15 @@
 # @ispa-tech/element-codemod
 
+## 2026.12.26
+
+### Minor Changes
+
+- 8506354: New commands `check`, `upgrade`, `verify` and `undo` keep the iSPA Element version of a project and its workspaces in step. `upgrade --version 2027.1.1` pins dependencies and devDependencies, has a dry run and migration notes, and can be undone. It runs no install: it prints the command of the package manager. Peer ranges, Composer and Flutter are only reported.
+
+### Patch Changes
+
+- 82c2c93: The npm page of each package links to the documentation and to the issue tracker.
+
 ## 2026.12.25
 
 First stable release under the shared CalVer number; no change since 2026.12.24.

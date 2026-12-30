@@ -1,5 +1,11 @@
 # @ispa-tech/element-tokens
 
+## 2026.12.26
+
+### Patch Changes
+
+- 82c2c93: The npm page of each package links to the documentation and to the issue tracker.
+
 ## 2026.12.25
 
 First stable release under the shared CalVer number; no change since 2026.12.24.

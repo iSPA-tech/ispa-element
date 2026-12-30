@@ -78,7 +78,7 @@ The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confir
 
 ## A page of records from Eloquent
 
-`data-source` of a table takes a paginator as it is: `:data-source="Post::paginate(10)"`. `paginate()` also gives the total, the page size and the page parameter, so `pagination` can be left out. `simplePaginate()` and `cursorPaginate()` have no total: the table draws the rows and no page numbers, so put `{{ $posts->links() }}` under it. This starts with the release after 2026.12.25. In an earlier release a paginator draws ten empty rows: pass `$posts->items()` with `:pagination="['total' => $posts->total(), 'pageSize' => $posts->perPage()]"`.
+`data-source` of a table takes a paginator as it is: `:data-source="Post::paginate(10)"`. `paginate()` also gives the total, the page size and the page parameter, so `pagination` can be left out. `simplePaginate()` and `cursorPaginate()` have no total: the table draws the rows and no page numbers, so put `{{ $posts->links() }}` under it. This starts with 2026.12.26. In an earlier release a paginator draws ten empty rows: pass `$posts->items()` with `:pagination="['total' => $posts->total(), 'pageSize' => $posts->perPage()]"`.
 
 ## Components
 

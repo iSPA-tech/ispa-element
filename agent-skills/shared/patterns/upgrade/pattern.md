@@ -7,7 +7,7 @@ vi: [nâng cấp, nâng cấp phiên bản, từ 2026 sang 2027, cập nhật th
 
 ## Dependencies
 
-- `@ispa-tech/element-codemod` from the release after 2026.12.25. The recipe [upgrade-version](../../recipes/upgrade-version.md) has the whole path.
+- `@ispa-tech/element-codemod` from 2026.12.26. The recipe [upgrade-version](../../recipes/upgrade-version.md) has the whole path.
 
 ## Behaviour
 

@@ -60,8 +60,8 @@ visitor who chose dark does not see a light flash:
 
 - Blade: put `<x-ispa::theme-head />` in `<head>`, before the stylesheet. It prints an inline script (under 400 bytes) that
   only sets `data-theme`. With a Content-Security-Policy pass the nonce: `<x-ispa::theme-head nonce="{{ $nonce }}" />`.
-- Vue: call `applyTheme(readTheme())` in the app entry, before `mount`. Both functions come from `@ispa-tech/element-vue`, from the release after
-  2026.12.25. In an earlier release, import them from `@ispa-tech/element-core` and add that package to your own dependencies at the same version.
+- Vue: call `applyTheme(readTheme())` in the app entry, before `mount`. Both functions come from `@ispa-tech/element-vue`, from 2026.12.26.
+  In an earlier release, import them from `@ispa-tech/element-core` and add that package to your own dependencies at the same version.
 - React: the same two functions from `@ispa-tech/element-react` in the app entry, before `render`. A page that a server draws needs a script in
   `<head>` instead.
 
