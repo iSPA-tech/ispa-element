@@ -529,42 +529,38 @@ describe('a validate() that is no submit, while somebody types a date', () => {
     ['a range', `<IRangePicker v-model="model.due" ${DATE} />`, ['2026-01-10', '2026-01-20'], '05/0', '05/01/2026', ['2026-01-05', '2026-01-20']],
     ['a range of times', TIMES, ['08:00', '17:00'], '0', '07:30', ['07:30', '17:00']],
   ] as const
-  it.each(TYPED.flatMap((one) => [true, false].map((named) => [...one, named] as const)))('leaves %s as it is typed, and leaving the field or a submit reads it', async (_name, field, value, half, text, next, named) => {
+  it.each(TYPED.flatMap((one) => [true, false].map((named) => [...one, named] as const)))('reads %s, or refuses it, and never answers with the old value', async (_name, field, value, half, text, next, named) => {
     const form = ref<{ validate: () => Promise<unknown> }>()
     const f = setup(place(named, field), { form })
     f.model.due = value
     await flushPromises()
     f.field().element.focus()
-    for (const typed of [half, text]) {
-      await f.field().setValue(typed)
-      await expect(form.value!.validate()).resolves.toBeTruthy()
-      await flushPromises()
-      expect([f.field().element.value, f.model.due]).toEqual([typed, value])
-      expect(f.field().element.getAttribute('aria-invalid')).toBeNull()
-    }
-    await f.submit()
+    await f.field().setValue(half)
+    await expect(form.value!.validate()).rejects.toMatchObject({ errorFields: [{ name: named ? ['due'] : [] }] })
+    // What was typed is still there, so the next key follows it.
+    expect([f.field().element.value, f.model.due]).toEqual([half, value])
+    await f.field().setValue(text)
+    await expect(form.value!.validate()).resolves.toBeTruthy()
     expect(f.model.due).toEqual(next)
+    await f.submit()
     expect(f.finish).toHaveBeenCalledTimes(1)
   })
 
-  it('leaves a choice alone that somebody makes in the open panel', async () => {
+  it('refuses half of a choice that somebody makes in the open panel, and the choice goes on', async () => {
     const form = ref<{ validate: () => Promise<unknown> }>()
     const f = setup(place(true, `<IRangePicker v-model="model.due" ${DATE} />`), { form })
     f.model.due = ['2026-01-10', '2026-01-20']
     await flushPromises()
     await f.field().trigger('click')
     await flushPromises()
-    const day = document.querySelector<HTMLElement>('[data-date="2026-01-12"]')!
-    day.focus()
-    day.click()
+    document.querySelector<HTMLElement>('[data-date="2026-01-12"]')!.click()
     await flushPromises()
-    expect(document.getElementById(f.field().element.getAttribute('aria-controls')!)!.contains(document.activeElement)).toBe(true)
-    await expect(form.value!.validate()).resolves.toBeTruthy()
+    await expect(form.value!.validate()).rejects.toMatchObject({ errorFields: [{ name: ['due'] }] })
     await flushPromises()
-    expect(f.field().element.getAttribute('aria-invalid')).toBeNull()
     document.querySelector<HTMLElement>('[data-date="2026-01-14"]')!.click()
     await flushPromises()
     expect(f.model.due).toEqual(['2026-01-12', '2026-01-14'])
+    await expect(form.value!.validate()).resolves.toBeTruthy()
   })
 
   it('refuses text again that was refused before, also with the focus back in the field', async () => {

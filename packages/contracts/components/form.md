@@ -81,7 +81,7 @@ Through a template ref:
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
   In Vue a date or time picker with [text that it did not accept](date-picker.md#text-that-is-not-accepted) makes it reject, because the model still holds the old value. A picker in an item without a
   name, or in none, is asked by a call without `names` only, and its entry in `errorFields` has the name `[]`. A picker that `v-if` took away is not asked: call `validate()` before a wizard changes the step.
-  In Vue a call leaves the text of a number, colour, date or time field that has the focus as it is typed, also a choice in its open panel, and checks the value that the model holds; a submit reads that text first. The same holds for a tag that is typed in a select.
+  In Vue a call reads the text of a date or time field first, also of the one that has the focus. It leaves the text of a number or colour field that has the focus as it is typed, and a tag that is typed in a select, and checks the value that the model holds; a submit reads those first too.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.

@@ -64,6 +64,7 @@ const files = ref<UploadFile[]>([...(props.fileList ?? [])])
 let givenOut = false
 // A check of `beforeUpload` that began before the page put other files here, or before a reset of the form, is over.
 let replaced = 0
+let resets = 0
 watch(
   () => [...(props.fileList ?? [])],
   (next) => {
@@ -75,7 +76,7 @@ watch(
 const context = inject(FORM_ITEM, null)
 const held = context ? heldTexts.get(context) : undefined
 const key = Symbol()
-const onReset = () => void replaced++
+const onReset = () => void resets++
 held?.add(key, { message: () => '', settle: () => {}, cancel: onReset, hush: () => {}, focus: () => false, typing: () => false })
 let form: HTMLFormElement | null | undefined
 onMounted(() => (form = input.value?.form)?.addEventListener('reset', onReset))
@@ -114,6 +115,7 @@ function refuse(rejected: File[], reasons: string[]) {
   rejectText.value = rejected
     .map((f, i) => (reasons[i] === 'type'
       ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
+      : reasons[i] === 'replaced' ? fmt('ispa.upload.rejected_replaced', '{name}: not added, because the list of files changed. Choose it again', { name: f.name })
       : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
     .join('. ')
   if (rejected.length) emit('reject', rejected, reasons)
@@ -168,14 +170,14 @@ let gone = false
 async function addFiles(picked: File[]) {
   if (isDisabled.value) return
   const choice = ++choices
-  const began = replaced
+  const [began, form] = [replaced, resets]
   const accepted = picked.filter((f) => acceptsFile(f, props.accept))
   const room = props.maxCount === 1 ? 1 : props.maxCount ? Math.max(0, props.maxCount - files.value.length) : accepted.length
   const incoming = accepted.slice(0, room)
   // Refused files are never listed: the person reads why here, and the page hears of them with a reason for each.
   const rejected = picked.filter((f) => !incoming.includes(f))
   refuse(rejected, rejected.map((f) => (accepted.includes(f) ? 'count' : 'type')))
-  for (const file of incoming) {
+  for (const [i, file] of incoming.entries()) {
     let blob = file
     let send = props.action !== ''
     if (props.beforeUpload) {
@@ -186,7 +188,12 @@ async function addFiles(picked: File[]) {
       } catch {
         continue // a rejected promise drops the file
       }
-      if (gone || began !== replaced || (props.maxCount === 1 && choice < placed)) return
+      if (gone || form !== resets || (props.maxCount === 1 && choice < placed)) return
+      if (began !== replaced) {
+        // The list may be the late answer of a server for the same record, so the person is told.
+        const left = incoming.slice(i)
+        return refuse(left, left.map(() => 'replaced'))
+      }
       if (props.maxCount && props.maxCount > 1 && files.value.length >= props.maxCount) {
         refuse([file], ['count'])
         continue

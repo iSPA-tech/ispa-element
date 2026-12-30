@@ -65,7 +65,7 @@
 
 <fieldset {...rest} class={[look.root, className]}>
   <legend class={look.parts.legend}>{label}</legend>
-  {#if name}{#each others as own (own)}<input type="hidden" name={inputName} value={own} />{/each}{/if}
+  {#if name}{#each others as own}<input type="hidden" name={inputName} value={own} />{/each}{/if}
   <div class={look.parts.list}>
     {#each options as option (option.value)}
       <label class={item.root}>

@@ -303,3 +303,23 @@ it('holdSubmit: a throw of the page stops one submit and not the next, and formn
   form.requestSubmit()
   expect(sent).toHaveBeenCalledTimes(3)
 })
+
+it('holdSubmit: the submit waits for every control that has no answer yet', async () => {
+  const form = document.body.appendChild(document.createElement('form'))
+  const submitted = vi.fn((event: Event) => event.preventDefault())
+  form.addEventListener('submit', submitted)
+  const answer: Array<() => void> = []
+  const leave = [0, 1].map((i) => {
+    let typing = true
+    return holdSubmit(form, { message: () => '', typing: () => typing, settle: () => void (typing = false), focus: () => true, report: () => {}, rendered: () => new Promise<void>((done) => (answer[i] = done)) })
+  })
+  form.requestSubmit()
+  answer[0]!()
+  await new Promise((done) => setTimeout(done, 10))
+  expect(submitted).not.toHaveBeenCalled()
+  answer[1]!()
+  await new Promise((done) => setTimeout(done, 10))
+  expect(submitted).toHaveBeenCalledTimes(1)
+  leave.forEach((stop) => stop())
+  form.remove()
+})

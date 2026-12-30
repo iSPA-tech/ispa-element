@@ -412,6 +412,7 @@ useHeldText({
   problems: () => [''],
   unread: () => typedTag() !== '',
   settle: takeText,
+  keepsTyping: true,
   cancel: () => tags.value && setSearch('', false),
   hush: () => {},
   texts: () => [search.value],

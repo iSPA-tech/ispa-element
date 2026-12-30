@@ -43,4 +43,11 @@ describe('a key that is not loaded yet', () => {
   it('is posted by a tree whose nodes did not load at all', () => {
     expect(posted(inForm(ITree, { items: [], checkable: true, name: 'rights', checked: ['a1'] }))).toEqual(['rights=a1'])
   })
+
+  it.each([
+    ['chip group', IChipGroup, { label: 'Type', multiple: true, name: 'type', value: ['x', 'x'], options: [{ value: 'a', label: 'A' }] }],
+    ['tree', ITree, { items: [{ key: 'a', title: 'A' }], checkable: true, name: 'type', checked: ['x', 'x'] }],
+  ])('that the page holds twice does not break a %s', (_name, component, props) => {
+    expect(posted(inForm(component, props)).every((field) => /^type(\[\])?=x$/.test(field))).toBe(true)
+  })
 })

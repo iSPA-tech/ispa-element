@@ -143,6 +143,7 @@ useHeldText({
   unread,
   // Only the field that has the focus is unread.
   settle: () => unread() && settle(),
+  keepsTyping: true,
   cancel: () => (text.value = display(current.value)),
   reset: () => {
     current.value = toNumberValue(props.modelValue)

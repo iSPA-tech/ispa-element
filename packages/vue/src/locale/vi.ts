@@ -281,6 +281,7 @@ const vi: Record<string, string> = {
   'ispa.upload.files': 'Danh sách tệp',
   'ispa.upload.progress': '{name}: {percent}%',
   'ispa.upload.rejected_count': '{name}: không thêm được, tối đa {max} tệp',
+  'ispa.upload.rejected_replaced': '{name}: chưa thêm được vì danh sách tệp vừa thay đổi. Vui lòng chọn lại tệp',
   'ispa.upload.rejected_type': '{name}: loại tệp này không được chấp nhận',
   'ispa.upload.remove': 'Gỡ tệp {name}',
   'ispa.upload.uploading': '{name}: đang tải lên',

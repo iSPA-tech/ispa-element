@@ -423,6 +423,20 @@ describe('checks of beforeUpload that answer late', () => {
     }
   })
 
+  it('files that are dropped because the page put another list there are named, and the page hears of them', async () => {
+    const { answer, before } = held()
+    const [reject, list] = [vi.fn(), ref<unknown[]>([])]
+    const w = mountWith('<IUpload v-model:file-list="list" multiple :before-upload="before" @reject="reject"><button>Choose</button></IUpload>', { before, list, reject })
+    await choose(w, pick('one.txt'), pick('two.txt'))
+    list.value = [{ uid: 's', name: 'saved.txt', status: 'done' }]
+    await flushPromises()
+    answer['one.txt']!()
+    await flushPromises()
+    expect(names(w)).toEqual(['saved.txt'])
+    expect(reject.mock.calls.map(([files, reasons]) => [files.map((f: File) => f.name), reasons])).toEqual([[['one.txt', 'two.txt'], ['replaced', 'replaced']]])
+    expect(w.text()).toContain('one.txt: not added, because the list of files changed. Choose it again')
+  })
+
   it.each(['the form item', 'the native form'])('a reset of %s ends the check, also when the list was empty', async (kind) => {
     const { answer, before } = held()
     const form = ref<{ resetFields: () => void }>()

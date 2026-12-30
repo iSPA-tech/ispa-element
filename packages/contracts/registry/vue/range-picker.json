@@ -230,7 +230,9 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "A submit, or a `validate()` of an `IForm` (Vue), while the panel is open counts what the fields show: a chosen pair is sent, and a new start without an end is refused. That includes a choice which **OK** has not confirmed. A missing end that is opened again shows the month of the other one."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"}]

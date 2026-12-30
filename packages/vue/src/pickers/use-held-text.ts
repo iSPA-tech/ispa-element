@@ -26,6 +26,8 @@ export function useHeldText(options: {
   /** The page disabled the picker itself: its value takes no part. A disabled form is not meant, because forms are disabled while they are saved. */
   off: () => boolean
   report: (message: string) => void
+  /** Text on the way to a value would be read as one, as the 1 of 15: a `validate()` that is no submit leaves it while somebody is in the field. A picker reads it, because an old date must not pass for the new one. */
+  keepsTyping?: boolean
 }) {
   const { inputs, cancel, hush } = options
   const problems = computed(() => (options.off() ? [] : options.problems()))
@@ -36,10 +38,8 @@ export function useHeldText(options: {
   const asked = () => item?.asked() === true
   /** The page disabled a fieldset around it: the browser sends nothing for it and nobody can correct it. The one of the `IForm` itself does not count, see `off`. */
   const out = () => !around?.disabled.value && inputs().some(Boolean) && inputs().every((el) => !el || el.matches(':disabled'))
-  /** Somebody is in the field or in its open panel. */
-  const inUse = () => inputs().some((el) => el && (el === document.activeElement || document.getElementById(el.getAttribute('aria-controls') ?? '')?.contains(document.activeElement)))
   const settle = (leaveFocused?: boolean) => {
-    if (!out() && !(leaveFocused && inUse())) options.settle()
+    if (!out() && !(leaveFocused && options.keepsTyping && inputs().some((el) => el && el === document.activeElement))) options.settle()
   }
   const key = Symbol()
   let form: HTMLFormElement | null | undefined

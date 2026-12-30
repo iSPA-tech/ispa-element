@@ -7,6 +7,7 @@ export type PickerPair = [Date | null, Date | null]
 type End = 0 | 1
 
 /**
+ * @internal Not part of the public API: it is here for the adapters, and may change or go without a release note.
  * The date that a typed text names, or why it is not taken: a blocked date, or text that does not fit the format. What the format does not show,
  * the year of `D MMM` or the day of a time, comes from `current`; without one it is of today.
  */
@@ -73,7 +74,7 @@ export type PickerDraftOptions = {
   changed: () => void
 }
 
-/** The pair after a day was chosen for `end`: a new start asks for a new end, unless the end was chosen first or the page disabled it. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. The pair after a day was chosen for `end`: a new start asks for a new end, unless the end was chosen first or the page disabled it. */
 export const dayInPair = (pair: PickerPair, end: End, date: Date, closed?: (end: End) => boolean): PickerPair =>
   end ? [pair[0], date] : [date, pair[0] && !closed?.(1) ? null : pair[1]]
 
@@ -289,14 +290,15 @@ export function onPressOutside(isInside: (event: Event) => boolean, act: () => v
   }
 }
 
-/** Another window came to the front: the field loses the focus and is still where the person is. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. Another window came to the front: the field loses the focus and is still where the person is. */
 export const leavesWindow = (field: EventTarget | null): boolean => document.activeElement === field && !document.hasFocus()
 
-/** The day of a time that is written in `format`: one on which no clock changes, so that each time exists, or today where the text also has the date. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. The day of a time that is written in `format`: one on which no clock changes, so that each time exists, or today where the text also has the date. */
 export const timeDay = (format: string): Date => (/[YMDQWG]/.test(format.replace(/\[[^\]]*\]/g, '')) ? new Date() : new Date(2026, 0, 1))
 
 const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
 /**
+ * @internal Not part of the public API: it is here for the adapters, and may change or go without a release note.
  * Runs `show` when no pointer button is down any more. The press that leaves a field also makes its message appear, and the message moves what is under
  * it: the button would not be under the pointer any more and get no click. Returns the way to call it off.
  */
@@ -319,7 +321,7 @@ export function afterPress(show: () => void): () => void {
 }
 
 const marked = new WeakMap<HTMLInputElement, string>()
-/** Gives the inputs the reasons as their custom validity, which stops the submit of a form that the browser checks. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. Gives the inputs the reasons as their custom validity, which stops the submit of a form that the browser checks. */
 export function markRefused(inputs: ReadonlyArray<HTMLInputElement | null | undefined>, problems: readonly string[]): void {
   inputs.forEach((input, i) => {
     const reason = problems[i] ?? ''
@@ -329,14 +331,14 @@ export function markRefused(inputs: ReadonlyArray<HTMLInputElement | null | unde
     input.setCustomValidity(reason)
   })
 }
-/** Focuses the first input that has a reason, or the other one when that is disabled. False when none took the focus, as in a hidden tab. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. Focuses the first input that has a reason, or the other one when that is disabled. False when none took the focus, as in a hidden tab. */
 export function focusRefused(inputs: ReadonlyArray<HTMLInputElement | null | undefined>, problems: readonly string[]): boolean {
   const at = problems.findIndex(Boolean)
   ;(inputs[at]?.disabled ? inputs.find((el) => el && !el.disabled) : inputs[at])?.focus()
   return inputs.includes(document.activeElement as HTMLInputElement)
 }
 
-/** A control whose fields can show something that is not its value. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. A control whose fields can show something that is not its value. */
 export type HeldText = {
   /** Why the text was refused; empty when it was not. */
   message: () => string
@@ -395,13 +397,14 @@ function onSubmit(event: SubmitEvent) {
     if (!refused.some((member) => member.focus())) refused.forEach((member) => member.report(member.message()))
     return
   }
-  const rendered = read.find((member) => member.rendered && !member.message())?.rendered
-  if (!rendered) return
+  // Each of them answers in its own time, and the submit has the values of all.
+  const waiting = read.filter((member) => !member.message()).flatMap((member) => member.rendered ?? [])
+  if (!waiting.length) return
   stop()
   state.waits = waits
   const over = () => (state.waits = undefined)
   // A form ignores `requestSubmit()` while its submit event is still going round, as in a microtask of a press: then from a task of its own.
-  void rendered().then(() => (event.eventPhase ? new Promise((done) => setTimeout(done)) : undefined)).then(() => {
+  void Promise.all(waiting.map((rendered) => rendered())).then(() => (event.eventPhase ? new Promise((done) => setTimeout(done)) : undefined)).then(() => {
     over()
     const by = waits?.by ?? undefined
     // What the person submitted is not there any more.

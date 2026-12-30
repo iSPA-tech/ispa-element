@@ -281,6 +281,7 @@ const en: Record<string, string> = {
   'ispa.upload.files': 'Files',
   'ispa.upload.progress': '{name}: {percent}%',
   'ispa.upload.rejected_count': '{name}: not added, the file limit is {max}',
+  'ispa.upload.rejected_replaced': '{name}: not added, because the list of files changed. Choose it again',
   'ispa.upload.rejected_type': '{name}: this file type is not accepted',
   'ispa.upload.remove': 'Remove {name}',
   'ispa.upload.uploading': '{name}: uploading',

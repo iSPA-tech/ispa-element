@@ -96,6 +96,7 @@ useHeldText({
   problems: () => [invalid.value ? wrongText.value : ''],
   unread,
   settle: () => unread() && commitText(),
+  keepsTyping: true,
   cancel: () => {
     draft.value = value.value
     invalid.value = false

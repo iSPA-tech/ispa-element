@@ -110,7 +110,7 @@ The old value of a refused end is not used: a new start does not commit with it.
 - Emptying one end does not bring its date back: that end is missing (`ispa.rangepicker.incomplete`) until it is entered, both are emptied, or Escape drops it. Emptying both clears the range, or with `allow-clear` off brings it back.
 - An end that the page disabled (`:disabled="[false, true]"`) and that is empty is not missing: the pair is committed with `null` for it.
 - The page fixes the value of an end that it disabled, and so does `readonly` on one native input in HTML, Astro and Svelte. A choice for the other end does not clear it, the panel does not go on to it, and the two do not swap: an order that is wrong is refused (`ispa.timepicker.end_before_start`).
-- A submit while the panel is open counts what the fields show: a chosen pair is sent, and a new start without an end is refused. That includes a choice which **OK** has not confirmed. A missing end that is opened again shows the month of the other one.
+- A submit, or a `validate()` of an `IForm` (Vue), while the panel is open counts what the fields show: a chosen pair is sent, and a new start without an end is refused. That includes a choice which **OK** has not confirmed. A missing end that is opened again shows the month of the other one.
 - HTML, Astro and Svelte have pairs with an open end: two native inputs, of which one may be empty. There a pair that was typed or emptied to one end, or confirmed with **OK**, is a value. Half a choice in the panel is not, and stops the submit.
 
 ## Expressive

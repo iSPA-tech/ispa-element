@@ -119,7 +119,7 @@
   </ul>
 {/snippet}
 
-{#if name}{#each later as key (key)}<input type="hidden" {name} value={key} />{/each}{/if}
+{#if name}{#each later as key}<input type="hidden" {name} value={key} />{/each}{/if}
 {#if !items.length}
   <!-- A tree role without tree items is an error for a screen reader, so the text stands alone. -->
   <div {...rest} class={[parts.empty, className]} data-part="empty">{#if typeof empty === 'function'}{@render empty()}{:else}{empty ?? text('ispa.tree.empty', 'No data')}{/if}</div>

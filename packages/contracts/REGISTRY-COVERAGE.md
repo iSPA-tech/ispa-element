@@ -337,7 +337,7 @@ Names with the fact, of all names of that kind in the adapter.
 | Entries that expose something | 16 / 118 | 11 / 65 | 0 / 63 | 23 / 62 | 24 / 63 | 0 / 115 |
 | Entries with a two-way binding | 49 / 118 | 8 / 65 | 30 / 63 | 0 / 62 | 0 / 63 | 18 / 115 |
 | Entries with a message to the developer | 8 / 118 | 0 / 65 | 0 / 63 | 0 / 62 | 0 / 63 | 2 / 115 |
-| Entries with a note about the adapter | 38 / 118 | 14 / 65 | 10 / 63 | 4 / 62 | 8 / 63 | 49 / 115 |
+| Entries with a note about the adapter | 39 / 118 | 14 / 65 | 10 / 63 | 4 / 62 | 8 / 63 | 49 / 115 |
 | Entries with a deprecated name | 4 / 118 | 3 / 65 | 3 / 63 | 3 / 62 | 3 / 63 | 3 / 115 |
 
 ### Not read
