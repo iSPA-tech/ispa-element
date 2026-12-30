@@ -187,7 +187,7 @@ test('map answers from the mapping of the registry and never from a similar name
   assert.match(ok(vue, 'map', 'modal', 'modelValue', '--from', 'vue', '--to', 'react'), /^modelValue \[Open or closed\] -> open \(prop\), different/m)
   assert.match(ok(vue, 'map', 'select', 'onChange', '--from', 'react', '--to', 'blade'), /-> change \(event\), different/)
   assert.match(ok(vue, 'map', 'modal', 'modelVal', '--from', 'vue', '--to', 'react'), /^unknown: the mapping of vue has no row for "modelVal"/m)
-  assert.match(ok(vue, 'map', 'avatar', 'src', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of avatar/m)
+  assert.match(ok(vue, 'map', 'divider', 'dashed', '--from', 'vue', '--to', 'react'), /^unknown: the registry has no mapping of divider/m)
   assert.match(ok(vue, 'map', 'modal', '--from', 'react', '--to', 'vue'), /onOk \[OK was pressed\] -> ok/)
   assert.equal(lookup(vue, 'map', 'modal', '--from', 'react').code, 2)
   const old = project({ adapters: { vue: publishedVersion }, contracts: published })
