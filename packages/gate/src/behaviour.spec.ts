@@ -1627,18 +1627,30 @@ test.describe('vue: typed text that a picker cannot accept', () => {
           expect(await sent()).toEqual([value])
         })
 
-      test('range with a time: Escape and a press on the empty page drop the pair, and it does not come back', async ({ page }) => {
+      test('range with a time: Escape drops the pair, for good, and a press on the empty page takes it', async ({ page }) => {
         const { field, save, sent } = await open(page, at('&kind=range-time'))
-        for (const drop of [() => field.press('Escape'), () => page.mouse.click(1200, 700)]) {
+        for (const [leave, start] of [[() => field.press('Escape'), '10/01/2026 08:00'], [() => page.mouse.click(1200, 700), '16/01/2026 08:00']] as const) {
           await field.click()
           await page.locator('[data-date="2026-01-16"]').click()
           await page.locator('[data-date="2026-01-18"]').click()
-          await drop()
-          await expect(field).toHaveValue('10/01/2026 08:00')
+          await leave()
+          await expect(page.locator('[data-date="2026-01-16"]')).toBeHidden()
+          await expect(field).toHaveValue(start)
           await save()
         }
-        const old = ['2026-01-10 08:00', '2026-01-20 17:00']
-        expect(await sent()).toEqual([old, old])
+        expect(await sent()).toEqual([['2026-01-10 08:00', '2026-01-20 17:00'], ['2026-01-16 08:00', '2026-01-18 17:00']])
+      })
+
+      test('time-range: a typed end that waits, and then the old time in the panel: what is shown is sent', async ({ page }) => {
+        const { field, end, save, sent } = await open(page, at('&kind=time-range'))
+        await field.fill('18:00')
+        await field.press('Enter')
+        await field.click()
+        await page.locator('[data-column="hour"] [data-value="8"]').click()
+        await expect(field).toHaveValue('08:00')
+        await expect(end).toHaveValue('17:30')
+        await save()
+        expect(await sent()).toEqual([['08:00', '17:30']])
       })
 
       for (const how of ['requestSubmit()', 'button.click()'] as const)
@@ -1857,15 +1869,49 @@ for (const adapter of ['react', 'html', 'svelte', 'astro', 'blade'])
       expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
     })
 
-    test('Escape, a press on the empty page and a reset bring the old value back, for good', async ({ page }) => {
+    test('a press on the empty page takes the pair of the open panel, and refuses half of one', async ({ page }) => {
+      const { start, end, day, save, sent } = await open(page)
+      await start.click()
+      await day('2026-01-16')
+      await page.getByText('Plain text').click()
+      await expect(end).toHaveAccessibleDescription('Enter both dates')
+      await end.click()
+      await day('2026-01-18')
+      await page.getByText('Plain text').click()
+      await expect(end).not.toHaveAttribute('aria-invalid')
+      await expect(start).toHaveValue('2026-01-16 08:00')
+      await save()
+      expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
+    })
+
+    test('a finger that scrolls the page beside the open panel neither closes it nor takes or drops the choice', async ({ browser, browserName, baseURL }) => {
+      test.skip(browserName !== 'chromium', 'only the protocol of Chromium can scroll with a finger')
+      const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 1280, height: 600 } })
+      const page = await context.newPage()
+      const { start, end, day, sent } = await open(page)
+      await page.evaluate(() => (document.body.style.paddingBottom = '2000px'))
+      await start.click()
+      await day('2026-01-16')
+      const client = await context.newCDPSession(page)
+      await client.send('Input.synthesizeScrollGesture', { x: 1200, y: 400, yDistance: -60, gestureSourceType: 'touch' })
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+      await day('2026-01-18')
+      await expect(start).toHaveValue('2026-01-16 08:00')
+      await page.touchscreen.tap(1200, 400)
+      await expect(page.locator('[data-date="2026-01-18"]').locator('visible=true')).toHaveCount(0)
+      await expect(end).toHaveValue('2026-01-18 17:00')
+      await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+      expect(await sent()).toEqual([[OLD[0], '2026-01-16 08:00', '2026-01-18 17:00']])
+      await context.close()
+    })
+
+    test('Escape and a reset bring the old value back, for good', async ({ page }) => {
       const { due, start, day, save, sent } = await open(page)
-      for (const drop of [() => start.press('Escape'), () => page.getByText('Plain text').click()]) {
-        await start.click()
-        await day('2026-01-16')
-        await day('2026-01-18')
-        await drop()
-        await expect(start).toHaveValue('2026-01-10 08:00')
-      }
+      await start.click()
+      await day('2026-01-16')
+      await day('2026-01-18')
+      await start.press('Escape')
+      await expect(start).toHaveValue('2026-01-10 08:00')
       await due.fill('soon')
       await due.press('Enter')
       await expect(due).toHaveAttribute('aria-invalid', 'true')
