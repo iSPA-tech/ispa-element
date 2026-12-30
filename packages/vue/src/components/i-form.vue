@@ -408,10 +408,11 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     }
     if (cycle?.stopped) return refuse([], true)
     const chosen = pick(names)
-    chosen.forEach((field) => field.settle?.())
+    // No submit: the page can call this at any key, so the field with the focus keeps its text.
+    chosen.forEach((field) => field.settle?.(true))
     // They stop the submit of the form, so they answer a check of the whole form too. They have no name to give.
     const others = names === undefined ? [...loose.values()].filter((text) => text.in(root.value)) : []
-    others.forEach((text) => text.settle())
+    others.forEach((text) => text.settle(true))
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
