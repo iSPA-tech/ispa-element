@@ -29,6 +29,19 @@ describe('IChipGroup', () => {
     expect(changes).toHaveBeenLastCalledWith(['later', 'a', 'b'])
   })
 
+  it('posts such a value with a native form too, but not one of a disabled group, nor without a name', () => {
+    const posted = (props: Omit<IChipGroupProps, 'label'>) => {
+      const { container, unmount } = mount(<form><IChipGroup label="Type" options={options} {...props} /></form>)
+      const sent = [...new FormData(container.querySelector('form')!)].map(([name, value]) => `${name}=${String(value)}`)
+      unmount()
+      return sent
+    }
+    expect(posted({ multiple: true, name: 'type', value: ['later', 7, 'a'] })).toEqual(['type[]=later', 'type[]=7', 'type[]=a'])
+    expect(posted({ multiple: true, name: 'type', disabled: true, value: ['later', 'a'] })).toEqual([])
+    expect(posted({ multiple: true, value: ['later', 'a'] })).toEqual([])
+    expect(posted({ name: 'type', value: 'later' })).toEqual([])
+  })
+
   it('gives a list in option order when multiple, under the name of the group', () => {
     mount(<Controlled multiple name="type" initial={['b']} />)
     fireEvent.click(screen.getByRole('checkbox', { name: 'Alpha' }))

@@ -44,6 +44,8 @@ const generated = useId()
 const radioName = computed(() => props.name || `i-chip-${generated}`)
 const inputName = computed(() => (props.multiple ? (props.name ? `${props.name}[]` : undefined) : radioName.value))
 const chosen = computed<ChipValue[]>(() => (Array.isArray(props.modelValue) ? props.modelValue : props.modelValue === null ? [] : [props.modelValue]))
+/** Chosen values without a chip, because their option is not loaded yet. They stay in the value, and a native form posts them. */
+const others = computed(() => (props.multiple ? chosen.value.filter((v) => !props.options.some((o) => String(o.value) === String(v))) : []))
 const isChecked = (value: ChipValue) => chosen.value.some((v) => String(v) === String(value))
 
 function onChange(option: ChipOption, event: Event) {
@@ -51,9 +53,8 @@ function onChange(option: ChipOption, event: Event) {
   if (option.disabled) return
   let next: ChipValue | ChipValue[]
   if (props.multiple) {
-    // Option order, whatever order the chips were chosen in. A value without a chip (its option is not loaded yet) stays, first in the list.
-    const others = chosen.value.filter((v) => !props.options.some((o) => String(o.value) === String(v)))
-    next = [...others, ...props.options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)]
+    // Option order, whatever order the chips were chosen in, after the values without a chip.
+    next = [...others.value, ...props.options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)]
   } else {
     next = option.value
   }
@@ -70,6 +71,7 @@ const item = computed(() => recipeClasses(chipGroupItemRecipe, { size: props.siz
 <template>
   <fieldset class="i-chip-group" :class="look.root" :data-size="size" :data-wrap="wrap ? 'true' : 'false'" v-bind="$attrs" :aria-describedby="field.describedBy($attrs['aria-describedby'])" @focusout="field.onFocusout">
     <legend :class="look.parts.legend" data-part="legend">{{ label }}</legend>
+    <template v-if="name"><input v-for="value in others" :key="String(value)" type="hidden" :name="inputName" :value="String(value)" /></template>
     <div :class="look.parts.list" data-part="list">
       <label v-for="option in options" :key="String(option.value)" class="group/chip" :class="item.root" data-part="chip">
         <input

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `ITree` and `IChipGroup.multiple` keep a checked key or a value whose node or option is not loaded yet, first in the list. Before, checking anything else took it away. A key that no longer exists stays as well: drop it yourself when everything is loaded.
+
 ## 2026.12.24
 
 - `IPagination` takes `keepOnResize`: after a new page size `IPaginationKeep.page` keeps the number of the page, which is the default as before, and `IPaginationKeep.item` keeps the first item on screen.
