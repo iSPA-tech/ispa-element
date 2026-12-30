@@ -96,7 +96,7 @@ useHeldText({
   problems: () => [invalid.value ? wrongText.value : ''],
   unread,
   settle: () => unread() && commitText(),
-  keepsTyping: true,
+  keepsTyping: () => (draft.value.trim() === '' ? '' : parseHex(draft.value)) !== value.value,
   cancel: () => {
     draft.value = value.value
     invalid.value = false

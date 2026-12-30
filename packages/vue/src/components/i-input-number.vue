@@ -143,7 +143,8 @@ useHeldText({
   unread,
   // Only the field that has the focus is unread.
   settle: () => unread() && settle(),
-  keepsTyping: true,
+  // The text "7." is the 7 already. A text that is no number stands for none.
+  keepsTyping: () => settledNumber(text.value, current.value, limits.value, props.parser) !== current.value || (text.value.trim() !== '' && parse(text.value) === null),
   cancel: () => (text.value = display(current.value)),
   reset: () => {
     current.value = toNumberValue(props.modelValue)

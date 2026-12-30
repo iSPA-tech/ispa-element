@@ -413,6 +413,9 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     // They stop the submit of the form, so they answer a check of the whole form too. They have no name to give.
     const others = names === undefined ? [...loose.values()].filter((text) => text.in(root.value)) : []
     others.forEach((text) => text.settle(true))
+    // Whoever saves after this call must not get the value before for text that says another one. The text stays, and the field shows no error: the
+    // page can ask at each key.
+    const unfinished = new Set([...chosen, ...others].filter((field) => field.unfinished?.()))
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -424,7 +427,14 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
       (results) => {
         // A reset or the end of the cycle has answered already.
         if (!calls.delete(call)) return
-        const errorFields = [...failedFields(results), ...others.flatMap((text) => (text.message() ? { name: [], errors: [text.message()], warnings: [] } : []))]
+        const failed = failedFields(results)
+        const typed = [config.t('ispa.form.unfinished', 'Finish typing in this field first')]
+        const left = (field: FormFieldEntry | (typeof others)[number]) => unfinished.has(field) || field.unfinished?.()
+        const errorFields = [
+          ...failed,
+          ...chosen.flatMap((field) => (left(field) && !failed.some(({ name }) => JSON.stringify(name) === JSON.stringify(field.name())) ? { name: field.name(), errors: typed, warnings: [] } : [])),
+          ...others.flatMap((text) => (text.message() || left(text) ? { name: [], errors: text.message() ? [text.message()] : typed, warnings: [] } : [])),
+        ]
         if (errorFields.length || latest !== run) return refuse(errorFields, latest !== run)
         try {
           resolve(getFieldsValue(names))
