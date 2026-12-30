@@ -138,6 +138,8 @@ const isRequired = computed(() => props.required ?? mergedRules.value.some((rule
 const errors = ref<string[]>([])
 const warnings = ref<string[]>([])
 const state = ref<string | undefined>(undefined)
+/** A rule had refused the value when the check began that runs. */
+const refused = ref(false)
 let run = 0
 // The run of every rule (a submit or `validate()`) that has not answered yet.
 let fullRun = -1
@@ -160,6 +162,8 @@ async function validate(triggerName?: string, checked: unknown = value.value, su
   if (submit) rules = rules.map((rule) => forSubmit(rule, submit))
   const token = ++run
   fullRun = full ? token : -1
+  // What a server said does not show for the time of the check at a field that a rule had refused.
+  refused.value = errors.value.length > 0 || (state.value === 'validating' && refused.value)
   state.value = 'validating'
   errors.value = []
   const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
@@ -199,7 +203,7 @@ function reset() {
 }
 
 // The error of a rule comes first: a server often repeats what the rules say.
-const shownErrors = computed(() => (errors.value.length ? errors.value : form?.serverErrors?.(entry) ?? []))
+const shownErrors = computed(() => (errors.value.length ? errors.value : state.value === 'validating' && refused.value ? [] : form?.serverErrors?.(entry) ?? []))
 const status = computed(() => props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 
@@ -210,6 +214,7 @@ const extraId = computed(() => (hasExtra.value && !props.noStyle ? `${uid}-extra
 
 const context: FormFieldContext = {
   onFieldChange: () => {
+    form?.fieldChanged?.()
     if (resetting) return void (resetting = false)
     void validate('change')
   },

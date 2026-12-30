@@ -560,16 +560,17 @@ for (const lang of ['en', 'vi'] as const)
 // The errors of a 422 answer at the fields of a Vue form. Only a browser refuses the focus to a field that is still disabled.
 test.describe('vue: the errors of a server', () => {
   const cities = (page: Page, n: number) => page.getByRole('textbox', { name: `City ${n}` })
-  /** Opens the page. Each request is answered with the next of `answers`: the errors of a 422, or 204 for none; `hold` is waited for first. */
-  async function openPage(page: Page, query: string, answers: Array<Record<string, string[]> | null>, hold?: Promise<void>) {
+  /** Opens the page. Each request is answered with the next of `answers`: the errors of a 422, or 204 for none; `hold` is waited for first, one for all or one each. */
+  async function openPage(page: Page, query: string, answers: Array<Record<string, string[]> | null>, hold?: Promise<void> | Array<Promise<void>>) {
     const bodies: unknown[] = []
     await page.route('**/behaviour-sent', async (route) => {
       bodies.push(route.request().postDataJSON())
       const errors = answers.shift()
-      await hold
+      await (Array.isArray(hold) ? hold.shift() : hold)
       await route.fulfill(errors ? { status: 422, json: { message: 'The given data was invalid.', errors } } : { status: 204 })
     })
     await page.goto(`/behaviour.html?page=vue-server-errors${query}`)
+    if (query.includes('modal')) await page.getByRole('button', { name: 'Open' }).click()
     await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
     return bodies
   }
@@ -617,6 +618,102 @@ test.describe('vue: the errors of a server', () => {
     await expect(title).toBeFocused()
     await expect(title).not.toHaveAttribute('aria-invalid')
   })
+
+  /** Promises that the test keeps until it calls the function of the same place. */
+  const holds = (n: number) => {
+    const release: Array<() => void> = []
+    return { release, promises: Array.from({ length: n }, () => new Promise<void>((resolve) => release.push(resolve))) }
+  }
+  const title = (page: Page) => page.getByRole('textbox', { name: 'Title' })
+
+  test('two answers that arrive in the reverse order: the older one is not shown', async ({ page }) => {
+    const { release, promises } = holds(2)
+    const bodies = await openPage(page, '&open', [{ title: ['old'], 'rows.0.city': ['old'] }, { title: ['new'] }], promises)
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(1)
+    await title(page).fill('Dune 2')
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(2)
+    release[1]!()
+    await expect(title(page)).toHaveAccessibleDescription('new')
+    await expect(title(page)).toBeFocused()
+    release[0]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+    await expect(title(page)).toHaveAccessibleDescription('new')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+  })
+
+  test('a reset, and a newer submit that a rule refuses, make the answer too late', async ({ page }) => {
+    const { release, promises } = holds(2)
+    const bodies = await openPage(page, '&open', [{ title: ['old'] }, { 'rows.0.city': ['old'] }], promises)
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(1)
+    await press(page, 'Reset')
+    release[0]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale title)')
+    await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused()
+    await expect(title(page)).not.toHaveAttribute('aria-invalid')
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(2)
+    await title(page).fill('')
+    await press(page, 'Save')
+    await expect(title(page)).toHaveAccessibleDescription('Please enter Title')
+    await expect(title(page)).toBeFocused()
+    release[1]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale rows.0.city)')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+    expect(bodies).toHaveLength(2)
+  })
+
+  for (const query of ['', '&index'])
+    test(`an error never stands at another row with the same value${query && ', also when the rows are keyed by their index'}`, async ({ page }) => {
+      await openPage(page, query, [{ 'rows.0.city': ['Closed'] }])
+      await cities(page, 2).fill('Hue')
+      await press(page, 'Save')
+      await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+      await press(page, 'Turn the rows round')
+      await expect(page.getByRole('textbox', { name: /City/ }).first()).toHaveAccessibleName('City 2')
+      await expect(cities(page, 2)).not.toHaveAttribute('aria-invalid')
+      if (query) await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+      else await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+      await press(page, 'Remove first row')
+      await expect(cities(page, 2)).toHaveCount(0)
+      await expect(cities(page, 1)).toBeVisible()
+      if (query) await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+      else await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+    })
+
+  for (const query of ['&modal&open', '&modal&open&destroy'])
+    test(`a modal that closes while the page waits${query.includes('destroy') ? ' and removes the form' : ''}: the answer takes no focus, and stands only at the form that sent it`, async ({ page }) => {
+      const { release, promises } = holds(1)
+      const bodies = await openPage(page, query, [{ title: ['Taken'] }], promises)
+      await press(page, 'Save')
+      await expect.poll(() => bodies.length).toBe(1)
+      const gone = page.waitForResponse('**/behaviour-sent')
+      await page.keyboard.press('Escape')
+      await expect(title(page)).toBeHidden()
+      const open = page.getByRole('button', { name: 'Open' })
+      await expect(open).toBeFocused()
+      // The person opens it again before the answer when the form was removed: the new form did not send it.
+      if (query.includes('destroy')) {
+        await open.click()
+        await title(page).focus()
+      }
+      release[0]!()
+      await gone
+      if (query.includes('destroy')) {
+        await expect(page.getByTestId('other')).toHaveText('(stale title)')
+        await expect(title(page)).toBeFocused()
+        await expect(title(page)).not.toHaveAttribute('aria-invalid')
+      } else {
+        await expect(page.locator('#book_title')).toHaveAttribute('aria-invalid', 'true')
+        await expect(open).toBeFocused()
+        await open.click()
+        await expect(title(page)).toHaveAccessibleDescription('Taken')
+        await title(page).fill('Dune 2')
+        await expect(title(page)).not.toHaveAttribute('aria-invalid')
+      }
+    })
 })
 
 // VALIDATE-2: a submit that overlaps other validations. Every check of the page waits for the test, so the order of the answers is exact.

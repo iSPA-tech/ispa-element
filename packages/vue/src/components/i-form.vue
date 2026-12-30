@@ -11,6 +11,7 @@ import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, toRaw, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FORM, type FieldErrors, type FieldErrorsResult, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ShownFieldError, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
+import { plainValues, rowsOf, sameRows, type Rows } from '../form-rows'
 import { copyOf, differs, followValues, noteValue, sameValue } from '../form-values'
 
 defineOptions({ name: 'IForm' })
@@ -55,8 +56,17 @@ const emit = defineEmits<{
 
 // Reactive, so the error summary follows the items as they come and go.
 const fields = shallowReactive(new Map<symbol, FormFieldEntry>())
-/** The messages that `setFieldErrors` gave to fields, each with the value they are about. No rule reads them and no submit waits for them. */
-const serverErrors = shallowReactive(new Map<FormFieldEntry, { errors: string[]; noted: unknown }>())
+/**
+ * What the form held at one moment: the model with the plain values in it, and the name and value of each field. `rows`: the lists on the way
+ * to the fields.
+ */
+type Moment = { model: unknown; plain: Record<string, unknown>; checked: Map<FormFieldEntry, Pick<Checked, 'name' | 'noted'>>; rows: Rows }
+/** Messages of `setFieldErrors`, with the field, the value and the rows they are about. */
+type ServerError = Pick<Checked, 'name' | 'noted'> & { errors: string[]; moment: Moment; rows: Rows }
+/** The messages that `setFieldErrors` gave to fields. No rule reads them and no submit waits for them. */
+const serverErrors = shallowReactive(new Map<FormFieldEntry, ServerError>())
+/** Counts what controls report. An edit in a model that is not reactive is seen by this only. */
+const edits = ref(0)
 
 provide(FORM, {
   model: computed(() => props.model),
@@ -71,11 +81,11 @@ provide(FORM, {
   validateTrigger: computed(() => props.validateTrigger),
   disabled: computed(() => props.disabled),
   serverErrors: (entry) => serverErrors.get(entry)?.errors,
+  fieldChanged: () => void edits.value++,
   register: (key, entry) => fields.set(key, entry),
   unregister: (key) => {
     const field = fields.get(key)
     fields.delete(key)
-    if (field) serverErrors.delete(field)
     if (field && pending?.checked?.has(field)) fieldLeft(pending)
   },
 })
@@ -537,15 +547,61 @@ function goTo(row: { entry: FormFieldEntry; href: string }, event: Event) {
 
 /**
  * What the last `finish` handed over, until the form is submitted again or reset: the object itself, by which `setFieldErrors` knows an answer to
- * it, and the fields with the names and values that were checked.
+ * it, and what was checked.
  */
-let sent: { values: object; checked: Map<FormFieldEntry, Checked> } | undefined
+let sent: (Moment & { values: object }) | undefined
 /** Every object that a `finish` of this form gave. */
 const handedOver = new WeakSet<object>()
 const edited = (field: FormFieldEntry, noted: unknown) => differs(noted, () => getValue(props.model, field.name()))
 
-// An error is about one value, so it goes when its field has another one, whoever wrote it. After the render: a row that moved has its new name then.
-watch(() => [...serverErrors].filter(([field, { noted }]) => edited(field, noted)), (gone) => gone.forEach(([field]) => serverErrors.delete(field)), { flush: 'post' })
+function momentOf(checked: Moment['checked']): Moment {
+  return { model: toRaw(props.model), plain: plainValues(props.model), checked, rows: rowsOf(props.model, [...checked.values()].map(({ name }) => name)) }
+}
+
+/**
+ * The model is another object, with other values: a page that shows another record in the same form. A page can also make a new model at
+ * each render, and then the values are the same.
+ */
+function otherRecord({ model, plain, checked }: Moment): boolean {
+  if (toRaw(props.model) === model) return false
+  const now = plainValues(props.model)
+  return Object.keys({ ...plain, ...now }).some((key) => !Object.is(plain[key], now[key])) || pick().some((field) => checked.has(field) && edited(field, checked.get(field)!.noted))
+}
+
+/** Looks at the form as it is now, and tells whether one of these fields still holds the value, in the row and the record, that it had. */
+function lookAt(asked: FormFieldEntry[]) {
+  const here = new Set(fields.values())
+  const rows = rowsOf(props.model, asked.map((field) => field.name()))
+  const others = new Map<Moment, boolean>()
+  return (field: FormFieldEntry, was: Pick<Checked, 'name' | 'noted'>, before: Rows, moment: Moment): boolean => {
+    if (!here.has(field) || edited(field, was.noted) || !sameRows(before, was.name, rows, field.name())) return false
+    if (!others.has(moment)) others.set(moment, otherRecord(moment))
+    return !others.get(moment)
+  }
+}
+
+// An error is about one value of one row, so it goes when its field has another one, whoever wrote it. After the render: a row that moved has its
+// new name then.
+watch(
+  () => {
+    if (!serverErrors.size) return []
+    void edits.value
+    const holds = lookAt([...serverErrors.keys()])
+    return [...serverErrors].filter(([field, error]) => !holds(field, error, error.rows, error.moment))
+  },
+  (gone) => {
+    for (const [field] of gone) serverErrors.delete(field)
+    for (const [, error] of gone) {
+      // The page moved rows, or swapped fields, just before it gave the errors: the field of that name is another one after the render.
+      const named = (byName.value.get(nameKey(error.name)) ?? []).map(({ field }) => field).filter((field) => !serverErrors.has(field))
+      const holds = lookAt(named)
+      for (const field of named) if (holds(field, error, error.rows, error.moment)) serverErrors.set(field, error)
+    }
+    // The rows are compared with those of the last look, because a page can replace all of them again and again.
+    for (const [field, error] of serverErrors) Object.assign(error, { name: field.name(), rows: rowsOf(props.model, [field.name()]) })
+  },
+  { flush: 'post' },
+)
 
 const warn = (text: string) => {
   try {
@@ -556,55 +612,84 @@ const warn = (text: string) => {
 }
 
 /**
- * Shows errors that no rule found, such as those of a server, at the fields of these names, and focuses the first of them. An empty list clears
- * those of a field. `values`: the object that `finish` gave; errors for values that are no longer in the form are then not shown but returned.
+ * Shows errors that no rule found, such as those of a 422 answer, at the fields of these names, and focuses the first of them.
+ *
+ * An error goes when the value of its field changes, and never holds up a submit. The call replaces what an earlier one gave to the same fields
+ * and leaves the others.
+ *
+ * @param errors Messages by field name: `{ title: ['Taken'], 'rows.0.price': 'Too low' }`. An empty list clears those of a field.
+ * @param values The object that `finish` gave, itself and not a copy. Errors for values that are no longer in the form are then not shown.
+ * Without it every error is taken as one about the values of now.
+ * @returns What is not shown, for the page to tell: `unknown`, whose names no field has, and `stale`, which came too late.
+ * @example
+ * const { unknown, stale } = form.value.setFieldErrors(body.errors, values)
  */
-function setFieldErrors(errors: FieldErrors, values?: Record<string, unknown>): FieldErrorsResult {
+function setFieldErrors(errors: FieldErrors | null | undefined, values?: Record<string, unknown>): FieldErrorsResult {
   const unknown: Array<[string, string[]]> = []
   const stale: Array<[string, string[]]> = []
-  const shown: FormFieldEntry[] = []
-  const answered = values && sent?.values === toRaw(values) ? sent.checked : undefined
-  if (values && !answered && !handedOver.has(toRaw(values))) warn('setFieldErrors() got values that finish did not give, such as a copy, and shows nothing. Pass the object of finish itself.')
+  const shown = new Set<ServerError>()
+  if (!errors) warn('setFieldErrors() got no errors, so it shows none. Tell the person in another way that it failed.')
+  const answered = values && sent?.values === toRaw(values) ? sent : undefined
+  if (values && !answered && !handedOver.has(toRaw(values))) warn('setFieldErrors() got values that finish of this form did not give, such as a copy, and shows nothing. Pass the object of finish itself.')
   // A row can have another index now, so an answer is read with the names that were sent.
   const names = new Map<string, FormFieldEntry[]>()
-  for (const [field, { name }] of answered ?? []) names.set(nameKey(name), [...(names.get(nameKey(name)) ?? []), field])
-  const now = new Set(fields.values())
-  for (const [key, given] of Object.entries(errors)) {
+  for (const [field, { name }] of answered?.checked ?? []) names.set(nameKey(name), [...(names.get(nameKey(name)) ?? []), field])
+  const holds = answered && lookAt([...answered.checked.keys()])
+  let moment: Moment | undefined
+  for (const [key, given] of Object.entries(errors ?? {})) {
     const messages = ([] as string[]).concat(given ?? []).filter(Boolean)
     const named = values ? names.get(key) : byName.value.get(key)?.map(({ field }) => field)
     if (!named && (!values || answered)) {
       if (messages.length) unknown.push([key, messages])
       continue
     }
-    const current = (named ?? []).filter((field) => now.has(field) && !(answered && edited(field, answered.get(field)!.noted)))
+    const current = (named ?? []).filter((field) => !holds || holds(field, answered!.checked.get(field)!, answered!.rows, answered!))
     if (!current.length && messages.length) stale.push([key, messages])
     for (const field of current) {
-      if (messages.length) {
-        serverErrors.set(field, { errors: messages, noted: noteValue(getValue(props.model, field.name())) })
-        shown.push(field)
-      } else serverErrors.delete(field)
+      if (!messages.length) {
+        serverErrors.delete(field)
+        continue
+      }
+      moment ??= momentOf(new Map(pick().map((one) => [one, valueNow(one)])))
+      const error = { ...valueNow(field), errors: messages, moment, rows: rowsOf(props.model, [field.name()]) }
+      serverErrors.set(field, error)
+      shown.add(error)
     }
   }
   if (unknown.length) warn(`setFieldErrors() got errors for names that no field has: ${unknown.map(([key]) => `"${key}"`).join(', ')}. They are in \`unknown\` of its result; show them elsewhere.`)
-  if (shown.length) {
+  if (shown.size) {
     failed.value = true
     // Somebody who went on to edit the form keeps the focus. After the render, because a page often enables the form again after this call.
-    if (!answered || ![...answered].some(([field, { noted }]) => now.has(field) && edited(field, noted)))
+    if (!holds || pick().every((field) => !answered!.checked.has(field) || !edited(field, answered!.checked.get(field)!.noted)))
       void nextTick(() => {
-        const focus = () => focusError(inOrder(shown)[0]!)
         // No control of a disabled form takes the focus: it waits until the page has enabled the form.
-        if (props.disabled && !heading.value) watch(() => props.disabled, focus, { once: true, flush: 'post' })
-        else focus()
+        if (props.disabled && !heading.value) watch(() => props.disabled, () => focusErrors(shown), { once: true, flush: 'post' })
+        else focusErrors(shown)
       })
   }
   return { unknown: Object.fromEntries(unknown), stale: Object.fromEntries(stale) }
 }
 
-/** The heading of the summary, or else the control of this field. */
-function focusError(field: FormFieldEntry) {
-  if (heading.value) return heading.value.focus()
-  const control = controlOf(field)
-  if (control) (focusTarget(control) ?? control).focus()
+/** The name and the value of a field now. A value that cannot be read is like no other. */
+function valueNow(field: FormFieldEntry): Pick<Checked, 'name' | 'noted'> {
+  const name = field.name()
+  try {
+    return { name, noted: noteValue(getValue(props.model, name)) }
+  } catch {
+    return { name, noted: Symbol() }
+  }
+}
+
+/** The heading of the summary, or else the first control that takes the focus. Errors that have gone since do not count. */
+function focusErrors(errors: Set<ServerError>) {
+  const left = inOrder([...serverErrors].filter(([, error]) => errors.has(error)).map(([field]) => field))
+  if (left.length && heading.value) return heading.value.focus()
+  left.some((field) => {
+    const control = controlOf(field)
+    const target = focusTarget(control) ?? control
+    target?.focus()
+    return !!target && target === document.activeElement
+  })
 }
 
 /** The fields that show an error now, in the order of the page, and who found it. Read in a computed, it follows them. */
@@ -654,17 +739,21 @@ function followRuns(submit: Submit): Promise<RunResults> {
       if (!current() || submit.pause !== undefined) return
       const errorFields = failedFields(results)
       let values: Record<string, unknown>
+      let moment: Moment
       try {
         const written = submit.values!.changed()
         if (written.length || fieldsDiffer(checked)) return nextRound(submit, written)
         values = checkedValues(checked)
+        moment = momentOf(checked)
       } catch (error) {
         return failSubmit(submit, error)
       }
       if (errorFields.length) return refuseSubmit({ values, errorFields, outOfDate: false })
       endSubmit()
       failed.value = false
-      sent = { values, checked }
+      // The server judges these values again and may accept the same ones now.
+      serverErrors.clear()
+      sent = { ...moment, values }
       handedOver.add(values)
       emit('finish', values)
     },
@@ -779,14 +868,13 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
-  // What a server said is about the submit before. It may accept the same values now, so it never holds up this one.
-  serverErrors.clear()
+  // An answer to the submit before is too late from now on. Its errors stay until this one passes the rules: when they refuse it, no server is asked.
   sent = undefined
   const submit: Submit = (pending = { again: 0, began: 0, rest: QUIET, waited: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
   if (pending !== submit) return
-  if (!props.model) return cancelSubmit('cancelled')
+  if (!props.model) return (serverErrors.clear(), cancelSubmit('cancelled'))
   // A rule can submit the form too, so a submit that starts while checks wait is counted in the cycle.
   cycle = newCycle(waiting.size ? (cycle?.restarts ?? 0) + 1 : 0)
   if (cycle.restarts > MAX_VALIDATIONS || running.length >= MAX_REPEATS) {

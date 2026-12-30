@@ -51,7 +51,9 @@ export type FormContext = {
   validateTrigger: ComputedRef<string | string[] | undefined>
   disabled: ComputedRef<boolean>
   /** What `setFieldErrors` gave to this field. */
-  serverErrors: (entry: FormFieldEntry) => string[] | undefined
+  serverErrors?: (entry: FormFieldEntry) => string[] | undefined
+  /** A control reports an edit. A form whose model is not reactive sees it by this only. */
+  fieldChanged?: () => void
   register: (key: symbol, entry: FormFieldEntry) => void
   unregister: (key: symbol) => void
 }
@@ -69,7 +71,7 @@ export type ValidateErrorInfo = {
   reason?: 'timeout'
 }
 
-/** Messages by field name; a nested name is written `'address.city'`, a row of a list `'rows.0.title'`. */
+/** Messages by field name; a nested name is written `'address.city'`, a row of a list `'rows.0.title'`. The `errors` of a Laravel 422 answer has this shape. */
 export type FieldErrors = Record<string, string | string[]>
 /** What `setFieldErrors` did not show. `unknown`: no field has the name. `stale`: the field was edited or is gone, or the form was submitted again or reset, since the values were sent. */
 export type FieldErrorsResult = { unknown: Record<string, string[]>; stale: Record<string, string[]> }

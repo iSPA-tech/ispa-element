@@ -174,36 +174,65 @@ submit at any time. Whether a request that arrives twice is carried out once is 
 ## Errors from a server
 
 In Vue, `setFieldErrors(errors, values?)` puts errors that no rule found at their fields. The form knows nothing of requests: the page sends the
-values and hands over what the answer says.
+values and hands over what the answer says. With a Laravel 422:
 
 ```vue
 <script setup lang="ts">
+const formRef = ref<InstanceType<typeof IForm>>()
+const notice = ref('')
+
 async function save(values: Record<string, unknown>) {
-  const answer = await send(values)
-  if (answer.status !== 422) return
-  // { title: ['Already taken'], 'address.city': ['Unknown city'], 'rows.0.price': ['Too low'] }
-  const { unknown, stale } = formRef.value!.setFieldErrors(answer.errors, values)
-  // Show what is in `unknown` beside the form. With errors in `stale`, say that the form was not saved and has to be sent again.
+  notice.value = ''
+  const answer = await fetch('/books', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(values) })
+  if (answer.ok) return
+  if (answer.status !== 422) return void (notice.value = 'The book was not saved. Please try again.')
+  // { message: '…', errors: { title: ['Already taken'], 'address.city': ['Unknown city'], 'rows.0.price': ['Too low'] } }
+  const { errors } = await answer.json()
+  // A form in a dialog that was closed can be gone.
+  const result = formRef.value?.setFieldErrors(errors, values)
+  // What no field shows must be told in another way, or the person sees nothing.
+  const elsewhere = Object.values(result?.unknown ?? {}).flat()
+  const late = !result || Object.keys(result.stale).length > 0
+  notice.value = [...elsewhere, late ? 'The form changed while it was saved, and it was not saved. Please save again.' : ''].join(' ').trim()
 }
 </script>
 ```
 
 - `errors` has a message or a list of messages for each name. A nested name is written with dots, as a key of `rules`. The call replaces what an earlier one
   gave to the same fields and leaves the other fields. An empty list clears a field; so does `clearValidate(names?)`, which clears all without names.
-- The error is shown and announced like that of a rule, and it is in the error summary. The values stay. The focus goes to the first of these fields in the order of the page, or
-  to the heading of the error summary.
-- An error is about the value that its field has. It goes when that value changes, whoever changes it, and also when the form is submitted again, or the
-  field is reset, cleared or removed. In a list it goes with its row when the rows have a `:key` of their own, such as an id. With the index as `:key` it goes away when another value comes to its place.
+  `null` or `undefined` (an answer without `errors`) shows nothing; a development build warns.
+- **Pass as `values` the object that `finish` gave**, itself and not a copy (`{ ...values }`), of which all errors come back as `stale`. The form then knows which submit is answered. Without `values` every error is
+  taken as one about the values of now, so do that only when nothing can change while the request runs.
+- The result has what is not shown, with the messages. **Show both parts.** `unknown`: errors whose name no field of the form has; a development build names them in the console too. `stale`: errors that came too late (see below).
+  An error of an entry of one field (`tags.1` for a select of several values with the name `tags`) is in `unknown` too, so give it to the field: `{ tags: … }`.
+- The error is shown and announced like that of a rule, with `aria-invalid` and `aria-describedby`, and it is in the error summary. The values stay. An item with `help` shows its own text instead, and one with `noStyle` has no place for a
+  message, as with the errors of rules; the error summary and `getFieldErrors` have it.
+- The focus goes to the first of these fields, in the order of the page, that can take it, or to the heading of the error summary. When the form is `disabled` it waits until the page enables the form.
 - No rule and no submit looks at it: `validate()` resolves although it stands, and the next submit is sent also with the same value.
 - When a rule refuses the same field, its message is shown instead, because a server often repeats what the rules say. The other is shown again when the rule passes and the value is the same.
-- **Pass as `values` the object that `finish` gave**, itself and not a copy. The form then knows which submit is answered. It returns in `stale` the errors of a field that was edited or
-  removed since, and all errors when the form was submitted again or reset since; it does not show them. It finds a row that has moved. The focus stays where it is when a field was
-  edited since. Without `values` every error is taken as one about the values of now.
-- `unknown` has the errors whose name no field has, with their messages; a development build names them in the console too. Each message is shown, or it is in `unknown` or `stale`.
-- An error that depends on two fields ("the end is before the start") goes only with an edit of the field that shows it.
+
+When an error goes. It is about one value of one field:
+
+- when that value changes, whoever changes it (an old value that is put back does not bring it back), and when the field is reset, cleared or removed;
+- when a later submit passes the rules, before `finish`. A submit that a rule refuses asks no server, so the errors of the other fields stay;
+- in a list, with its row. When the rows have a `:key` of their own, such as an id, it follows a row that moves. With the index as `:key` it goes when another row comes to its place, also one with the same value;
+- when the page gives the form another `model` object that holds other values, as for another record. A page that makes a new model object at each edit therefore loses all these errors at an edit of any field.
+
+When an answer is too late. With `values`, these errors come back in `stale` and are not shown:
+
+- those of a field that was edited or removed since. The others are shown, also at a row that has moved; the focus stays where it is when a field was edited;
+- all of them when the form was submitted again, also when a rule refused that submit, or reset as a whole, when it has another record, or when the `values` are those of another form, such as one in a dialog that was closed and opened again.
+
+What the form cannot see:
+
+- That the page wrote another record into the same `model` object. A field with the same value in both keeps its error. Call `resetFields()` or `clearValidate()`, or give the form a `:key` with the id of the record.
+- With the index as `:key`: that a row was replaced by a new one with the same value at the same place, in a list of the same length. Give the rows a `:key` of their own.
+- That the page wrote a value in a model that is not reactive. An edit in a control is seen.
+- That an error depends on two fields ("the end is before the start"). It goes only with an edit of the field that shows it.
+- A field that is not rendered yet. After adding a row, `await nextTick()` before giving errors for it.
 
 `getFieldErrors(names?)` gives what the fields show now, in the order of the page: `[{ name, errors, source }]`. `source` is `rule`, or `server` for an error of
-`setFieldErrors`. In a `computed` it follows the fields, so a page can build a summary of its own.
+`setFieldErrors`. In a `computed` it follows the fields, so a page can build a summary of its own. A field whose rules run at this moment has no error of a rule.
 
 ## Error summary
 
