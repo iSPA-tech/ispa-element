@@ -42,7 +42,7 @@ export type RegistryEntry = {
   signatures: Record<Adapter, Signature | null>
   /** What the script of plain HTML does for the class of the component, where it has no tag of its own or beside its tag. */
   html_script: { does: string; source: string }[]
-  exports: { vue: VueExport[] }
+  exports: { vue: PackageExport[]; react: PackageExport[] }
   dependencies: { adapter: string | null; needs: string; source: string }[]
   related_components: string[]
   deprecated: { prop: string; value?: unknown; replacement: string; since?: string }[]
@@ -53,7 +53,7 @@ export type RegistryEntry = {
 }
 
 type Adapter = keyof RegistryEntry['availability']
-type VueExport = { name: string; kind: 'component' | 'function' | 'object'; members?: string[]; unverified?: boolean }
+type PackageExport = { name: string; kind: 'component' | 'function' | 'object'; members?: string[]; unverified?: boolean }
 
 /** The value exports of an entry module, `export * from` included. Type exports are left out. */
 function entryExports(entry: string): Export[] {
@@ -103,8 +103,8 @@ function alpineNames(): Export[] {
 }
 
 /** A component, a function, or an object of functions with the names it holds. */
-function described({ name, file }: Export): VueExport {
-  if (file.endsWith('.vue')) return { name, kind: 'component' }
+function described({ name, file }: Export): PackageExport {
+  if (/\.(?:vue|tsx)$/.test(file)) return { name, kind: 'component' }
   const ts = createRequire(import.meta.url)('typescript') as typeof TS
   const tree = ts.createSourceFile(file, read(file), ts.ScriptTarget.ESNext, true)
   for (const statement of tree.statements) {
@@ -182,7 +182,11 @@ function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures' | 'h
     const found = entryExports(index).find((item) => item.name === component)
     return found ? { export: found.name, file: found.file } : null
   }
-  const vueExports = entryExports('packages/vue/src/index.ts')
+  const exportsOf = (index: string) =>
+    entryExports(index)
+      .filter((item) => item.name === component || item.name === pascal(name) || belongsTo(item.file, name))
+      .map(described)
+      .sort((a, b) => a.name.localeCompare(b.name, 'en'))
   const bladeFile = `packages/blade/resources/views/components/${name}.blade.php`
   const bladePrefix = read('packages/blade/src/ElementServiceProvider.php').match(/anonymousComponentPath\([^,]+,\s*'([^']+)'\)/)![1]!
   const availability: RegistryEntry['availability'] = {
@@ -214,10 +218,8 @@ function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures' | 'h
     keyboard: contract.keyboard,
     availability,
     exports: {
-      vue: vueExports
-        .filter((item) => item.name === component || item.name === pascal(name) || belongsTo(item.file, name))
-        .map(described)
-        .sort((a, b) => a.name.localeCompare(b.name, 'en')),
+      vue: exportsOf('packages/vue/src/index.ts'),
+      react: exportsOf('packages/react/src/index.ts'),
     },
     dependencies,
     related_components: contract.depends_on,
@@ -235,8 +237,9 @@ function entry(name: string): Omit<RegistryEntry, 'adapters' | 'signatures' | 'h
 export function buildRegistry(names: string[] = REGISTRY_COMPONENTS): { components: RegistryEntry[] } {
   const entries = names.map(entry)
   const vueExports = entryExports('packages/vue/src/index.ts')
+  const reactExports = entryExports('packages/react/src/index.ts')
   const alpine = alpineNames()
-  const beside = (adapter: ApiAdapter, name: string) => (adapter === 'vue' ? vueExports : adapter === 'blade' ? alpine : []).filter((one) => belongsTo(one.file, name))
+  const beside = (adapter: ApiAdapter, name: string) => (adapter === 'vue' ? vueExports : adapter === 'react' ? reactExports : adapter === 'blade' ? alpine : []).filter((one) => belongsTo(one.file, name))
   const sources = entries.flatMap(({ name, availability }) =>
     (Object.keys(availability) as ApiAdapter[]).map<Source>((adapter) => ({
       adapter,

@@ -273,10 +273,40 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "vue"
+            "vue",
+            "react"
           ],
           "properties": {
             "vue": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "component",
+                      "function",
+                      "object"
+                    ]
+                  },
+                  "members": {
+                    "$ref": "#/definitions/names"
+                  },
+                  "unverified": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "react": {
               "type": "array",
               "items": {
                 "type": "object",
