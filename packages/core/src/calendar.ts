@@ -215,7 +215,8 @@ export function readDateText(text: string, format: string, base: Date, locale: s
   const half = v.A ?? v.a
   return {
     date: out,
-    skipped: out.getHours() !== (hour ?? 0) || out.getMinutes() !== minute,
+    // Without an hour in the text the day is enough: where the clocks change at midnight it starts at 01:00.
+    skipped: hour !== undefined && (out.getHours() !== hour || out.getMinutes() !== minute),
     halves: half !== undefined && (String(half).toLowerCase() === 'pm') !== (hour ?? 0) >= 12,
   }
 }
