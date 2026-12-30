@@ -91,8 +91,7 @@ In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `fals
 <button type="button" x-data x-on:click="await $ispaConfirm({ title: 'Publish now?', content: 'Readers see it at once.', okText: 'Publish' }) && publish()">Publish</button>
 ```
 
-The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. There is no `okType`, `onOk` or `onCancel`. In this
-dialog the focus starts on OK also with `danger`, so Enter confirms; where that is not wanted, use [popconfirm](popconfirm.md).
+The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. There is no `okType`, `onOk` or `onCancel`.
 
 ## Type to confirm
 

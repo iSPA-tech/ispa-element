@@ -74,7 +74,7 @@ In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `fals
 <button type="button" x-data x-on:click="await $ispaConfirm({ title: 'Publish now?', content: 'Readers see it at once.', okText: 'Publish' }) && publish()">Publish</button>
 ```
 
-The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. They are not the options of the Vue `confirm()`: there is no `okType`, `onOk` or `onCancel`. The focus starts on OK, also with `.danger`, so Enter confirms. For a small question beside one button, or a delete where Enter must not confirm, use `popconfirm`, which starts on Cancel with `ok-type="danger"`.
+The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. They are not the options of the Vue `confirm()`: there is no `okType`, `onOk` or `onCancel`. The focus starts on OK, and with `danger` on Cancel, so that Enter does not delete. For a small question beside one button use `popconfirm`.
 
 ## A page of records from Eloquent
 

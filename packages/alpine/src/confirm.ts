@@ -44,8 +44,8 @@ let serial = 0
 const SVG = 'http://www.w3.org/2000/svg'
 
 /**
- * Ask the person to confirm, in a native modal `<dialog>` (role `alertdialog`): the focus starts on OK, Enter
- * confirms, Escape cancels, Tab stays inside, and the focus goes back to what had it. Resolves `true` on OK and
+ * Ask the person to confirm, in a native modal `<dialog>` (role `alertdialog`): the focus starts on OK, or on
+ * Cancel with `danger`, Enter presses the button with the focus, Escape cancels, Tab stays inside, and the focus goes back to what had it. Resolves `true` on OK and
  * `false` on Cancel or Escape. Also available in Alpine expressions as `$ispaConfirm`.
  * The default texts come from the page strings `confirm.ok` and `confirm.cancel` (see `uiString`). With `confirmText`
  * the dialog also asks for that text in a field (page string `confirm.type-to-confirm`), the focus starts in the field, and
@@ -169,7 +169,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
     dialog.showModal()
     release = openLayer(dialog)
     stopEscape = onEscape(dialog, () => settle(false))
-    ;(field ?? ok).focus()
+    ;(field ?? (options.danger ? cancel : ok)).focus()
   })
 }
 
