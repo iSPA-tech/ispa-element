@@ -107,7 +107,7 @@ foreach (glob($repository.'/apps/docs/src/data-integrity/*.blade.php') as $file)
     $blade = file_get_contents($file)."\n<iframe name=\"sink\" title=\"Answer of the form\" hidden></iframe>\n<script type=\"module\" src=\"/src/data-integrity/record.ts\"></script>\n";
     file_put_contents("{$target}/data-integrity/{$name}.html", $page($blade, 'en', "data-integrity/{$name} (Blade)"));
     if ($name === 'two-forms') {
-        session()->flashInput(['reason' => 'x', 'copies' => '7']);
+        session()->flashInput(['reason' => 'x', 'copies' => '7', '_ispa_form' => 'form-1']);
         $errors = (new Illuminate\Support\ViewErrorBag)->put('default', new Illuminate\Support\MessageBag(['reason' => 'Say more']));
         session()->flash('errors', $errors);
         request()->setLaravelSession(session()->driver());

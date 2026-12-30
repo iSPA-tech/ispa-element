@@ -384,6 +384,8 @@ for (const adapter of running('I reset'))
       await page.getByRole('button', { name: 'Reset', exact: true }).click()
       await first.answer()
       await expect(save(page)).not.toHaveAttribute('aria-busy', 'true')
+      // A control that a script draws follows the native fields in the next task.
+      await form.settled()
       const shown = {
         title: await page.getByLabel('Title').inputValue(),
         copies: Number(await page.getByRole('spinbutton', { name: 'Copies' }).inputValue()),
