@@ -1893,16 +1893,20 @@ for (const adapter of ['react', 'html', 'svelte', 'astro', 'blade'])
       await start.click()
       await day('2026-01-16')
       const client = await context.newCDPSession(page)
-      // Step by step: the ready-made scroll gesture of the protocol scrolls nothing in Chromium on Linux. Not awaited, because the answer to a
-      // touch that became a scroll does not always come: what counts is that the page has scrolled.
-      const finger = async (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: number[]) => {
-        client.send('Input.dispatchTouchEvent', { type, touchPoints: at.map((y) => ({ x: 1200, y })) }).catch(() => {})
-        await page.waitForTimeout(16)
-      }
+      // Step by step: the ready-made scroll gesture of the protocol scrolls nothing in Chromium on Linux. The finger rests before it leaves:
+      // after a quick one the page rolls on, and the field leaves the screen with its panel.
+      const finger = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...at: number[]) => client.send('Input.dispatchTouchEvent', { type, touchPoints: at.map((y) => ({ x: 1200, y })) })
       await finger('touchStart', 400)
-      for (const y of [380, 360, 340, 320]) await finger('touchMove', y)
+      for (const y of [385, 370, 355, 340]) {
+        await finger('touchMove', y)
+        await page.waitForTimeout(30)
+      }
+      await page.waitForTimeout(250)
+      await finger('touchMove', 340)
       await finger('touchEnd')
-      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+      const scrolled = await page.evaluate(() => scrollY)
+      expect(scrolled).toBeGreaterThan(0)
+      expect(scrolled).toBeLessThan(80)
       await day('2026-01-18')
       await expect(start).toHaveValue('2026-01-16 08:00')
       await page.touchscreen.tap(1200, 400)
