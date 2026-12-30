@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 
 // What a form sends when the person did not finish, was too fast, or an answer came late. Real components in real forms, driven through the page; the
 // test is the server, so it decides when an answer comes and in which order. The pages are in apps/docs/src/data-integrity; the Astro ones are in
-// packages/astro/test/behaviour. The groups A to J are those of the goal; `NOT_COVERED` below says which adapter runs which, and why not.
+// packages/astro/test/behaviour. The groups A to J are those of the goal, K came out of its audit; `NOT_COVERED` below says which adapter runs which, and why not.
 
 type Adapter = 'vue' | 'react' | 'svelte' | 'html' | 'blade' | 'astro'
 const ADAPTERS: Adapter[] = ['vue', 'react', 'svelte', 'html', 'blade', 'astro']
@@ -11,18 +11,20 @@ const urlOf = (adapter: Adapter, name: string, query = '') =>
   : adapter === 'astro' ? `/astro-behaviour/data-integrity-${name}.html${query}`
   : `/data-integrity.html?page=${adapter}-${name}${query.replace('?', '&')}`
 
-type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I reset' | 'I reopen' | 'J'
+type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I reset' | 'I reopen' | 'J' | 'K'
 /** Where an adapter does not run a group: the reason. Every other cell runs. */
 const RENDERED = 'the page is rendered once: nothing gives the select other options later'
+const OWN_SEARCH = 'the select filters its own options and has no server search'
 const SAME = 'the tags, their script and the native controls are those of html, which runs it; A, B, F, I and J prove that the rendered markup starts them'
 const NOT_COVERED: Record<Group, Partial<Record<Adapter, string>>> = {
   A: {}, B: {}, F: {}, 'I reset': {}, J: {},
   C: Object.fromEntries(ADAPTERS.filter((one) => one !== 'vue').map((one) => [one, 'only the Vue form has rules that wait: here the browser or the server checks'])),
-  D: { blade: RENDERED, astro: RENDERED },
-  E: { blade: RENDERED, astro: RENDERED },
+  D: { svelte: OWN_SEARCH, html: OWN_SEARCH, blade: RENDERED, astro: RENDERED },
+  E: { svelte: OWN_SEARCH, html: OWN_SEARCH, blade: RENDERED, astro: RENDERED },
   G: { astro: SAME },
   H: { astro: SAME },
   'I reopen': { html: 'a script of the page writes the record into native fields: nothing of ours holds it', blade: 'the server renders the record of each dialog', astro: 'as html' },
+  K: { vue: 'the list with its states and the keys are in the model of the page, which decides', ...Object.fromEntries((['react', 'svelte', 'html', 'astro'] as const).map((one) => [one, 'no upload; the tree gives its keys to the page or holds all its nodes'])) },
 }
 const running = (group: Group) => ADAPTERS.filter((adapter) => !NOT_COVERED[group][adapter])
 
@@ -558,3 +560,76 @@ for (const adapter of running('H'))
     await save(page).click()
     expect(rowsOf((await form.sent(2)).values)).toEqual([{ ...moved[1], shelf: 'b' }, moved[2]])
   })
+
+// --- K. What is not there yet: a file that still goes up, a node that is not loaded ----------------------------------------------------------------------
+
+for (const adapter of running('K'))
+  test.describe(`K ${adapter}`, () => {
+    const start = async (page: Page) => {
+      const uploads: Route[] = []
+      await page.route('**/data-integrity-up', (route) => void uploads.push(route))
+      await page.route('**/data-integrity-nodes*', (route) => route.fulfill({ json: [{ key: 'a1', title: 'Write' }, { key: 'a2', title: 'Delete' }].map((node) => ({ ...node, isLeaf: true })) }))
+      const form = await open(page, adapter, 'not-yet')
+      const choose = async (name: string) => {
+        const before = uploads.length
+        await page.locator('input[type="file"]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+        await expect.poll(() => uploads.length).toBe(before + 1)
+        return uploads[before]!
+      }
+      const reasonShown = page.locator('[data-part="error"]', { hasText: 'Still uploading' })
+      return { form, choose, reasonShown }
+    }
+
+    for (const way of ['a press of Save', 'Enter in the title', 'requestSubmit() of a form with novalidate'])
+      test(`K ${adapter}: a file still goes up, then ${way}, sends nothing and says why; the end of the upload opens the way`, async ({ page }) => {
+        const { form, choose, reasonShown } = await start(page)
+        if (way.endsWith('novalidate')) await page.evaluate(() => (document.querySelector('form')!.noValidate = true))
+        const upload = await choose('new.txt')
+        await (WAYS[way] ?? WAYS['requestSubmit()']!)(page)
+        await form.notSent()
+        await expect(reasonShown).toHaveText('Still uploading: new.txt. Wait until the upload is finished, or remove the file.')
+        await expect(page.getByRole('button', { name: 'Choose a file' })).toBeFocused()
+        await upload.fulfill({ json: { path: 'new-path' } })
+        await expect(reasonShown).toHaveCount(0)
+        // `send-once` did not count the refused ones.
+        await save(page).click()
+        expect((await form.sent()).values).toMatchObject({ files: ['new-path'] })
+        await save(page).click()
+        await form.notSent(1)
+      })
+
+    test(`K ${adapter}: a removed file opens the way, and one whose upload failed stays in the list and is not sent`, async ({ page }) => {
+      const { form, choose, reasonShown } = await start(page)
+      await choose('gone.txt')
+      const failed = await choose('failed.txt')
+      await save(page).click()
+      await form.notSent()
+      await page.getByRole('button', { name: 'Remove gone.txt' }).click()
+      await expect(reasonShown).toContainText('Still uploading: failed.txt.')
+      await failed.fulfill({ status: 500, body: '' })
+      await expect(reasonShown).toHaveCount(0)
+      await save(page).click()
+      expect((await form.sent()).values.files).toBeUndefined()
+      await expect(page.locator('[data-part="file"][data-status="error"]')).toContainText('failed.txt')
+    })
+
+    test(`K ${adapter}: a saved key whose node is not loaded is sent, until its node says otherwise`, async ({ page }) => {
+      const { form } = await start(page)
+      await page.getByRole('treeitem', { name: 'Pages' }).press('Space')
+      const keys = () => page.evaluate(() => new FormData(document.querySelector('form')!).getAll('rights[]').sort())
+      expect(await keys()).toEqual(['a1', 'b', 'c9'])
+      await page.locator('[data-key="a"] [data-part="switcher"]').first().click()
+      const node = page.getByRole('treeitem', { name: 'Write' })
+      await expect(node).toHaveAttribute('aria-checked', 'true')
+      await node.press('Space')
+      await save(page).click()
+      expect((await form.sent()).values).toMatchObject({ rights: ['c9', 'b'] })
+    })
+  })
+
+test('K blade: without a script the saved keys that are not loaded are sent', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.goto(urlOf('blade', 'not-yet'))
+  await expect(page.locator('input[name="rights[]"]:enabled')).toHaveCount(2)
+  await page.close()
+})
