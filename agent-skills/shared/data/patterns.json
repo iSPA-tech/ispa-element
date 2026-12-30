@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.22",
+ "testedWith": "2026.12.24",
  "patterns": [
   {
    "id": "audit-history",
@@ -445,7 +445,7 @@
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.22 has no upload component.",
+    "react": "`@ispa-tech/element-react` 2026.12.24 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
   },

@@ -37,6 +37,6 @@ npm run test:browser
 
 `edit-forms` fails as a whole on the releases 2026.12.11 to 2026.12.18: a rule that only says `required` refused every value that is not a string there. Its last case fails for a second reason on the releases up to 2026.12.18: the range picker swapped a new start with the old end.
 
-`server-errors` fails on the releases up to 2026.12.22, whose form has no `setFieldErrors`. It needs the packages of a checkout, or the release after it.
+`server-errors` fails on the releases up to 2026.12.23, whose form has no `setFieldErrors`.
 
 No other case is known to fail on the packages of today. A case that does goes to its own spec, is not skipped, and moves to one of these specs when it is green.

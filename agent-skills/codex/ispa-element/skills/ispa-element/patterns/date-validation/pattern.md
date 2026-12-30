@@ -11,7 +11,7 @@ no_blade: No Blade version was written: check the dates with the rules of the La
 ## Dependencies
 
 - Props: `save(values)`, which rejects when it fails, and an optional `initial` value of a saved record.
-- From the release after 2026.12.23. With an older version, a form sends the last accepted date while the field still shows the refused text.
+- From 2026.12.24. With an older version, a form sends the last accepted date while the field still shows the refused text.
 
 ## Behaviour
 

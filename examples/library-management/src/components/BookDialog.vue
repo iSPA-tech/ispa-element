@@ -40,12 +40,10 @@ const rules = {
 
 <template>
   <RecordDialog
-    v-slot="{ field }"
     :title="bookId === null ? 'Add book' : 'Edit book'"
     noun="book"
     :model="model"
     :rules="rules"
-    :fields="['title', 'author', 'isbn', 'category', 'year', 'copies']"
     :load="load"
     :save="(values: BookInput) => api.saveBook(bookId, values)"
     @saved="$emit('saved', $event)"
@@ -57,7 +55,7 @@ const rules = {
     <i-form-item label="Author" name="author" required>
       <i-input v-model="model.author" />
     </i-form-item>
-    <i-form-item label="ISBN" name="isbn" required validate-first v-bind="field('isbn')">
+    <i-form-item label="ISBN" name="isbn" required validate-first>
       <i-input v-model="model.isbn" placeholder="978-…" />
     </i-form-item>
     <i-form-item label="Category" name="category" required>
@@ -65,10 +63,10 @@ const rules = {
     </i-form-item>
     <div class="grid grid-cols-2 gap-x-4">
       <!-- No `min` and `max` on the field: it would turn a mistyped year into another one without a word. -->
-      <i-form-item label="Year" name="year" required validate-first v-bind="field('year')">
+      <i-form-item label="Year" name="year" required validate-first>
         <i-input-number v-model="model.year" class="w-full" :precision="0" :controls="false" />
       </i-form-item>
-      <i-form-item label="Copies" name="copies" required v-bind="field('copies')">
+      <i-form-item label="Copies" name="copies" required>
         <i-input-number v-model="model.copies" class="w-full" :min="0" :precision="0" />
       </i-form-item>
     </div>

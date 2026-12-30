@@ -1,9 +1,6 @@
 <!-- `outOfDate: true` says that a check has no result, not that a value is wrong. It comes from two places: `finishFailed`, when a submit gave up, and a `validate()` that a newer one replaced. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IAlert, IButton, ICheckbox, IForm, IFormItem, IInput, type ValidateErrorInfo } from '@ispa-tech/element-vue'
+import { IAlert, IButton, ICheckbox, IForm, IFormItem, IInput, type ValidateErrorInfo, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 
 const model = reactive({ title: '' })

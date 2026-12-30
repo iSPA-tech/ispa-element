@@ -36,24 +36,22 @@ const rules = {
 
 <template>
   <RecordDialog
-    v-slot="{ field }"
     :title="readerId === null ? 'Add reader' : 'Edit reader'"
     noun="reader"
     :model="model"
     :rules="rules"
-    :fields="['name', 'email', 'card']"
     :load="load"
     :save="(values: ReaderInput) => api.saveReader(readerId, values)"
     @saved="$emit('saved', $event)"
     @close="$emit('close')"
   >
-    <i-form-item class="sm:col-span-2" label="Name" name="name" required v-bind="field('name')">
+    <i-form-item class="sm:col-span-2" label="Name" name="name" required>
       <i-input v-model="model.name" autocomplete="off" />
     </i-form-item>
-    <i-form-item label="Email" name="email" required validate-first v-bind="field('email')">
+    <i-form-item label="Email" name="email" required validate-first>
       <i-input v-model="model.email" inputmode="email" autocomplete="off" />
     </i-form-item>
-    <i-form-item label="Card number" name="card" required validate-first v-bind="field('card')">
+    <i-form-item label="Card number" name="card" required validate-first>
       <i-input v-model="model.card" autocomplete="off" />
     </i-form-item>
   </RecordDialog>
