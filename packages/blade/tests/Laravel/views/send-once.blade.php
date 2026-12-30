@@ -5,6 +5,8 @@
             <input type="hidden" name="form" value="{{ $name }}">
             <input type="hidden" name="run" value="{{ $run }}">
             <input type="hidden" name="answer" value="{{ $answer }}">
+            {{-- A field with the name of a property of the form hides that property. --}}
+            <input type="hidden" name="dataset" value="x">
             <x-ispa::input name="title" value="Oven" required :aria-label="$name.' title'" />
             <x-ispa::button native-type="submit" name="do" value="draft">Draft</x-ispa::button>
             <x-ispa::button native-type="submit" name="do" value="publish">Publish</x-ispa::button>

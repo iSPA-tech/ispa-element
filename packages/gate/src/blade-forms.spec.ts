@@ -160,6 +160,22 @@ test('a form that the page sends itself is held until its request has failed', a
   expect(await sent()).toEqual(['fetch:save', 'fetch:save'])
 })
 
+test('a person who stays on the page after all can send the form', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => window.addEventListener('beforeunload', (event) => event.preventDefault()))
+  let answers = 0
+  page.on('dialog', (dialog) => void (++answers === 1 ? dialog.dismiss() : dialog.accept()))
+  await form(page, 'once').getByRole('textbox').fill('Typed')
+  const publish = await hit(page, press(page, 'once', 'Publish'))
+  await publish()
+  await expect.poll(() => answers).toBe(1)
+  await pause(page)
+  expect(await sent()).toEqual([])
+  await expect(form(page, 'once')).not.toHaveAttribute('data-sending')
+  await publish()
+  expect(await requests(page)).toEqual(['once:publish'])
+})
+
 test('without JavaScript the form posts as every form', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()

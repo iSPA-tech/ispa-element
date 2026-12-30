@@ -7,7 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * The controller of the guide `docs/many-forms.md`: one page with a form in every row, all with the field `reason`. Nothing in it knows of the
+ * The controller of the guide `docs/forms.md`: one page with a form in every row, all with the field `reason`. Nothing in it knows of the
  * `form-key` of the forms: Laravel flashes the key with the rest of the input.
  */
 class ReviewController

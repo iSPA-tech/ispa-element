@@ -115,6 +115,33 @@ it('opens after the given time, after a moment when the answer goes to another t
   expect(count('own')).toBe(2)
 })
 
+it('opens when the person stays on the page after all', async () => {
+  await mount(markup() + markup('data-send-once="" target="_blank"', 'tab') + markup('data-send-once="" x-data', 'own'))
+  const ask = (event: Event) => event.preventDefault()
+  const leave = () => window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+  button('draft').click()
+  button('draft', 'tab').click()
+  form('own').dispatchEvent(new CustomEvent('ispa-send-wait', { bubbles: true, detail: new Promise(() => {}) }))
+  window.addEventListener('beforeunload', ask)
+  leave()
+  await flush()
+  expect(form().hasAttribute('data-sending')).toBe(false)
+  button('draft').click()
+  expect(count()).toBe(2)
+  // Their requests are not the one that the person called off.
+  expect(form('tab').hasAttribute('data-sending')).toBe(true)
+  expect(form('own').hasAttribute('data-sending')).toBe(true)
+  window.removeEventListener('beforeunload', ask)
+  // This time the page is left. A question about a link that is pressed later does not open the form.
+  leave()
+  window.addEventListener('beforeunload', ask)
+  leave()
+  window.removeEventListener('beforeunload', ask)
+  await flush()
+  button('draft').click()
+  expect(count()).toBe(2)
+})
+
 it('opens when the frame that gets the answer has loaded it', async () => {
   const host = await mount(`${markup('data-send-once="" target="sink"')}<iframe name="sink"></iframe>`)
   button('draft').click()

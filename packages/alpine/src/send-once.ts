@@ -1,5 +1,8 @@
-/** What holds a form: the submit that sent it, or null for the work that `ispa-send-wait` handed over. */
-type Hold = { submit: Event | null }
+/**
+ * What holds a form: the submit that sent it, or null for the work that `ispa-send-wait` handed over. `leaving`: the answer takes the place of
+ * this page, and the browser has not asked the page yet whether it may go.
+ */
+type Hold = { submit: Event | null; leaving?: boolean }
 
 let holds = new WeakMap<HTMLFormElement, Hold>()
 let installed = false
@@ -60,12 +63,12 @@ export function guardSendOnce(): void {
         return
       }
       // Held from now on, not from a later task: the second press of a double click can be waiting already.
-      const hold: Hold = { submit: event }
-      holds.set(form, hold)
       const other = elsewhere(form, event.submitter)
+      const hold: Hold = { submit: event, leaving: other === false }
+      holds.set(form, hold)
       setTimeout(() => held(form) === hold && form.setAttribute('data-sending', ''))
       if (other instanceof HTMLIFrameElement) other.addEventListener('load', () => open(form, hold), { once: true })
-      const after = Number(form.dataset.sendOnce) || (other === true ? ELSEWHERE : 0)
+      const after = Number(form.getAttribute('data-send-once')) || (other === true ? ELSEWHERE : 0)
       if (after > 0) setTimeout(() => open(form, hold), after)
     },
     true,
@@ -84,6 +87,18 @@ export function guardSendOnce(): void {
   document.addEventListener('ispa-send-again', (event) => {
     const form = event.target instanceof Element ? optedIn(event.target.closest('form')) : null
     if (form) open(form)
+  })
+
+  // A page with unsaved changes asks whether to leave it. Who stays has sent nothing. The task runs when the question is answered; who leaves can
+  // press again until the answer of the server is there, and is then asked again. Only the first question after a submit is about that submit.
+  window.addEventListener('beforeunload', (event) => {
+    for (const form of document.querySelectorAll<HTMLFormElement>(FORMS)) {
+      const hold = held(form)
+      if (!hold?.leaving) continue
+      hold.leaving = false
+      // A text in `returnValue` is the older way to ask. On an event that a script made it is a boolean and says something else.
+      setTimeout(() => (event.defaultPrevented || (typeof event.returnValue === 'string' && event.returnValue !== '')) && open(form, hold))
+    }
   })
 
   // Back to a page that the browser kept as it was: its request is over.
