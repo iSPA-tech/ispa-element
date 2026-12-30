@@ -39,4 +39,8 @@ describe('a key that is not loaded yet', () => {
     expect(given).toEqual(['a1', 'b'])
     expect(posted(form)).toEqual(['rights=a1', 'rights=b'])
   })
+
+  it('is posted by a tree whose nodes did not load at all', () => {
+    expect(posted(inForm(ITree, { items: [], checkable: true, name: 'rights', checked: ['a1'] }))).toEqual(['rights=a1'])
+  })
 })
