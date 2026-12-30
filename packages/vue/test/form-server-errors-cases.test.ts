@@ -492,6 +492,19 @@ describe('server errors, the rest', () => {
     expect(document.activeElement?.id).toBe('f_note')
   })
 
+  it('a refused submit focuses the first field of the page, also when that one came later', async () => {
+    const more = ref(false)
+    const model = reactive({ title: '', note: '' })
+    const { submit } = mountPage(
+      `<IForm :model="model"><IFormItem v-if="more" name="title" required><IInput v-model="model.title" /></IFormItem><IFormItem name="note" required><IInput v-model="model.note" /></IFormItem></IForm>`,
+      { model, more },
+    )
+    more.value = true
+    await settle()
+    await submit()
+    expect(document.activeElement?.id).toBe('f_title')
+  })
+
   it('takes a missing list of errors as none, and says so in development', () => {
     vi.stubEnv('NODE_ENV', 'development')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

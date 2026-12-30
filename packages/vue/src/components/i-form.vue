@@ -847,8 +847,9 @@ function refuseSubmit(info: ValidateErrorInfo) {
     void nextTick(() => heading.value?.focus())
     return
   }
-  // The operator lands on the first field to fix.
-  if (info.errorFields?.length) focusField(info.errorFields[0]!.name)
+  // The operator lands on the first field to fix, as the page shows them: one that came later can stand above the others.
+  const first = inOrder(pick((info.errorFields ?? []).map(({ name }) => name)))[0]
+  if (first) focusField(first.name())
 }
 
 /** Ends the submit that waits with a `finishFailed`: it names what was refused so far, out of date when a value has changed since, and the checks that have not answered are ended. */
