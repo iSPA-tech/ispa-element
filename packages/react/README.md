@@ -110,6 +110,21 @@ import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
 | `ITimeline` | `progress` | `false` | The line fills and the items light up as the page is read, only below `data-motion="expressive"` and not for people who asked for less motion. Everywhere else all items are lit. |
 | `ITimelineItem` | `color` | `blue` | `blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour. Not used with `progress`. |
 
+## Check a form
+
+There is no form component: the page keeps the form, checks it and gives `IFormItem` its `error`. The rules of the Vue form can be used for that. `validateValue` is in `@ispa-tech/element-core`; add that package to your own dependencies.
+
+```tsx
+import { validateValue } from '@ispa-tech/element-core'
+
+const rules = [{ required: true, message: 'Enter your email' }, { type: 'email' as const, message: 'This is not an email address' }]
+const { errors } = await validateValue(value, rules, { validateFirst: true })
+
+<IFormItem label="Email" required error={errors[0]}><IInput name="email" /></IFormItem>
+```
+
+`apps/docs/src/react/form-item/validate.tsx` in the repository is a complete form: a check when the focus leaves a field, a check of every field on submit, the focus on the first error, and an error that comes from the server.
+
 ## Next.js
 
 The package works in the App Router as it is. `examples/next` in the repository is a small application.
