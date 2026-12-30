@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.25
 
 - `ITree` and `IChipGroup.multiple` keep a checked key or a value whose node or option is not loaded yet, first in the list. Before, checking anything else took it away. A key that no longer exists stays as well: drop it yourself when everything is loaded.
 
