@@ -503,6 +503,28 @@ class ComponentsTest extends TestCase
         $this->assertSame('1.234₫', $value(1234, 'VND'));
     }
 
+    public function test_a_circle_button_with_an_icon_alone_is_as_wide_as_it_is_high(): void
+    {
+        $icon = ':icon="new \\Illuminate\\Support\\HtmlString(\'<svg></svg>\')"';
+        $classes = fn (string $blade) => explode(' ', $this->root($this->render($blade))->getAttribute('class'));
+        foreach (['xs' => 'size-6', 'sm' => 'size-7', 'base' => 'size-8', 'md' => 'size-9', 'lg' => 'size-10'] as $size => $side) {
+            foreach (['', 'loading'] as $state) {
+                $drawn = $classes("<x-ispa::button shape=\"circle\" size=\"{$size}\" {$state} {$icon} aria-label=\"Settings\" />");
+                $this->assertContains($side, $drawn);
+                $this->assertSame([], preg_grep('/^p[xy]?-/', $drawn));
+            }
+        }
+        $pills = [
+            "<x-ispa::button shape=\"circle\" {$icon}>Settings</x-ispa::button>",
+            "<x-ispa::button shape=\"circle\" {$icon}><x-slot:right>Settings</x-slot:right></x-ispa::button>",
+            "<x-ispa::button shape=\"circle\" {$icon} block />",
+            "<x-ispa::button {$icon} />",
+        ];
+        foreach ($pills as $blade) {
+            $this->assertContains('px-3', $classes($blade), $blade);
+        }
+    }
+
     public function test_button_without_done_renders_as_before(): void
     {
         $html = $this->render('<x-ispa::button variant="primary" loading>Save</x-ispa::button>');

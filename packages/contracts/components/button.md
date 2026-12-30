@@ -94,6 +94,17 @@ console warning. No `danger` combination gives that same soft look; the closest 
 
 `size` is `xs`, `sm`, `base` (default), `md` or `lg`. An unknown size is `base`.
 
+## Shape
+
+`shape` is `default` (a rounded corner), `flat` (no rounding) or `circle`.
+
+- A `circle` button with an icon and no label is a real circle at every size: as wide as it is high, with the icon in the
+  middle. It stays one while it loads. It has no text, so it needs a name: `ariaLabel` (or `aria-label`).
+- A `circle` button with a label is a pill. So is one with `block`, which asks for the full width.
+- "No label" is what the component can see: nothing in the slots `left`, `default` and `right` (in React and Svelte: no
+  children). The icon goes in `icon`; an icon that is written as the label counts as a label, and so does hidden text beside it.
+- Plain HTML: CSS cannot see that text is missing, so the page adds `ispa-button--icon-only` beside `ispa-button--round`.
+
 ## Icon
 
 The `icon` slot, or the `icon` prop with a VNode or a component (`:icon="h(SaveOutlined)"`), sits before the

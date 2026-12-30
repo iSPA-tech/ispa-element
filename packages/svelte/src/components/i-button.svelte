@@ -13,7 +13,7 @@
   interface Props extends HTMLButtonAttributes, Pick<HTMLAnchorAttributes, 'href' | 'target' | 'rel' | 'download'> {
     /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
     variant?: string
-    /** `default`, `flat` or `circle`. */
+    /** `default`, `flat` or `circle`. A `circle` with an `icon` and no children is a real circle; with children it is a pill. */
     shape?: string
     /** `xs`, `sm`, `base`, `md` or `lg`. */
     size?: string
@@ -27,7 +27,8 @@
   }
   let { variant = 'default', shape, size, loading = false, block, danger, icon, type = 'button', href, disabled, class: className, children, ...rest }: Props = $props()
   const look = $derived(danger && Object.hasOwn(buttonRecipe.variants.look!, `${variant}-danger`) ? `${variant}-danger` : variant)
-  const classes = $derived(bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block }))
+  const round = $derived(shape === 'circle')
+  const classes = $derived(bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round, block, 'icon-only': round && !block && !children }))
   const link = $derived(href !== undefined)
   // A link has no `disabled`: it loses its address.
   const own: Record<string, unknown> = $derived(

@@ -53,6 +53,12 @@ A component takes one class for each choice, and so does each part that the choi
 <button type="button" class="ispa-button ispa-button--primary ispa-button--base">Save</button>
 ```
 
+A round button with an icon alone takes one class more, because CSS cannot see that text is missing. Without it the button is an oval. It needs an `aria-label`:
+
+```html
+<button type="button" class="ispa-button ispa-button--default ispa-button--base ispa-button--round ispa-button--icon-only" aria-label="Settings"><svg class="ispa-button__icon" …></svg></button>
+```
+
 ## State comes from the attribute
 
 | Attribute | On | Look |

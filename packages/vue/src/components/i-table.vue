@@ -7,11 +7,12 @@
 -->
 <script setup lang="ts">
 import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, TABLE_HEADER as HEADER_BG, TABLE_HEADER_SORTED as SORTED_HEADER_BG, TABLE_LINE as LINE, TABLE_PADDING as PADDING, type SortOrder } from '@ispa-tech/element-core'
-import { Comment, computed, Fragment, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, Text, useId, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
 import { applyImportant, cssLength } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useScreens, type Screen } from '../containers-breakpoint'
+import { isEmptyNodes } from '../containers-panels'
 import { FORM_ITEM } from '../form-context'
 import ICheckbox from './i-checkbox.vue'
 import IEmpty from './i-empty.vue'
@@ -385,13 +386,6 @@ const totalColumns = computed(() => visibleColumns.value.length + (selection.val
 const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
 
 // ---------------------------------------------------------------- body cells
-const isEmptyNodes = (nodes: VNode[] | undefined): boolean =>
-  !nodes ||
-  nodes.every((node) =>
-    node.type === Comment ||
-    (node.type === Text && String(node.children ?? '').trim() === '') ||
-    (node.type === Fragment && isEmptyNodes(node.children as VNode[])),
-  )
 const renderTitle = (title: unknown): VNodeChild => (typeof title === 'function' ? (title as () => VNodeChild)() : (title as VNodeChild))
 const BodyCell = (p: { column: TableColumn; record: Row; index: number }) => {
   const text = cellValue(p.record, p.column.dataIndex as never)

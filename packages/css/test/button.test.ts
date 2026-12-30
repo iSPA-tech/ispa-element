@@ -27,6 +27,14 @@ describe('a block that is a native element', () => {
     expect(values(button.filter((rule) => rule.selector === '.ispa-button:focus-visible'), 'outline')).toEqual(['2px solid var(--color-focus)'])
   })
 
+  it('is a circle with an icon alone: the class comes after the padding of every size', () => {
+    const at = (text: string) => source.indexOf(text)
+    const [only] = button.filter((rule) => rule.selector === '.ispa-button--icon-only')
+    expect(values([only!], 'aspect-ratio')).toEqual(['1'])
+    expect(values([only!], 'padding-inline')).toEqual([expect.stringMatching(/^(0|calc\(.*\* 0\))$/)])
+    for (const size of Object.keys(buttonRecipe.variants.size!)) expect(at('.ispa-button--icon-only')).toBeGreaterThan(at(`.ispa-button--${size}`))
+  })
+
   it('leaves the margin around it to the page: its own rule is in the layer of the reset', () => {
     const margins = button.filter((rule) => rule.selector === '.ispa-button' && values([rule], 'margin').length)
     expect(margins).toHaveLength(1)
