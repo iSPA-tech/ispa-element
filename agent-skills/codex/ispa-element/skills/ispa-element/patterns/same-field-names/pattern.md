@@ -7,7 +7,7 @@ vi: [trùng tên field, nhiều form trùng field, nhiều form trên một tran
 
 ## Dependencies
 
-- Blade, after 2026.12.24. The controller stays as it is, but it has to redirect with the input, as `$request->validate()` does.
+- Blade, from 2026.12.25. The controller stays as it is, but it has to redirect with the input, as `$request->validate()` does.
 
 ## Behaviour
 

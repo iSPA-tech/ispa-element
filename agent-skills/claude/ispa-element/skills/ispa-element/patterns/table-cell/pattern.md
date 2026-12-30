@@ -7,7 +7,7 @@ vi: [nút trong bảng, cột thao tác, component trong ô bảng, hiển thị
 
 ## Dependencies
 
-- Blade: `@ispaCell`, after 2026.12.24. Vue: the `bodyCell` slot. Other adapters: `lookup show table`.
+- Blade: `@ispaCell`, from 2026.12.25. Vue: the `bodyCell` slot. Other adapters: `lookup show table`.
 
 ## Behaviour
 

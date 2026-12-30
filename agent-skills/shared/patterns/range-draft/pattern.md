@@ -7,7 +7,7 @@ vi: [khoảng ngày đang chọn dở, chưa bấm ok đã lưu, chọn dở khi
 
 ## Dependencies
 
-- Pickers with an **OK** button: range with `show-time`, time range, date with `show-time`, time. After 2026.12.24, every web adapter.
+- Pickers with an **OK** button: range with `show-time`, time range, date with `show-time`, time. From 2026.12.25, every web adapter.
 
 ## Behaviour
 

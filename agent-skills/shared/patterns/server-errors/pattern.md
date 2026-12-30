@@ -10,7 +10,7 @@ blade: [alert, button, form, form-item, input]
 
 ## Dependencies
 
-- Prop: `save(values)` rejecting with `{ message, errors: { field: [text] } }`. Blade: the error bag of `$request->validate()`. After 2026.12.24, forms with the same field names need `form-key` (`pattern same-field-names`), `send-once` stops a second submit, and a dialog with the form takes `opener`.
+- Prop: `save(values)` rejecting with `{ message, errors: { field: [text] } }`. Blade: the error bag of `$request->validate()`. From 2026.12.25, forms with the same field names need `form-key` (`pattern same-field-names`), `send-once` stops a second submit, and a dialog with the form takes `opener`.
 - The Vue file needs 2026.12.24, the first release whose `IForm` has `setFieldErrors(errors, values?)`. With 2026.12.23 or older, pass `validate-status` and `help` to the items, keep each message with the value that was sent, and hide it when the value differs.
 
 ## Behaviour

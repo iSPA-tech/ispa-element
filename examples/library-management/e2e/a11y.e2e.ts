@@ -30,12 +30,12 @@ for (const width of [390, 1440]) {
             await page.setViewportSize(size)
           }
           const axe = new AxeBuilder({ page })
-          // The open list of `ISelect` itself: an option with a description is named "label, description", and the
-          // list is put outside the landmarks. Both are the library's markup; see the report.
-          if (screen.name === 'reader-search') axe.disableRules(['label-content-name-mismatch', 'region'])
-          // The host of the toasts is outside the landmarks as well, and the library gives it no role.
-          if (screen.name === 'returned-toast') axe.disableRules(['region'])
           const { violations } = await axe.analyze()
+          // The open list of a select is drawn at the end of the page. The field, which is inside the main landmark, holds the focus
+          // and names the list with `aria-controls`; axe has no such exception for its rule `region`.
+          const region = violations.find((v) => v.id === 'region')
+          if (region) region.nodes = region.nodes.filter((n) => !/listbox/.test(n.html))
+          if (region && !region.nodes.length) violations.splice(violations.indexOf(region), 1)
           expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
         })
       }

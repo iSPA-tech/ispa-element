@@ -58,22 +58,21 @@ const chosenReader = computed(() => (reader.data.value?.reader.id === model.read
 const chosenBook = computed(() => (book.data.value?.id === model.bookId ? book.data.value : null))
 
 /**
- * While a search runs, the rows of the previous one are not offered: Enter would choose a record the person did not
- * search for. With nothing typed, the chosen record stays among the options, so the field can show its label.
+ * With nothing typed, the chosen record is among the options: an address can name one that no search has shown yet, and
+ * the field needs its label. That rows of an older search cannot be chosen is the work of `options-for` in the fields.
  */
-function offered<T extends { id: string }>(typed: string, loading: boolean, rows: T[] | undefined, chosen: T | undefined) {
-  const found = loading ? [] : (rows ?? [])
+function withChosen<T extends { id: string }>(typed: string, found: T[] = [], chosen?: T) {
   return !typed && chosen && !found.some((row) => row.id === chosen.id) ? [chosen, ...found] : found
 }
 const readerOptions = computed(() =>
-  offered(readerText.value, readers.loading.value, readers.data.value?.rows, chosenReader.value?.reader).map((r) => ({
+  withChosen(readerText.value, readers.data.value?.rows, chosenReader.value?.reader).map((r) => ({
     value: r.id,
     label: r.name,
     description: `${r.card} · ${r.status === 'blocked' ? 'Blocked' : `${r.open} of ${LOAN_LIMIT} on loan`}`,
   })),
 )
 const bookOptions = computed(() =>
-  offered(bookText.value, books.loading.value, books.data.value?.rows, chosenBook.value ?? undefined).map((b) => ({
+  withChosen(bookText.value, books.data.value?.rows, chosenBook.value ?? undefined).map((b) => ({
     value: b.id,
     label: b.title,
     description: `${b.author} · ${b.available ? `${b.available} of ${b.copies} on the shelf` : 'no copy on the shelf'}`,
@@ -186,6 +185,7 @@ async function returnedFromPanel() {
               :filter-option="false"
               :loading="readers.loading.value"
               :options="readerOptions"
+              :options-for="readers.answered.value"
               placeholder="Type a name or card number"
               :not-found-content="readers.loading.value ? 'Searching…' : 'No reader matches'"
               @search="readerText = $event"
@@ -200,6 +200,7 @@ async function returnedFromPanel() {
               :filter-option="false"
               :loading="books.loading.value"
               :options="bookOptions"
+              :options-for="books.answered.value"
               placeholder="Type a title, author or ISBN"
               :not-found-content="books.loading.value ? 'Searching…' : 'No book matches'"
               @search="bookText = $event"

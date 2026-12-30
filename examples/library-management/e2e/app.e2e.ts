@@ -78,16 +78,47 @@ test.describe('lending', () => {
     await expect(toast(page, 'Lent “Bramble Learns to Whistle” to Yara Belmonte')).toBeVisible()
   })
 
-  test('never offers the result of the previous search', async ({ page }) => {
+  test('never lends the result of the previous search', async ({ page }) => {
     await page.goto('/lend')
     const book = page.getByRole('combobox', { name: 'Book' })
-    await book.fill('slow maps')
-    await expect(page.getByRole('option', { name: /Slow Maps/ })).toBeVisible()
+    await book.fill('quiet machines')
+    await expect(page.getByRole('option', { name: /Quiet Machines/ })).toBeVisible()
+    // A book that can be lent, so only its search is what stops it.
+    await expect(page.getByRole('option', { name: /Quiet Machines/ })).not.toHaveAttribute('aria-disabled', 'true')
     await delayNext(page, 'books', 1500)
     await book.fill('bramble')
-    await expect(page.getByText('Searching…')).toBeVisible()
-    await expect(page.getByRole('option')).toHaveCount(0)
+    // The rows of the older search stay in sight, but neither Enter nor a click takes one.
+    const older = page.getByRole('option', { name: /Quiet Machines/ })
+    await expect(older).toHaveAttribute('aria-disabled', 'true')
+    await expect(book).not.toHaveAttribute('aria-activedescendant', /.+/)
+    await page.keyboard.press('Enter')
+    await older.click({ force: true })
+    await expect(page).toHaveURL('/lend')
+    await expect(book).toHaveValue('bramble')
+    // The answer has come: now Enter takes its first row.
     await expect(page.getByRole('option', { name: /Bramble/ })).toBeVisible()
+    await expect(older).toHaveCount(0)
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/book=/)
+    await expect(page.locator('.i-select', { has: book })).toContainText('Bramble Learns to Whistle')
+  })
+
+  test('a search that fails leaves nothing to choose, and Retry brings its result', async ({ page }) => {
+    await page.goto('/lend')
+    const book = page.getByRole('combobox', { name: 'Book' })
+    await book.fill('quiet machines')
+    await expect(page.getByRole('option', { name: /Quiet Machines/ })).toBeVisible()
+    await setMode(page, 'fail-read')
+    await book.fill('bramble')
+    await expect(page.getByText('The lists did not load.')).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/lend')
+    await expect(page.getByRole('option', { name: /Quiet Machines/ })).toHaveAttribute('aria-disabled', 'true')
+    await setMode(page, 'normal')
+    await page.getByRole('button', { name: 'Retry' }).click()
+    await expect(page.getByText('The lists did not load.')).toHaveCount(0)
+    await choose(page, 'Book', 'bramble', /Bramble/)
+    await expect(page).toHaveURL(/book=/)
   })
 
   test('refuses a blocked reader, a reader at the limit and missing values', async ({ page }) => {
