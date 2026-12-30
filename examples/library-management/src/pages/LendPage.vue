@@ -96,8 +96,19 @@ const rules = computed(() => ({
   due: [{ validator: async (_: unknown, value: unknown) => { const why = dueDateRefusal(model.borrowed, value, today()); if (why) throw new Error(why) } }],
 }))
 
+/**
+ * The value a field shows: nothing until the name of the chosen record is known, so that an address never puts an
+ * internal id in the field while the record loads, or when it did not load. The model keeps the choice.
+ */
+const shown = (id: string | undefined, options: { value: string }[]) => (options.some((option) => option.value === id) ? id : undefined)
+const lists = [readers, books, reader, book]
+const failedToLoad = computed(() => lists.some((list) => list.failed.value))
+const retry = () => lists.forEach((list) => list.failed.value && void list.reload())
+
 /** What pressing the button will do, or why it will not. */
 const summary = computed(() => {
+  if ((model.readerId && !chosenReader.value) || (model.bookId && !chosenBook.value))
+    return reader.failed.value || book.failed.value ? 'The reader or the book could not be loaded. Press Retry.' : 'Loading the reader and the book…'
   if (!chosenReader.value || !chosenBook.value) return 'Choose a reader and a book.'
   if (chosenReader.value.refusal || !chosenBook.value.available) return 'This loan cannot be made.'
   return `${chosenReader.value.reader.name} takes “${chosenBook.value.title}” until ${formatDay(model.due)}.`
@@ -174,12 +185,13 @@ async function returnedFromPanel() {
   <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <i-card>
       <div ref="root">
-        <LoadError v-if="readers.failed.value || books.failed.value" class="mb-4" message="The lists did not load." @retry="readers.reload(), books.reload()" />
+        <LoadError v-if="failedToLoad" class="mb-4" message="The lists did not load." @retry="retry" />
         <i-form ref="form" name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
           <i-alert v-if="saveError" variant="danger" :message="saveError" class="mb-4" />
           <i-form-item label="Reader" name="readerId" required :help="chosenReader?.refusal ?? undefined" :validate-status="chosenReader?.refusal ? 'error' : undefined">
             <i-select
-              v-model="model.readerId"
+              :model-value="shown(model.readerId, readerOptions)"
+              @update:model-value="model.readerId = $event as string | undefined"
               show-search
               allow-clear
               :filter-option="false"
@@ -194,7 +206,8 @@ async function returnedFromPanel() {
           </i-form-item>
           <i-form-item label="Book" name="bookId" required :help="bookTaken" :validate-status="bookTaken ? 'error' : undefined">
             <i-select
-              v-model="model.bookId"
+              :model-value="shown(model.bookId, bookOptions)"
+              @update:model-value="model.bookId = $event as string | undefined"
               show-search
               allow-clear
               :filter-option="false"
