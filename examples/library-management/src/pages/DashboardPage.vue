@@ -1,14 +1,13 @@
 <!-- What needs doing today. Every figure leads to the list behind it. -->
 <script setup lang="ts">
 import { IButton, ICard, IEmpty, ISkeleton, IStatStrip, IStatTile, ITimeline, ITimelineItem } from '@ispa-tech/element-vue'
-import { computed, useTemplateRef } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api'
 import LoadError from '../components/LoadError.vue'
 import LoansTable from '../components/LoansTable.vue'
 import PageHeader from '../components/PageHeader.vue'
 import { LendIcon } from '../icons'
-import { keepFocus } from '../keep-focus'
 import { useLoader } from '../use-loader'
 
 const router = useRouter()
@@ -16,11 +15,6 @@ const { data, loading, failed, reload } = useLoader(() => '', () => api.dashboar
 
 const SHOWN = 6
 const attention = computed(() => [...(data.value?.overdue ?? []), ...(data.value?.dueToday ?? [])])
-const region = useTemplateRef<HTMLElement>('region')
-async function changed() {
-  await reload({ quiet: true })
-  keepFocus(() => region.value)
-}
 const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
 </script>
 
@@ -40,7 +34,7 @@ const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', 
       <i-stat-tile label="Copies" :value="data.copies" to="/books" />
     </i-stat-strip>
 
-    <section ref="region" aria-labelledby="attention" tabindex="-1">
+    <section aria-labelledby="attention">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="attention" class="text-base font-semibold">Overdue and due today</h2>
         <p v-if="attention.length > SHOWN" class="flex flex-wrap gap-x-4 text-sm">
@@ -48,7 +42,7 @@ const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', 
           <RouterLink v-if="data.dueToday.length" to="/loans?view=due-today" class="underline underline-offset-2">All {{ data.dueToday.length }} loans due today</RouterLink>
         </p>
       </div>
-      <LoansTable class="mt-3" :rows="attention.slice(0, SHOWN)" show-reader @changed="changed">
+      <LoansTable class="mt-3" :rows="attention.slice(0, SHOWN)" show-reader @changed="reload({ quiet: true })">
         <template #empty><i-empty title="Nothing is late" description="No loan is overdue or due today." /></template>
       </LoansTable>
     </section>

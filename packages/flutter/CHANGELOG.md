@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.24
+
+- `IPagination` takes `keepOnResize`: after a new page size `IPaginationKeep.page` keeps the number of the page, which is the default as before, and `IPaginationKeep.item` keeps the first item on screen.
+- `parseDate` reads month names (`MMMM`, `MMM`) in the locale it is given, and returns null for a text that two dates fit, such as `111 2026` in the format `DM YYYY`.
+
 ## 2026.12.23
 
 - A stat tile draws the currency sign on the side the locale writes it, and a negative amount has its minus sign before the currency: `-$1,234`.

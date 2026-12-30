@@ -17,10 +17,10 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-picker","class":"ispa-range-picker","file":"packages/html/demo/range-picker.html"},
  "api":{
   "names_of":"html",
@@ -32,7 +32,7 @@
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","openChange","ok"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","openChange","ok","textError"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-picker> reads itself; contract names are not matched against the markup"]
@@ -71,6 +71,14 @@
    "name_kind":"event",
    "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
   },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/html/demo/range-picker.html","absent":"text-error"}]
+  },
   {"concept":"A range with a time was confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
   {"concept":"Dates that cannot be chosen","contract":"disabledDate","status":"unknown","kind":"prop"},
@@ -102,7 +110,7 @@
   "file":"packages/contracts/components/range-picker.md",
   "published":"components/range-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Expressive"],
+  "sections":["Draft, commit and cancel","Text that is not accepted","Expressive"],
   "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"array","default":null},
@@ -119,12 +127,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"

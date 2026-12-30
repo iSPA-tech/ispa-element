@@ -232,7 +232,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, okType, okButtonProps, confirmLoading, destroyOnClose, fullscreen, wrapClassName, bodyStyle.",
+          "Contract props with no name of their own in this adapter: modelValue, okButtonProps, confirmLoading, destroyOnClose, fullscreen, wrapClassName, bodyStyle.",
           "Contract events with no name of their own in this adapter: afterClose, update:modelValue."
         ],
         "maintainers": []
@@ -309,7 +309,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, simple.",
+          "Contract props with no name of their own in this adapter: modelValue, showSizeChanger, pageSizeOptions, keepOnResize, simple.",
           "Contract events with no name of their own in this adapter: update:modelValue, update:pageSize, showSizeChange."
         ],
         "maintainers": []

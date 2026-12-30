@@ -254,6 +254,23 @@ describe('IModal', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    [undefined, 'ispa-button--primary'],
+    ['primary', 'ispa-button--primary'],
+    ['danger', 'ispa-button--primary-danger'],
+    ['default', 'ispa-button--default'],
+  ])('draws OK as okType %s', async (okType, look) => {
+    let done = () => {}
+    render(<IModal open title="Delete" okText="Delete" okType={okType} onOk={() => new Promise<void>((resolve) => { done = resolve })}>Text</IModal>)
+    const ok = screen.getByRole('button', { name: 'Delete' })
+    expect([...ok.classList]).toContain(look)
+    expect([...screen.getByRole('button', { name: 'Cancel' }).classList]).toContain('ispa-button--default')
+    fireEvent.click(ok)
+    expect([ok.getAttribute('aria-busy'), [...ok.classList].includes(look)]).toEqual(['true', true])
+    await act(async () => done())
+    expect(ok.getAttribute('aria-busy')).toBeNull()
+  })
+
   describe('while the promise of OK is pending', () => {
     let settle: { fulfil: () => void; reject: () => void }
     const asked: string[] = []
@@ -382,6 +399,48 @@ describe('ITabs', () => {
 })
 
 describe('IPagination', () => {
+  it('keeps the page after a new size, or with `keepOnResize="item"` the first item on screen', () => {
+    const onChange = vi.fn()
+    const resize = (keepOnResize: 'item' | 'page' | undefined, to: string) => {
+      const { unmount } = render(<IPagination defaultCurrent={5} total={95} keepOnResize={keepOnResize} onChange={onChange} />)
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      fireEvent.click(screen.getByText(`${to} / page`))
+      unmount()
+      return onChange.mock.lastCall
+    }
+    expect(resize(undefined, '20')).toEqual([5, 20])
+    expect(resize(undefined, '50')).toEqual([2, 50])
+    expect(resize('item', '20')).toEqual([3, 20])
+    expect(resize('item', '50')).toEqual([1, 50])
+  })
+
+  it('never goes past the end, and reports a new size once and the size that is on not at all', () => {
+    const resize = (current: number, total: number, keepOnResize: 'item' | 'page', to: string) => {
+      const onChange = vi.fn()
+      const { unmount } = render(<IPagination current={current} pageSize={10} total={total} showSizeChanger keepOnResize={keepOnResize} onChange={onChange} />)
+      fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+      fireEvent.click(screen.getAllByText(`${to} / page`).at(-1)!)
+      unmount()
+      return onChange.mock.calls
+    }
+    for (const keep of ['item', 'page'] as const) {
+      expect(resize(10, 95, keep, '20')).toEqual([[5, 20]])
+      expect(resize(9, 12, keep, '20')).toEqual([[1, 20]])
+      expect(resize(5, 0, keep, '20')).toEqual([[1, 20]])
+      expect(resize(5, 95, keep, '10')).toEqual([])
+    }
+  })
+
+  it('takes `keepOnResize` from the pagination of a table', () => {
+    const onChange = vi.fn()
+    const rows = Array.from({ length: 95 }, (_, i) => ({ key: i, name: `Row ${i + 1}` }))
+    render(<ITable columns={[{ title: 'Name', dataIndex: 'name' }]} dataSource={rows} pagination={{ defaultCurrent: 5, keepOnResize: 'item' }} onChange={onChange} />)
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' })
+    fireEvent.click(screen.getByText('20 / page'))
+    expect(onChange.mock.calls.map(([pagination]) => pagination)).toEqual([{ current: 3, pageSize: 20, total: 95 }])
+    expect(screen.getByText('Row 41')).toBeTruthy()
+  })
+
   it('pages uncontrolled, and renders links with getHref', () => {
     const onChange = vi.fn()
     const { unmount } = render(<IPagination total={30} onChange={onChange} />)
@@ -425,6 +484,57 @@ describe('ITable', () => {
     unmount()
     render(<ITable columns={[{ title: 'Name', dataIndex: 'name' }]} dataSource={[]} emptyText="Nothing here" />)
     expect(document.body.textContent).toContain('Nothing here')
+  })
+
+  describe('the order of a column', () => {
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
+    const order = () => screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort')
+    const sort = () => fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+
+    it('starts with `defaultSortOrder`, and is the table\'s from then on', () => {
+      const onChange = vi.fn()
+      render(<StrictMode><ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sorter: byName, defaultSortOrder: 'ascend' }]} onChange={onChange} /></StrictMode>)
+      expect([order(), names()]).toEqual(['ascending', ['Apple', 'Pear']])
+      expect(onChange).not.toHaveBeenCalled()
+      sort()
+      expect([order(), names()]).toEqual(['descending', ['Pear', 'Apple']])
+      sort()
+      expect([order(), names()]).toEqual(['none', ['Pear', 'Apple']])
+    })
+
+    it('is the page\'s with `sortOrder`: a press only asks', () => {
+      const onChange = vi.fn()
+      const table = (sortOrder: 'ascend' | 'descend' | null) => (
+        <ITable rowKey="id" dataSource={rows} columns={[{ key: 'id', title: 'Id', dataIndex: 'id', sorter: true }, { title: 'Name', dataIndex: 'name', sorter: byName, sortOrder }]} onChange={onChange} pagination={{ pageSize: 1 }} />
+      )
+      const { rerender } = render(table(null))
+      sort()
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'name', field: 'name', order: 'ascend' })
+      expect([order(), names()]).toEqual(['none', ['Pear']])
+      rerender(table('ascend'))
+      expect([order(), names()]).toEqual(['ascending', ['Apple']])
+      sort()
+      expect(onChange.mock.lastCall![2].order).toBe('descend')
+      expect(order()).toBe('ascending')
+      // A change of the page tells the order that is shown.
+      fireEvent.click(screen.getByRole('button', { name: '2' }))
+      expect(onChange.mock.lastCall![0].current).toBe(2)
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'name', field: 'name', order: 'ascend' })
+      // One controlled column makes the others wait for the page too.
+      fireEvent.click(screen.getByRole('button', { name: 'Id' }))
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'id', field: 'id', order: 'ascend' })
+      expect(screen.getByRole('columnheader', { name: 'Id' }).getAttribute('aria-sort')).toBe('none')
+    })
+
+    it('shows the order of a server, and leaves the rows as they came', () => {
+      render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sorter: true, sortOrder: 'ascend' }]} />)
+      expect([order(), names()]).toEqual(['ascending', ['Pear', 'Apple']])
+    })
+
+    it('needs a sorter', () => {
+      render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sortOrder: 'ascend', defaultSortOrder: 'ascend' }]} />)
+      expect([order(), names()]).toEqual([null, ['Pear', 'Apple']])
+    })
   })
 
   it('names each row checkbox with the first column that has a field', () => {

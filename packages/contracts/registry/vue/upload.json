@@ -78,7 +78,7 @@
   "types":{
    "UploadFile":"{ uid: string; name: string; size?: number; type?: string; status?: 'uploading' | 'done' | 'error' | 'removed'; percent?: number; response?: unknown; error?: unknown; originFileObj?: File; url?: string; thumbUrl?: string; }"
   },
-  "importable":{"UploadFile":false},
+  "importable":{"UploadFile":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -18,7 +18,7 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-radio-group","file":"packages/html/demo/radio.html"},
@@ -84,9 +84,12 @@
   ],
   "source":["packages/html/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/radio-group.html",
+  "code":"<div class=\"ispa-radio-group ispa-radio-group--row\" role=\"radiogroup\" aria-label=\"Status\">\n  <label class=\"ispa-radio\">\n    <input type=\"radio\" class=\"ispa-radio__input\" name=\"status\" value=\"draft\" checked>\n    <span class=\"ispa-radio__label\">Draft</span>\n  </label>\n  <label class=\"ispa-radio\">\n    <input type=\"radio\" class=\"ispa-radio__input\" name=\"status\" value=\"published\">\n    <span class=\"ispa-radio__label\">Published</span>\n  </label>\n</div>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/radio-group.html"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

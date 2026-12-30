@@ -109,3 +109,18 @@ it('gives the page the element, through an object or a function', () => {
   expect(object.current).toBe(screen.getByRole('button'))
   expect(fn).toHaveBeenCalledWith(screen.getByRole('link'))
 })
+
+describe('a circle button', () => {
+  const only = (node: Parameters<typeof render>[0]) => render(node).container.firstElementChild!.classList.contains('ispa-button--icon-only')
+  it('is a real circle with an icon alone, also while it loads', () => {
+    expect(only(<IButton shape="circle" icon={<svg />} aria-label="Settings" />)).toBe(true)
+    expect(only(<IButton shape="circle" icon={<svg />} aria-label="Settings" loading />)).toBe(true)
+    expect(only(<IButton shape="circle" icon={<svg />} aria-label="Settings" href="#x">{false}{null}{''}</IButton>)).toBe(true)
+  })
+  it('is a pill with a label or as a block, and other shapes stay as they are', () => {
+    expect(only(<IButton shape="circle" icon={<svg />}>Settings</IButton>)).toBe(false)
+    expect(only(<IButton shape="circle" icon={<svg />}>{0}</IButton>)).toBe(false)
+    expect(only(<IButton shape="circle" icon={<svg />} aria-label="Settings" block />)).toBe(false)
+    expect(only(<IButton icon={<svg />} aria-label="Settings" />)).toBe(false)
+  })
+})

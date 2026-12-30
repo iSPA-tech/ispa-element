@@ -9,16 +9,17 @@
  "import":"import { IRate } from '@ispa-tech/element-astro'",
  "use":"<IRate>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code","left":["name"]},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IRate","file":"packages/astro/src/components/i-rate.astro"},
  "api":{
   "names_of":"astro",
@@ -49,6 +50,70 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The score",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first score only. Read the current one from the radios.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","text":"value = 0"},{"file":"packages/astro/README.md","text":"A native control holds each value."}]
+  },
+  {
+   "concept":"Another score was chosen",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of the radio: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"The score under the pointer",
+   "contract":"hoverChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","absent":"hoverChange"}]
+  },
+  {
+   "concept":"How many stars",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","text":"count = 5"}]
+  },
+  {
+   "concept":"Half stars",
+   "contract":"allowHalf",
+   "status":"equivalent",
+   "name":"allowHalf",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","text":"allowHalf = false"}]
+  },
+  {
+   "concept":"The same score again clears it",
+   "contract":"allowClear",
+   "status":"unsupported",
+   "note":"A chosen score cannot be taken back.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","absent":"allowClear"}]
+  },
+  {
+   "concept":"Shows the score only",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-rate.astro","text":"Shows the score as an image with a name."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

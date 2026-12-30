@@ -1,0 +1,35 @@
+{
+  "component": "slider",
+  "rows": [
+    {
+      "concept": "The number", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value = 0","source: onChange?: (value: number) => void"], "note": "The page changes it in `onChange`; it does not keep a value of its own."},
+        "svelte": {"status": "partial", "kind": "binding", "name": "value", "evidence": ["source: value = $bindable()","source: type=\"range\""], "note": "Left out, the browser starts in the middle of the rail; the contract starts at 0."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/slider.html: <input type=\"range\" step=\"10\" value=\"40\" aria-label=\"Volume\">"], "note": "On the native range, the first number only. Left out, the browser starts in the middle."},
+        "astro": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["source: type=\"range\"","readme: A native control holds each value."], "note": "The first number only. Left out, the browser starts in the middle. Read the current one from the native range."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: 'modelValue' => 0","source: 'x-modelable' => 'value'"], "note": "The number that the server draws; `x-model` on the tag binds the current one, and the form posts it under `name`."}
+      }
+    },
+    {
+      "concept": "Each new number, also while the pointer drags", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: Each new value, also while the pointer drags."]},
+        "svelte": {"status": "different", "kind": "native", "name": "onchange", "evidence": ["source: `class` and `style` go to the root; every other attribute goes to the native range."], "note": "The native event, and only at the end of a move. Follow `bind:value` for each new number."},
+        "html": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event, and only at the end of a move. Listen to `input` for each new number: `event.target.value`, as a text."},
+        "astro": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event, and only at the end of a move. Listen to `input` for each new number: `event.target.value`, as a text."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["source: the events (`change`, `after-change`) are dispatched","packages/alpine/src/slider.ts: `change` carries the number on every move"], "note": "The number is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The end of a move", "kind": "event", "contract": "afterChange",
+      "adapters": {
+        "react": {"status": "partial", "kind": "event", "name": "onChangeEnd", "evidence": ["source: The pointer or the key that changed the value was released."], "note": "With the keys it comes when the key is let go, not at each press."},
+        "svelte": {"status": "different", "kind": "native", "name": "onchange", "evidence": ["source: `class` and `style` go to the root; every other attribute goes to the native range."], "note": "The native `change` of the range: `event.target.value`, as a text."},
+        "html": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event: `event.target.value`, as a text."},
+        "astro": {"status": "different", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event: `event.target.value`, as a text."},
+        "blade": {"status": "different", "kind": "event", "name": "after-change", "evidence": ["packages/alpine/src/slider.ts: `after-change` carries it when a move ends"], "note": "The number is in `$event.detail`."}
+      }
+    }
+  ]
+}

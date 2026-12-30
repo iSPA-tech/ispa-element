@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -60,6 +60,62 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen option",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-segmented.svelte","text":"value = $bindable()"}]
+  },
+  {
+   "concept":"Another option was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-segmented.svelte","text":"onchange?: (value: string | number) => void"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-segmented.svelte",
+     "text":"export interface ISegmentedOption { label: string value: string | number disabled?: boolean"
+    }
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-segmented.svelte","text":"bemClasses(segmentedRecipe, { size"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"ariaLabel",
+   "status":"equivalent",
+   "name":"aria-label",
+   "note":"The native attribute.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-segmented.svelte","text":"Every other attribute goes to the group."},
+    {"file":"apps/docs/src/svelte/segmented/basic.svelte","text":"<ISegmented aria-label=\"Reporting period\""}
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

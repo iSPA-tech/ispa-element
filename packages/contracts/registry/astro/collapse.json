@@ -9,16 +9,17 @@
  "import":"import { ICollapse } from '@ispa-tech/element-astro'",
  "use":"<ICollapse>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"partial","reason":"the source neither names nor rules out default; see `api.unknown`"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"importable":{"by":"types"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ICollapse","file":"packages/astro/src/components/i-collapse.astro"},
  "api":{
   "names_of":"astro",
@@ -52,6 +53,74 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"The open panels",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The first state only, always a list of keys.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-collapse.astro","text":"The keys of the panels that are open at first."}]
+  },
+  {"concept":"A panel was opened or closed","contract":"change","status":"unknown","kind":"event"},
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not panels in a slot; the slot named after the key takes the content.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-collapse.astro",
+     "text":"The slot of this name is the content. The slots `<key>-header` and `<key>-extra` take markup."
+    }
+   ]
+  },
+  {
+   "concept":"One open panel at most",
+   "contract":"accordion",
+   "status":"equivalent",
+   "name":"accordion",
+   "note":"Also a text: the name that the panels share.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-collapse.astro","text":"One panel open at most."}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-collapse.astro","text":"True when left out."},
+    {"file":"packages/astro/src/components/i-collapse.astro","text":"bordered = true"}
+   ]
+  },
+  {
+   "concept":"No frame and no background",
+   "contract":"ghost",
+   "status":"equivalent",
+   "name":"ghost",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-collapse.astro","text":"ghost?: boolean"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-collapse.astro","text":"`xs`, `base` or `lg`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

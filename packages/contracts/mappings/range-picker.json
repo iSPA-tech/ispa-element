@@ -32,6 +32,16 @@
       }
     },
     {
+      "concept": "Typed text was refused, with the reason", "kind": "event", "contract": "textError",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: onTextError"], "note": "The last accepted value comes back into the field, without a message."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: ontexterror"], "note": "The last accepted value comes back into the field, without a message."},
+        "html": {"status": "unsupported", "evidence": ["absent: text-error"], "note": "The last accepted value comes back into the field, without a message."},
+        "astro": {"status": "unsupported", "evidence": ["absent: textError"], "note": "The last accepted value comes back into the field, without a message."},
+        "blade": {"status": "unsupported", "evidence": ["absent: text-error"], "note": "The last accepted value comes back into the field, without a message."}
+      }
+    },
+    {
       "concept": "A range with a time was confirmed with OK", "kind": "event", "contract": "ok",
       "adapters": {
         "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: A range with a time was confirmed."]},

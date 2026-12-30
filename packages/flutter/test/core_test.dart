@@ -69,6 +69,7 @@ final Map<String, Object? Function(List<dynamic> a)> _calls = {
     return {'value': r.value, 'offset': r.offset};
   },
   'pageCount': (a) => pageCount(a[0] as int, a[1] as int),
+  'pageAfterResize': (a) => pageAfterResize(a[0] as int, a[1] as int, a[2] as int, a[3] as int, keepItem: a[4] == 'item'),
   'pageRange': (a) {
     final r = pageRange(a[0] as int, a[1] as int, a[2] as int);
     return [r.first, r.last];

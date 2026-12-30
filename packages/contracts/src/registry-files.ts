@@ -95,6 +95,8 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         ...(api.available ? { source: place, api: { names_of: adapter, ...api }, signatures } : { reason: api.reason }),
         ...(mapping && { mapping }),
         ...(adapter === 'vue' && { exports: component.exports.vue }),
+        // Only where the package gives more than the component, such as `confirm`.
+        ...(adapter === 'react' && component.exports.react.some((one) => one.kind !== 'component') && { exports: component.exports.react }),
         ...valueFacts(component.name, adapter, api.available ? place!.file : undefined, component.props),
         ...(api.available && { setup: setups[adapter] }),
         example,

@@ -5,15 +5,19 @@ import { PAGE_SIZE, type Page } from './data/api'
 /**
  * The filters and the page of a list live in the address, so a reload, a link, Back and Forward keep them.
  * A value equal to its default is left out of the address. A changed filter goes back to page 1.
+ * `allowed` lists the values of a filter: another one in the address counts as the default.
  */
-export function useListQuery<K extends string>(defaults: Record<K, string>) {
+export function useListQuery<K extends string>(defaults: Record<K, string>, allowed: Partial<Record<K, readonly string[]>> = {}) {
   const route = useRoute()
   const router = useRouter()
   const path = route.path
 
   const query = computed(() => {
     const out = {} as Record<K, string>
-    for (const key in defaults) out[key] = typeof route.query[key] === 'string' ? (route.query[key] as string) : defaults[key]
+    for (const key in defaults) {
+      const value = route.query[key]
+      out[key] = typeof value === 'string' && (allowed[key]?.includes(value) ?? true) ? value : defaults[key]
+    }
     return { ...out, page: Math.max(1, Math.floor(Number(route.query.page)) || 1) }
   })
 

@@ -74,7 +74,7 @@
     {
       "concept": "The look of OK", "kind": "prop", "contract": "okType",
       "adapters": {
-        "react": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},
+        "react": {"status": "equivalent", "kind": "prop", "name": "okType", "evidence": ["source: The look of OK: `primary`, `danger` (filled red, for an action that destroys something) or `default` (plain)."]},
         "svelte": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},
         "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["example: class=\"ispa-button ispa-button--primary ispa-button--base\" commandfor=\"rename\" command=\"close\""], "note": "A class of the button."},
         "astro": {"status": "unsupported", "evidence": ["absent: okType"], "note": "Write your own buttons in `footer`."},

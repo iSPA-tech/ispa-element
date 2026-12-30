@@ -59,6 +59,12 @@ const shows: Record<string, () => void> = {
     registered('ispa-picker')
     expect([...document.querySelectorAll<HTMLInputElement>('input[name="stay"]')].map((one) => one.value)).toEqual(['2026-12-10', '2026-12-14'])
   },
+  'radio-group': () => expect(document.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value).toBe('draft'),
+  'checkbox-group': () => expect([...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'chip-group': () => expect([...document.querySelectorAll<HTMLInputElement>('fieldset input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'input-number': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Guests"]')!.value).toBe('2'),
+  popover: () => expect(document.querySelector<HTMLElement>(`#${document.querySelector('button')!.getAttribute('popovertarget')}`)!.textContent).toContain('Only posts that are published.'),
+  empty: () => expect(document.body.textContent).toMatch(/No orders yet[\s\S]*Create an order/),
 }
 
 afterEach(() => {

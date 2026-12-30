@@ -9,7 +9,7 @@
  "import":"import { IRadio } from '@ispa-tech/element-astro'",
  "use":"<IRadio>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"prop_types":{"by":"types","left":["style"]},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IRadio","file":"packages/astro/src/components/i-radio.astro"},
  "api":{
   "names_of":"astro",

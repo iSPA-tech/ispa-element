@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -26,7 +26,21 @@
   "available":true,
   "sources":["packages/blade/resources/views/components/pagination.blade.php"],
   "event_model":"dom",
-  "props":["disabled","modelValue","pageSize","pageSizeOptions","param","showLessItems","showSizeChanger","showTotal","simple","size","sizeParam","total"],
+  "props":[
+   "disabled",
+   "keepOnResize",
+   "modelValue",
+   "pageSize",
+   "pageSizeOptions",
+   "param",
+   "showLessItems",
+   "showSizeChanger",
+   "showTotal",
+   "simple",
+   "size",
+   "sizeParam",
+   "total"
+  ],
   "events":[],
   "slots":[],
   "inherited":[],
@@ -37,9 +51,10 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text. How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled, param, sizeParam. It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript. The current page is the `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size select posts a GET form under `size-param` (default `per_page`), the page and the other params riding along as hidden inputs. `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form. Footprint: fluid, height 32px base, 24px xs (32px on a touch device). Vue twin: i-pagination.",
+  "doc":"What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text. How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, keepOnResize, showLessItems, simple, showTotal, disabled, param, sizeParam. It draws links to the same page with `?page=N` (other query params kept) and works with no JavaScript. The current page is the `model-value`, else the `page` param of the request (`param` renames it); `page-size` is the size the page is cut in, and the size select posts a GET form under `size-param` (default `per_page`), the other params riding along as hidden inputs. A new size goes to page 1: the address then has no page. `keep-on-resize=\"item\"` goes to the page of the first item on screen instead, `\"page\"` keeps the number of the page while it exists; both never go past the last page, and without JavaScript they go to page 1 too. `show-total` is a closure `fn ($total, $range) => ...` or a string with `:from`, `:to` and `:total`. `simple` posts the typed page in a GET form. Footprint: fluid, height 32px base, 24px xs (32px on a touch device). Vue twin: i-pagination.",
   "props":{
    "disabled":{"default":"false"},
+   "keepOnResize":{"default":"null"},
    "modelValue":{"default":"null"},
    "pageSize":{"default":"10"},
    "pageSizeOptions":{"default":"['10', '20', '50', '100']"},
@@ -93,7 +108,21 @@
    "name_kind":"prop",
    "evidence":[{"file":"packages/blade/resources/views/components/pagination.blade.php","text":"the size select posts a GET form under `size-param` (default `per_page`)"}]
   },
-  {"concept":"The page after a new size","contract":null,"status":"unknown","kind":"behaviour"},
+  {
+   "concept":"The page after a new size",
+   "contract":"keepOnResize",
+   "status":"different",
+   "name":"keepOnResize",
+   "note":"The same values. Left out, a new size goes to page 1; without JavaScript always.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/pagination.blade.php",
+     "text":"`keep-on-resize=\"item\"` goes to the page of the first item on screen instead"
+    }
+   ]
+  },
   {
    "concept":"The address of a page",
    "contract":null,
@@ -150,7 +179,11 @@
  "example":{"file":"packages/blade/tests/examples/pagination.blade.php","code":"<x-ispa::pagination :model-value=\"2\" :total=\"50\" :page-size=\"10\" />\n"},
  "examples":{
   "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/pagination.blade.php"},
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/pagination/basic.blade.php"]},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/blade/pagination/basic.blade.php","apps/docs/src/blade/pagination/resize.blade.php"]
+  },
   "documentation":[],
   "missing":false
  },
@@ -168,6 +201,7 @@
    "size":{"type":"string","default":"base","values":["base","xs"]},
    "showSizeChanger":{"type":"boolean"},
    "pageSizeOptions":{"type":"array","default":["10","20","50","100"]},
+   "keepOnResize":{"type":"string","values":["item","page"]},
    "showLessItems":{"type":"boolean","default":false},
    "simple":{"type":"boolean","default":false},
    "showTotal":{"type":"function"},
@@ -182,7 +216,7 @@
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
   "adapter_notes":[
-   "**Blade** sends the new size with the page of the request. The view shows the last page for a number past the end, but the query of the application gets the number that was sent: limit it to the last page, or the list is empty."
+   "**Blade** sends one GET request with the new size. It leaves the page out, which is page 1. With `keep-on-resize` it sends the page too, which Alpine fills in; without JavaScript that is page 1."
   ]
  },
  "deprecated":[],

@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::empty","file":"packages/blade/resources/views/components/empty.blade.php"},
@@ -41,6 +41,57 @@
   "slots":{"action":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The picture",
+   "contract":"icon",
+   "status":"partial",
+   "name":"icon",
+   "note":"The names are those of the config of Laravel, not of the Vue plugin.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/empty.blade.php","text":"'icon' => 'inbox-outline'"},
+    {"file":"packages/blade/resources/views/components/empty.blade.php","text":"`icon` is a name from `config('ispa-element.icons')`"}
+   ]
+  },
+  {
+   "concept":"What is missing",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/empty.blade.php","text":"'title' => ''"}]
+  },
+  {
+   "concept":"Why it is empty",
+   "contract":"description",
+   "status":"equivalent",
+   "name":"description",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/empty.blade.php","text":"'description' => ''"}]
+  },
+  {
+   "concept":"The small look",
+   "contract":"simple",
+   "status":"equivalent",
+   "name":"simple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/empty.blade.php","text":"'simple' => false"}]
+  },
+  {
+   "concept":"The next step",
+   "contract":"action",
+   "status":"equivalent",
+   "name":"action",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/empty.blade.php","text":"slots action"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -51,9 +102,12 @@
   ],
   "source":["packages/blade/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/blade/tests/examples/empty.blade.php",
+  "code":"<x-ispa::empty title=\"No orders yet\" description=\"New orders show up here.\">\n  <x-slot:action><x-ispa::button variant=\"primary\">Create an order</x-ispa::button></x-slot:action>\n</x-ispa::empty>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/blade/tests/examples/empty.blade.php"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/blade/empty/basic.blade.php"]},
   "documentation":[],
   "missing":false

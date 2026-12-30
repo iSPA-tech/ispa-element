@@ -1,0 +1,45 @@
+{
+  "component": "descriptions",
+  "rows": [
+    {
+      "concept": "The pairs", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface IDescriptionsItem { key?: string label?: ReactNode value?: ReactNode"], "note": "A list, not elements in a slot."},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface IDescriptionsItem { key?: string label?: string | Snippet value?: string | number | Snippet"], "note": "A list, not elements in a slot."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/descriptions.html: <th scope=\"row\" class=\"ispa-descriptions__head ispa-descriptions__head--small\">Order</th>"], "note": "The page writes the table."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: items?: IDescriptionsItem[]","source: The slot of this name takes a value with markup, and the slot `<key>-label` a label with markup."], "note": "A list, not elements in a slot."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (`<x-ispa::descriptions-item>`s)"]}
+      }
+    },
+    {
+      "concept": "Columns in a row", "kind": "prop", "contract": "column",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "column", "evidence": ["source: A number, or a number for each screen width."], "note": "A number stays the same at every width; the contract draws one column under 576px. Give `{ xs: 1, md: 3 }` for that."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "column", "evidence": ["source: A number, or a number for each screen width."], "note": "A number stays the same at every width; the contract draws one column under 576px. Give `{ xs: 1, md: 3 }` for that."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "partial", "kind": "prop", "name": "column", "evidence": ["source: Columns in a row. A number for each screen width needs a browser, so the server draws 3 for it","readme: `IDescriptions` takes a number of columns, not one for each screen width."], "note": "A number stays the same at every width, 3 when left out."},
+        "blade": {"status": "partial", "kind": "prop", "name": "column", "evidence": ["source: `column` is a number, which draws the same `<table>` as i-descriptions, or a map of screen name","source: which draws a `<dl>` in a CSS grid"], "note": "A number stays the same at every width; the contract draws one column under 576px. A map follows the width."}
+      }
+    },
+    {
+      "concept": "Borders", "kind": "prop", "contract": "bordered",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = false"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = false"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/descriptions.html: <div class=\"ispa-descriptions ispa-descriptions--bordered ispa-descriptions--small\">"], "note": "A class, on the root, the table and its rows."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = false"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: 'bordered' => false"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default`, `middle` or `small`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default`, `middle` or `small`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/descriptions.html: <div class=\"ispa-descriptions ispa-descriptions--bordered ispa-descriptions--small\">"], "note": "A class, on the root and the cells."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default`, `middle` or `small`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    }
+  ]
+}

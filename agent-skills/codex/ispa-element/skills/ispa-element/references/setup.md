@@ -65,6 +65,10 @@ Alpine.start()
 
 `npm install @ispa-tech/element-html`, then `import '@ispa-tech/element-html'` and `import '@ispa-tech/element-html/element.css'`, or copy `element.css` and `element.iife.js` from its `dist` folder. A script that changes a value or the markup inside an `ispa-` tag calls `refresh()` on the tag. [9]
 
+## Codex: a paragraph in AGENTS.md
+
+A normal step of the installation for Codex. Starting in version 0.176.0, Codex CLI leaves skill descriptions out of the model's initial skill list by default, so it sees the name of this skill but not when to use it. Ask the user to add the text of `agent-skills/codex/AGENTS.snippet.md` (in the library repository) to the project's own `AGENTS.md`. Do not edit that file unless the user asks for it. [10]
+
 ## Sources
 
 1. packages/vue/README.md (in the npm package of each adapter, `README.md`)
@@ -76,3 +80,4 @@ Alpine.start()
 7. packages/svelte/README.md
 8. packages/astro/README.md
 9. packages/html/README.md
+10. https://github.com/iSPA-tech/ispa-element/blob/main/agent-skills/codex/AGENTS.snippet.md

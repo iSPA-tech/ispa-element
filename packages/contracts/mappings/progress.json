@@ -1,0 +1,65 @@
+{
+  "component": "progress",
+  "rows": [
+    {
+      "concept": "How far, in percent", "kind": "prop", "contract": "percent",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "percent", "evidence": ["source: percent = 0"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "percent", "evidence": ["source: percent = 0"]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-valuenow", "evidence": ["packages/html/demo/progress.html: aria-valuenow=\"72\" aria-valuemin=\"0\" aria-valuemax=\"100\""], "note": "The page also writes the width of the bar and the text."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "percent", "evidence": ["source: percent = 0"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "percent", "evidence": ["source: 'percent' => 0"]}
+      }
+    },
+    {
+      "concept": "A line or a circle", "kind": "prop", "contract": "type",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: `line` or `circle`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: `line` or `circle`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/progress.html: class=\"ispa-progress ispa-progress--primary ispa-progress--default\""], "note": "The markup and the classes differ for a circle."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: `line` or `circle`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: 'type' => 'line'"]}
+      }
+    },
+    {
+      "concept": "Done or failed", "kind": "prop", "contract": "status",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `normal`, `success` or `exception`.","absent: failed"], "note": "Only the colour: the contract also draws an icon and says \"failed\" to a screen reader."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `normal`, `success` or `exception`.","absent: failed"], "note": "Only the colour: the contract also draws an icon and says \"failed\" to a screen reader."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/progress.html: class=\"ispa-progress ispa-progress--danger ispa-progress--default\""], "note": "A class for the colour."},
+        "astro": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: `normal`, `success` or `exception`.","absent: failed"], "note": "Only the colour: the contract also draws an icon and says \"failed\" to a screen reader."},
+        "blade": {"status": "partial", "kind": "prop", "name": "status", "evidence": ["source: 'status' => 'normal'","absent: failed"], "note": "Only the colour: the contract also draws an icon and says \"failed\" to a screen reader."}
+      }
+    },
+    {
+      "concept": "The percentage beside it", "kind": "prop", "contract": "showInfo",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showInfo", "evidence": ["source: Show the percentage.","source: showInfo = true"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "showInfo", "evidence": ["source: Show the percentage.","source: showInfo = true"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/progress.html: <span class=\"ispa-progress__info\">72%</span>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "showInfo", "evidence": ["source: Show the percentage.","source: showInfo = true"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showInfo", "evidence": ["source: 'showInfo' => true"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/progress.html: class=\"ispa-progress ispa-progress--primary ispa-progress--default\""], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    },
+    {
+      "concept": "A colour of the theme", "kind": "prop", "contract": "strokeColor",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "strokeColor", "evidence": ["source: `primary`, `success`, `warning`, `danger` or `info`; anything else is ignored."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "strokeColor", "evidence": ["source: `primary`, `success`, `warning`, `danger` or `info`; anything else is ignored."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/progress.html: class=\"ispa-progress ispa-progress--primary ispa-progress--default\""], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "strokeColor", "evidence": ["source: `primary`, `success`, `warning`, `danger` or `info`; anything else is ignored."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "strokeColor", "evidence": ["source: 'strokeColor' => ''"]}
+      }
+    }
+  ]
+}

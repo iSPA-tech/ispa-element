@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "event_signatures":{"by":"types"},
@@ -58,6 +58,78 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Open or closed",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"The page changes it in `onOpenChange`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-popover.tsx","text":"open?: boolean"},
+    {"file":"packages/react/src/components/i-popover.tsx","text":"Left out, the popover opens and closes by itself."}
+   ]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"renamed",
+   "name":"onOpenChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"onOpenChange?: (open: boolean) => void"}]
+  },
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"partial",
+   "name":"trigger",
+   "note":"Left out, the pointer opens it; the contract says a click. Write `trigger=\"click\"`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"trigger = 'hover'"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"placement = 'top'"}]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"Text or React content.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"title?: ReactNode"}]
+  },
+  {
+   "concept":"The content",
+   "contract":"content",
+   "status":"equivalent",
+   "name":"content",
+   "note":"A prop that takes React content.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"content?: ReactNode"}]
+  },
+  {
+   "concept":"The element it opens beside",
+   "contract":"default",
+   "status":"renamed",
+   "name":"children",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/react/src/components/i-popover.tsx","text":"The element the panel opens beside."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -68,9 +140,12 @@
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/popover.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport '@ispa-tech/element-css/popover.css'\nimport { IButton, IPopover } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return (\n    <IPopover trigger=\"click\" title=\"Filters\" content=\"Only posts that are published.\">\n      <IButton>Filters</IButton>\n    </IPopover>\n  )\n}\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/popover.tsx"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

@@ -17,7 +17,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
@@ -42,6 +42,58 @@
   "exposed":{"refresh":"() => void"},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen option",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"checked",
+   "note":"On one radio, the first choice only.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/segmented.html","text":"name=\"period\" value=\"week\" checked>Week"}]
+  },
+  {
+   "concept":"Another option was chosen",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of the radio: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes a label with a radio for each.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/segmented.html","text":"<label class=\"ispa-segmented__option ispa-segmented__option--md\">"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"different",
+   "name":"class",
+   "note":"A class, on the root and on each option.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/segmented.html","text":"class=\"ispa-segmented ispa-segmented--md\""}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"ariaLabel",
+   "status":"equivalent",
+   "name":"aria-label",
+   "note":"The native attribute.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/segmented.html","text":"role=\"radiogroup\" aria-label=\"Reporting period\""}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

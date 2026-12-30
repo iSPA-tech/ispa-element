@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"},"slot_signatures":{"by":"types"}},
@@ -26,7 +26,7 @@
   "available":true,
   "sources":["packages/vue/src/components/i-result.vue"],
   "event_model":"emit",
-  "props":["status","subTitle","title"],
+  "props":["headingLevel","status","subTitle","title"],
   "events":[],
   "slots":["default","extra","icon","subTitle","title"],
   "inherited":[],
@@ -37,6 +37,7 @@
  },
  "signatures":{
   "props":{
+   "headingLevel":{"type":"number","default":"2","doc":"The level of the title's heading, 1 to 6. It does not change the look. Any other number is 2."},
    "status":{"type":"string","default":"'info'"},
    "subTitle":{"type":"string","default":"''","doc":"One line of explanation. The `subTitle` slot overrides it."},
    "title":{"type":"string","default":"''","doc":"The outcome. The `title` slot overrides it."}
@@ -45,6 +46,62 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The outcome",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"status"}]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"title"}]
+  },
+  {
+   "concept":"One line of explanation",
+   "contract":"subTitle",
+   "status":"equivalent",
+   "name":"subTitle",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"subTitle"}]
+  },
+  {
+   "concept":"The actions",
+   "contract":"extra",
+   "status":"equivalent",
+   "name":"extra",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"extra"}]
+  },
+  {
+   "concept":"A picture in place of the status icon",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"icon"}]
+  },
+  {
+   "concept":"A box under the actions",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/contracts/components/result.md","text":"default"}]
+  }
+ ],
  "exports":[{"name":"IResult","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
@@ -59,7 +116,11 @@
  "example":null,
  "examples":{
   "tested":null,
-  "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/result/basic.vue"]},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/examples/result/basic.vue","apps/docs/src/examples/result/heading-level.vue"]
+  },
   "documentation":[],
   "missing":false
  },
@@ -73,13 +134,16 @@
   "props":{
    "status":{"type":"string","default":"info","values":["success","error","info","warning","404","403","500"]},
    "title":{"type":"string","default":""},
-   "subTitle":{"type":"string","default":""}
+   "subTitle":{"type":"string","default":""},
+   "headingLevel":{"type":"number","default":2}
   },
   "events":[],
   "slots":["default","icon","title","subTitle","extra"],
   "keyboard":[],
   "aria":{"attributes":["aria-hidden"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "The title is a heading of level 2. On a page where the result is the whole content, give the page its own level 1 heading, or set `headingLevel` to 1 so that the title is that heading. `headingLevel` takes 1 to 6 (any other number is 2), follows the outline of the page and does not change the look. It is a prop of Vue; the other adapters always draw a level 2."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

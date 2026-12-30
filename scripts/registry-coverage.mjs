@@ -66,7 +66,7 @@ for (const [label, group, has] of FACTS) {
 const some = (part) => (one) => Object.keys(one.signatures[part] ?? {}).length
 const CHECKS = [
   ['Types of props', 'prop_types', some('props')], ['Required props', 'required', some('props')], ['Defaults of props', 'defaults', (one) => Object.values(one.signatures.props ?? {}).some((prop) => 'default' in prop)],
-  ['Types of events', 'event_signatures', (one) => Object.values(one.signatures.events ?? {}).some((event) => event.type)], ['What slots hand over', 'slot_signatures', some('slots')],
+  ['What events hand over', 'event_signatures', (one) => Object.values(one.signatures.events ?? {}).some((event) => event.type || event.calls)], ['What slots hand over', 'slot_signatures', some('slots')],
   ['Exposed members', 'exposed', some('exposed')], ['Importable types', 'importable', some('importable')], ['The stylesheet', 'stylesheet', (one) => one.checks?.stylesheet],
 ]
 for (const [label, fact, has] of CHECKS) {

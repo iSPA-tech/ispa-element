@@ -1,0 +1,55 @@
+{
+  "component": "spin",
+  "rows": [
+    {
+      "concept": "Loading or not", "kind": "prop", "contract": "spinning",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "spinning", "evidence": ["source: True when left out.","source: spinning = true"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "spinning", "evidence": ["source: True when left out.","source: spinning = true"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/spin.html: class=\"ispa-spin ispa-spin--small ispa-spin--alone ispa-spin--spinning\""], "note": "The page adds or removes the element."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "spinning", "evidence": ["source: True when left out.","source: spinning = true"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "spinning", "evidence": ["source: 'spinning' => true"]}
+      }
+    },
+    {
+      "concept": "Text under the ring", "kind": "prop", "contract": "tip",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "tip", "evidence": ["source: tip?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "tip", "evidence": ["source: tip?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/spin.html: <span class=\"ispa-spin__tip\">Loading orders</span>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "tip", "evidence": ["source: Text under the ring. The slot `tip` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "tip", "evidence": ["source: 'tip' => ''"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default` or `large`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default` or `large`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/spin.html: class=\"ispa-spin ispa-spin--small"], "note": "A class, on the root and on the ring."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `small`, `default` or `large`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    },
+    {
+      "concept": "A picture in place of the ring", "kind": "slot", "contract": "indicator",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "indicator", "evidence": ["source: indicator?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "indicator", "evidence": ["source: indicator?: Snippet"], "note": "A prop: a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "indicator", "evidence": ["source: The slot `indicator` replaces the ring."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "indicator", "evidence": ["source: slots default, indicator (replaces the ring)"]}
+      }
+    },
+    {
+      "concept": "The content the ring stands over", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The content the ring stands over. Left out, the ring stands alone."]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The content the ring stands over. Left out, the ring stands alone."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: The default slot is the content the ring stands over; left out, the ring stands alone."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: Around content, the content stays in place"]}
+      }
+    }
+  ]
+}

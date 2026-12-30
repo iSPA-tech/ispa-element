@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"render"},"event_signatures":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -51,7 +51,7 @@
   "slots":[],
   "inherited":[],
   "bindable":["value"],
-  "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
+  "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok","textError"],"slots":["suffixIcon"]},
   "unknown":{"events":["focus","blur"]},
   "native_handlers":["onblur","onfocus"],
   "unverified":false,
@@ -116,6 +116,14 @@
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","text":"onchange?: (value: [Date | null, Date | null] | null) => void"}]
+  },
+  {
+   "concept":"Typed text was refused, with the reason",
+   "contract":"textError",
+   "status":"unsupported",
+   "note":"The last accepted value comes back into the field, without a message.",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"ontexterror"}]
   },
   {
    "concept":"A range with a time was confirmed with OK",
@@ -183,7 +191,7 @@
   "file":"packages/contracts/components/range-picker.md",
   "published":"components/range-picker.md",
   "status":"beta",
-  "sections":["Draft, commit and cancel","Expressive"],
+  "sections":["Draft, commit and cancel","Text that is not accepted","Expressive"],
   "summary":"Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"array","default":null},
@@ -200,12 +208,15 @@
    "size":{"type":"string","default":"base","values":["xs","sm","base","md","lg"]},
    "status":{"type":"string","default":"","values":["","error","warning"]}
   },
-  "events":["update:modelValue","change","openChange","ok","focus","blur"],
+  "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
    {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
-   {"keys":["Escape"],"action":"close the panel, drop the draft and return to the field"},
+   {
+    "keys":["Escape"],
+    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+   },
    {
     "keys":["Tab","Shift+Tab"],
     "action":"in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field"
@@ -221,7 +232,9 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"date-picker","source":"packages/contracts/components/range-picker.md"}]

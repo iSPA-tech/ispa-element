@@ -127,6 +127,18 @@ describe('IDatePicker', () => {
     expect(document.activeElement).toBe(input())
   })
 
+  it('reads the month names back that it writes, in its locale', () => {
+    mount({ format: 'D MMMM YYYY', locale: 'vi' })
+    expect(input().value).toBe('14 Tháng 12 2026')
+    fireEvent.change(input(), { target: { value: '16 tháng 1 2026' } })
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    expect(changes).toHaveBeenCalledTimes(1)
+    expect(changes.mock.calls[0]![0]).toEqual(new Date(2026, 0, 16))
+    fireEvent.change(input(), { target: { value: '17 January 2026' } })
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    expect(changes).toHaveBeenCalledTimes(1)
+  })
+
   it('closes on Escape, keeps the value and returns the focus', () => {
     mount()
     enterGrid()

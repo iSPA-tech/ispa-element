@@ -16,8 +16,8 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"render"},"event_signatures":{"by":"types"},"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IChipGroup","file":"packages/react/src/components/i-chip-group.tsx"},
@@ -54,6 +54,89 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value or values",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page changes it in `onChange`; it does not keep a choice of its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"The chosen value, or the list of chosen values when `multiple`."}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"onChange?: (value: IChipValue | IChipValue[]) => void"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/react/src/components/i-chip-group.tsx",
+     "text":"export interface IChipOption { value: IChipValue label: string count?: number disabled?: boolean"
+    }
+   ]
+  },
+  {
+   "concept":"Several choices",
+   "contract":"multiple",
+   "status":"equivalent",
+   "name":"multiple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-chip-group.tsx","text":"Checkboxes and a list value instead of radios and one value."},
+    {"file":"packages/react/src/components/i-chip-group.tsx","text":"multiple = false"}
+   ]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"The name of the group."}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"The form field name; `name[]` in multiple mode."}]
+  },
+  {
+   "concept":"A choice submits the form",
+   "contract":"autoSubmit",
+   "status":"equivalent",
+   "name":"autoSubmit",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"Submit the closest form on every change."}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-chip-group.tsx","text":"`base`"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -64,9 +147,12 @@
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/chip-group.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/chip-group.css'\nimport '@ispa-tech/element-css/chip-group-item.css'\nimport { IChipGroup } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nconst options = [{ value: 'cafe', label: 'Café', count: 12 }, { value: 'park', label: 'Park', count: 4 }]\n\nexport default function Example() {\n  const [kinds, setKinds] = useState<string | number | Array<string | number>>(['cafe'])\n  return <IChipGroup value={kinds} onChange={setKinds} options={options} multiple label=\"Kind of place\" />\n}\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/chip-group.tsx"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/react/chip-group/basic.tsx"]},
   "documentation":[],
   "missing":false

@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -42,6 +42,81 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The open panels",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first state only; read the current one from the event `change`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/collapse.blade.php","text":"`model-value` is the key of the open panel, or a list of keys"},
+    {"file":"packages/blade/resources/views/components/collapse.blade.php","absent":"modelable"}
+   ]
+  },
+  {
+   "concept":"A panel was opened or closed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The key or the keys are in `$event.detail`, and `null` when a collapse with `accordion` is closed.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/collapse.blade.php",
+     "text":"dispatches `change` with the open key (the list of keys without `accordion`)"
+    }
+   ]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/collapse.blade.php","text":"slots default (`<x-ispa::collapse-panel>`s)"}]
+  },
+  {
+   "concept":"One open panel at most",
+   "contract":"accordion",
+   "status":"equivalent",
+   "name":"accordion",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/collapse.blade.php","text":"with `accordion` at most one panel is open"}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/collapse.blade.php","text":"'bordered' => true"}]
+  },
+  {
+   "concept":"No frame and no background",
+   "contract":"ghost",
+   "status":"equivalent",
+   "name":"ghost",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/collapse.blade.php","text":"'ghost' => false"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/collapse.blade.php","text":"'size' => 'base'"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

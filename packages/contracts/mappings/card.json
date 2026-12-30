@@ -1,0 +1,75 @@
+{
+  "component": "card",
+  "rows": [
+    {
+      "concept": "The title bar", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/card.html: <div class=\"ispa-card__title ispa-card__title--default\">Delivery</div>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: The slot `title` takes markup"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: 'title' => ''"]}
+      }
+    },
+    {
+      "concept": "A title with markup", "kind": "slot", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: Give a heading element when the card is a section of the page."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: Give a snippet with a heading when the card is a section of the page."], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: The slot `title` takes markup"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "title", "evidence": ["source: slots default, title, extra"]}
+      }
+    },
+    {
+      "concept": "Content at the end of the title bar", "kind": "slot", "contract": "extra",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Content at the end of the title bar."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Content at the end of the title bar."], "note": "A prop: a text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/card.html: <div class=\"ispa-card__extra\"><a href=\"#\">Edit</a></div>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: Content at the end of the title bar. The slot `extra` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "extra", "evidence": ["source: slots default, title, extra"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/card.html: <div class=\"ispa-card ispa-card--default ispa-card--bordered\">"], "note": "A class, on the root, the title bar and the body."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `default` or `small`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'default'"]}
+      }
+    },
+    {
+      "concept": "The border", "kind": "prop", "contract": "bordered",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = true"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = true"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/card.html: <div class=\"ispa-card ispa-card--default ispa-card--bordered\">"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: bordered = true"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: 'bordered' => true"]}
+      }
+    },
+    {
+      "concept": "Skeleton lines in place of the content", "kind": "prop", "contract": "loading",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Shows skeleton lines in place of the content."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Shows skeleton lines in place of the content."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: Shows skeleton lines in place of the content."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: 'loading' => false"]}
+      }
+    },
+    {
+      "concept": "A light that follows the pointer", "kind": "prop", "contract": "spotlight",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: spotlight"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: spotlight"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: spotlight"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "spotlight", "evidence": ["source: 'spotlight' => false"]}
+      }
+    }
+  ]
+}

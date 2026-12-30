@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 2 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -41,6 +41,27 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Columns at the widest breakpoint",
+   "contract":"cols",
+   "status":"partial",
+   "name":"cols",
+   "note":"The contract draws as many columns as tiles when there are fewer; here the page gives that number.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-strip.blade.php","text":"props cols (2-6, the columns at the widest breakpoint)"}]
+  },
+  {
+   "concept":"The tiles",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/stat-strip.blade.php","text":"slots default (`<x-ispa::stat-tile>`s)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

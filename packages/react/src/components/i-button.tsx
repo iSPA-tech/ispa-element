@@ -6,14 +6,14 @@
  * Docs: https://element.ispa.tech/components/button
  */
 import { BUTTON_SIZE, bemClasses, buttonRecipe, guardBusySubmit, warnUnknownValue } from '@ispa-tech/element-core'
-import { forwardRef, useEffect, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { Children, forwardRef, useEffect, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
 import { useForwarded } from '../field'
 
 export interface IButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'onClick'>, Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel' | 'download'> {
   /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
   variant?: string
-  /** `default`, `flat` or `circle`. */
+  /** `default`, `flat` or `circle`. A `circle` with an `icon` and no children is a real circle; with children it is a pill. */
   shape?: string
   /** `xs`, `sm`, `base`, `md` or `lg`. */
   size?: string
@@ -49,7 +49,8 @@ export const IButton = forwardRef(function IButton(
   } catch {
     // A page without a bundler has no `process`.
   }
-  const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
+  const round = shape === 'circle'
+  const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round, block, 'icon-only': round && !block && Children.toArray(children).every((child) => child === '') })
   const inactive = disabled || loading
   const [button, setButton] = useForwarded<HTMLButtonElement>(ref)
   const submits = type === 'submit' && href === undefined

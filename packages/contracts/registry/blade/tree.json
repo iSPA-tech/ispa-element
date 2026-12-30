@@ -85,13 +85,15 @@
    "contract":"treeData",
    "status":"equivalent",
    "name":"treeData",
+   "note":"A key may be a number, but it is written as a text, and the events give back a text.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[
     {
      "file":"packages/blade/resources/views/components/tree.blade.php",
      "text":"`treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them)."
-    }
+    },
+    {"file":"packages/blade/resources/views/components/tree.blade.php","text":"'key' => (string) data_get($raw, $names['key'])"}
    ]
   },
   {
@@ -141,7 +143,7 @@
    "contract":"select",
    "status":"partial",
    "name":"select",
-   "note":"The keys are in `$event.detail`, without the node.",
+   "note":"The keys are in `$event.detail`, always as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('select', selected)"}]
@@ -151,7 +153,7 @@
    "contract":"expand",
    "status":"partial",
    "name":"expand",
-   "note":"The keys are in `$event.detail`, without the node.",
+   "note":"The keys are in `$event.detail`, always as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('expand', [...next])"}]
@@ -161,7 +163,7 @@
    "contract":"check",
    "status":"partial",
    "name":"check",
-   "note":"The keys are in `$event.detail`, without the node.",
+   "note":"The keys are in `$event.detail`, always as texts, without the node.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/alpine/src/tree.ts","text":"emit('check', checked)"}]

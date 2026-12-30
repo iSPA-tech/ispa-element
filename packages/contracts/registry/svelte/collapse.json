@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -59,6 +59,81 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The open panels",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"A list of keys, also with `accordion`, where the contract gives the one key.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-collapse.svelte","text":"The keys of the open panels."},
+    {"file":"packages/svelte/src/components/i-collapse.svelte","text":"open = $bindable([])"}
+   ]
+  },
+  {
+   "concept":"A panel was opened or closed",
+   "contract":"change",
+   "status":"partial",
+   "name":"onchange",
+   "note":"A list of keys, also with `accordion`, where the contract gives the one key.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-collapse.svelte","text":"onchange?: (keys: string[]) => void"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not panels in a slot: `content` of an item is its panel.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-collapse.svelte","text":"export interface ICollapseItem { key: string header: string | Snippet"}]
+  },
+  {
+   "concept":"One open panel at most",
+   "contract":"accordion",
+   "status":"equivalent",
+   "name":"accordion",
+   "note":"Also a text: the name that the panels share.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-collapse.svelte","text":"One panel open at most."}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-collapse.svelte","text":"True when left out."},
+    {"file":"packages/svelte/src/components/i-collapse.svelte","text":"bordered = true"}
+   ]
+  },
+  {
+   "concept":"No frame and no background",
+   "contract":"ghost",
+   "status":"equivalent",
+   "name":"ghost",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-collapse.svelte","text":"ghost?: boolean"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-collapse.svelte","text":"`xs`, `base` or `lg`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -34,7 +34,7 @@ describe('the coverage report of the registry', () => {
     const text = readFileSync(stored, 'utf8')
     expect(text).toContain('**Coverage is not correctness.**')
     const correct = text.slice(text.indexOf('## Correctness'), text.indexOf('## Details'))
-    // Nothing compares the props of Astro: that must read as nought, not as a dash or a full count.
-    expect(correct).toMatch(/\| Names of props \| (?:\d+ \/ \d+ \| ){3}0 \/ \d+ \| 0 \/ \d+ \|/)
+    // Nothing compares the slots of Astro and Blade: that must read as nought, not as a dash or a full count.
+    expect(correct).toMatch(/\| Names of slots \| (?:\d+ \/ \d+ \| ){3}none \| 0 \/ \d+ \| 0 \/ \d+ \|/)
   })
 })

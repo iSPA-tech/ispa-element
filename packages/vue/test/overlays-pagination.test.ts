@@ -113,6 +113,37 @@ describe('IPagination', () => {
     expect(order).toEqual(['page 1', 'change 1 20'])
   })
 
+  it('keeps the number of the page with `keepOnResize="page"`', async () => {
+    const resize = async (keepOnResize: 'item' | 'page' | undefined, to: number) => {
+      const w = mountPg({ modelValue: 5, total: 95, pageSize: 10, keepOnResize })
+      w.findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', to)
+      await flushPromises()
+      return w.emitted('change')
+    }
+    expect(await resize(undefined, 20)).toEqual([[3, 20]])
+    expect(await resize('page', 20)).toEqual([[5, 20]])
+    expect(await resize('page', 50)).toEqual([[2, 50]])
+  })
+
+  it.each(['item', 'page'] as const)('never goes past the end and reports a new size once with `keepOnResize="%s"`', async (keepOnResize) => {
+    // The last page, a total that shrank under the page, and no items at all.
+    for (const [modelValue, total, to, page] of [[10, 95, 20, 5], [9, 12, 20, 1], [5, 0, 20, 1]] as const) {
+      const w = mountPg({ modelValue, total, pageSize: 10, showSizeChanger: true, keepOnResize })
+      w.findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', to)
+      await flushPromises()
+      expect(w.emitted('change'), `${modelValue} of ${total}`).toEqual([[page, to]])
+      expect(w.emitted('showSizeChange')).toEqual([[page, to]])
+      expect(w.emitted('update:pageSize')).toEqual([[to]])
+    }
+  })
+
+  it('reports nothing for the size that is already on', async () => {
+    const w = mountPg({ modelValue: 5, total: 95, pageSize: 10 })
+    w.findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', 10)
+    await flushPromises()
+    expect(w.emitted('change')).toBeUndefined()
+  })
+
   it('size changer is shown above 50 items by default, and by showSizeChanger', () => {
     expect(mountPg({ modelValue: 1, total: 50 }).findComponent({ name: 'ISelect' }).exists()).toBe(false)
     expect(mountPg({ modelValue: 1, total: 51 }).findComponent({ name: 'ISelect' }).exists()).toBe(true)

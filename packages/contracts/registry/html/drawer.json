@@ -20,7 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-dialog","class":"ispa-drawer","file":"packages/html/demo/drawer.html"},
  "api":{
   "names_of":"html",

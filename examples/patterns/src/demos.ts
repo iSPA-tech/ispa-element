@@ -214,6 +214,32 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'form-array': {
+    vue: 'GuestList.vue',
+    react: 'GuestList.tsx',
+    props: () => [{ initial: [{ name: 'Ada Sample' }, { name: 'Briar Sample' }], save: (values: object) => sleepy('save', values, () => null) }],
+  },
+  'date-validation': {
+    vue: 'BookingDates.vue',
+    // `?past` opens a saved record whose days have passed.
+    props: () => [
+      {
+        initial: new URLSearchParams(location.search).has('past') ? { delivery: '2026-01-05', stay: ['2026-01-05', '2026-01-08'] } : undefined,
+        save: (values: object) => sleepy('save', values, () => null),
+      },
+    ],
+  },
+  'record-detail': {
+    vue: 'PeopleRecords.vue',
+    react: 'PeopleRecords.tsx',
+    props: () => [
+      {
+        list: () => sleepy('list', null, () => first(3)),
+        save: (person: Person) => sleepy('save', person, () => null),
+        remove: (id: number) => sleepy('remove', id, () => null),
+      },
+    ],
+  },
 }
 
 /** Newest first, at noon UTC so that the local day is the same in most time zones. */

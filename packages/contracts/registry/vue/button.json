@@ -62,7 +62,11 @@
    "icon":{"type":"VNode | Component | null","default":"null","doc":"An icon before the label, as a VNode or a component. The `icon` slot overrides it."},
    "loading":{"type":"boolean","default":"false"},
    "nativeType":{"type":"string","default":"'button'"},
-   "shape":{"type":"string","default":"'default'"},
+   "shape":{
+    "type":"string",
+    "default":"'default'",
+    "doc":"`default`, `flat` or `circle`. A `circle` with an icon and no label is a real circle; with a label it is a pill."
+   },
    "size":{"type":"string","default":"'base'"},
    "title":{"type":"string","default":"''"},
    "to":{"type":"string | Record<string, unknown> | unknown[] | null","default":"null"},
@@ -190,6 +194,7 @@
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
    "files":[
+    "apps/docs/src/examples/button/circle.vue",
     "apps/docs/src/examples/button/done.vue",
     "apps/docs/src/examples/button/glow.vue",
     "apps/docs/src/examples/button/link.vue",
@@ -219,7 +224,7 @@
   "file":"packages/contracts/components/button.md",
   "published":"components/button.md",
   "status":"beta",
-  "sections":["Variants","Size","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
+  "sections":["Variants","Size","Shape","Icon","Done","Rendered element","Disabled and loading","Focus","Slots","Glow","Expressive"],
   "summary":"Action button that also renders as a link, with colour variants, five sizes and a loading state.",
   "props":{
    "variant":{

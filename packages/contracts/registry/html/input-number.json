@@ -25,9 +25,9 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
- "checks":{"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-input-number","file":"packages/html/demo/input-number.html"},
  "api":{
   "names_of":"html",
@@ -110,9 +110,12 @@
   ],
   "source":["packages/html/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/input-number.html",
+  "code":"<span class=\"ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--stepper ispa-input-number--sized-stepper\">\n  <span class=\"ispa-input-number__field ispa-input-number__field--base ispa-input-number__field--default\">\n    <button type=\"button\" class=\"ispa-input-number__decrease\" aria-label=\"Decrease\"><svg class=\"ispa-input-number__step-icon\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h12\"/></svg></button>\n    <input type=\"number\" class=\"ispa-input-number__input ispa-input-number__input--base ispa-input-number__input--stepper\" name=\"guests\" value=\"2\" min=\"0\" max=\"5\" aria-label=\"Guests\">\n    <button type=\"button\" class=\"ispa-input-number__increase\" aria-label=\"Increase\"><svg class=\"ispa-input-number__step-icon\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 4v12M4 10h12\"/></svg></button>\n  </span>\n</span>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/input-number.html"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/html/input-number/native.html"]},
   "documentation":[],
   "missing":false

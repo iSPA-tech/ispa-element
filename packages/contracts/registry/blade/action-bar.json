@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -41,6 +41,60 @@
   "slots":{"actions":{},"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"What the server draws; later the page sends the event `ispa-action-bar`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/action-bar.blade.php","text":"props open (modelValue is its Vue name)"},
+    {
+     "file":"packages/blade/resources/views/components/action-bar.blade.php",
+     "text":"the page opens, closes or updates it with $dispatch('ispa-action-bar', { open: true, count: 3 })"
+    }
+   ]
+  },
+  {
+   "concept":"Unsaved changes or chosen rows",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/action-bar.blade.php","text":"'variant' => 'unsaved'"}]
+  },
+  {
+   "concept":"How many rows are chosen",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/action-bar.blade.php","text":"'count' => 0"}]
+  },
+  {
+   "concept":"Another message",
+   "contract":"message",
+   "status":"equivalent",
+   "name":"message",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/action-bar.blade.php","text":"'message' => ''"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"actions",
+   "status":"equivalent",
+   "name":"actions",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/action-bar.blade.php","text":"actions (the page's own buttons)"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

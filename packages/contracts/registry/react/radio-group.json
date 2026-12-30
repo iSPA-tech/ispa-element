@@ -17,7 +17,7 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"render","left":["cols"]},
@@ -144,9 +144,12 @@
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/react/test/examples/radio-group.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/radio.css'\nimport '@ispa-tech/element-css/radio-group.css'\nimport { IRadioGroup } from '@ispa-tech/element-react'\nimport { useState } from 'react'\n\nconst options = [{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]\n\nexport default function Example() {\n  const [status, setStatus] = useState('draft')\n  return <IRadioGroup value={status} onChange={setStatus} options={options} aria-label=\"Status\" />\n}\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/radio-group.tsx"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

@@ -5,7 +5,7 @@
  "group":"Data entry",
  "status":"available",
  "package":"ispa-tech/element-blade",
- "adapters":["vue","blade"],
+ "adapters":["vue","react","blade"],
  "import":null,
  "use":"<x-ispa::theme-switch>",
  "states":{
@@ -78,7 +78,7 @@
   ],
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
   "adapter_notes":[
-   "Event `change` (Vue) carries the choice. Blade raises `change` on the root with the choice in `detail`.",
+   "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
    "Blade: put `<x-ispa::theme-head />` in `<head>`, before the stylesheet. It prints an inline script (under 400 bytes) that only sets `data-theme`. With a Content-Security-Policy pass the nonce: `<x-ispa::theme-head nonce=\"{{ $nonce }}\" />`."
   ]
  },

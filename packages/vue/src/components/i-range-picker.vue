@@ -1,12 +1,12 @@
 <!--
   What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.
-  How to use it: props modelValue, valueFormat, format, picker, disabledDate, showTime, allowClear, placeholder, separator, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur.
+  How to use it: props modelValue, valueFormat, format, picker, disabledDate, showTime, allowClear, placeholder, separator, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
   Footprint: fluid, min-width 288px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: date-picker.
   Docs: https://element.ispa.tech/components/range-picker
 -->
 <script setup lang="ts">
-import { addDays, awaitsOtherEnd, compareDay, formatDate, parseDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, compareDay, formatDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -14,6 +14,7 @@ import { readDate, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
+import { useHeldText } from '../pickers/use-held-text'
 import { useRangeDraft, type Pair } from '../pickers/use-range-draft'
 
 // class and style go to the root; every other attribute goes to the first input.
@@ -36,15 +37,15 @@ const props = defineProps({
   size: { type: String, default: 'base' },
   status: { type: String, default: '' },
 })
-const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur'])
+const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'focus', 'blur', 'textError'])
 
 const attrs = useAttrs()
-const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked, rejected } = usePickerBase(() => props.disabledDate)
+const { field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked, parse } = usePickerBase(() => props.disabledDate)
 
 const timeConfig = computed(() => (props.showTime && props.picker === 'date' ? { format: 'HH:mm:ss', use12Hours: false, hourStep: 1, minuteStep: 1, secondStep: 1, ...(typeof props.showTime === 'object' ? props.showTime : {}) } : null))
 const DEFAULT_FORMAT: Record<string, string> = { date: 'YYYY-MM-DD', week: 'GGGG-[W]WW', month: 'YYYY-MM', quarter: 'YYYY-[Q]Q', year: 'YYYY' }
 const displayFormat = computed(() => props.format || (timeConfig.value ? `YYYY-MM-DD ${timeConfig.value.format}` : (DEFAULT_FORMAT[props.picker] ?? DEFAULT_FORMAT.date!)))
-const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, displayFormat.value)) as Pair)
+const committed = computed<Pair>(() => [0, 1].map((i) => readDate(props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value)) as Pair)
 const hasValue = computed(() => committed.value[0] !== null || committed.value[1] !== null)
 const isDisabled = (i: number) => field.disabled() || (Array.isArray(props.disabled) ? props.disabled[i] === true : props.disabled)
 const allDisabled = computed(() => isDisabled(0) && isDisabled(1))
@@ -57,14 +58,19 @@ const pending = ref<Pair>([null, null])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-const { texts, typed, problem, shown, changedText, cancel, keep, blur } = useRangeDraft({
+const { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
   inputs,
   show,
   formatting: () => [displayFormat.value, locale.value].join(),
-  readText: (i, hold) => readText(i, hold),
+  parse: (raw, i) => parse(raw, displayFormat.value, committed.value[i]),
+  incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
+  allowClear: () => props.allowClear,
+  // Not when the form is disabled: it is while it is saved.
+  closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
+  awaits: (pair, i) => awaitsOtherEnd(pair, committed.value, i),
   commit: (pair) => commit(pair),
   confirmable: () => !!timeConfig.value,
 })
@@ -90,17 +96,17 @@ const close = () => {
 }
 
 function commit(pair: Pair | null) {
-  typed.value = null
-  problem.value = ['', '']
   if (!pair) {
-    pending.value = [null, null]
+    accept([null, null])
     emit('update:modelValue', null)
     emit('change', null, ['', ''])
     field.onFieldChange()
     return
   }
-  const sorted = (compareDay(pair[0]!, pair[1]!) > 0 || (compareDay(pair[0]!, pair[1]!) === 0 && pair[0]! > pair[1]!) ? [pair[1], pair[0]] : pair) as [Date, Date]
-  pending.value = sorted
+  const [from, to] = pair
+  // An end that the page disabled can be missing.
+  const sorted: Pair = from && to && (compareDay(from, to) > 0 || (compareDay(from, to) === 0 && from > to)) ? [to, from] : pair
+  accept(sorted)
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value))
   emit('update:modelValue', values)
   emit('change', values, sorted.map(show))
@@ -110,8 +116,11 @@ const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), d
 
 function set(date: Date) {
   const k = active.value
+  choose(k)
+  // The old value of an end whose text was refused is not used.
+  const [from, to] = pending.value.map((d, i) => (refused.value[i] ? null : d)) as Pair
   // A new start asks for a new end, unless the end was chosen first.
-  const next: Pair = k === 0 ? [date, pending.value[0] ? null : pending.value[1]] : [pending.value[0], date]
+  const next: Pair = k === 0 ? [date, from ? null : to] : [from, date]
   pending.value = next
   typed.value = null
   if (next[0] && next[1]) {
@@ -126,49 +135,29 @@ function pick(date: Date) {
   set(timeConfig.value ? withTime(date, pending.value[active.value] ?? committed.value[active.value]) : date)
 }
 function changeTime(date: Date) {
+  choose(active.value)
   const next: Pair = [...pending.value]
   next[active.value] = date
   pending.value = next
 }
 function confirm() {
-  if (!(pending.value[0] && pending.value[1])) return
+  if (!textsRead() || !(pending.value[0] && pending.value[1])) return
   commit(pending.value)
   emit('ok', pending.value)
   close()
 }
 function usePreset(preset: Preset) {
   const value = preset.value as unknown[]
-  const pair = [0, 1].map((i) => readDate(value?.[i], props.valueFormat, displayFormat.value)) as Pair
+  const pair = [0, 1].map((i) => readDate(value?.[i], props.valueFormat, displayFormat.value, locale.value)) as Pair
   if (!pair[0] || !pair[1]) return
   commit(pair)
   close()
 }
 
-// Typing: Enter and leaving a field read its text; text that does not fit goes back to what the field showed.
-function readText(i: 0 | 1, hold = false) {
-  const raw = texts.value[i].trim()
-  const date = raw ? parseDate(raw, displayFormat.value) : null
-  // Emptying both fields clears the value; emptying one goes back.
-  if (!raw && props.allowClear && !texts.value[i === 0 ? 1 : 0].trim()) {
-    commit(null)
-    return
-  }
-  if (raw && (!date || blocked(date))) return void (problem.value[i] = rejected(date, displayFormat.value))
-  if (!date) {
-    texts.value = [show(shown.value[0]), show(shown.value[1])]
-    return
-  }
-  problem.value[i] = ''
-  const next: Pair = [...shown.value]
-  next[i] = date
-  if (next[0] && next[1] && !hold && !awaitsOtherEnd(next, committed.value, i)) {
-    commit(next)
-  } else typed.value = pending.value = next
-  void nextTick(() => (texts.value = [show(shown.value[0]), show(shown.value[1])]))
-}
-// Escape and a press outside cancel. Tab keeps the draft; it is committed by the blur, if the focus leaves the control.
+// Escape cancels. A press outside drops what was only chosen in the panel, and reads typed text. Tab keeps the draft; it is committed by the blur, if
+// the focus leaves the control.
 function dismiss(reason?: 'outside' | 'tab') {
-  if (reason === 'outside') cancel()
+  if (reason === 'outside') pressOutside()
   else keep()
   setOpen(false)
 }
@@ -190,6 +179,11 @@ function onKeydown(event: KeyboardEvent, i: 0 | 1) {
     event.preventDefault()
     if (changedText(i)) readText(i)
     else setOpen(!isOpen.value, i)
+  } else if (event.key === 'Escape' && !isOpen.value && unread()) {
+    // With the panel closed: only the text goes back, and a dialog around the field stays open.
+    event.preventDefault()
+    event.stopPropagation()
+    cancel()
   }
 }
 function onBlur(event: FocusEvent, i: 0 | 1) {
@@ -202,6 +196,18 @@ const clear = () => {
   commit(null)
   setOpen(false)
 }
+
+useHeldText({
+  inputs: () => inputs.value,
+  problems: () => problem.value,
+  unread: ahead,
+  settle: submit,
+  cancel,
+  hush: () => (problem.value = ['', '']),
+  texts: () => texts.value,
+  off: () => (Array.isArray(props.disabled) ? !!props.disabled[0] && !!props.disabled[1] : props.disabled),
+  report: (message) => emit('textError', message),
+})
 
 const state = computed(() => props.status || field.status())
 const placeholderOf = (i: 0 | 1) => props.placeholder[i] || t(i === 0 ? 'ispa.rangepicker.start' : 'ispa.rangepicker.end', i === 0 ? 'Start date' : 'End date')

@@ -69,6 +69,38 @@ void main() {
       expect(calls, ['size 50', 'page 4']);
     });
 
+    testWidgets('keeps the first item on screen when asked, and never goes past the end', (tester) async {
+      Future<List<String>> resize(int page, int total, IPaginationKeep keep, int to) async {
+        final calls = <String>[];
+        await pumpIspa(
+          tester,
+          IPagination(
+            current: page,
+            total: total,
+            keepOnResize: keep,
+            showSizeChanger: true,
+            onChanged: (p) => calls.add('page $p'),
+            onPageSizeChanged: (s) => calls.add('size $s'),
+          ),
+        );
+        await tester.tap(find.text('10 / page'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('$to / page').last);
+        await tester.pumpAndSettle();
+        return calls;
+      }
+
+      expect(await resize(5, 95, IPaginationKeep.item, 20), ['size 20', 'page 3']);
+      expect(await resize(5, 95, IPaginationKeep.item, 50), ['size 50', 'page 1']);
+      expect(await resize(5, 95, IPaginationKeep.page, 20), ['size 20']);
+      expect(await resize(5, 95, IPaginationKeep.page, 50), ['size 50', 'page 2']);
+      // The total shrank under the page, and no items at all.
+      expect(await resize(9, 12, IPaginationKeep.item, 20), ['size 20', 'page 1']);
+      expect(await resize(5, 0, IPaginationKeep.page, 20), ['size 20']);
+      // The size that is on says nothing.
+      expect(await resize(5, 95, IPaginationKeep.item, 10), isEmpty);
+    });
+
     testWidgets('simple goes to the typed page', (tester) async {
       final changes = <int>[];
       await pumpIspa(tester, IPagination(current: 2, total: 100, simple: true, onChanged: changes.add));

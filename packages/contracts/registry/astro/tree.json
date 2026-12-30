@@ -9,7 +9,7 @@
  "import":"import { ITree } from '@ispa-tech/element-astro'",
  "use":"<ITree>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"partial","reason":"the source neither names nor rules out title; see `api.unknown`"},
   "methods":{"state":"extracted"},
@@ -18,6 +18,14 @@
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"code"},
+  "event_signatures":{"by":"sent"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "props":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ITree","file":"packages/astro/src/components/i-tree.astro"},
  "api":{
@@ -80,7 +88,7 @@
    "contract":"treeData",
    "status":"different",
    "name":"items",
-   "note":"The names of the fields are fixed, and `lazy` marks a node whose children load.",
+   "note":"A key is always a text: turn a number into one, also in `open`, `selected` and `checked`. The names of the fields are fixed, and `lazy` marks a node whose children load.",
    "kind":"prop",
    "name_kind":"prop",
    "evidence":[
@@ -123,7 +131,7 @@
    "contract":"select",
    "status":"different",
    "name":"ispa:select",
-   "note":"`event.detail` has the one node, not the list of keys.",
+   "note":"`event.detail` has the one node, its key as a text, not the list of keys.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
@@ -133,7 +141,7 @@
    "contract":"expand",
    "status":"different",
    "name":"ispa:toggle",
-   "note":"`event.detail` has the one node, not the list of keys.",
+   "note":"`event.detail` has the one node, its key as a text, not the list of keys.",
    "kind":"event",
    "name_kind":"event",
    "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]

@@ -15,7 +15,8 @@ import { CLOSE_ICON } from '../icons'
 // class, style and ordinary attributes go to the root; the aria attributes that name the control go to the drop zone.
 defineOptions({ name: 'IUpload', inheritAttrs: false })
 
-type UploadFile = {
+/** A file of the list: what `fileList` takes and what the events give. */
+export type UploadFile = {
   uid: string
   name: string
   size?: number

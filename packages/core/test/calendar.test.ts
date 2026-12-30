@@ -68,6 +68,34 @@ describe('calendar', () => {
     expect(parseDate('12:05 AM', 'hh:mm A', d(2026, 12, 4))).toEqual(new Date(2026, 11, 4, 0, 5))
   })
 
+  // Both locales of the library, and some whose names have a point, a digit, an accent or letters that change with the case.
+  it.each(['en-US', 'vi-VN', 'fr-FR', 'de-DE', 'tr-TR', 'ja-JP', 'pl-PL'])('%s: every month name that formatDate writes is read back, in any case', (locale) => {
+    for (const format of ['D MMM YYYY', 'DD MMMM YYYY', 'MMMM D, YYYY', 'MMM YYYY', 'D [ngày] MMMM, YYYY HH:mm'])
+      for (let month = 1; month <= 12; month++) {
+        const day = new Date(2026, month - 1, /D/.test(format) ? 28 : 1)
+        const text = formatDate(day, format, locale)
+        for (const typed of [text, text.toLocaleUpperCase(locale), text.toLocaleLowerCase(locale), text.normalize('NFD')])
+          expect(parseDate(typed, format, undefined, locale), `${typed} in ${format}`).toEqual(day)
+      }
+  })
+
+  it('a month name is read only as it is written: whole, in its locale, and on a day that exists', () => {
+    const read = (text: string, format = 'D MMM YYYY', locale = 'en-US') => parseDate(text, format, undefined, locale)
+    expect(read('16 jan 2026')).toEqual(d(2026, 1, 16))
+    for (const text of ['16 Ja 2026', '16 January 2026', '16 01 2026', '16 thg 1 2026', '31 Feb 2027', '29 Feb 2027', '16 Jan 26', '16 Jan']) expect(read(text), text).toBeNull()
+    expect(read('29 Feb 2028')).toEqual(d(2028, 2, 29))
+    expect(read('16 Jan 2026', 'D MMM YYYY', 'vi-VN')).toBeNull()
+    expect(read('1 tháng 12 2026', 'D MMMM YYYY', 'vi-VN')).toEqual(d(2026, 12, 1))
+  })
+
+  it('a text that two dates fit is no date', () => {
+    expect(parseDate('111 2026', 'DM YYYY')).toBeNull() // 1 November or 11 January
+    expect(parseDate('3112 2026', 'DM YYYY')).toEqual(d(2026, 12, 31))
+    expect(parseDate('02/01/2026 (Feb)', 'DD/MM/YYYY (MMM)')).toBeNull()
+    expect(parseDate('02/01/2026 (Jan)', 'DD/MM/YYYY (MMM)')).toEqual(d(2026, 1, 2))
+    expect(parseDate('tháng 112 2026', 'MMMMD YYYY', undefined, 'vi-VN')).toBeNull() // 12 January or 2 November
+  })
+
   it('GGGG is the year the ISO week belongs to', () => {
     expect(formatDate(d(2025, 12, 29), 'GGGG-[W]WW')).toBe('2026-W01')
     expect(formatDate(d(2027, 1, 1), 'GGGG-[W]WW')).toBe('2026-W53')

@@ -1,0 +1,5 @@
+---
+import { IRadioGroup } from '@ispa-tech/element-astro'
+const options = [{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }]
+---
+<IRadioGroup name="status" value="draft" options={options} aria-label="Status" />

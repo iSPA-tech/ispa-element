@@ -9,16 +9,17 @@
  "import":"import { IActionBar } from '@ispa-tech/element-astro'",
  "use":"<IActionBar>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"not_applicable","reason":"there is no custom element with methods of its own"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IActionBar","file":"packages/astro/src/components/i-action-bar.astro"},
  "api":{
   "names_of":"astro",
@@ -45,6 +46,61 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"Shown or not",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"open",
+   "note":"What the server draws; a script of the page changes `hidden` later.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-action-bar.astro","text":"Whether the bar is shown."},
+    {"file":"packages/astro/src/components/i-action-bar.astro","text":"open = false"}
+   ]
+  },
+  {
+   "concept":"Unsaved changes or chosen rows",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-action-bar.astro","text":"`unsaved` or `bulk`"},
+    {"file":"packages/astro/src/components/i-action-bar.astro","text":"variant = 'unsaved'"}
+   ]
+  },
+  {
+   "concept":"How many rows are chosen",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-action-bar.astro","text":"How many rows are selected; used by `bulk`."}]
+  },
+  {
+   "concept":"Another message",
+   "contract":"message",
+   "status":"different",
+   "name":"default",
+   "note":"The default slot, not a prop.",
+   "kind":"prop",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-action-bar.astro","text":"which message is used when the default slot is empty"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"actions",
+   "status":"equivalent",
+   "name":"actions",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-action-bar.astro","text":"<slot name=\"actions\" />"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

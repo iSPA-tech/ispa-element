@@ -17,8 +17,8 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 4 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-popover","class":"ispa-popover","file":"packages/html/demo/popover.html"},
@@ -41,6 +41,51 @@
   "exposed":{"panel":"HTMLElement | null"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {"concept":"Open or closed","contract":"modelValue","status":"unknown","kind":"prop"},
+  {"concept":"It opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {
+   "concept":"What opens it",
+   "contract":"trigger",
+   "status":"different",
+   "name":"trigger",
+   "note":"`hover`, `focus` or both. For a click the page leaves it out and names the panel in `popovertarget` of the button.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`trigger` (`hover`, `focus` or both; left out, the button opens it with `popovertarget`)"}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"partial",
+   "name":"placement",
+   "note":"Left out, it opens under the element; the contract says above it.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"`placement` (`bottom-start`, `top` and so on)"}]
+  },
+  {
+   "concept":"The title",
+   "contract":"title",
+   "status":"different",
+   "name":"class",
+   "note":"An element of the page, which `aria-labelledby` of the panel names.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/popover.html","text":"<div id=\"filters-title\" class=\"ispa-popover__title\">Filters</div>"}]
+  },
+  {
+   "concept":"The content",
+   "contract":"content",
+   "status":"different",
+   "name":"class",
+   "note":"An element of the page.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/popover.html","text":"<div class=\"ispa-popover__content\">Only posts that are published.</div>"}]
+  },
+  {"concept":"The element it opens beside","contract":"default","status":"unknown","kind":"slot"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
@@ -51,9 +96,12 @@
   ],
   "source":["packages/html/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/html/test/examples/popover.html",
+  "code":"<ispa-popover>\n  <button type=\"button\" class=\"ispa-button ispa-button--default ispa-button--base\" popovertarget=\"filters\">Filters</button>\n  <div id=\"filters\" class=\"ispa-popover\" popover role=\"dialog\" aria-labelledby=\"filters-title\">\n    <div id=\"filters-title\" class=\"ispa-popover__title\">Filters</div>\n    <div class=\"ispa-popover__content\">Only posts that are published.</div>\n  </div>\n</ispa-popover>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/html/test/examples/popover.html"},
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",

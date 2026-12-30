@@ -557,6 +557,211 @@ for (const lang of ['en', 'vi'] as const)
       expect(requests).toBe(1)
     })
 
+// The errors of a 422 answer at the fields of a Vue form. Only a browser refuses the focus to a field that is still disabled.
+test.describe('vue: the errors of a server', () => {
+  const cities = (page: Page, n: number) => page.getByRole('textbox', { name: `City ${n}` })
+  /** Opens the page. Each request is answered with the next of `answers`: the errors of a 422, or 204 for none; `hold` is waited for first, one for all or one each. */
+  async function openPage(page: Page, query: string, answers: Array<Record<string, string[]> | null>, hold?: Promise<void> | Array<Promise<void>>) {
+    const bodies: unknown[] = []
+    await page.route('**/behaviour-sent', async (route) => {
+      bodies.push(route.request().postDataJSON())
+      const errors = answers.shift()
+      await (Array.isArray(hold) ? hold.shift() : hold)
+      await route.fulfill(errors ? { status: 422, json: { message: 'The given data was invalid.', errors } } : { status: 204 })
+    })
+    await page.goto(`/behaviour.html?page=vue-server-errors${query}`)
+    if (query.includes('modal')) await page.getByRole('button', { name: 'Open', exact: true }).click()
+    await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
+    return bodies
+  }
+
+  test('a 422 marks its fields, focuses the first of the page and keeps the values; the next save is sent', async ({ page }) => {
+    const bodies = await openPage(page, '', [{ 'rows.1.city': ['No such city', 'Check the map'], 'rows.0.city': ['Closed'], budget: ['No money'] }, null])
+    await press(page, 'Save')
+    await expect(cities(page, 1)).toBeFocused()
+    await expect(cities(page, 1)).toHaveAttribute('aria-invalid', 'true')
+    await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+    await expect(cities(page, 2)).toHaveAccessibleDescription('No such city Check the map')
+    await expect(cities(page, 2)).toHaveValue('Atlantis')
+    await expect(page.getByTestId('other')).toHaveText('No money')
+    if (process.env.GATE_SHOTS) await page.screenshot({ path: `${process.env.GATE_SHOTS}/server-errors.png` })
+    await cities(page, 1).pressSequentially('!')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+    await expect(cities(page, 2)).toHaveAttribute('aria-invalid', 'true')
+    // The second city is as it was, and the server may accept it now.
+    await press(page, 'Save')
+    await expect(page.getByTestId('saved')).toHaveText('1')
+    await expect(cities(page, 2)).not.toHaveAttribute('aria-invalid')
+    expect(bodies).toEqual([{ title: 'Dune', rows: [{ city: 'Hue' }, { city: 'Atlantis' }] }, { title: 'Dune', rows: [{ city: 'Hue!' }, { city: 'Atlantis' }] }])
+  })
+
+  test('with the error summary the heading takes the focus and a link leads to its field', async ({ page }) => {
+    await openPage(page, '&summary', [{ 'rows.1.city': ['No such city'], title: ['Taken'] }])
+    await press(page, 'Save')
+    await expect(page.getByRole('heading', { name: 'Please fix these fields' })).toBeFocused()
+    await expect(page.locator('[data-part="summary"] li')).toHaveText(['Title: Taken', 'City 2: No such city'])
+    if (process.env.GATE_SHOTS) await page.screenshot({ path: `${process.env.GATE_SHOTS}/server-errors-summary.png` })
+    await page.getByRole('link', { name: 'City 2' }).click()
+    await expect(cities(page, 2)).toBeFocused()
+  })
+
+  test('an answer that comes after an edit and a removed row is shown where it is still true, and leaves the focus', async ({ page }) => {
+    let answer!: () => void
+    await openPage(page, '&open', [{ title: ['Taken'], 'rows.0.city': ['Closed'], 'rows.1.city': ['No such city'] }], new Promise((resolve) => (answer = resolve)))
+    await press(page, 'Save')
+    await press(page, 'Remove first row')
+    const title = page.getByRole('textbox', { name: 'Title' })
+    await title.fill('Dune 2')
+    answer()
+    await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+    await expect(cities(page, 2)).toHaveAccessibleDescription('No such city')
+    await expect(title).toBeFocused()
+    await expect(title).not.toHaveAttribute('aria-invalid')
+  })
+
+  /** Promises that the test keeps until it calls the function of the same place. */
+  const holds = (n: number) => {
+    const release: Array<() => void> = []
+    return { release, promises: Array.from({ length: n }, () => new Promise<void>((resolve) => release.push(resolve))) }
+  }
+  const title = (page: Page) => page.getByRole('textbox', { name: 'Title' })
+
+  test('two answers that arrive in the reverse order: the older one is not shown', async ({ page }) => {
+    const { release, promises } = holds(2)
+    const bodies = await openPage(page, '&open', [{ title: ['old'], 'rows.0.city': ['old'] }, { title: ['new'] }], promises)
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(1)
+    await title(page).fill('Dune 2')
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(2)
+    release[1]!()
+    await expect(title(page)).toHaveAccessibleDescription('new')
+    await expect(title(page)).toBeFocused()
+    release[0]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+    await expect(title(page)).toHaveAccessibleDescription('new')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+  })
+
+  test('a reset, and a newer submit that a rule refuses, make the answer too late', async ({ page }) => {
+    const { release, promises } = holds(2)
+    const bodies = await openPage(page, '&open', [{ title: ['old'] }, { 'rows.0.city': ['old'] }], promises)
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(1)
+    // With the keyboard: Safari gives a button no focus when it is clicked.
+    await page.getByRole('button', { name: 'Reset' }).press('Enter')
+    release[0]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale title)')
+    await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused()
+    await expect(title(page)).not.toHaveAttribute('aria-invalid')
+    await press(page, 'Save')
+    await expect.poll(() => bodies.length).toBe(2)
+    await title(page).fill('')
+    await press(page, 'Save')
+    await expect(title(page)).toHaveAccessibleDescription('Please enter Title')
+    await expect(title(page)).toBeFocused()
+    release[1]!()
+    await expect(page.getByTestId('other')).toHaveText('(stale rows.0.city)')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+    expect(bodies).toHaveLength(2)
+  })
+
+  for (const query of ['', '&index'])
+    test(`an error never stands at another row with the same value${query && ', also when the rows are keyed by their index'}`, async ({ page }) => {
+      await openPage(page, query, [{ 'rows.0.city': ['Closed'] }])
+      await cities(page, 2).fill('Hue')
+      await press(page, 'Save')
+      await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+      await press(page, 'Turn the rows round')
+      await expect(page.getByRole('textbox', { name: /City/ }).first()).toHaveAccessibleName('City 2')
+      await expect(cities(page, 2)).not.toHaveAttribute('aria-invalid')
+      if (query) await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+      else await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+      await press(page, 'Remove first row')
+      await expect(cities(page, 2)).toHaveCount(0)
+      await expect(cities(page, 1)).toBeVisible()
+      if (query) await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+      else await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+    })
+
+  for (const query of ['&modal&open', '&modal&open&destroy'])
+    test(`a modal that closes while the page waits${query.includes('destroy') ? ' and removes the form' : ''}: the answer takes no focus, and stands only at the form that sent it`, async ({ page }) => {
+      const { release, promises } = holds(1)
+      const bodies = await openPage(page, query, [{ title: ['Taken'] }], promises)
+      await press(page, 'Save')
+      await expect.poll(() => bodies.length).toBe(1)
+      const gone = page.waitForResponse('**/behaviour-sent')
+      await page.keyboard.press('Escape')
+      await expect(title(page)).toBeHidden()
+      const open = page.getByRole('button', { name: 'Open', exact: true })
+      await expect(open).toBeFocused()
+      // The person opens it again before the answer when the form was removed: the new form did not send it.
+      if (query.includes('destroy')) {
+        await open.click()
+        await title(page).focus()
+      }
+      release[0]!()
+      await gone
+      if (query.includes('destroy')) {
+        await expect(page.getByTestId('other')).toHaveText('(stale title)')
+        await expect(title(page)).toBeFocused()
+        await expect(title(page)).not.toHaveAttribute('aria-invalid')
+      } else {
+        await expect(page.locator('#book_title')).toHaveAttribute('aria-invalid', 'true')
+        await expect(open).toBeFocused()
+        await open.click()
+        await expect(title(page)).toHaveAccessibleDescription('Taken')
+        await title(page).fill('Dune 2')
+        await expect(title(page)).not.toHaveAttribute('aria-invalid')
+      }
+    })
+})
+
+test.describe('vue: an edit dialog that keeps its form', () => {
+  // The same title in both records, so the value alone does not tell them apart.
+  for (const query of ['&id', '&reset', '&id&reset'])
+    test(`the late answer to record 1 is not shown at record 2: ${query}`, async ({ page }) => {
+      let answer!: () => void
+      const hold = new Promise<void>((resolve) => (answer = resolve))
+      let requests = 0
+      await page.route('**/behaviour-sent', async (route) => {
+        requests++
+        await hold
+        await route.fulfill({ status: 422, json: { errors: { title: ['about record 1'], 'rows.0.city': ['about record 1'] } } })
+      })
+      await page.goto(`/behaviour.html?page=vue-server-errors&modal&open${query}`)
+      const title = page.getByRole('textbox', { name: 'Title' })
+      await page.getByRole('button', { name: 'Open', exact: true }).click()
+      await page.getByRole('button', { name: 'Save' }).click()
+      await expect.poll(() => requests).toBe(1)
+      await page.keyboard.press('Escape')
+      await expect(title).toBeHidden()
+      await page.getByRole('button', { name: 'Record 2' }).click()
+      const city = page.getByRole('textbox', { name: 'City 3' })
+      await city.focus()
+      answer()
+      await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+      await expect(title).toHaveValue('Dune')
+      await expect(title).not.toHaveAttribute('aria-invalid')
+      await expect(city).not.toHaveAttribute('aria-invalid')
+      await expect(city).toBeFocused()
+    })
+})
+
+test.describe('vue: a refused submit with a panel that KeepAlive holds back', () => {
+  for (const last of ['First', 'Second'])
+    test(`focuses the field of the panel on the page: ${last}`, async ({ page }) => {
+      await page.goto('/behaviour.html?page=vue-kept-panels')
+      for (const name of ['Second', 'First', last]) {
+        await page.getByRole('button', { name: `Show ${name}` }).click()
+        await expect(page.getByRole('textbox', { name })).toBeVisible()
+      }
+      await page.getByRole('button', { name: 'Save' }).click()
+      await expect(page.getByRole('textbox', { name: last })).toBeFocused()
+      await expect(page.getByRole('textbox', { name: last })).toHaveAccessibleDescription(`Please enter ${last}`)
+    })
+})
+
 // VALIDATE-2: a submit that overlaps other validations. Every check of the page waits for the test, so the order of the answers is exact.
 test.describe('vue: a submit that overlaps other validations', () => {
   type Values = Record<string, string>
@@ -1133,6 +1338,376 @@ for (const adapter of ['html', 'html-build', 'alpine', 'svelte', 'blade', 'astro
     expect(posted[1]!.map(([, value]) => value)).toEqual(['Shift', '08:00', '18:00'])
   })
 }
+
+// A date that somebody typed and the picker cannot accept: the old value must not be sent in its place. The form is really sent, by IForm through
+// `finish` and by the browser, and what the request holds is read.
+test.describe('vue: typed text that a picker cannot accept', () => {
+  type Typed = { failed: () => Array<{ errorFields: unknown[] }>; textErrors: () => string[]; model: () => { due: unknown }; validate: () => Promise<unknown>; clearValidate: () => void; resetFields: () => void }
+  type TypedWindow = Window & { typed: Typed }
+  const FORMAT = 'Use the format DD/MM/YYYY'
+
+  async function open(page: Page, query = '') {
+    const posted: unknown[] = []
+    await page.route('**/behaviour-sent*', (route) => {
+      const request = route.request()
+      const values = request.method() === 'POST' ? (request.postDataJSON() as { due: unknown }).due : new URL(request.url()).searchParams.getAll('due')
+      posted.push(Array.isArray(values) && values.length < 2 ? values[0] : values)
+      return route.fulfill({ status: 204 })
+    })
+    await page.goto(`/behaviour.html?page=vue-typed-date${query}`)
+    const fields = page.getByRole('combobox')
+    await expect(fields.first()).toBeVisible()
+    const ask = <K extends keyof Typed>(name: K) => page.evaluate((key) => (window as unknown as TypedWindow).typed[key]() as never, name) as Promise<Awaited<ReturnType<Typed[K]>>>
+    return {
+      field: fields.first(), end: fields.last(), ask, title: page.getByRole('textbox', { name: 'Title' }),
+      /** Presses "Save" as a person does: the press leaves the field first. */
+      save: () => press(page, 'Save'),
+      /** A submit that leaves no field, as a shortcut of the page causes it. */
+      submit: () => page.evaluate(() => document.querySelector('form')!.requestSubmit()),
+      async sent() {
+        // Longer than the browser takes to start a request, so that one too many is seen.
+        await page.waitForTimeout(150)
+        return posted
+      },
+      async refuses(field: ReturnType<Page['getByRole']>, text: string, message: string) {
+        await expect(field).toHaveValue(text)
+        await expect(field).toHaveAttribute('aria-invalid', 'true')
+        await expect(field).toHaveAccessibleDescription(message)
+        await expect(field).toBeFocused()
+      },
+    }
+  }
+
+  for (const form of ['iform', 'native'] as const)
+    test.describe(form, () => {
+      const at = (query = '') => `&form=${form}${query}`
+
+      for (const [name, text] of [['no date', 'soon'], ['a day that does not exist', '31/02/2027'], ['29 February of a common year', '29/02/2027'], ['unfinished', '16/01/20'], ['another order', '2026-01-16']] as const)
+        test(`${name}: a press on Save sends nothing, says why and keeps the text`, async ({ page }) => {
+          const { field, save, sent, refuses } = await open(page, at())
+          // The click opens the panel, so the press on Save is a press outside of it too.
+          await field.click()
+          await field.fill(text)
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(field, text, FORMAT)
+          // Correcting it ends the refusal.
+          await field.fill('16/01/2026')
+          await save()
+          expect(await sent()).toEqual(['2026-01-16'])
+          await expect(field).not.toHaveAttribute('aria-invalid')
+        })
+
+      test('a leap day is accepted', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('29/02/2028')
+        await save()
+        expect(await sent()).toEqual(['2028-02-29'])
+      })
+
+      for (const way of ['Tab', 'Enter', 'nothing'] as const)
+        test(`${way} after the text, then a submit that leaves no field: nothing is sent`, async ({ page }) => {
+          const { field, submit, sent, refuses } = await open(page, at())
+          await field.fill('31/02/2027')
+          await expect(field, 'no error while typing').not.toHaveAttribute('aria-invalid')
+          if (way !== 'nothing') {
+            await field.press(way)
+            await expect(field).toHaveAttribute('aria-invalid', 'true')
+          }
+          await submit()
+          expect(await sent()).toEqual([])
+          await refuses(field, '31/02/2027', FORMAT)
+        })
+
+      test('pasted text is read as typed text is', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at())
+        const paste = async (text: string) => {
+          await field.focus()
+          await field.selectText()
+          // What a paste does to the field, without the clipboard of the machine.
+          await page.evaluate((value) => document.execCommand('insertText', false, value), text)
+        }
+        await paste('Friday 31/02/2027')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, 'Friday 31/02/2027', FORMAT)
+        await paste('16/01/2026')
+        await save()
+        expect(await sent()).toEqual(['2026-01-16'])
+      })
+
+      test('emptied text clears the value and ends the refusal', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('31/02/2027')
+        await save()
+        await field.fill('')
+        await save()
+        expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        await expect(field).not.toHaveAttribute('aria-invalid')
+      })
+
+      for (const panel of ['open', 'closed'] as const)
+        test(`Escape with the panel ${panel} brings the old value back, which is then sent`, async ({ page }) => {
+          const { field, title, save, sent } = await open(page, at())
+          await field.fill('31/02/2027')
+          if (panel === 'open') await field.click()
+          else await title.click().then(() => field.focus())
+          await field.press('Escape')
+          await expect(field).toHaveValue('15/01/2026')
+          await expect(field).not.toHaveAttribute('aria-invalid')
+          await save()
+          expect(await sent()).toEqual(['2026-01-15'])
+        })
+
+      test('a reset drops the refused text', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.fill('31/02/2027')
+        await save()
+        await button(page, 'Reset').click()
+        await expect(field).toHaveValue('15/01/2026')
+        await expect(field).not.toHaveAttribute('aria-invalid')
+        await save()
+        expect(await sent()).toEqual(['2026-01-15'])
+      })
+
+      test('a day chosen in the panel takes the place of the refused text, also the day that was the value', async ({ page }) => {
+        const { field, save, sent } = await open(page, at())
+        await field.click()
+        await field.fill('31/02/2027')
+        await page.locator('[data-date="2026-01-15"]').click()
+        await expect(field).toHaveValue('15/01/2026')
+        await expect(field).not.toHaveAttribute('aria-invalid')
+        await save()
+        expect(await sent()).toEqual(['2026-01-15'])
+      })
+
+      test('a day that disabledDate blocks is refused', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at('&min=2026-01-10'))
+        await field.fill('09/01/2026')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, '09/01/2026', 'This date is not available')
+        await field.fill('10/01/2026')
+        await save()
+        expect(await sent()).toEqual(['2026-01-10'])
+      })
+
+      for (const [locale, format, wrong, right] of [['en-US', 'D MMM YYYY', '31 Feb 2026', '16 feb 2026'], ['vi-VN', 'D MMMM, YYYY', '16 February, 2026', '16 Tháng 2, 2026'], ['en-US', 'MMMM D, YYYY', 'Feb 16, 2026', 'February 16, 2026']] as const)
+        test(`month names in ${locale} as ${format}: read back in any case, and nothing else`, async ({ page }) => {
+          const { field, save, sent } = await open(page, at(`&locale=${locale}&format=${encodeURIComponent(format)}`))
+          await field.fill(wrong)
+          await save()
+          expect(await sent()).toEqual([])
+          await expect(field).toHaveAttribute('aria-invalid', 'true')
+          await field.fill(right)
+          await save()
+          expect(await sent()).toEqual(['2026-02-16'])
+        })
+
+      test('with no value yet, refused text is not sent as an empty field', async ({ page }) => {
+        const { field, save, sent, refuses } = await open(page, at('&empty=on'))
+        await field.fill('31/02/2027')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(field, '31/02/2027', FORMAT)
+      })
+
+      for (const [kind, text, message] of [['time', '25:00', 'Use the format HH:mm'], ['date-time', '15/01/2026 10:75', 'Use the format DD/MM/YYYY HH:mm']] as const)
+        test(`${kind}: refused text sends nothing`, async ({ page }) => {
+          const { field, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await field.click()
+          await field.fill(text)
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(field, text, message)
+          await field.press('Escape')
+          await save()
+          expect(await sent()).toEqual([kind === 'time' ? '08:00' : '2026-01-15 08:00'])
+        })
+
+      test('date-time: OK in the panel takes the text that was just typed, and stays open when it is refused', async ({ page }) => {
+        const { field, save, sent } = await open(page, at('&kind=date-time'))
+        await field.click()
+        await field.fill('31/02/2027 09:00')
+        await button(page, 'OK').click()
+        await expect(field).toHaveAttribute('aria-invalid', 'true')
+        await expect(page.getByRole('dialog')).toBeVisible()
+        await field.fill('16/01/2026 09:00')
+        await button(page, 'OK').click()
+        await expect(page.getByRole('dialog')).toBeHidden()
+        await save()
+        expect(await sent()).toEqual(['2026-01-16 09:00'])
+      })
+
+      for (const [kind, old, wrong, right] of [['range', ['2026-01-10', '2026-01-20'], '31/02/2027', ['25/01/2026', '2026-01-25']], ['time-range', ['08:00', '17:30'], '25:00', ['18:00', '18:00']]] as const) {
+        test(`${kind}: a refused end sends nothing, and typing the start does not bring the old end back`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await end.click()
+          await end.fill(wrong)
+          await save()
+          expect(await sent()).toEqual([])
+          const message = kind === 'range' ? FORMAT : 'Use the format HH:mm'
+          await refuses(end, wrong, message)
+          await field.fill(kind === 'range' ? '11/01/2026' : '09:00')
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, wrong, message)
+          await end.fill(right[0])
+          await save()
+          expect(await sent()).toEqual([[kind === 'range' ? '2026-01-11' : '09:00', right[1]]])
+          void old
+        })
+
+        test(`${kind}: one end typed and no other is not sent as no range`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}&empty=on`))
+          await field.fill(right[0])
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, '', kind === 'range' ? 'Enter both dates' : 'Enter both times')
+          await field.fill('')
+          await save()
+          expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        })
+      }
+
+      for (const [kind, message] of [['range', 'Enter both dates'], ['time-range', 'Enter both times']] as const)
+        test(`${kind}: an end that was emptied beside a filled one is not sent with its old value`, async ({ page }) => {
+          const { field, end, save, sent, refuses } = await open(page, at(`&kind=${kind}`))
+          await end.click()
+          await end.fill('')
+          await save()
+          expect(await sent()).toEqual([])
+          await refuses(end, '', message)
+          await field.fill('')
+          await save()
+          expect(await sent()).toEqual([form === 'iform' ? null : undefined])
+        })
+
+      test('time-range: a submit with the panel open sends the pair that the fields show', async ({ page }) => {
+        const { field, end, submit, sent } = await open(page, at('&kind=time-range'))
+        await field.click()
+        await page.locator('[data-column="hour"] [data-value="9"]').click()
+        await expect(field).toHaveValue('09:00')
+        await submit()
+        expect(await sent()).toEqual([['09:00', '17:30']])
+        await expect(end).toHaveValue('17:30')
+      })
+
+      test('range: a submit with a new start in the open panel is refused, not sent as the old pair', async ({ page }) => {
+        const { field, end, submit, sent } = await open(page, at('&kind=range'))
+        await field.click()
+        await page.locator('[data-date="2026-01-12"]').click()
+        await expect(end).toHaveValue('')
+        await submit()
+        expect(await sent()).toEqual([])
+        await expect(end).toHaveAccessibleDescription('Enter both dates')
+      })
+
+      for (const how of ['requestSubmit()', 'button.click()'] as const)
+        test(`a date that is still being typed is sent once by a script (${how})`, async ({ page }) => {
+          const { field, submit, sent } = await open(page, at())
+          await field.fill('16/01/2026')
+          if (how === 'requestSubmit()') await submit()
+          else await page.evaluate(() => document.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+          expect(await sent()).toEqual(['2026-01-16'])
+        })
+
+      test('time-range: an end before the start is not sent as the old pair', async ({ page }) => {
+        const { end, save, sent, refuses } = await open(page, at('&kind=time-range'))
+        await end.fill('07:00')
+        await save()
+        expect(await sent()).toEqual([])
+        await refuses(end, '07:00', 'The end is before the start')
+        await end.press('Escape')
+        await save()
+        expect(await sent()).toEqual([['08:00', '17:30']])
+      })
+    })
+
+  test('iform: finishFailed and validate() name the field once, with the reason, in place of its rules', async ({ page }) => {
+    const { field, save, ask, sent } = await open(page, '&required=on&empty=on')
+    await field.fill('31/02/2027')
+    await save()
+    const errorFields = [{ name: ['due'], errors: [FORMAT], warnings: [] }]
+    expect((await ask('failed')).map((info) => info.errorFields)).toEqual([errorFields])
+    expect(await ask('validate')).toEqual({ errorFields })
+    await expect(page.getByText('Please enter Due')).toBeHidden()
+    expect((await ask('model')).due).toBeNull()
+    await field.fill('')
+    await save()
+    await expect(page.getByText('Please enter Due').first()).toBeVisible()
+    expect(await sent()).toEqual([])
+  })
+
+  test('iform: validate() alone reads the text of the field that is still being typed', async ({ page }) => {
+    const { field, ask } = await open(page)
+    await field.fill('16/01/2026')
+    expect(await ask('validate')).toEqual({ values: { title: 'Book', due: '2026-01-16' } })
+    await field.fill('soon')
+    expect(await ask('validate')).toEqual({ errorFields: [{ name: ['due'], errors: [FORMAT], warnings: [] }] })
+    expect((await ask('model')).due, 'the model keeps the last date that was accepted').toBe('2026-01-16')
+  })
+
+  test('iform: clearValidate() takes the message away and not the text, which is still refused', async ({ page }) => {
+    const { field, save, ask, sent, refuses } = await open(page)
+    await field.fill('soon')
+    await save()
+    await ask('clearValidate')
+    await expect(field).not.toHaveAttribute('aria-invalid')
+    await expect(field).toHaveValue('soon')
+    await save()
+    expect(await sent()).toEqual([])
+    await refuses(field, 'soon', FORMAT)
+  })
+
+  test('iform: a picker whose item has no name stops the submit too', async ({ page }) => {
+    const { field, submit, sent, refuses } = await open(page, '&name=off')
+    await field.fill('soon')
+    await submit()
+    expect(await sent()).toEqual([])
+    await refuses(field, 'soon', FORMAT)
+  })
+
+  test('iform: validate() refuses the text of a picker whose item has no name', async ({ page }) => {
+    const { field, ask } = await open(page, '&name=off')
+    await field.fill('soon')
+    expect(await ask('validate')).toEqual({ errorFields: [{ name: [], errors: [FORMAT], warnings: [] }] })
+  })
+
+  test('native: a button with formnovalidate sends the form as it is', async ({ page }) => {
+    const { field, title, sent } = await open(page, '&form=native')
+    await field.fill('soon')
+    await title.click()
+    await button(page, 'Draft').click()
+    expect(await sent()).toEqual(['2026-01-15'])
+  })
+
+  test('textError tells a page without a form why the text is refused, and when that ends', async ({ page }) => {
+    const { field, title, ask } = await open(page, '&form=native')
+    await field.fill('soon')
+    await title.click()
+    expect(await ask('textErrors')).toEqual([FORMAT])
+    expect(await field.evaluate((el: HTMLInputElement) => [el.checkValidity(), el.validationMessage])).toEqual([false, FORMAT])
+    await field.fill('16/01/2026')
+    await title.click()
+    expect(await ask('textErrors')).toEqual([FORMAT, ''])
+    expect(await field.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(true)
+  })
+
+  test('the message does not move the button away from under the press that caused it', async ({ page }) => {
+    const { field, ask } = await open(page)
+    await field.fill('soon')
+    const box = (await button(page, 'Save below').boundingBox())!
+    // Near the top edge, which the message moves down past the pointer.
+    await page.mouse.move(box.x + box.width / 2, box.y + 2)
+    await page.mouse.down()
+    await page.waitForTimeout(100)
+    expect((await button(page, 'Save below').boundingBox())!.y).toBe(box.y)
+    await page.mouse.up()
+    await expect(field).toHaveAccessibleDescription(FORMAT)
+    await expect.poll(async () => (await ask('failed')).length).toBe(1)
+  })
+})
 
 // The examples have a short text at the end of the header; a page puts buttons or a long title there.
 test.describe('drawer header', () => {

@@ -16,8 +16,8 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IChipGroup","file":"packages/vue/src/components/i-chip-group.vue"},
@@ -54,6 +54,80 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value or values",
+   "contract":"modelValue",
+   "status":"equivalent",
+   "name":"modelValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"modelValue"}]
+  },
+  {
+   "concept":"The choice changed",
+   "contract":"change",
+   "status":"equivalent",
+   "name":"change",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"change"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"options"}]
+  },
+  {
+   "concept":"Several choices",
+   "contract":"multiple",
+   "status":"equivalent",
+   "name":"multiple",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"multiple"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"label"}]
+  },
+  {
+   "concept":"The name of the field",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"name"}]
+  },
+  {
+   "concept":"A choice submits the form",
+   "contract":"autoSubmit",
+   "status":"equivalent",
+   "name":"autoSubmit",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"autoSubmit"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/chip-group.md","text":"size"}]
+  }
+ ],
  "exports":[{"name":"IChipGroup","kind":"component"}],
  "aliases":[],
  "unsupported_values":{},
@@ -65,9 +139,12 @@
   "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
   "source":["packages/vue/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/chip-group.vue",
+  "code":"<script setup lang=\"ts\">\nimport { IChipGroup } from '@ispa-tech/element-vue'\nimport { ref } from 'vue'\n\nconst kinds = ref(['cafe'])\nconst options = [{ value: 'cafe', label: 'Café', count: 12 }, { value: 'park', label: 'Park', count: 4 }]\n</script>\n\n<template>\n  <IChipGroup v-model=\"kinds\" :options=\"options\" multiple label=\"Kind of place\" />\n</template>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/chip-group.vue"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/chip-group/basic.vue"]},
   "documentation":[],
   "missing":false

@@ -4,10 +4,11 @@
 -->
 <script setup lang="ts">
 import { ITable } from '@ispa-tech/element-vue'
-import { computed } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { LoanRow } from '../data/api'
 import { formatDay } from '../domain/dates'
+import { keepFocus, rowButton } from '../keep-focus'
 import DueDate from './DueDate.vue'
 import LoanActions from './LoanActions.vue'
 import TablePanel from './TablePanel.vue'
@@ -18,8 +19,27 @@ const props = defineProps<{
   /** Leave out on the page of one reader. */
   showReader?: boolean
   returnedView?: boolean
+  /** Takes the focus when the last loan has left the list. */
+  whenEmpty?: () => HTMLElement | null | undefined
 }>()
-defineEmits<{ changed: [] }>()
+const emit = defineEmits<{ changed: [] }>()
+
+// Returning a pile of books goes from row to row: the focus moves to the loan that took the place of the last one.
+const frame = useTemplateRef<HTMLElement>('frame')
+let last: { id: string; index: number; action: string } | undefined
+function changed(loan: LoanRow, action: string) {
+  last = { id: loan.id, index: props.rows.findIndex((row) => row.id === loan.id), action }
+  emit('changed')
+}
+watch(
+  () => props.rows,
+  () => {
+    const record = last
+    last = undefined
+    if (record) keepFocus(() => rowButton(frame.value, record, record.action) ?? props.whenEmpty?.() ?? frame.value)
+  },
+  { flush: 'post' },
+)
 
 const columns = computed(() => [
   { title: 'Book', key: 'book' },
@@ -34,12 +54,13 @@ const loanOf = (record: unknown) => record as LoanRow
 </script>
 
 <template>
+  <div ref="frame" tabindex="-1">
   <TablePanel>
   <i-table
     :columns="columns"
     :data-source="rows"
     row-key="id"
-    size="middle"
+    size="small"
     :loading="loading"
     :pagination="false"
   >
@@ -49,12 +70,14 @@ const loanOf = (record: unknown) => record as LoanRow
         <div class="mt-1 space-y-1 text-sm text-ink-muted md:hidden">
           <p v-if="showReader">{{ loanOf(record).reader }} · {{ loanOf(record).card }}</p>
           <p v-if="returnedView">Due {{ formatDay(loanOf(record).due) }}, returned {{ formatDay(loanOf(record).returned!) }}</p>
-          <p v-else><DueDate :loan="loanOf(record)" labelled /></p>
-          <LoanActions v-if="!returnedView" class="pt-1" :loan="loanOf(record)" @changed="$emit('changed')" />
+          <div v-else class="flex flex-wrap items-center justify-between gap-2">
+            <DueDate :loan="loanOf(record)" labelled />
+            <LoanActions class="ml-auto" :loan="loanOf(record)" @changed="changed(loanOf(record), $event)" />
+          </div>
         </div>
       </template>
       <template v-else-if="column.key === 'reader'">
-        <RouterLink :to="`/readers/${loanOf(record).readerId}`" class="text-ink underline underline-offset-2">{{ loanOf(record).reader }}</RouterLink>
+        <RouterLink :to="`/readers/${loanOf(record).readerId}`" class="text-primary-ink hover:underline">{{ loanOf(record).reader }}</RouterLink>
         <p class="text-sm text-ink-muted">{{ loanOf(record).card }}</p>
       </template>
       <span v-else-if="column.key === 'borrowed'" class="whitespace-nowrap">{{ formatDay(loanOf(record).borrowed) }}</span>
@@ -63,7 +86,7 @@ const loanOf = (record: unknown) => record as LoanRow
         <DueDate v-else :loan="loanOf(record)" />
       </template>
       <span v-else-if="column.key === 'returned'" class="whitespace-nowrap">{{ formatDay(loanOf(record).returned!) }}</span>
-      <LoanActions v-else-if="column.key === 'actions'" :loan="loanOf(record)" @changed="$emit('changed')" />
+      <LoanActions v-else-if="column.key === 'actions'" :loan="loanOf(record)" @changed="changed(loanOf(record), $event)" />
     </template>
     <template #emptyText>
       <div v-if="loading" class="py-8">Loading</div>
@@ -71,4 +94,5 @@ const loanOf = (record: unknown) => record as LoanRow
     </template>
   </i-table>
   </TablePanel>
+  </div>
 </template>

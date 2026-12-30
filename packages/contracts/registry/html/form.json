@@ -20,7 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"exposed":{"by":"script"}},
+ "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"}},
  "source":{"tag":"ispa-form","class":null,"file":"packages/html/demo/form.html"},
  "api":{
   "names_of":"html",
@@ -90,7 +90,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Error summary","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Error summary","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},

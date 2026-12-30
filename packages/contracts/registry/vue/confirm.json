@@ -5,7 +5,7 @@
  "group":"Feedback",
  "status":"available",
  "package":"@ispa-tech/element-vue",
- "adapters":["vue"],
+ "adapters":["vue","react"],
  "import":"import { IConfirm } from '@ispa-tech/element-vue'",
  "use":"<IConfirm>",
  "states":{
@@ -39,7 +39,7 @@
   "functions":{
    "confirm":{
     "type":"(config: ConfirmConfig) => ConfirmHandle",
-    "doc":"Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`: `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel }`. Returns `{ destroy, update }`. Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears."
+    "doc":"Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`: `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel, afterClose }`. Returns `{ destroy, update }`. Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears."
    },
    "confirmStore":{"type":"() => ConfirmStore","doc":"The page's confirm dialogs. `i-confirm` subscribes to it; `confirm` adds to it."},
    "Modal":{
@@ -48,7 +48,7 @@
    }
   },
   "types":{
-   "ConfirmConfig":"{ title?: Content; content?: Content; okText?: string; cancelText?: string; /** `primary` (default) or `danger`. */ okType?: string; okButtonProps?: { danger?: boolean; disabled?: boolean; }; /** Called on OK. A returned promise keeps the OK button loading; a rejection keeps the dialog open. */ onOk?: () => unknown; /** Called on Cancel and on Escape. */ onCancel?: () => void; /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */ okCancel?: boolean; /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */ type?: string; /** A text the person must type before OK is enabled (after trimming both ends), for an action that cannot be undone. */ confirmText?: string; }",
+   "ConfirmConfig":"{ title?: Content; content?: Content; okText?: string; cancelText?: string; /** `primary` (default) or `danger`. */ okType?: string; okButtonProps?: { danger?: boolean; disabled?: boolean; }; /** Called on OK. A returned promise keeps the OK button loading; a rejection keeps the dialog open. */ onOk?: () => unknown; /** Called on Cancel and on Escape. */ onCancel?: () => void; /** Called once after the dialog has closed, whatever closed it: OK, Cancel, Escape or `destroy()`. The page can take the focus then, so this is where to move it when the control that opened the dialog is gone. With another dialog still open it waits for that one. */ afterClose?: () => void; /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */ okCancel?: boolean; /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */ type?: string; /** A text the person must type before OK is enabled (after trimming both ends), for an action that cannot be undone. */ confirmText?: string; }",
    "ConfirmEntry":"{ id: number; config: ConfirmConfig; }",
    "ConfirmHandle":"{ /** Close the dialog without calling `onOk` or `onCancel`. */ destroy: () => void; /** Change the options of the open dialog. */ update: (config: Partial<ConfirmConfig>) => void; }",
    "ConfirmStore":"{ /** Open dialogs, oldest first. The host shows the last one. */ list: ConfirmEntry[]; remove: (id: number) => void; /** `fn` is called at once with the current list, then on every change. Returns the unsubscribe function. */ subscribe: (fn: (list: ConfirmEntry[]) => void) => () => void; }",
@@ -80,7 +80,7 @@
   "gate":{
    "in_package":false,
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
-   "files":["apps/docs/src/examples/confirm/basic.vue","apps/docs/src/examples/confirm/type-to-confirm.vue"]
+   "files":["apps/docs/src/examples/confirm/after-close.vue","apps/docs/src/examples/confirm/basic.vue","apps/docs/src/examples/confirm/type-to-confirm.vue"]
   },
   "documentation":[],
   "missing":false
@@ -90,7 +90,7 @@
   "file":"packages/contracts/components/confirm.md",
   "published":"components/confirm.md",
   "status":"beta",
-  "sections":["Set up","Ask","Type to confirm","Behavior","Expressive"],
+  "sections":["Set up","Ask","Type to confirm","Move the focus","Behavior","Expressive"],
   "summary":"Host for confirmation dialogs raised from code, with a title, a message, and OK and Cancel buttons.",
   "props":{},
   "events":[],
@@ -102,7 +102,9 @@
    {"keys":["Tab"],"action":"move between Cancel and OK; the focus stays inside the dialog"}
   ],
   "aria":{"role":"alertdialog","attributes":["aria-labelledby","aria-describedby","aria-busy"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "In `onOk` and `onCancel` the dialog is still open, so the page behind it cannot take the focus. `afterClose` runs after the dialog has closed and has given the focus back: after OK, Cancel, Escape and `destroy()`, and not while a rejected `onOk` keeps the dialog open. When another dialog is still open it waits until the last one has closed; the calls then come in the order in which the dialogs closed. It is an option of `confirm` and `Modal.*` in Vue, with the name of the event of the [modal](modal.md)."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/confirm.md"}]

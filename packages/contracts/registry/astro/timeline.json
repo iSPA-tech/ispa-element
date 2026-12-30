@@ -9,16 +9,17 @@
  "import":"import { ITimeline } from '@ispa-tech/element-astro'",
  "use":"<ITimeline>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITimeline","file":"packages/astro/src/components/i-timeline.astro"},
  "api":{
   "names_of":"astro",
@@ -49,6 +50,41 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The line fills as the page is read",
+   "contract":"progress",
+   "status":"partial",
+   "name":"progress",
+   "note":"Each item needs `progress` too.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-timeline.astro",
+     "text":"The line fills and the items light up as the page is read, under `data-motion=\"expressive\"` only"
+    },
+    {"file":"packages/astro/src/components/i-timeline.astro","text":"Give every item `progress` too."}
+   ]
+  },
+  {
+   "concept":"The events",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-timeline.astro","text":"<slot />"}]
+  },
+  {
+   "concept":"The side of the text",
+   "contract":"mode",
+   "status":"unsupported",
+   "note":"The text is always beside the line, at the end.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-timeline.astro","absent":"mode"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

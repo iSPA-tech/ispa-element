@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -62,6 +62,80 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The open panels",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A list of keys, also with `accordion`, where the contract gives the one key. The page changes it in `onChange`; `defaultValue` is the first state of one that keeps its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-collapse.tsx","text":"Keys of the open panels. Left out, the collapse keeps them itself."},
+    {"file":"packages/react/src/components/i-collapse.tsx","text":"defaultValue?: string[]"}
+   ]
+  },
+  {
+   "concept":"A panel was opened or closed",
+   "contract":"change",
+   "status":"partial",
+   "name":"onChange",
+   "note":"A list of keys, also with `accordion`, where the contract gives the one key.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-collapse.tsx","text":"onChange?: (keys: string[]) => void"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not panels in a slot: `content` of an item is its panel.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-collapse.tsx","text":"export interface ICollapseItem { key: string header: ReactNode"}]
+  },
+  {
+   "concept":"One open panel at most",
+   "contract":"accordion",
+   "status":"equivalent",
+   "name":"accordion",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-collapse.tsx","text":"One panel open at most."}]
+  },
+  {
+   "concept":"The border",
+   "contract":"bordered",
+   "status":"equivalent",
+   "name":"bordered",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-collapse.tsx","text":"True when left out."},
+    {"file":"packages/react/src/components/i-collapse.tsx","text":"bordered = true"}
+   ]
+  },
+  {
+   "concept":"No frame and no background",
+   "contract":"ghost",
+   "status":"equivalent",
+   "name":"ghost",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-collapse.tsx","text":"ghost?: boolean"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-collapse.tsx","text":"`xs`, `base` or `lg`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

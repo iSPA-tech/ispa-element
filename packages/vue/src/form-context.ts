@@ -28,6 +28,14 @@ export type FormFieldEntry = {
   clear: () => void
   /** Ends a check that has not answered: its result is not shown, nor that it runs. */
   cancel?: () => void
+  /** Why text that was typed into a control of the item is not its value; empty when there is none. The model still holds the value before it. */
+  heldText?: () => string
+  /** Reads the text that is still being typed, before the value is checked. */
+  settle?: () => void
+  /** Focuses the input that holds refused text. False when there is none. */
+  focusHeld?: () => boolean
+  /** A control of the item holds text that is not its value: somebody types it, or it was refused. */
+  typing?: () => boolean
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */
@@ -50,6 +58,12 @@ export type FormContext = {
   colon: ComputedRef<boolean>
   validateTrigger: ComputedRef<string | string[] | undefined>
   disabled: ComputedRef<boolean>
+  /** What `setFieldErrors` gave to this field. */
+  serverErrors?: (entry: FormFieldEntry) => string[] | undefined
+  /** A control reports an edit. A form whose model is not reactive sees it by this only. */
+  fieldChanged?: () => void
+  /** The controls that can hold refused text and that no named item answers for. `in`: it belongs to this form element now. */
+  loose?: Map<symbol, HeldText & { in: (root: HTMLElement | undefined) => boolean }>
   register: (key: symbol, entry: FormFieldEntry) => void
   unregister: (key: symbol) => void
 }
@@ -66,6 +80,13 @@ export type ValidateErrorInfo = {
    */
   reason?: 'timeout'
 }
+
+/** Messages by field name; a nested name is written `'address.city'`, a row of a list `'rows.0.title'`. The `errors` of a Laravel 422 answer has this shape. */
+export type FieldErrors = Record<string, string | string[]>
+/** What `setFieldErrors` did not show. `unknown`: no field has the name, or had it when the values were sent. `stale`: the field was edited or is gone, it is in another row or record, the form was submitted again or reset since, or the values are not those of `finish`. */
+export type FieldErrorsResult = { unknown: Record<string, string[]>; stale: Record<string, string[]> }
+/** An error that a field shows. `rule`: a rule found it. `server`: `setFieldErrors` gave it. */
+export type ShownFieldError = { name: NameSegment[]; errors: string[]; source: 'rule' | 'server' }
 
 /**
  * @internal Not part of the public API: unstable, and may change or go without a release note. Why a submit ended without `finish` although
@@ -90,6 +111,14 @@ export type LoneItem = {
   remove: (control: symbol) => void
 }
 export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
+
+/** Text in a control that is not its value, because the control could not accept it: a date that does not exist. `focus` says whether the control took it, `typing` whether there is text that is not the value. See `useHeldText`. */
+export type HeldText = { message: () => string; settle: () => void; cancel: () => void; hush: () => void; focus: () => boolean; typing: () => boolean }
+/**
+ * Where a control tells its form item of such text. `asked`: the form asks the item before it hands a value over; otherwise the control has to
+ * stop the submit itself. Kept beside the context, because the context is public.
+ */
+export const heldTexts = new WeakMap<FormFieldContext, { asked: () => boolean; add: (control: symbol, held: HeldText) => void; remove: (control: symbol) => void }>()
 
 export const useFormContext = () => inject(FORM, null)
 

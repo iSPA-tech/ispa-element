@@ -12,6 +12,15 @@ import '../theme/theme.dart';
 import 'i_button.dart';
 import 'i_input.dart';
 
+/// What an [IPagination] keeps when the number of items on a page changes.
+enum IPaginationKeep {
+  /// The first item on screen: the page is the one that holds it.
+  item,
+
+  /// The number of the page, while that page exists.
+  page,
+}
+
 /// Page numbers with previous and next buttons, an optional page size list and an optional total text. Where the numbers do not fit, it
 /// shows previous, "page / pages" and next.
 ///
@@ -26,6 +35,7 @@ class IPagination extends StatefulWidget {
     this.onPageSizeChanged,
     this.showSizeChanger,
     this.pageSizeOptions = const [10, 20, 50, 100],
+    this.keepOnResize = IPaginationKeep.page,
     this.showTotal,
     this.showLessItems = false,
     this.simple = false,
@@ -43,12 +53,16 @@ class IPagination extends StatefulWidget {
   /// Another page was chosen, or a new page size moved the page. Null disables the control.
   final ValueChanged<int>? onChanged;
 
-  /// Without it there is no page size list.
+  /// Without it there is no page size list. When the new size moves the page, [onChanged] follows at once, before the next build: keep the
+  /// page and the size in two fields, and load after both.
   final ValueChanged<int>? onPageSizeChanged;
 
   /// Null shows the list when there are more than 50 items.
   final bool? showSizeChanger;
   final List<int> pageSizeOptions;
+
+  /// What stays after a new page size. The page never goes past the last one.
+  final IPaginationKeep keepOnResize;
 
   /// The text before the pages, from the total and the first and last item number of the page.
   final String Function(int total, ({int first, int last}) range)? showTotal;
@@ -117,8 +131,7 @@ class _IPaginationState extends State<IPagination> {
       },
     );
     if (!mounted || chosen == null || chosen == widget.pageSize) return;
-    final pages = pageCount(widget.total, chosen);
-    final kept = pages > 0 ? math.min(_page, pages) : _page;
+    final kept = pageAfterResize(_page, widget.pageSize, chosen, widget.total, keepItem: widget.keepOnResize == IPaginationKeep.item);
     widget.onPageSizeChanged!(chosen);
     if (kept != _page) widget.onChanged?.call(kept);
   }

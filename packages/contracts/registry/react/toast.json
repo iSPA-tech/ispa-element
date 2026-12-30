@@ -3,16 +3,91 @@
  "name":"toast",
  "adapter":"react",
  "group":"Feedback",
- "status":"missing",
+ "status":"available",
  "package":"@ispa-tech/element-react",
- "adapters":["vue","blade"],
- "import":null,
- "use":null,
- "states":{"component":{"state":"unsupported","reason":"packages/react/src/index.ts exports no IToast"}},
- "reason":"packages/react/src/index.ts exports no IToast",
+ "adapters":["vue","react","blade"],
+ "import":"import { IToast } from '@ispa-tech/element-react'",
+ "use":"<IToast>",
+ "states":{
+  "props":{"state":"verified","by":"declarations"},
+  "events":{"state":"verified","by":"declarations"},
+  "slots":{"state":"verified","by":"declarations"},
+  "methods":{"state":"extracted"},
+  "models":{"state":"extracted"},
+  "import":{"state":"verified","by":"package"},
+  "comparison":{"state":"extracted","reason":"by spelling alone"},
+  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
+ "source":{"export":"IToast","file":"packages/react/src/components/i-toast.tsx"},
+ "api":{
+  "names_of":"react",
+  "available":true,
+  "sources":["packages/react/src/components/i-toast.tsx"],
+  "event_model":"callback",
+  "props":["className"],
+  "events":[],
+  "slots":[],
+  "inherited":[],
+  "bindable":[],
+  "missing":{"props":[],"events":[],"slots":[]},
+  "unverified":false,
+  "notes":[]
+ },
+ "signatures":{
+  "doc":"Attributes of the host. The messages come from `message`.",
+  "props":{"className":{"type":"string"}},
+  "functions":{
+   "message":{
+    "type":"MessageApi",
+    "doc":"Raise a short message from anywhere in the browser: `message.success('Saved')`. It needs one `<IToast />` in the application, and a message that is raised before that waits for it. On a server it does nothing."
+   },
+   "useToast":{
+    "type":"() => MessageApi",
+    "doc":"`message` for code that prefers a hook. It is the same object every time, so it may be left out of a list of dependencies."
+   }
+  },
+  "types":{
+   "MessageAction":"ToastAction",
+   "MessageApi":"{ success: MessageMethod; error: MessageMethod; warning: MessageMethod; info: MessageMethod; /** Give it a `duration` of 0, and close it or replace it by its `key` when the work is done. */ loading: MessageMethod; /** Close the message with this key, or every message. */ destroy: (key?: string) => void; }",
+   "MessageConfig":"{ content: ReactNode; /** Seconds on screen. 0 keeps the message until it is dismissed. 3 when left out, and 0 for an error. */ duration?: number; /** A message with a key that is here already takes the place of that one. */ key?: string; /** The message has left. */ onClose?: () => void; /** The message then stays at least 10 seconds. */ action?: MessageAction; /** `false` keeps a repeated message as its own instead of counting it on the first. */ merge?: boolean; }",
+   "MessageMethod":"(content: ReactNode | MessageConfig, duration?: number | (() => void), onClose?: () => void) => () => void",
+   "ToastAction":"{ label: string; onClick?: () => void; event?: string; }"
+  },
+  "importable":{"MessageAction":true,"MessageApi":true,"MessageConfig":true,"MessageMethod":true,"ToastAction":false},
+  "uses":{"imports":["@ispa-tech/element-core"]},
+  "not_read":[]
+ },
+ "exports":[
+  {"name":"IToast","kind":"component"},
+  {"name":"message","kind":"object","members":["success","error","warning","info","loading","destroy"]},
+  {"name":"useToast","kind":"function"}
+ ],
  "aliases":[],
  "unsupported_values":{},
- "example":null,
+ "setup":{
+  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "code":[
+   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
+  ],
+  "peers":{"react":">=18","react-dom":">=18"},
+  "source":["packages/react/README.md"]
+ },
+ "example":{
+  "file":"packages/react/test/examples/toast.tsx",
+  "code":"import '@ispa-tech/element-css/tokens.css'\nimport '@ispa-tech/element-css/button.css'\nimport '@ispa-tech/element-css/toast.css'\nimport { IButton, IToast, message } from '@ispa-tech/element-react'\n\nexport default function Example() {\n  return (\n    <>\n      {/* Once, near the root of the application. */}\n      <IToast />\n      <IButton onClick={() => message.success('Saved')}>Save</IButton>\n    </>\n  )\n}\n"
+ },
+ "examples":{
+  "tested":{"code":"example","in_package":false,"file":"packages/react/test/examples/toast.tsx"},
+  "gate":{
+   "in_package":false,
+   "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
+   "files":["apps/docs/src/react/toast/action.tsx","apps/docs/src/react/toast/basic.tsx","apps/docs/src/react/toast/dialog.tsx","apps/docs/src/react/toast/open.tsx"]
+  },
+  "documentation":[],
+  "missing":false
+ },
  "contract":{
   "names_of":"contract (as in Vue)",
   "file":"packages/contracts/components/toast.md",
@@ -29,8 +104,16 @@
    {"keys":["Enter","Space"],"action":"run the action with the focused action button, or dismiss with the focused dismiss button"}
   ],
   "aria":{"role":"status","attributes":["aria-live","aria-atomic","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "React has the same two parts: one `<IToast />` near the root, inside `IspaProvider`, and `message` or `useToast()` from `@ispa-tech/element-react`. `content` is any React content there. On a server a call does nothing, because its process renders for many people."
+  ]
  },
  "deprecated":[],
- "dependencies":[]
+ "dependencies":[
+  {
+   "adapter":"react",
+   "needs":"@ispa-tech/element-css/toast.css, and once per page @ispa-tech/element-css/tokens.css",
+   "source":"packages/react/src/components/i-toast.tsx"
+  }
+ ]
 }

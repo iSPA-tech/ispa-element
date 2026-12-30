@@ -9,16 +9,17 @@
  "import":"import { ISegmented } from '@ispa-tech/element-astro'",
  "use":"<ISegmented>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"extracted"},
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"code","left":["name"]},"importable":{"by":"types"},"prop_types":{"by":"types"},"props":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISegmented","file":"packages/astro/src/components/i-segmented.astro"},
  "api":{
   "names_of":"astro",
@@ -56,6 +57,67 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen option",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first choice only. Read the current one from the radios.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-segmented.astro","text":"value = null"},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"Another option was chosen",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of the radio: `event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-segmented.astro",
+     "text":"export interface ISegmentedOption { label: string value: string | number disabled?: boolean"
+    }
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-segmented.astro","text":"bemClasses(segmentedRecipe, { size })"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"ariaLabel",
+   "status":"equivalent",
+   "name":"aria-label",
+   "note":"The native attribute.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-segmented.astro","text":"Every other attribute goes to the group."},
+    {"file":"packages/astro/examples/segmented/basic.astro","text":"<ISegmented aria-label=\"Reporting period\""}
+   ]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

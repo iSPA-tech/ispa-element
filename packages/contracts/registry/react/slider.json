@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 3 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"render","left":["step"]},"event_signatures":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
@@ -58,6 +58,40 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page changes it in `onChange`; it does not keep a value of its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/react/src/components/i-slider.tsx","text":"value = 0"},
+    {"file":"packages/react/src/components/i-slider.tsx","text":"onChange?: (value: number) => void"}
+   ]
+  },
+  {
+   "concept":"Each new number, also while the pointer drags",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-slider.tsx","text":"Each new value, also while the pointer drags."}]
+  },
+  {
+   "concept":"The end of a move",
+   "contract":"afterChange",
+   "status":"partial",
+   "name":"onChangeEnd",
+   "note":"With the keys it comes when the key is let go, not at each press.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-slider.tsx","text":"The pointer or the key that changed the value was released."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

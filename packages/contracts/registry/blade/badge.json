@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -50,6 +50,62 @@
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The colour",
+   "contract":"variant",
+   "status":"equivalent",
+   "name":"variant",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"Null: the 0.x `type` when it is given, else `default`."}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"'size' => 'md'"}]
+  },
+  {
+   "concept":"A dot before the text",
+   "contract":"dot",
+   "status":"equivalent",
+   "name":"dot",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"'dot' => false"}]
+  },
+  {
+   "concept":"A remove button",
+   "contract":"dismissible",
+   "status":"equivalent",
+   "name":"dismissible",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"'dismissible' => false"}]
+  },
+  {
+   "concept":"The remove button was pressed; the page takes the badge away",
+   "contract":"dismiss",
+   "status":"equivalent",
+   "name":"dismiss",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"the badge does not remove itself"}]
+  },
+  {
+   "concept":"The text",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/badge.blade.php","text":"slots default"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

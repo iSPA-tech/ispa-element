@@ -127,7 +127,7 @@
    "Model":"SelectValue | Labeled | Array<SelectValue | Labeled> | null | undefined",
    "SelectValue":"string | number | boolean"
   },
-  "importable":{"FieldNames":false,"Filter":false,"Labeled":false,"Model":false,"SelectValue":false},
+  "importable":{"FieldNames":false,"Filter":false,"Labeled":false,"Model":false,"SelectValue":true},
   "uses":{"components":["select-opt-group","select-option"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

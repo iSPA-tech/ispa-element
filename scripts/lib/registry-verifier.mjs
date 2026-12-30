@@ -22,8 +22,55 @@ const GENERAL = {
 export const METHODS = {
   declarations: 'The names were compared both ways with the TypeScript declarations of the packed package.',
   events: 'Each event was seen while the tests of the package ran its scripts, and no other event was seen from them.',
+  sent: 'The event was caught while the tests ran its script: whether it has a `detail`, the names in it and whether it can be prevented are those of the calls. The values and their types were not compared.',
   package: 'The import, the tag, the class and the stylesheet were looked up in the packed package and in the sample pages of the repository.',
 }
+
+/**
+ * What the calls of an entry say about the event that they send: `{ detail, cancelable }` for each call. `detail` is `none`, the names in the
+ * object, or null where the call alone does not tell; `more` is set where a spread adds names that are not written there.
+ */
+export function sentBy({ calls = [], via = [] }) {
+  const read = (text) => {
+    let call
+    const visit = (node) => {
+      if (!call && (ts.isNewExpression(node) || ts.isCallExpression(node))) call = node
+      else node.forEachChild(visit)
+    }
+    visit(ts.createSourceFile('call.ts', `(${text})`, ts.ScriptTarget.ESNext, true))
+    return call
+  }
+  const namesOf = (node) => {
+    if (!node || !ts.isObjectLiteralExpression(node)) return { detail: null }
+    const spread = node.properties.some((one) => ts.isSpreadAssignment(one))
+    if (node.properties.some((one) => one.name && ts.isComputedPropertyName(one.name))) return { detail: null }
+    return { detail: node.properties.flatMap((one) => (one.name ? [one.name.text] : [])).sort(), ...(spread && { more: true }) }
+  }
+  const made = (call) => {
+    const callee = call?.expression.getText()
+    if (/(^|\.)\$dispatch$/.test(callee ?? '')) return { ...(call.arguments[1] ? namesOf(call.arguments[1]) : { detail: [] }), cancelable: true }
+    if (!call || !ts.isNewExpression(call) || !/^(?:Custom)?Event$/.test(callee)) return null
+    const init = call.arguments?.[1]
+    if (init && !ts.isObjectLiteralExpression(init)) return { detail: null, cancelable: null }
+    if (init?.properties.some((one) => ts.isSpreadAssignment(one))) return { detail: null, cancelable: null }
+    const part = (name) => init?.properties.find((one) => one.name?.getText() === name)
+    const [detail, cancelable] = [part('detail'), part('cancelable')]
+    const answer = cancelable && ts.isPropertyAssignment(cancelable) ? { true: true, false: false }[cancelable.initializer.getText()] ?? null : cancelable ? null : false
+    return { ...(!detail ? { detail: 'none' } : ts.isPropertyAssignment(detail) ? namesOf(detail.initializer) : { detail: null }), cancelable: answer }
+  }
+  return calls.flatMap((text) => {
+    const own = made(read(text))
+    if (own) return [own]
+    // A helper of the script sends it: what is written there counts, and what the helper is handed does not show in it.
+    const helped = via.map((one) => made(read(one)))
+    return helped.length && helped.every(Boolean) ? helped : [{ detail: null, cancelable: null }]
+  })
+}
+
+/** Whether an event that was sent is one that a call describes; null in a call fits everything. */
+export const fitsCall = ({ detail, cancelable }, said) =>
+  (said.cancelable === null || said.cancelable === cancelable) &&
+  (said.detail === null || (said.detail === 'none' ? detail === 'none' : Array.isArray(detail) && said.detail.every((name) => detail.includes(name)) && (said.more || detail.length === said.detail.length)))
 
 /** The names that the types of the installed Vue, React and Svelte components have. */
 function declarations(folder, components) {
@@ -189,7 +236,7 @@ function toldSlots(details) {
 
 const list = (names) => [...names].sort().join(', ')
 
-/** `details` is `{ '<adapter>/<component>': entry }`. */
+/** `details` is `{ '<adapter>/<component>': entry }`. `checks` says for which events the `detail` was compared too. */
 export function verify(details, evidence) {
   const failures = []
   const verified = {}
@@ -267,8 +314,15 @@ export function verify(details, evidence) {
   const htmlEntries = present.filter(([where]) => where.startsWith('html/'))
   const bladeEntries = present.filter(([where]) => where.startsWith('blade/'))
   const seenBy = new Map()
-  const mark = (where, event) => seenBy.set(where, (seenBy.get(where) ?? new Set()).add(event))
-  for (const { event, scripts, classes } of evidence.recorded) {
+  const payloads = new Map()
+  let sent
+  const mark = (where, event) => {
+    seenBy.set(where, (seenBy.get(where) ?? new Set()).add(event))
+    payloads.set(where, [...(payloads.get(where) ?? []), sent])
+  }
+  for (const line of evidence.recorded) {
+    const { event, scripts, classes } = line
+    sent = line
     const shared = (one) => scripts.some((file) => scripted(one).includes(file))
     if (scripts.some((file) => file.startsWith('packages/html/'))) {
       const clicks = scripts.some((file) => file.endsWith('/clicks.ts'))
@@ -293,6 +347,21 @@ export function verify(details, evidence) {
     if (!one.api.events.length || one.signatures.not_read.includes('events')) continue
     if (one.api.events.every((event) => seenBy.get(where)?.has(event))) (verified[where] ??= {}).events = 'events'
   }
+  // What they carried. An event counts as compared where every call tells its `detail`; the others are named in `left`.
+  const checks = {}
+  for (const [where, one] of [...htmlEntries, ...bladeEntries, ...present.filter(([name]) => name.startsWith('astro/'))]) {
+    const events = Object.keys(one.signatures.events ?? {})
+    const left = []
+    const wrong = []
+    for (const event of events) {
+      const said = sentBy(one.signatures.events[event])
+      const lines = (payloads.get(where) ?? []).filter((line) => line.event === event)
+      for (const line of lines) if (said.length && !said.some((call) => fitsCall(line, call))) wrong.push(`${event} was sent with ${JSON.stringify(line.detail)}${line.cancelable ? ', cancelable' : ''}, and no call of the entry says so`)
+      if (!lines.length || !said.length || said.some((call) => call.detail === null || call.more || call.cancelable === null)) left.push(event)
+    }
+    if (wrong.length) failures.push(...wrong.map((text) => `${where} event_signatures: ${text}`))
+    else if (left.length < events.length) checks[where] = { event_signatures: { by: 'sent', ...(left.length && { left: left.sort() }) } }
+  }
   const claimed = new Set(htmlEntries.flatMap(([, one]) => one.api.events))
   for (const event of evidence.readmeEvents) if (!claimed.has(event)) failures.push(`html events: the README has ${event}, no entry does`)
 
@@ -302,7 +371,7 @@ export function verify(details, evidence) {
     for (const name of evidence.exports[adapter]) if (!have.has(name) && !general.includes(name)) failures.push(`${adapter} functions: the package exports ${name}, no entry names it`)
     for (const [where, one] of present) if (where.startsWith(`${adapter}/`)) check(where, 'import', 'package', beside([one.source.export, ...(one.exports ?? []).map((item) => item.name)], new Set(evidence.exports[adapter]), 'the package does not export'))
   }
-  return { failures: [...new Set(failures)].sort(), verified }
+  return { failures: [...new Set(failures)].sort(), verified, checks }
 }
 
 /** One fault of each kind that the review of 2026-12-29 found, put into a copy of an entry. The verifier must report every one. */
@@ -310,6 +379,9 @@ export const MUTATIONS = {
   'an event is gone': { entry: 'blade/popconfirm', change: (one) => (one.api.events = one.api.events.filter((event) => event !== 'confirm')) },
   'an event of the HTML script is gone': { entry: 'html/toggle-button', change: (one) => (one.api.events = []) },
   'an event of a Vue component is gone': { entry: 'vue/select', change: (one) => (one.api.events = one.api.events.filter((event) => event !== 'deselect')) },
+  'the detail of an event has another name': { entry: 'html/table', change: (one) => (one.signatures.events['ispa:select'].calls = ["new CustomEvent('ispa:select', { bubbles: true, detail: { keys: this.selected } })"]) },
+  'the detail of an event is left out': { entry: 'blade/toggle-button', change: (one) => (one.signatures.events['ispa-toggle-button-change'].calls = ["new CustomEvent('ispa-toggle-button-change', { bubbles: true })"]) },
+  'an event that can be prevented does not say so': { entry: 'html/toggle-button', change: (one) => (one.signatures.events['ispa:toggle'].calls = ["new CustomEvent('ispa:toggle', { bubbles: true, detail: next })"]) },
   'a native handler counts as an event': { entry: 'react/select', change: (one) => one.api.events.push('onSelect') },
   'a native handler counts as an event in Svelte': { entry: 'svelte/alert', change: (one) => one.api.events.push('onclose') },
   'the custom element is another one': { entry: 'html/date-picker', change: (one) => Object.assign(one, { source: { ...one.source, tag: null }, use: 'class="ispa-date-picker"' }) },

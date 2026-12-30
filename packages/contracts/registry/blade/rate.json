@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -49,6 +49,77 @@
   },
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The score",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The score that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/rate.blade.php","text":"'modelValue' => 0"},
+    {"file":"packages/blade/resources/views/components/rate.blade.php","text":"it posts under `name` and refills from `old()`"}
+   ]
+  },
+  {
+   "concept":"Another score was chosen",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of the radio: `$event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/rate.blade.php","text":"one native radio for each score from 0 to `count`"}]
+  },
+  {
+   "concept":"The score under the pointer",
+   "contract":"hoverChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/rate.blade.php","absent":"hover-change"}]
+  },
+  {
+   "concept":"How many stars",
+   "contract":"count",
+   "status":"equivalent",
+   "name":"count",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/rate.blade.php","text":"'count' => 5"}]
+  },
+  {
+   "concept":"Half stars",
+   "contract":"allowHalf",
+   "status":"equivalent",
+   "name":"allowHalf",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/rate.blade.php","text":"'allowHalf' => false"}]
+  },
+  {
+   "concept":"The same score again clears it",
+   "contract":"allowClear",
+   "status":"equivalent",
+   "name":"allowClear",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/rate.blade.php","text":"'allowClear' => true"},
+    {"file":"packages/blade/resources/views/components/rate.blade.php","text":"With `allowClear` (Alpine, inline) a click on the chosen star chooses 0."}
+   ]
+  },
+  {
+   "concept":"Shows the score only",
+   "contract":"disabled",
+   "status":"equivalent",
+   "name":"disabled",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/rate.blade.php","text":"`disabled` shows the score only"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

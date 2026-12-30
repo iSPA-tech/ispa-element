@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -42,6 +42,64 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen option",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first choice; `x-model` on the tag binds the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/segmented.blade.php","text":"'modelValue' => null"},
+    {"file":"packages/blade/resources/views/components/segmented.blade.php","text":"the value binds with `x-model` on the tag"}
+   ]
+  },
+  {
+   "concept":"Another option was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The value is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/blade/resources/views/components/segmented.blade.php","text":"dispatches `change` with the value"}]
+  },
+  {
+   "concept":"The options",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/segmented.blade.php",
+     "text":"`options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...]."
+    }
+   ]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"partial",
+   "name":"size",
+   "note":"`sm`, `base` and `md`; the contract also has `xs` and `lg`, which are drawn as `base` here.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/segmented.blade.php","text":"'size' => 'base'"}]
+  },
+  {
+   "concept":"The name of the group",
+   "contract":"ariaLabel",
+   "status":"equivalent",
+   "name":"ariaLabel",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/segmented.blade.php","text":"'ariaLabel' => ''"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

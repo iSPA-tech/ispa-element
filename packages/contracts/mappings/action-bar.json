@@ -1,0 +1,55 @@
+{
+  "component": "action-bar",
+  "rows": [
+    {
+      "concept": "Shown or not", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "prop", "name": "open", "evidence": ["source: Whether the bar is shown.","source: open = false"]},
+        "svelte": {"status": "partial", "kind": "prop", "name": "open", "evidence": ["source: Whether the bar is shown.","source: open = false"], "note": "One way: it cannot be bound. The bar never closes itself."},
+        "html": {"status": "different", "kind": "attribute", "name": "hidden", "evidence": ["packages/html/demo/action-bar.html: <div id=\"picked\" class=\"ispa-action-bar\" hidden>"], "note": "A script of the page changes it."},
+        "astro": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: Whether the bar is shown.","source: open = false"], "note": "What the server draws; a script of the page changes `hidden` later."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: props open (modelValue is its Vue name)","source: the page opens, closes or updates it with $dispatch('ispa-action-bar', { open: true, count: 3 })"], "note": "What the server draws; later the page sends the event `ispa-action-bar`."}
+      }
+    },
+    {
+      "concept": "Unsaved changes or chosen rows", "kind": "prop", "contract": "variant",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `unsaved` or `bulk`","source: variant = 'unsaved'"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `unsaved` or `bulk`","source: variant = 'unsaved'"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `unsaved` or `bulk`","source: variant = 'unsaved'"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: 'variant' => 'unsaved'"]}
+      }
+    },
+    {
+      "concept": "How many rows are chosen", "kind": "prop", "contract": "count",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "count", "evidence": ["source: How many rows are selected; used by `bulk`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "count", "evidence": ["source: How many rows are selected; used by `bulk`."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "count", "evidence": ["source: How many rows are selected; used by `bulk`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "count", "evidence": ["source: 'count' => 0"]}
+      }
+    },
+    {
+      "concept": "Another message", "kind": "prop", "contract": "message",
+      "adapters": {
+        "react": {"status": "different", "kind": "slot", "name": "children", "evidence": ["source: which message is used when there are no children"], "note": "What stands in the component, not a prop."},
+        "svelte": {"status": "different", "kind": "slot", "name": "children", "evidence": ["source: which message is used when there are no children"], "note": "What stands in the component, not a prop."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/action-bar.html: <p class=\"ispa-action-bar__message\" role=\"status\">1 selected</p>"], "note": "An element of the page."},
+        "astro": {"status": "different", "kind": "slot", "name": "default", "evidence": ["source: which message is used when the default slot is empty"], "note": "The default slot, not a prop."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "message", "evidence": ["source: 'message' => ''"]}
+      }
+    },
+    {
+      "concept": "The buttons", "kind": "slot", "contract": "actions",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "actions", "evidence": ["source: The buttons at the end."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "actions", "evidence": ["source: The buttons at the end."], "note": "A prop: a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/action-bar.html: <div class=\"ispa-action-bar__actions\">"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "actions", "evidence": ["source: <slot name=\"actions\" />"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "actions", "evidence": ["source: actions (the page's own buttons)"]}
+      }
+    }
+  ]
+}

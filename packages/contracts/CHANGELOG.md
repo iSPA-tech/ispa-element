@@ -1,5 +1,48 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.24
+
+### Minor Changes
+
+- a9788ae: `confirm()` and `Modal.confirm|info|success|warning|error` take `afterClose`: it runs once after the dialog has closed and the page can take the focus, so a page can move the focus when the button that opened the dialog is gone.
+- 74c7794: Pagination: `keepOnResize` says what stays after a new page size: `item`, the first item on screen, or `page`, the number of the page. `ITable` takes it in its `pagination`. The defaults do not change: `item` in Vue, `page` in React, Svelte, React Native and Flutter (`IPaginationKeep`). `element-core` exports the rule as `pageAfterResize`.
+- 928c4e6: `IResult` takes `headingLevel`, 1 to 6, for the heading of its title. The default is still 2, and the look does not change.
+
+### Patch Changes
+
+- 8a177dc: A `circle` button with an icon and no label is a real circle at every size, also while it loads. It was an oval before: 40 by 32 pixels at the default size. In Blade, one of size `md` or `lg` also gets the full height of its size. A circle button with a label, or with `block`, looks as before.
+  
+  Plain HTML: add the new class `ispa-button--icon-only` beside `ispa-button--round`, because CSS cannot see that text is missing. A fixed width that a page set to correct the oval can go. `element-core` exports its classes as `BUTTON_ICON_ONLY`.
+- f3c0673: After a refused submit `IForm` focuses the first field in error, in the order of the page, that can take the focus. A field that appeared later above the others was passed over before.
+- ebcfc00: `IForm` has two new methods. `setFieldErrors(errors, values?)` puts errors that no rule found, such as those of a Laravel 422 answer, at their fields, also nested ones and rows of a list. Pass the object that `finish` gave as `values`: errors that came too late, because the field was edited, its row or record is another one, or the form was submitted again or reset, are then returned in `stale` and not shown. The form knows another record in the same model by its `id`; a page without one calls `resetFields()` before it writes the next record. Errors that belong to no field are returned in `unknown`. An error goes when its value changes or its row leaves, and never holds up the next submit. The object that `validate()` gives is not accepted as `values`. `getFieldErrors()` tells which fields show an error, and whether a rule or `setFieldErrors` gave it. The types `FieldErrors`, `FieldErrorsResult` and `ShownFieldError` are exported.
+- c9e513e: A date or time that is typed keeps the part of the value that the format does not show: the year of `D MMM` or `DD/MM`, the day of a time. Before, today's took its place, so `6 May` typed over a date in 2024 became a date of this year. Svelte and Astro get this through `element-html`, Blade through `element-alpine`.
+- 6d3ce39: Blade pagination: a new page size goes to page 1. It kept the old page before, so an application that did not limit the page asked for one past the end and showed an empty list. `keep-on-resize="page"` keeps the number of the page while that page exists, and `keep-on-resize="item"` goes to the page of the first item on screen.
+- b6d5652: The pickers read the month names that they write: with `format="D MMM YYYY"` a typed `16 jan 2026` is a date, in the locale of the field and in any case. Before, every typed text in such a format was refused. Svelte and Astro get this through `element-html`, Blade through `element-alpine`.
+- a1567e8: **A form with text that a picker cannot accept is no longer sent.** `IDatePicker`, `IRangePicker`, `ITimePicker` and `ITimeRangePicker` showed an error for `31/02/2027`, but the model kept the old date and the form sent it as if it were what the person typed. Now:
+  
+  - `IForm` refuses the submit and `validate()`: `finishFailed` names the item with the reason, and the field gets the focus. This also happens without any rule on the item. In a form that the browser sends, the input carries the reason as its custom validity.
+  - The model still keeps the last accepted value. The refusal ends when the text is corrected, emptied, dropped with Escape or a reset, or replaced by a choice in the panel or by the page.
+  - A range with only one end typed or with one end emptied, and a typed time range with the end before the start, are refused in the same way. An empty end that the page disabled is not missing: the pair is committed with `null` for it.
+  - `validate()` also asks a picker in an item without a name; its entry in `errorFields` then has the name `[]`.
+  - A submit while the panel of a range is open sends the pair that the fields show, and a date that is still being typed when a script submits a form of the browser is sent, not the one before.
+  - The new event `textError` gives the reason, and an empty string when it ends, for a page that saves without a form.
+  
+  Other visible changes: **a press outside no longer drops typed text**, it reads it as leaving the field does (a choice in the panel without **OK** is still dropped); **OK** takes text that was typed after the last choice; Escape in the closed field brings the value back; a typed end does not commit with the old value of a refused end; after a reset by the browser the field shows its value. Text that is being typed stays when the page renders the same value again, and goes when the page disables the picker. A typed week, which cannot be read, says to choose it in the calendar and no longer names a format. The message no longer moves a button away from under the press that made it appear.
+  
+  A page with its own translations adds three texts: `ispa.datepicker.choose` ("Choose it in the calendar"), `ispa.rangepicker.incomplete` ("Enter both dates") and `ispa.timepicker.incomplete` ("Enter both times").
+- 561d059: A date or time that is typed keeps the part of the value that the format does not show. With `format="D MMM"` or `DD/MM`, `6 May` typed over a date in 2024 stays in 2024, and `ITimePicker` keeps the day of a `Date` value. Before, the year or the day of today took its place. Without a value it is still today's. In Vue the text of an end of a range, typed again after a slip, also keeps the time that the field does not show.
+- 9a32955: React has the confirm dialog: put one `<IConfirm />` near the root and call `confirm({ title: 'Delete this post?', okType: 'danger', onOk: () => remove(id) })` from anywhere. OK is busy while the promise of `onOk` runs, a rejection keeps the dialog open, and `confirmText` asks for a text first. The styles are in `@ispa-tech/element-css/confirm.css`. `element.css` of `element-html` contains them too.
+- 30e4593: Modal: `okType` draws OK as `primary` (as before), `danger` (filled red) or `default` (plain). A dialog that deletes something no longer needs its own `footer` for a red button.
+- 01f4b0e: A date or time that is typed into `IDatePicker`, `IRangePicker`, `ITimePicker` or `ITimeRangePicker` keeps the part of the value that the format does not show: the year of `D MMM` or `DD/MM`, the day of a time. Before, today's took its place, so `6 May` typed over a date in 2024 became a date of this year. Without a value it is still today's.
+- 2fbf148: Table: a column takes `sortOrder` (`ascend`, `descend` or `null`), so that the page keeps the order, and `defaultSortOrder` for the order at the start. With `sortOrder` a press on a header calls `onChange` with the next order and changes nothing by itself. A table without the two works as before.
+- 34cf6a0: React has the theme switch: `<IThemeSwitch />` for light, dark and system, and `variant="toggle"` for one button. The choice is kept in the browser and shared by every switch on the page. The styles are in `@ispa-tech/element-css/theme-switch.css`. `element.css` of `element-html` contains them too.
+- de4df31: React has the toast: put one `<IToast />` near the root and call `message.success('Saved')`, `error`, `warning`, `info` or `loading` from anywhere, with the same arguments, keys, counting and Undo button as in Vue. While a modal dialog is open the messages show over it and can be used. The styles are in `@ispa-tech/element-css/toast.css`. `element.css` of `element-html` contains them too.
+- a6a2b7d: The documentation shows how a React page checks a form with `validateValue` of `@ispa-tech/element-core`: on blur, on submit with the focus on the first error, and with an error from the server.
+- 41a7dc8: Component registry: the mapping between the adapters covers 23 more components, 53 in all: action bar, auto-complete, avatar, back to top, badge, card, checkbox group, chip group, collapse, descriptions, empty, popover, progress, rate, result, segmented, skeleton, slider, spin, stat strip, stat tile, steps and timeline. The tree says for each adapter whether a key is a number or a text.
+- 9714a87: Component registry: `checks` compares more with the packed packages. Astro has checks for the first time: names, types, required props and defaults of its components. For HTML, Astro and Blade the names in the `detail` of an event, and whether it can be prevented, are compared with events that were caught (`sent`). A default that an entry of React or Svelte leaves out, and a missing member of a custom element, are now found. Corrected: `IStatStripItem` of the Astro stat strip was given as `any`.
+- af0dc44: Component registry: checkbox group, chip group, empty, input number, popover and radio group have a runnable example in each of the six adapters.
+- bb77c56: The registry lists the functions that the React package gives beside a component, such as `confirm`, `message` and `useToast`, as it does for Vue.
+
 ## 2026.12.23
 
 ### Patch Changes

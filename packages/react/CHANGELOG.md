@@ -1,5 +1,33 @@
 # @ispa-tech/element-react
 
+## 2026.12.24
+
+### Minor Changes
+
+- 8a177dc: A `circle` button with an icon and no label is a real circle at every size, also while it loads. It was an oval before: 40 by 32 pixels at the default size. In Blade, one of size `md` or `lg` also gets the full height of its size. A circle button with a label, or with `block`, looks as before.
+  
+  Plain HTML: add the new class `ispa-button--icon-only` beside `ispa-button--round`, because CSS cannot see that text is missing. A fixed width that a page set to correct the oval can go. `element-core` exports its classes as `BUTTON_ICON_ONLY`.
+- 74c7794: Pagination: `keepOnResize` says what stays after a new page size: `item`, the first item on screen, or `page`, the number of the page. `ITable` takes it in its `pagination`. The defaults do not change: `item` in Vue, `page` in React, Svelte, React Native and Flutter (`IPaginationKeep`). `element-core` exports the rule as `pageAfterResize`.
+
+### Patch Changes
+
+- b6d5652: The pickers read the month names that they write: with `format="D MMM YYYY"` a typed `16 jan 2026` is a date, in the locale of the field and in any case. Before, every typed text in such a format was refused. Svelte and Astro get this through `element-html`, Blade through `element-alpine`.
+- 9a32955: React has the confirm dialog: put one `<IConfirm />` near the root and call `confirm({ title: 'Delete this post?', okType: 'danger', onOk: () => remove(id) })` from anywhere. OK is busy while the promise of `onOk` runs, a rejection keeps the dialog open, and `confirmText` asks for a text first. The styles are in `@ispa-tech/element-css/confirm.css`. `element.css` of `element-html` contains them too.
+- 30e4593: Modal: `okType` draws OK as `primary` (as before), `danger` (filled red) or `default` (plain). A dialog that deletes something no longer needs its own `footer` for a red button.
+- 01f4b0e: A date or time that is typed into `IDatePicker`, `IRangePicker`, `ITimePicker` or `ITimeRangePicker` keeps the part of the value that the format does not show: the year of `D MMM` or `DD/MM`, the day of a time. Before, today's took its place, so `6 May` typed over a date in 2024 became a date of this year. Without a value it is still today's.
+- 2fbf148: Table: a column takes `sortOrder` (`ascend`, `descend` or `null`), so that the page keeps the order, and `defaultSortOrder` for the order at the start. With `sortOrder` a press on a header calls `onChange` with the next order and changes nothing by itself. A table without the two works as before.
+- 34cf6a0: React has the theme switch: `<IThemeSwitch />` for light, dark and system, and `variant="toggle"` for one button. The choice is kept in the browser and shared by every switch on the page. The styles are in `@ispa-tech/element-css/theme-switch.css`. `element.css` of `element-html` contains them too.
+- de4df31: React has the toast: put one `<IToast />` near the root and call `message.success('Saved')`, `error`, `warning`, `info` or `loading` from anywhere, with the same arguments, keys, counting and Undo button as in Vue. While a modal dialog is open the messages show over it and can be used. The styles are in `@ispa-tech/element-css/toast.css`. `element.css` of `element-html` contains them too.
+- a6a2b7d: The documentation shows how a React page checks a form with `validateValue` of `@ispa-tech/element-core`: on blur, on submit with the focus on the first error, and with an error from the server.
+- Updated dependencies [8a177dc]
+- Updated dependencies [06bb236]
+- Updated dependencies [74c7794]
+- Updated dependencies [9a32955]
+- Updated dependencies [34cf6a0]
+- Updated dependencies [de4df31]
+  - @ispa-tech/element-core@2026.12.24
+  - @ispa-tech/element-css@2026.12.24
+
 ## 2026.12.23
 
 ### Patch Changes

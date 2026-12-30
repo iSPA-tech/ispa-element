@@ -56,6 +56,12 @@ const pages: Record<string, () => Promise<unknown>> = {
     const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
     createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
   },
+  // A picker with an old value, for text that it cannot accept. `&locale=vi-VN` is the locale of the plugin.
+  async 'vue-typed-date'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./typed-date.vue')])
+    const locale = new URLSearchParams(location.search).get('locale') ?? 'en-US'
+    createApp(page.default).use(IspaElement, { locale: () => locale }).mount(target)
+  },
   async 'react-popconfirm'() {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./popconfirm.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
@@ -77,6 +83,16 @@ const pages: Record<string, () => Promise<unknown>> = {
     await mountSvelte('./popconfirm.svelte')
     await customElements.whenDefined('ispa-popconfirm')
     document.documentElement.dataset.ready = ''
+  },
+  // A form whose page puts the errors of a 422 answer at the fields. `&summary` and `&open`: see the page.
+  async 'vue-server-errors'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./server-errors.vue')])
+    createApp(page.default).use(IspaElement).mount(target)
+  },
+  // A form with two panels in a KeepAlive.
+  async 'vue-kept-panels'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./kept-panels.vue')])
+    createApp(page.default).use(IspaElement).mount(target)
   },
   // A form whose checks answer when the test says so, for a submit that overlaps other validations.
   async 'vue-overlap'() {

@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
@@ -47,6 +47,66 @@
   },
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"How far, in percent",
+   "contract":"percent",
+   "status":"equivalent",
+   "name":"percent",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/progress.blade.php","text":"'percent' => 0"}]
+  },
+  {
+   "concept":"A line or a circle",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/progress.blade.php","text":"'type' => 'line'"}]
+  },
+  {
+   "concept":"Done or failed",
+   "contract":"status",
+   "status":"partial",
+   "name":"status",
+   "note":"Only the colour: the contract also draws an icon and says \"failed\" to a screen reader.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/progress.blade.php","text":"'status' => 'normal'"},
+    {"file":"packages/blade/resources/views/components/progress.blade.php","absent":"failed"}
+   ]
+  },
+  {
+   "concept":"The percentage beside it",
+   "contract":"showInfo",
+   "status":"equivalent",
+   "name":"showInfo",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/progress.blade.php","text":"'showInfo' => true"}]
+  },
+  {
+   "concept":"The size",
+   "contract":"size",
+   "status":"equivalent",
+   "name":"size",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/progress.blade.php","text":"'size' => 'default'"}]
+  },
+  {
+   "concept":"A colour of the theme",
+   "contract":"strokeColor",
+   "status":"equivalent",
+   "name":"strokeColor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/progress.blade.php","text":"'strokeColor' => ''"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

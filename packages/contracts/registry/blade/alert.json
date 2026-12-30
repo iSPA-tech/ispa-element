@@ -19,7 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
+ "checks":{"defaults":{"by":"php"},"event_signatures":{"by":"sent"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::alert","file":"packages/blade/resources/views/components/alert.blade.php"},
  "api":{
   "names_of":"blade",

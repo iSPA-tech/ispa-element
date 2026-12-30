@@ -11,6 +11,13 @@ export const BUTTON_SIZE = {
   lg: 'h-(--control-h-lg) px-3.5 text-base',
 }
 
+/**
+ * A circle button without a label: as wide as it is high, whatever is in it. CSS cannot see that text is missing, so the component adds it
+ * (`circle` and no label), and plain HTML has the class `ispa-button--icon-only`. It comes after the padding of the size, which it takes away.
+ * The width keeps a flex column from stretching it; it has no weight, so a width of the page wins.
+ */
+export const BUTTON_ICON_ONLY = 'aspect-square shrink-0 px-0 [:where(&)]:w-fit'
+
 // `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
 // button with a dashed edge, drawn as an outline, so it adds nothing to the height; the focus outline takes its place while focused.
 export const BUTTON_LOOK = {
@@ -106,7 +113,7 @@ export const buttonRecipe: Recipe = {
     size: { ...BUTTON_SIZE, md: { root: BUTTON_SIZE.md, parts: { spinner: 'size-4' } }, lg: { root: BUTTON_SIZE.lg, parts: { spinner: 'size-4' } } } satisfies Record<string, RecipeStyle>,
   },
   defaults: { look: 'default', size: 'base' },
-  flags: { square: 'rounded-none', round: 'rounded-full', block: 'w-full' },
+  flags: { square: 'rounded-none', round: 'rounded-full', block: 'w-full', 'icon-only': BUTTON_ICON_ONLY },
   states: [
     { selector: ':any-link', styles: Object.fromEntries(Object.entries(looks).map(([name, look]) => [name, linkText(look)])) },
     // A disabled filled button has the one grey look.
