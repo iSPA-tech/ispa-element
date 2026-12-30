@@ -68,7 +68,8 @@ for (const { dir } of packages) {
     const start = text.indexOf(heading)
     const end = text.indexOf('\n## ', start + heading.length)
     const section = text.slice(start, end === -1 ? undefined : end)
-    next = text.replace(section, fixDependencyLines(section.replace(heading, `## ${version}\n`)))
+    // Cut and joined, not `replace`: a `$` in the text of a changeset would be read as a pattern there.
+    next = text.slice(0, start) + fixDependencyLines(`## ${version}\n${section.slice(heading.length)}`) + text.slice(start + section.length)
   } else {
     // No changeset touched this package: record the shared number with a line, so its changelog lists the release.
     const entry = `## ${version}\n\nFirst stable release under the shared CalVer number; no change since ${before.get(json.name)}.\n\n`
