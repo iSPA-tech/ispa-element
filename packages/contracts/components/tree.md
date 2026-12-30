@@ -81,6 +81,10 @@ With `loadData(node)`, a node that has no children and is not `isLeaf: true` can
 already has children is not loaded. If the promise is rejected the node closes again and its row shows "Could not load" with a Retry button. A node that loses its children when
 the data is refreshed loads again.
 
+In Blade, with `load-url` and a `name`, a key of `checked-keys` whose node is not loaded yet is posted from the start, also without a script; when the
+node arrives, its own box decides. The tree cannot know under which node such a key belongs, in any package: clearing a parent that is not loaded
+leaves the saved keys under it checked. Open the node first, or let the server drop them. Without `load-url` a key without a node is not posted.
+
 ## Keyboard
 
 The tree reads keys only while a node itself has the focus. A field or a button in the `title` slot keeps its own keys.

@@ -195,6 +195,21 @@ class TreeTest extends TestCase
         $this->assertCount(0, $dom->query('//template'));
     }
 
+    public function test_saved_keys_of_nodes_that_load_later_are_posted(): void
+    {
+        $data = [['key' => 'a', 'title' => 'A'], ['key' => 'b', 'title' => 'B', 'isLeaf' => true]];
+        $posted = function (string $attributes) use ($data): array {
+            $dom = $this->dom($this->render('<x-ispa::tree :tree-data="$data" :checked-keys="[\'b\', \'a1\', 7, \'a1\']" '.$attributes.' />', ['data' => $data]));
+
+            return array_map(fn ($el) => $el->getAttribute('name').'='.$el->getAttribute('value').':'.$el->getAttribute('data-part'), iterator_to_array($dom->query('//input[@type="hidden"][not(@disabled)][not(ancestor::template)]')));
+        };
+        $this->assertSame(['rights[]=a1:unloaded', 'rights[]=7:unloaded', 'rights[]=b:'], $posted('checkable name="rights" load-url="/api/rights"'));
+        // Nothing loads later, so a key without a node is an old one.
+        $this->assertSame(['rights[]=b:'], $posted('checkable name="rights"'));
+        $this->assertSame([], $posted('checkable load-url="/api/rights"'));
+        $this->assertSame([], $posted('name="rights" load-url="/api/rights"'));
+    }
+
     public function test_the_switcher_carries_the_expand_and_collapse_names(): void
     {
         $dom = $this->dom($this->tree());
