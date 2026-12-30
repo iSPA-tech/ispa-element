@@ -257,6 +257,7 @@
   },
   "adapter_notes":[
    "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.",
+   "What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. This holds in React too. A day needs no time in its text, so a new day has the time 00:00.",
    "React, HTML, Astro, Svelte and Blade put the last accepted value back into the field instead, without a message."
   ]
  },
