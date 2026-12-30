@@ -15,7 +15,7 @@ const seen = (el: Locator) =>
 for (const adapter of ['vue', 'blade'])
   for (const dir of ['ltr', 'rtl'])
     for (const width of [360, 390])
-      test(`${adapter} ${dir} ${width}: no control that Tab reaches is behind a fixed column, in both directions`, async ({ page }) => {
+      test(`${adapter} ${dir} ${width}: no control that Tab reaches is behind a fixed column, in both directions`, async ({ page, browserName }) => {
         await page.setViewportSize({ width, height: 700 })
         await page.goto(urlOf(adapter))
         await page.evaluate((value) => void (document.documentElement.dir = value), dir)
@@ -31,7 +31,8 @@ for (const adapter of ['vue', 'blade'])
           await page.getByRole('button', { name: from, exact: true }).focus()
           for (let i = 0; i < 30; i++) {
             const before = await scrolled()
-            await page.keyboard.press(key)
+            // Safari goes to links only with the Option key.
+            await page.keyboard.press(browserName === 'webkit' ? `Alt+${key}` : key)
             const at = page.locator(':focus')
             const name = await at.evaluate((el) => el.closest('th')?.textContent?.trim() || el.textContent?.trim() || el.getAttribute('aria-label') || el.tagName)
             if (name === to) break
