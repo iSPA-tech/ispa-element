@@ -6,6 +6,4 @@
 "@ispa-tech/element-contracts": patch
 ---
 
-A select, an auto-complete and a cascader ask the page for finished text only: while an input method composes, the text shows and filters the listed options, and `search` (`onSearch` in React) comes once, when the word is finished. An answer to the text before that arrives in between is not taken with Enter. In Vue the text of an input, a textarea or an auto-complete is no longer lost when the person leaves the field in the middle of a word and the browser does not end the composition first (Chromium does).
-
-On Android most keyboards compose every word, so there a server search hears of a word at its end and not at each letter.
+While an input method composes (Vietnamese Telex, pinyin), a select, an auto-complete and a cascader no longer ask the page at each step. The text shows and filters the listed options, and `search` (`onSearch` in React) comes when the word is finished, or when the text has stayed the same for 400 ms. Each text comes once. So a phone keyboard that composes every word still brings results to a person who stops and looks. An answer to the text before that arrives in between is not taken with Enter. In Vue the text of an input, a textarea or an auto-complete is no longer lost when the person leaves the field in the middle of a word and the browser does not end the composition first (Chromium does).

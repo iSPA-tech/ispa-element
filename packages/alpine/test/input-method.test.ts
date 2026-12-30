@@ -171,3 +171,58 @@ describe.each([['NFC', 'NFD'], ['NFD', 'NFC']] as const)('options in %s and a te
     expect(changes).toEqual([[list[1]]])
   })
 })
+
+describe('a pause in a composition', () => {
+  // `mount` and `flush` of the tests wait with real timers: only the pause itself is measured with others.
+  const wait = async (ms: number) => (vi.advanceTimersByTime(ms), vi.useRealTimers(), await flush())
+  const composing = (input: HTMLInputElement, text: string) => {
+    vi.useFakeTimers()
+    input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))
+    input.value = text
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+  }
+  afterEach(() => void vi.useRealTimers())
+
+  it.each([['select', () => select({})], ['auto-complete', () => auto()]])('%s: tells the text once, and the end does not tell it again', async (_name, markup) => {
+    const { root, input } = await start(markup())
+    const asked = heard(root, 'search')
+    composing(input, 'her')
+    vi.advanceTimersByTime(399)
+    expect(asked).toEqual([])
+    await wait(1)
+    expect(asked).toEqual(['her'])
+    await end(input)
+    expect(asked).toEqual(['her'])
+    composing(input, 'heron')
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }))
+    await wait(1000)
+    expect(asked).toEqual(['her', 'heron'])
+  })
+
+  it.each([['select', () => select({})]])('%s: tells nothing after the field was left', async (_name, markup) => {
+    const { root, input } = await start(markup())
+    const asked = heard(root, 'search')
+    composing(input, 'her')
+    input.dispatchEvent(new FocusEvent('blur'))
+    await wait(1000)
+    expect(asked).toEqual([])
+  })
+
+  it('a select splits a tag at the end only, and an auto-complete keeps a choice', async () => {
+    const { root, input } = await start(select({ tags: true, value: [], separators: [','] }))
+    const changes = heard(root, 'change')
+    composing(input, 'Đặng,')
+    await wait(400)
+    expect(changes).toEqual([])
+    await end(input)
+    expect(changes).toEqual([['Đặng']])
+    const other = await start(auto())
+    const asked = heard(other.root, 'search')
+    composing(other.input, 'nguy')
+    other.root.querySelector<HTMLElement>('[role="option"]')!.click()
+    await wait(1000)
+    await end(other.input)
+    expect(asked).toEqual([])
+    expect(other.input.value).toBe(NAMES[0])
+  })
+})

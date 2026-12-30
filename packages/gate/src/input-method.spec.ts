@@ -80,7 +80,23 @@ const replaceWith = (box: Locator, text: string) =>
     el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: text }))
   }, text)
 
-async function open(page: Page, adapter: Adapter, browserName: string) {
+/**
+ * Unfinished text is told after a pause of 400 ms. Only the cases about a pause let that time pass by itself: in the others a slow machine would
+ * make a pause that the case does not have, so the page keeps such a timer until it is cleared. `pauses` counts those that wait.
+ */
+const holdPauses = (page: Page) =>
+  page.addInitScript(() => {
+    const waiting = new Set<number>()
+    const { setTimeout: set, clearTimeout: clear } = window
+    let last = 1e9
+    window.setTimeout = ((fn: () => void, ms?: number, ...rest: unknown[]) => (ms === 400 ? (waiting.add(++last), last) : set(fn, ms, ...rest))) as typeof window.setTimeout
+    window.clearTimeout = ((id?: number) => (waiting.delete(id!) ? undefined : clear(id))) as typeof window.clearTimeout
+    Object.assign(window, { pauses: () => waiting.size })
+  })
+const pauses = (page: Page) => page.evaluate(() => (window as unknown as { pauses: () => number }).pauses())
+
+async function open(page: Page, adapter: Adapter, browserName: string, pausing = false) {
+  if (!pausing) await holdPauses(page)
   const questions: Array<{ text: string; answer: (names: string[]) => Promise<void> }> = []
   const requests: Array<Record<string, unknown>> = []
   await page.route('**/data-integrity-search*', (route) => void questions.push({ text: new URL(route.request().url()).searchParams.get('q')!, answer: (json) => route.fulfill({ json }) }))
@@ -301,11 +317,14 @@ for (const [adapter, name] of SEARCHES) {
       await questions[0]!.answer(['Nga', 'Ngân'])
       await settled()
       expect(questions).toHaveLength(1)
+      // One wait, for the last step.
+      expect(await pauses(page)).toBe(1)
       await expect(box).toHaveValue('Nguyễn')
       await ime.key('Enter')
       await expect(box).toHaveValue('Nguyễn')
       await ime.commit('uyễn')
       await expect.poll(() => questions.map((one) => one.text)).toEqual(['Ng', 'Nguyễn'])
+      expect(await pauses(page)).toBe(0)
       // The options of the text before are still there: Enter must not take one of them.
       await page.keyboard.press('Enter')
       await expect(box).toHaveValue('Nguyễn')
@@ -317,6 +336,30 @@ for (const [adapter, name] of SEARCHES) {
       await save(page).click()
       await expect.poll(() => requests.length).toBeGreaterThan(0)
       expect(Object.values(requests.at(-1)!)).toContain('nguyễn-minh-vương')
+    })
+
+    // As Gboard does with every word, also an English one.
+    test('at a pause in a word, once, and its answer can be chosen after the end', async ({ page, browserName }) => {
+      const { ime, questions, requests, settled } = await open(page, adapter, browserName, true)
+      const box = combo(page, name)
+      await box.click()
+      await ime.compose('heron')
+      await expect.poll(() => questions.map((one) => one.text)).toEqual(['heron'])
+      await questions[0]!.answer(['Grey heron'])
+      await expect(options(page)).toHaveText(['Grey heron'])
+      await ime.key('Enter')
+      await settled()
+      await expect(box).toHaveValue('heron')
+      await expect(box).toHaveAttribute('aria-expanded', 'true')
+      await ime.commit('heron')
+      await settled()
+      if (name === 'Author') await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Enter')
+      await expect(box).toHaveAttribute('aria-expanded', 'false')
+      expect(questions).toHaveLength(1)
+      await save(page).click()
+      await expect.poll(() => requests.length).toBeGreaterThan(0)
+      expect(Object.values(requests.at(-1)!)).toContain('grey-heron')
     })
 
     test('and shows the answer of the last text when a keyboard corrects a word', async ({ page, browserName }) => {
@@ -344,4 +387,15 @@ test('blade tells the page finished text only, once', async ({ page, browserName
   await ime.commit('Nguyễn')
   await settled()
   expect(await page.evaluate(() => (window as unknown as Hooks).asked)).toEqual(['Nguyễn'])
+})
+
+test('blade tells the page at a pause, once', async ({ page, browserName }) => {
+  const { ime, settled } = await open(page, 'blade', browserName, true)
+  const asked = () => page.evaluate(() => (window as unknown as Hooks).asked)
+  await combo(page, 'Author').click()
+  await ime.compose('heron')
+  await expect.poll(asked).toEqual(['heron'])
+  await ime.commit('heron')
+  await settled()
+  expect(await asked()).toEqual(['heron'])
 })

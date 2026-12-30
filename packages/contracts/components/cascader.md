@@ -78,7 +78,7 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ## Search
 
 With `showSearch` typing lists the paths whose labels contain the text (`Japan / Osaka`), ignoring case. Enter chooses the
-highlighted path. While an input method composes, its keys choose nothing and `search` waits for the finished text. `showSearch` can be `{ filter(inputValue, path) }`; the path is an array of the options. With
+highlighted path. While an input method composes, its keys choose nothing and `search` waits for its end or for a pause of 400 ms. `showSearch` can be `{ filter(inputValue, path) }`; the path is an array of the options. With
 `changeOnSelect`, branches are listed as well. No match shows `notFoundContent`.
 
 ## Expressive

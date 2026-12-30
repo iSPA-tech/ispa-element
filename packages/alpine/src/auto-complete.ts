@@ -111,7 +111,16 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       })
       stopListbox = listbox.subscribe(paintActive)
 
+      // While an input method composes, `change` has the text as it is, but a search is asked for only at a pause: it is not finished. This is the text
+      // before.
+      const composition = createComposition()
+      let untold: string | null = null
+      const forget = () => {
+        untold = null
+        composition.forget()
+      }
       const setText = (value: string) => {
+        forget()
         self.text = value
         if (input && input.value !== value) input.value = value
         if (clearButton) clearButton.hidden = value === ''
@@ -126,25 +135,30 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
         refresh()
       }
 
-      // While an input method composes, `change` has the text as it is, but nobody is asked to search for it: it is not finished.
-      const composition = createComposition()
-      let untold = false
       const onInput = (event: Event) => {
         const value = input?.value ?? ''
         const holds = composition.holds(event)
         // Firefox sends the text once more after a composition.
-        const told = value === self.text && !untold
-        untold = holds
+        const same = value === self.text
+        // What the page was asked for last, or had when the composition began.
+        const before = untold ?? self.text
+        if (!same || !holds) forget()
+        if (holds) untold = before
         self.text = value
         if (clearButton) clearButton.hidden = value === ''
         self.$dispatch('change', value)
-        if (!holds && !told) self.$dispatch('search', value)
+        const tell = () => {
+          forget()
+          self.$dispatch('search', value)
+        }
+        if (value !== before && !holds) tell()
+        else if (value !== before && !same) composition.paused(tell)
         wanted = true
         refresh()
       }
       const onCompositionEnd = (event: Event) => {
         composition.end()
-        if (untold) onInput(event)
+        if (untold !== null) onInput(event)
       }
       const onKeydown = (event: KeyboardEvent) => {
         if (isImeKey(event)) return
@@ -206,6 +220,7 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       panel?.addEventListener('mousedown', keepFocus)
       panel?.addEventListener('mousemove', onMove)
       stopListening = () => {
+        composition.forget()
         input?.removeEventListener('input', onInput)
         input?.removeEventListener('compositionstart', composition.start)
         input?.removeEventListener('compositionend', onCompositionEnd)
@@ -219,7 +234,11 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       }
 
       // A text set from outside (`x-model`) shows in the field.
-      this.$watch('text', () => self.repaint())
+      this.$watch('text', () => {
+        // The value of the page wins over a text that is not finished.
+        if (input && input.value !== String(self.text ?? '')) forget()
+        self.repaint()
+      })
     },
 
     repaint(this: { text: string }) {
