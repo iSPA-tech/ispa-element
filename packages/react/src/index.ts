@@ -55,6 +55,7 @@ export { ICheckbox, ICheckboxGroup, type ICheckboxGroupProps, type ICheckboxOpti
 export { IRadio, IRadioGroup, type IRadioGroupProps, type IRadioOption, type IRadioProps } from './components/i-radio'
 export { IFormItem, type IFormItemProps } from './components/i-form-item'
 export { IModal, type IModalProps } from './components/i-modal'
+export { IThemeSwitch, type IThemeSwitchProps, type ThemeChoice } from './components/i-theme-switch'
 export { IConfirm, type IConfirmProps } from './components/i-confirm'
 export { confirm, type ConfirmConfig, type ConfirmHandle } from './confirm'
 export { IToast, type IToastProps } from './components/i-toast'

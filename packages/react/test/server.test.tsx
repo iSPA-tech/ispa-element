@@ -4,7 +4,7 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ICountdown, IDrawer, IConfirm, IModal, IRate, ISegmented, ISlider, ISwitch, IToast, confirm, message } from '../src'
+import { ICountdown, IDrawer, IConfirm, IModal, IRate, ISegmented, ISlider, ISwitch, IThemeSwitch, IToast, confirm, message } from '../src'
 import { openDialogs } from '../src/confirm'
 import { toastQueue } from '../src/toast'
 
@@ -36,6 +36,11 @@ describe('on a server', () => {
     const waiting: unknown[] = []
     toastQueue().subscribe((list) => void waiting.push(...list))()
     expect([waiting, openDialogs()]).toEqual([[], []])
+  })
+  it('draws a theme switch the same for everyone', () => {
+    const html = renderToString(createElement(IThemeSwitch))
+    expect(html.match(/aria-checked="true" aria-label="(\w+)"/)?.[1]).toBe('System')
+    expect(renderToString(createElement(IThemeSwitch, { variant: 'toggle' }))).toContain('aria-pressed="false"')
   })
   it('writes the date of a countdown in UTC, for a reader in any time zone', () => {
     expect(renderToString(createElement(ICountdown, { to: '2027-01-15T23:30:00+07:00' }))).toContain('Jan 15, 2027, 04:30 PM UTC')

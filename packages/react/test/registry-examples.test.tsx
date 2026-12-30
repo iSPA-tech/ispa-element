@@ -38,6 +38,7 @@ const shows: Record<string, () => void> = {
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(document.body.textContent).toContain('Posts: 0')
   },
+  'theme-switch': () => expect(document.querySelector('[role="radiogroup"][aria-label="Theme"] [aria-checked="true"]')!.getAttribute('aria-label')).toBe('System'),
   toast: () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(document.querySelector('[data-part="toast"]')!.textContent).toBe('Saved')
