@@ -280,4 +280,87 @@ describe('confirm and IConfirm', () => {
     await w.get('[data-part="ok"]').trigger('click')
     expect(first).toHaveBeenCalledOnce()
   })
+
+  describe('afterClose', () => {
+    /** Whether the page can take the focus: no dialog is open. */
+    const free = () => document.querySelector('dialog[open]') === null
+
+    it.each(['ok', 'cancel', 'destroy'])('runs once the dialog has closed: %s', async (way) => {
+      const w = mountHost()
+      const calls: string[] = []
+      const handle = ask({
+        title: 'Delete?',
+        onOk: () => void calls.push('ok'),
+        onCancel: () => void calls.push('cancel'),
+        afterClose: () => void calls.push(`closed, free: ${free()}`),
+      })
+      await flushPromises()
+      if (way === 'destroy') handle.destroy()
+      else await w.get(`[data-part="${way}"]`).trigger('click')
+      await flushPromises()
+      expect(calls).toEqual([...(way === 'destroy' ? [] : [way]), 'closed, free: true'])
+      handle.destroy()
+      await flushPromises()
+      expect(calls.filter((call) => call.startsWith('closed'))).toHaveLength(1)
+    })
+
+    it('moves the focus where the page wants it when the opener is gone', async () => {
+      const w = mountHost()
+      document.body.insertAdjacentHTML('beforeend', '<button id="row">Delete</button><h2 id="list" tabindex="-1">Books</h2>')
+      const list = document.getElementById('list')!
+      document.getElementById('row')!.focus()
+      ask({ title: 'Delete?', onOk: () => document.getElementById('row')!.remove(), afterClose: () => list.focus() })
+      await flushPromises()
+      await w.get('[data-part="ok"]').trigger('click')
+      await flushPromises()
+      expect(document.activeElement).toBe(list)
+    })
+
+    it('waits for an `onOk` that is pending, and does not run while a refused one keeps the dialog', async () => {
+      const w = mountHost()
+      const afterClose = vi.fn()
+      let refuse: (reason: Error) => void = () => {}
+      ask({ title: 'Publish?', onOk: () => new Promise((_, reject) => (refuse = reject)), afterClose })
+      await flushPromises()
+      await w.get('[data-part="ok"]').trigger('click')
+      refuse(new Error('offline'))
+      await flushPromises()
+      expect(isOpen(w)).toBe(true)
+      expect(afterClose).not.toHaveBeenCalled()
+      await w.get('[data-part="cancel"]').trigger('click')
+      await flushPromises()
+      expect(afterClose).toHaveBeenCalledOnce()
+    })
+
+    it('waits for the last of several dialogs, and keeps their order', async () => {
+      const w = mountHost()
+      const calls: string[] = []
+      ask({ title: 'First', afterClose: () => void calls.push(`first ${free()}`) })
+      ask({ title: 'Second', afterClose: () => void calls.push(`second ${free()}`) })
+      await flushPromises()
+      await w.get('[data-part="ok"]').trigger('click')
+      await flushPromises()
+      expect(isOpen(w)).toBe(true)
+      expect(calls).toEqual([])
+      await w.get('[data-part="ok"]').trigger('click')
+      await flushPromises()
+      expect(calls).toEqual(['second true', 'first true'])
+    })
+
+    it('can ask the next question, takes a changed option, and works for `Modal.info`', async () => {
+      const w = mountHost()
+      const last = vi.fn()
+      const handle = Modal.info({ title: 'Saved' })
+      handles.push(handle)
+      handle.update({ afterClose: () => void ask({ title: 'Print?', afterClose: last }) })
+      await flushPromises()
+      await w.get('[data-part="ok"]').trigger('click')
+      await flushPromises()
+      expect(w.get('[data-part="title"]').text()).toBe('Print?')
+      expect(isOpen(w)).toBe(true)
+      await w.get('[data-part="ok"]').trigger('click')
+      await flushPromises()
+      expect(last).toHaveBeenCalledOnce()
+    })
+  })
 })
