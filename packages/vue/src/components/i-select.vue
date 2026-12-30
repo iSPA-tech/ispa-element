@@ -369,9 +369,10 @@ function setSearch(text: string, notify: boolean, holds = false) {
   if (untold && untold.text !== text) composition.paused(() => setSearch(text, true))
   else composition.forget()
   if (notify && !holds && before?.text === text) {
-    // The composition was dropped, and the text before it has its answer.
+    // The composition was dropped. The text before it can have its answer by now, or still wait for it.
     asked.value = before.asked
     askedWith.value = before.askedWith
+    if (props.filterOption === false) listbox.setActive(firstMatch())
   } else if (notify) {
     // The end of a composition compares with the text before it: what came in between was for that one.
     const told = !holds && before ? before : now

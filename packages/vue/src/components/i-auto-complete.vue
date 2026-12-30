@@ -133,8 +133,8 @@ function choose(entry: SelectEntry) {
   input.value?.focus()
   wanted.value = false
 }
-// While an input method composes, the text is shown and filters the suggestions, but the page hears of it only at a pause: it is not finished. This is
-// the text that the page has.
+// The value is always the text that is shown, so a submit sends no older one. While an input method composes, only the search waits, for the end or a
+// pause: the text is not finished. This is the text before.
 const composition = createComposition()
 let untold: string | null = null
 function forget() {
@@ -152,16 +152,15 @@ function onInput(event: Event) {
   wanted.value = true
   const before = untold ?? text.value
   forget()
-  text.value = value
   if (holds) untold = before
-  // The composition was dropped, or went back to what the page has.
+  if (value !== text.value) set(value)
+  // The composition was dropped, or went back to the text of the last search.
   if (value === before) return
   if (holds) composition.paused(() => tell(value))
   else tell(value)
 }
 function tell(value: string) {
   forget()
-  set(value)
   emit('search', value)
 }
 function onCompositionEnd(event: Event) {

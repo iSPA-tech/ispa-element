@@ -180,6 +180,32 @@ describe('a pause in a composition', () => {
     expect(onChange.mock.calls[0]?.[0]).toBe(NAMES[0])
   })
 
+  it.each([['before the pause', 0], ['after a pause', 400]])('a composition that was dropped %s offers nothing until the answer comes', (_name, pause) => {
+    const onChange = vi.fn()
+    let show = (_found: typeof options) => {}
+    const Page = () => {
+      const [found, setFound] = useState([{ value: 'old', label: 'Old' }])
+      show = setFound
+      return <ISelect showSearch filterOption={false} options={found} onChange={onChange} />
+    }
+    render(<Page />)
+    typed(field(), 'her', false)
+    fireEvent.compositionStart(field())
+    if (pause) {
+      typed(field(), 'heron', true)
+      wait(pause)
+    }
+    typed(field(), 'herons', true)
+    typed(field(), pause ? 'heron' : 'her', true)
+    fireEvent.compositionEnd(field())
+    expect(field().getAttribute('aria-activedescendant')).toBeNull()
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(onChange).not.toHaveBeenCalled()
+    act(() => show(options))
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(onChange.mock.calls[0]?.[0]).toBe(NAMES[0])
+  })
+
   it('tells nothing after the text is as before, the list closed, or the field is gone', () => {
     const onSearch = vi.fn()
     const page = render(<ISelect showSearch filterOption={false} options={options} onSearch={onSearch} />)

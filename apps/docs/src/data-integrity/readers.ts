@@ -10,3 +10,6 @@ export const emptyCard = () => ({ title: '', note: '', reader: null as string | 
 /** What the test reads and does beside the fields: the saved names, and a new render that has nothing to do with the fields. */
 export const saved: string[] = []
 export const expose = (hooks: Record<string, unknown>) => void Object.assign(window, { saved, ...hooks })
+
+/** `&signal=none`: the page does not say that it waits for the server. */
+export const signal = new URLSearchParams(location.search).get('signal') !== 'none'

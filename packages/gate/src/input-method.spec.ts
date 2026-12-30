@@ -95,7 +95,7 @@ const holdPauses = (page: Page) =>
   })
 const pauses = (page: Page) => page.evaluate(() => (window as unknown as { pauses: () => number }).pauses())
 
-async function open(page: Page, adapter: Adapter, browserName: string, pausing = false) {
+async function open(page: Page, adapter: Adapter, browserName: string, pausing = false, query = '') {
   if (!pausing) await holdPauses(page)
   const questions: Array<{ text: string; answer: (names: string[]) => Promise<void> }> = []
   const requests: Array<Record<string, unknown>> = []
@@ -105,9 +105,10 @@ async function open(page: Page, adapter: Adapter, browserName: string, pausing =
     requests.push(body.startsWith('{') ? JSON.parse(body) : listed(new URLSearchParams(body)))
     return route.fulfill({ json: {} })
   })
-  await page.goto(urlOf(adapter))
-  if (['blade', 'astro'].includes(adapter)) await page.waitForFunction(() => 'di' in window && 'show' in window)
-  else await expect(page.locator('html[data-ready]')).toBeAttached()
+  await page.goto(urlOf(adapter) + query)
+  if (!['blade', 'astro'].includes(adapter)) await expect(page.locator('html[data-ready]')).toBeAttached()
+  // React draws the page, and gives the test its hooks, after the script of the page has run.
+  await page.waitForFunction(() => 'di' in window && 'show' in window)
   const settled = async () => {
     await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))))
     await page.evaluate(() => fetch('/data-integrity.html', { method: 'HEAD' }).then(() => undefined))
@@ -377,6 +378,43 @@ for (const [adapter, name] of SEARCHES) {
     })
   })
 }
+
+for (const adapter of ['vue', 'react'] as const)
+  test(`${adapter}: a word that was dropped before the answer offers nothing of the older search`, async ({ page, browserName }) => {
+    const { ime, questions, settled } = await open(page, adapter, browserName, false, '&signal=none')
+    const box = combo(page, 'Book')
+    await box.click()
+    await page.keyboard.insertText('he')
+    await expect.poll(() => questions.length).toBe(1)
+    await questions[0]!.answer(['Hemingway'])
+    await expect(options(page)).toHaveText(['Hemingway'])
+    await page.keyboard.insertText('r')
+    await expect.poll(() => questions.length).toBe(2)
+    await ime.compose('o')
+    await ime.commit('')
+    await settled()
+    await expect(box).toHaveValue('her')
+    await page.keyboard.press('Enter')
+    await settled()
+    expect(await page.evaluate(() => (window as unknown as Hooks).di.model().book)).toBeNull()
+    await questions[1]!.answer(['Heron'])
+    await expect(options(page)).toHaveText(['Heron'])
+    await page.keyboard.press('Enter')
+    await expect.poll(() => page.evaluate(() => (window as unknown as Hooks).di.model().book)).toBe('heron')
+  })
+
+// Not a key of the input method: the page sends, or a keyboard whose Enter does not end the word.
+for (const how of ['Enter', 'requestSubmit()'])
+  test(`vue: the auto-complete is sent as it is shown, also in the middle of a word (${how})`, async ({ page, browserName }) => {
+    const { ime, requests } = await open(page, 'vue', browserName)
+    await combo(page, 'Author').click()
+    await ime.compose('Vuon')
+    await ime.compose('Vuong')
+    if (how === 'Enter') await page.keyboard.press('Enter')
+    else await page.evaluate(() => document.querySelector('form')!.requestSubmit())
+    await expect.poll(() => requests.length).toBe(1)
+    expect(requests[0]).toMatchObject({ author: 'Vuong' })
+  })
 
 test('blade tells the page finished text only, once', async ({ page, browserName }) => {
   const { ime, settled } = await open(page, 'blade', browserName)
