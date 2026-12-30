@@ -80,7 +80,7 @@
         'x-on:keydown.enter' => $isSearch ? '$event.isComposing || send($el, text)' : null,
     ]);
 @endphp
-<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data] : []) }} data-size="{{ $s }}">
+<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => text = $refs.input.value)'] : []) }} data-size="{{ $s }}">
     @if ($hasBefore)
         <span class="-mr-px rounded-l-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-before">{{ $before }}</span>
     @endif

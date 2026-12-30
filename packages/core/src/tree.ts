@@ -104,7 +104,8 @@ export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checke
 /**
  * The checked keys after `node` is checked or unchecked, in tree order. A parent passes the click to everything under it except disabled
  * nodes, which keep their state, and follows its children: it is checked when all of them are. A click checks as long as one node it
- * reaches is unchecked, so a parent with a disabled child still turns on and off.
+ * reaches is unchecked, so a parent with a disabled child still turns on and off. A key that is not in the tree (its node is not loaded yet)
+ * stays, first in the list.
  */
 export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: TreeNode): TreeKey[] {
   const { checked } = checkInfo(roots, keys)
@@ -122,15 +123,17 @@ export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: T
     else checked.delete(n.key)
   }
   roots.forEach(settle)
+  const known = new Set<TreeKey>()
   const out: TreeKey[] = []
   const walk = (list: TreeNode[]) => {
     for (const n of list) {
+      known.add(n.key)
       if (checked.has(n.key)) out.push(n.key)
       walk(n.children)
     }
   }
   walk(roots)
-  return out
+  return [...keys.filter((key) => !known.has(key)), ...out]
 }
 
 /**

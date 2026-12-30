@@ -1,4 +1,5 @@
 import { contrastRatio, parseHex, passesAA } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 
 export type ColorInputOptions = {
   /** A background colour: when it is valid the contrast of the value on it is written to `[data-part="contrast"]`. */
@@ -31,6 +32,7 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
   let contrast: HTMLElement | null = null
   let presets: HTMLElement[] = []
   let value = ''
+  let stop = () => {}
 
   /** Write the value into every part. `text` is false while the person is typing in the box. */
   function render(text = true) {
@@ -82,7 +84,13 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
       contrast = root.querySelector<HTMLElement>('[data-part="contrast"]')
       presets = [...root.querySelectorAll<HTMLElement>('[data-part="preset"]')]
       value = parseHex(box?.value ?? '') ?? ''
+      stop = onFormReset(root, () => {
+        value = parseHex(box?.value ?? '') ?? ''
+        setInvalid(false)
+        render(false)
+      })
     },
+    destroy: () => stop(),
     onHexInput() {
       setInvalid(false)
     },

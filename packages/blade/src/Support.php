@@ -153,18 +153,99 @@ final class Support
         return $fields;
     }
 
-    /** The error bag of the request, from the shared `$errors` view variable or the session. */
-    public static function errors(): \Illuminate\Contracts\Support\MessageBag
-    {
-        $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
+    /** The hidden field of a `<x-ispa::form form-key="...">`: Laravel flashes it with the old input, which then says which form was refused. */
+    public const FORM_KEY = '_ispa_form';
 
-        return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag('default') : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    /**
+     * What a form sets for its fields: its `form-key`, without one in a GET form, which posts none, and its `error-bag`.
+     *
+     * @param  array<string, mixed>  $props  the props of the form
+     * @return array{key: string, bag: string}
+     */
+    public static function formScope(array $props): array
+    {
+        $text = fn (string $prop): string => is_scalar($value = $props[$prop] ?? null) || $value instanceof \Stringable ? trim((string) $value) : '';
+
+        return ['key' => in_array(strtolower($text('method')), ['', 'get'], true) ? '' : $text('formKey'), 'bag' => $text('errorBag') ?: 'default'];
     }
 
-    /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item. */
+    /**
+     * The scope of the `<x-ispa::form>` around the component being rendered. A slot renders before the view of the form that holds it, so the
+     * form cannot hand it down; Laravel keeps the props of every component whose slot is open. `@aware` does not do here: it takes a prop of
+     * that name from any component.
+     *
+     * @return array{key: string, bag: string}
+     */
+    private static function openForm(): array
+    {
+        $env = app('view');
+        [$stack, $data] = property_exists($env, 'componentStack') && property_exists($env, 'componentData')
+            ? \Closure::bind(fn (): array => [$this->componentStack, $this->componentData], $env, $env::class)()
+            : [[], []];
+        // The name that `Blade::anonymousComponentPath(..., 'ispa')` gives the view: another package can have a `form` too.
+        $form = hash('xxh128', 'ispa').'::form';
+        for ($i = count($stack) - 1; $i >= 0; $i--) {
+            if ($stack[$i] === $form) {
+                return self::formScope($data[$i] ?? []);
+            }
+        }
+
+        return self::formScope([]);
+    }
+
+    /** Whether the old input came from the form with this key; from one without a key when it is empty. */
+    private static function cameFrom(string $key): bool
+    {
+        $posted = old(self::FORM_KEY);
+
+        return (is_scalar($posted) ? (string) $posted : '') === $key;
+    }
+
+    /**
+     * Whether the last request was sent by the form with this `form-key` and came back with its input. For what belongs to the form and
+     * is outside it: `<x-ispa::modal :open="Support::refused('reject-12')">`. An empty key is no form.
+     */
+    public static function refused(string|int $key): bool
+    {
+        $key = trim((string) $key);
+
+        return $key !== '' && self::cameFrom($key);
+    }
+
+    /**
+     * `old()` for the form around the component being rendered. Laravel keeps one flat list of old input for the whole page, so the input
+     * of one form would also fill a field of the same name in another. Every component reads old input here: nothing when another form sent it.
+     */
+    public static function old(?string $key = null, mixed $default = null): mixed
+    {
+        if (! self::cameFrom(self::openForm()['key'])) {
+            return $key === null ? [] : $default;
+        }
+
+        return old($key, $default);
+    }
+
+    /**
+     * The error bag of the request, from the shared `$errors` view variable or the session: the one that `error-bag` of the form names, and
+     * an empty one when another form was refused. The view of the form itself gives its own scope: it is not open any more.
+     *
+     * @param  array{key: string, bag: string}|null  $scope
+     */
+    public static function errors(?array $scope = null): \Illuminate\Contracts\Support\MessageBag
+    {
+        $scope ??= self::openForm();
+        if (! self::cameFrom($scope['key'])) {
+            return new \Illuminate\Support\MessageBag;
+        }
+        $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
+
+        return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag($scope['bag']) : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    }
+
+    /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item, and another one in a form with another `form-key`. */
     public static function errorId(string $name): string
     {
-        return 'ispa-error-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) self::dotName($name))), '-');
+        return 'ispa-error-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(self::openForm()['key'].'-'.self::dotName($name))), '-');
     }
 
     /**
@@ -182,7 +263,7 @@ final class Support
         $invalid = self::errors()->has($key);
 
         return [
-            'value' => app()->bound('session') ? old($key, $value) : $value,
+            'value' => app()->bound('session') ? self::old($key, $value) : $value,
             'invalid' => $invalid,
             'describedby' => $invalid ? self::errorId($key) : null,
         ];

@@ -1,4 +1,5 @@
 import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
 
@@ -74,6 +75,8 @@ export function ispaUpload(options: UploadOptions = {}) {
   const disabled = options.disabled === true
   const maxCount = options.maxCount ?? null
   const items: Item[] = (options.files ?? []).map((file, i) => ({ uid: `server-${i}`, name: file.name, status: file.status ?? 'done', url: file.url ?? null, value: file.value ?? null, message: file.message ?? null }))
+
+  const first = items.map((item) => ({ ...item }))
 
   // DOM nodes and requests live in plain variables: Alpine makes component state reactive, and a proxied node breaks native calls.
   let root: HTMLElement
@@ -382,7 +385,16 @@ export function ispaUpload(options: UploadOptions = {}) {
       zone?.addEventListener('dragover', onOver)
       zone?.addEventListener('dragleave', onLeave)
       zone?.addEventListener('drop', onDrop)
+      // The browser empties the file input of a form that is reset: the list goes back to the files of the server with it.
+      const stopReset = onFormReset(root, () => {
+        for (const item of [...items]) drop(item)
+        items.push(...first.map((item) => ({ ...item })))
+        for (const item of items) paintRow(item)
+        syncInput()
+        sync()
+      })
       stop = () => {
+        stopReset()
         root.removeEventListener('click', onClick)
         input?.removeEventListener('change', onPick)
         zone?.removeEventListener('click', onZoneClick)

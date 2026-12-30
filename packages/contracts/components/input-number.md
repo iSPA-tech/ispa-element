@@ -61,9 +61,25 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
   (`update:modelValue`, then `change`, both with the number).
 - Leaving the field, or Enter, settles it: the number is clamped to `min` and `max` and rounded to `precision`,
   and text that is not a number goes back to the last value.
+- Vue: a form that is submitted while the person is still in the field settles it first in the same way, so what is sent is what
+  the field shows.
 - A value that the page sets while the field has the focus (a reset) replaces the typed text, unless the text already says
   that number.
 - The decimal mark is a dot.
+
+## What the limits do to a typed value
+
+`min` and `max` correct, they do not report. The number that was typed is replaced without a message, so neither a rule of the form nor the server ever sees it:
+
+| Adapter | While typing | Leaving the field, or Enter | Sent without either (`requestSubmit()` in a script) |
+|---|---|---|---|
+| Vue, React, React Native, Flutter | a number out of range is not reported; the value stays the last one in range | the value becomes the nearest limit, and is reported | the last value in range, not the text in the field |
+| Blade with Alpine | the same for `change` and `x-model` | the text becomes the nearest limit | the text as typed |
+| Blade without JavaScript | nothing | nothing | the text as typed: `min` and `max` are only announced |
+| Svelte, Astro, HTML | nothing | nothing | a native `type="number"`: the browser refuses the submit and says why, unless the form has `novalidate` |
+
+- In the first two rows a value that the page gives outside the limits shows as it is, and is corrected as soon as the person goes through the field, also without typing.
+- To let a rule or the server say what is allowed, leave `min` and `max` out and give the limits to the rule. The step buttons and the arrow keys then have no limit either.
 
 ## Stepping
 

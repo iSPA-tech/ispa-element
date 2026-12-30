@@ -43,6 +43,13 @@ describe('tree', () => {
     expect(toggleCheck(roots, ['a', 'a1', 'a2', 'a21'], roots[0]!)).toEqual([])
   })
 
+  it('toggleCheck keeps the keys of nodes that are not loaded yet, first in the list', () => {
+    const roots = tree()
+    // The children of `c` come with `loadData`: a saved choice under it is not lost with a click elsewhere.
+    expect(toggleCheck(roots, ['b', 'c1', 'c2'], roots[0]!.children[0]!)).toEqual(['c1', 'c2', 'a1', 'b'])
+    expect(toggleCheck(roots, ['c1', 'a1'], roots[0]!.children[0]!)).toEqual(['c1'])
+  })
+
   it('a click on a parent leaves its disabled nodes as they are, and still turns on and off', () => {
     const roots = buildTree([{ key: 'a', children: [{ key: 'a1', disabled: true, children: [{ key: 'a11' }] }, { key: 'a2' }] }])
     const a = roots[0]!

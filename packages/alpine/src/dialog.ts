@@ -1,4 +1,4 @@
-import { keepFocus } from '@ispa-tech/element-core'
+import { invoker, keepFocus } from '@ispa-tech/element-core'
 import { isTopmost, onEscape, openLayer } from './layers.ts'
 import { bringHostsHome } from './message-host.ts'
 import type { Magics } from './types.ts'
@@ -10,6 +10,8 @@ export type DialogOptions = {
   keyboard?: boolean
   /** False: a click on the dark area does not ask to close. */
   maskClosable?: boolean
+  /** The id of the control that gets the focus on close when no press opened the dialog, as after a reload with it open. */
+  opener?: string
 }
 
 export type DialogOkDetail = {
@@ -47,12 +49,12 @@ export function lockBodyScroll(): () => void {
   }
 }
 
-type State = Magics & { isOpen: boolean; waiting: boolean; show: () => void; hide: () => void; request: (name: string, source: Event | null) => void }
+type State = Magics & { isOpen: boolean; waiting: boolean; show: (loaded?: boolean) => void; hide: () => void; request: (name: string, source: Event | null) => void }
 
 /**
  * `x-data="ispaDialog({ event, keyboard, maskClosable })"` on the `<dialog>` of a modal or a drawer. It opens the
  * dialog with `showModal()` (the page behind is inert), locks the page scroll once, puts the dialog on the layer
- * stack so Escape closes only the topmost layer, and hands the focus back to what had it.
+ * stack so Escape closes only the topmost layer, and hands the focus back to what had it, or to `opener` when nothing did.
  *
  * It opens when the page dispatches `ispa-dialog-open` with `{ id }` (the id of the dialog) and closes on
  * `ispa-dialog-close`; a dialog rendered with the `open` attribute is upgraded to a modal one when Alpine starts.
@@ -68,6 +70,7 @@ export function ispaDialog(options: DialogOptions = {}) {
   const request = options.event ?? 'cancel'
   const keyboard = options.keyboard !== false
   const maskClosable = options.maskClosable !== false
+  const named = () => (options.opener ? document.getElementById(options.opener) : null)
   let dialog: HTMLDialogElement | null = null
   let giveBack: ReturnType<typeof keepFocus> | null = null
   let unlock: (() => void) | null = null
@@ -120,7 +123,7 @@ export function ispaDialog(options: DialogOptions = {}) {
       // Rendered open (the page's no-JS state): the dialog is a plain element; make it a modal one.
       if (dialog.hasAttribute('open')) {
         dialog.removeAttribute('open')
-        this.show()
+        this.show(true)
       }
     },
 
@@ -135,9 +138,10 @@ export function ispaDialog(options: DialogOptions = {}) {
       dialog = giveBack = null
     },
 
-    show(this: State) {
+    /** `loaded`: the page came with the dialog open, so what has the focus (an autofocus, say) did not open it. */
+    show(this: State, loaded = false) {
       if (!dialog || this.isOpen) return
-      giveBack = keepFocus(dialog)
+      giveBack = keepFocus(dialog, loaded ? (named() ?? invoker(dialog)) : (invoker(dialog) ?? named()))
       dialog.showModal()
       leaveLayer = openLayer(dialog)
       // Escape arrives as a keydown first: the layer on top handles it, so a dropdown in a modal closes first.

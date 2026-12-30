@@ -1,4 +1,5 @@
 import { buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, type TreeFieldNames, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 import { uiString } from './strings.ts'
 import type { Magics } from './types.ts'
 
@@ -28,6 +29,7 @@ export function ispaTree(options: TreeOptions = {}) {
   let expanded = new Set<TreeKey>()
   let selected: TreeKey[] = []
   let checked: TreeKey[] = []
+  let stopReset = () => {}
   let checkable = false
   let focusKey: TreeKey | null = null
   const loading = new Set<TreeKey>()
@@ -234,6 +236,12 @@ export function ispaTree(options: TreeOptions = {}) {
       selected = allItems().filter((i) => i.getAttribute('aria-selected') === 'true').map((i) => i.dataset.key ?? '')
       checked = allItems().filter((i) => i.getAttribute('aria-checked') === 'true').map((i) => i.dataset.key ?? '')
 
+      const first = checked
+      stopReset = onFormReset(el, () => {
+        checked = first
+        sync()
+      })
+
       const onClick = (event: Event) => {
         const target = event.target as HTMLElement
         const row = target.closest('[data-part="row"]')
@@ -279,6 +287,7 @@ export function ispaTree(options: TreeOptions = {}) {
     },
 
     destroy() {
+      stopReset()
       stop?.()
       stop = null
       root = null
