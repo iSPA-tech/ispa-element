@@ -13,8 +13,7 @@ export default function Search() {
   return (
     <form aria-label="Lend" onSubmit={(event) => (event.preventDefault(), void send({ book }))}>
       <p><button type="submit">Save</button></p>
-      {/* There is no search event: the page listens to the input. */}
-      <ISelect name="book" aria-label="Book" showSearch loading={loading} options={options} value={book} onChange={(value) => setBook(value ?? null)} onInput={(event) => void search(event.currentTarget.value)} />
+      <ISelect name="book" aria-label="Book" showSearch filterOption={false} loading={loading} options={options} value={book} onChange={(value) => setBook(value ?? null)} onSearch={(text) => void search(text)} />
     </form>
   )
 }
