@@ -7,7 +7,7 @@ pnpm install
 pnpm lint    # type check per package
 pnpm test    # Vitest projects
 pnpm build   # every package
-pnpm gate    # quality gate (Playwright, from Task 6)
+pnpm gate    # browser checks of the Vue adapter (Playwright); the others are the `gate:*` scripts
 ```
 
 The native packages have their own commands. After a change of `packages/tokens/tokens.css`, or of a function of `packages/core` that the
@@ -18,6 +18,12 @@ node scripts/native.mjs                              # tokens and test fixtures 
 pnpm --filter @ispa-tech/element-react-native test   # Jest
 cd packages/flutter && flutter analyze && flutter test
 ```
+
+## Reports and pull requests
+
+A bug report needs the adapter, the version number, the browser and the smallest code that shows the fault; the issue form asks for them. A feature request says which screen needs it and what is used today.
+
+Open a pull request against `v2`, not `main`. For a defect, add the test that fails without the fix. Run the tests of the packages you changed, such as `pnpm vitest run packages/vue/test/plugin.test.ts`; the Blade tests run with `composer install && vendor/bin/phpunit` in `packages/blade`.
 
 ## Rules
 
