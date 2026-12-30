@@ -541,6 +541,18 @@ describe('server errors, what the review found', () => {
     }
   })
 
+  it.each([null, 0, '', 'new'])('P0-1: rows that are not saved yet share the id %j, which tells none from the other', async (id) => {
+    const model = reactive({ rows: ['a', 'b', 'c'].map((note) => ({ id, title: 'x', note })) })
+    const { sent, form, shown, submit } = mountPage(ROWS('i'), { model })
+    await submit()
+    form().setFieldErrors({ 'rows.0.title': 'about a' }, sent[0])
+    await settle()
+    model.rows.splice(0, 1)
+    await settle()
+    expect(shown()).toEqual({})
+    expect(form().setFieldErrors({ 'rows.0.title': 'about a' }, sent[0]).stale).toEqual({ 'rows.0.title': ['about a'] })
+  })
+
   it('P0-1: a field that the page keys anew does not take the error of the one before', async () => {
     const [id, model] = [ref(1), reactive({ title: 'x' })]
     const { form, shown } = mountPage(`<IForm :model="model"><IFormItem :key="id" name="title"><IInput v-model="model.title" /></IFormItem></IForm>`, { model, id })

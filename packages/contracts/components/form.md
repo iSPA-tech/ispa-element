@@ -245,7 +245,7 @@ function edit(book: Book) {
 What the form cannot see:
 
 - Without an `id` in the data, and without that reset: that the page wrote another record into the same `model` object. A field with the same value in both keeps its error, and takes a late one.
-- Without an `id`, and with the index as `:key`: that a row was replaced by a new one with the same value at the same place, in a list of the same length. Give the rows a `:key` of their own.
+- Without an `id`, and with the index as `:key`: that a row was replaced by a new one with the same value at the same place, in a list of the same length. Give the rows a `:key` of their own. An `id` that is empty, `0` or shared by two rows counts as none.
 - With the index as `:key`, in a list of plain values (`['a', 'a']`): that an equal value came to the place of the first.
 - That the page wrote a value in a model that is not reactive. An edit in a control is seen.
 - That an error depends on two fields ("the end is before the start"). It goes only with an edit of the field that shows it.

@@ -13,6 +13,12 @@ function idOf(record: object): unknown {
   }
 }
 
+/** The `id` of this row tells it from the others: rows that are not saved yet often share one, such as `null`, `0` or an empty text. */
+function tells(row: unknown, list: unknown[]): boolean {
+  const id = row && typeof row === 'object' ? idOf(row) : undefined
+  return !!id && list.filter((one) => one && typeof one === 'object' && Object.is(idOf(one), id)).length === 1
+}
+
 /** The objects on the way to these fields now. */
 export function rowsOf(model: unknown, names: NameSegment[][]): Rows {
   const rows: Rows = new Map()
@@ -46,7 +52,7 @@ export function sameRows(before: Rows, was: NameSegment[], now: Rows, is: NameSe
     // Plain values have nothing but their content, which the form compares.
     if (row === other || !row || typeof row !== 'object') return true
     // The next step compares the two ids.
-    if (idOf(row) !== undefined) return true
+    if (tells(row, old.list) && tells(other, at.list)) return true
     if (exact || old.list.includes(other) || at.list.includes(row)) return false
     return moved || old.list.length === at.list.length
   })
