@@ -4,7 +4,7 @@ export { countUp, createCounter, odometerDigits, type Counter, type CounterOptio
 export { measureIndicator, moveIndicator, observeIndicator, type IndicatorBox, type IndicatorMeasure } from './indicator.ts'
 export { rovingKeys } from './roving.ts'
 export { guardBusySubmit } from './busy-submit.ts'
-export { onRestored } from './restored.ts'
+export { isTouched, onRestored } from './restored.ts'
 export { createToastQueue, runToastAction, TOAST_ACTION_MIN_SECONDS, type Toast, type ToastAction, type ToastHold, type ToastInput, type ToastQueue, type ToastVariant } from './toast-queue.ts'
 export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'

@@ -1,4 +1,4 @@
-import { isImeKey } from '@ispa-tech/element-core'
+import { isImeKey, isTouched } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Value = number | string | null
@@ -87,7 +87,14 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       if (!input) return
 
       const field = input
-      const onInput = () => this.typed(field.value)
+      // The person may be faster than the scripts, and then no `focus` comes.
+      focused = document.activeElement === field
+      // Until the next key the text is ahead of the value that `x-model` brings.
+      let early = focused && isTouched(field)
+      const onInput = () => {
+        early = false
+        this.typed(field.value)
+      }
       const onKeydown = (event: KeyboardEvent) => {
         if (event.key === 'Enter' && !isImeKey(event)) return this.settle()
         if (!keyboard || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
@@ -100,7 +107,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
         focused = true
       }
       const onBlur = () => {
-        focused = false
+        focused = early = false
         this.settle()
       }
       const onClickUp = () => this.stepBy(1)
@@ -133,7 +140,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       // when it already says the new value (this also runs for the value typed here).
       this.$watch('value', () => {
         const typed = parse(field.value)
-        if (focused && (typed === null ? null : fix(typed)) === toNumber(this.value)) return this.refresh()
+        if (early || (focused && (typed === null ? null : fix(typed)) === toNumber(this.value))) return this.refresh()
         this.repaint()
       })
       this.refresh()
@@ -152,7 +159,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       const typed = parse(input.value)
       if (input.value.trim() === '') this.value = null
       else if (typed === null) return focused ? undefined : this.repaint()
-      else if (typed >= min && typed <= max) this.value = fix(typed)
+      else if (!focused || (typed >= min && typed <= max)) this.value = fix(clamp(typed))
       if (focused) this.refresh()
       else this.repaint()
     },

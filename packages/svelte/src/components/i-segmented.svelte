@@ -41,9 +41,9 @@
     seen()
     onchange?.(next)
   }
-  restored(() => tag, () => {
-    const chosen = tag!.querySelector<HTMLInputElement>('input:checked')?.value
-    if (chosen !== undefined && chosen !== String(value)) value = options.find((option) => String(option.value) === chosen)?.value
+  restored(() => tag, () => value, (changed) => {
+    const chosen = changed.find((input) => input.checked)
+    if (chosen) value = options.find((option) => String(option.value) === chosen.value)?.value
   })
 </script>
 

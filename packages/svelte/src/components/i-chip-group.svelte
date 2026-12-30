@@ -56,12 +56,10 @@
     onchange?.(value)
   }
   let root = $state<HTMLFieldSetElement>()
-  restored(() => root, () => {
-    const boxes = root!.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')
-    const on = options.map((option) => option.value).filter((_, i) => boxes[i]?.checked)
-    const now = Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]
-    if (on.length + others.length === now.length && on.every((own) => now.some((one) => String(one) === String(own)))) return
-    value = multiple ? list(on) : on[0]
+  restored(() => root, () => value, (changed) => {
+    const own = (input: HTMLInputElement) => options.find((option) => String(option.value) === input.value)!.value
+    if (multiple) value = list(changed.reduce<Value[]>((now, input) => (input.checked ? [...now, own(input)] : now.filter((one) => String(one) !== input.value)), chosen))
+    else for (const input of changed) if (input.checked) value = own(input)
   })
 </script>
 

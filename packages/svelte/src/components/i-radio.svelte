@@ -25,7 +25,7 @@
     document.addEventListener('change', read)
     return () => document.removeEventListener('change', read)
   })
-  restored(() => input, () => input!.checked !== Boolean(checked) && (checked = input!.checked))
+  restored(() => input, () => checked, () => (checked = input!.checked))
 </script>
 
 <label class={[look.root, className]} {style}>

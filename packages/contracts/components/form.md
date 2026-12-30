@@ -280,7 +280,7 @@ What each way asks before the form is sent. "Native" is `required`, `type`, `min
 - `formnovalidate` and `form.submit()` are not the same. The first is a real submit that leaves the checks of the browser out, for "Save as draft": handlers run, and a form cannot be sent twice with it.
   The second goes past every listener, so nothing of this library or of the page can see it. Use `requestSubmit()` in a script.
 - An upload that is not finished behaves as a refused picker: where that is skipped, the form is sent without the file.
-- When a native check or a picker refuses, the browser raises no `submit` event. The rules of `IForm` run after the event and give `finishFailed`.
+- When a native check refuses, the browser raises no `submit` event, and neither does it for a picker without `novalidate`. With `novalidate`, and for a picker in a named item of the Vue `IForm`, the event comes and the submit is stopped after it. The rules of `IForm` run after the event and give `finishFailed`.
 - **The server checks everything again**, whatever the page does: each field, also those that a draft may leave empty, and the right to do it. Where a duplicate does harm it refuses the second request itself
   (a unique index, or a key that is stored with the first request). A script, a second tab and a page without JavaScript pass by all of the above.
 
@@ -289,9 +289,11 @@ What each way asks before the form is sent. "Native" is `required`, `type`, `min
 A browser fills fields without a key press: a password manager, Back, and in Firefox a reload. For autofill it sends `input` and `change`, and every field takes the value. When it opens a page again it sends **no** event, so
 the components look themselves, and what is shown, sent and held is one value:
 
-- **The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React with `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.
+- **The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React and Vue with only `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.
 - **The page holds the value** (`v-model`, `x-model`, `value` in React): the page's value is written back into the field. To keep what was typed, the page stores its own draft.
 - A control that posts through a hidden input (switch, select, pickers and tree in Blade) starts with the value of the server again. So does a password: no browser puts it back.
+- Only a control that the browser changed is touched, and only on a page that was opened again. A page that is opened in the ordinary way stays as it is: a value whose option, node or limit comes later, or is gone, stays in the model,
+  and a field that the person is typing in while the scripts start is neither rewritten nor settled. A field that has the focus at that moment after Back keeps the text of the browser until the next key.
 - No `input`, `change` or `submit` is raised for it, so a filter that submits on change does not submit after Back. An error that the server wrote beside a field stays until the next submit.
 - A page from the back and forward cache comes back as it was left, with its values and messages.
 - Vue and a React `value` do not read what stands in a field before their script has started: an early autofill in HTML of a server is lost. Give a login form in React `defaultValue`, and let the script draw it in Vue.

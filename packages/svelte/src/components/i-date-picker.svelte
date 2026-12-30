@@ -54,10 +54,7 @@
   behave()
   const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, weekStart, allowClear, type], () => ontexterror, () => disabledDate)
 
-  restored(() => picker.el, () => {
-    const text = picker.el!.querySelector<HTMLInputElement>('input:not([role="combobox"])')!.value
-    if (text !== dates.write(value)) value = dates.read(text, value)
-  })
+  restored(() => picker.el, () => value, ([input]) => (value = dates.read(input!.value, value)))
 
   function take(text = '') {
     value = dates.read(text, value)

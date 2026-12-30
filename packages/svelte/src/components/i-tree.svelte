@@ -20,7 +20,7 @@
   import '../base.ts'
   import '@ispa-tech/element-css/tree.css'
   import '@ispa-tech/element-css/tree-node.css'
-  import { bemClasses, buildTree, treeRecipe, unloadedKeys, type TreeParents } from '@ispa-tech/element-core'
+  import { bemClasses, buildTree, checkInfo, treeRecipe, unloadedKeys, type TreeParents } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
   import { behave, keepInStep, restored, type Tag } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
@@ -98,7 +98,11 @@
   function onChange() {
     if (readBoxes()) oncheck?.(checked)
   }
-  restored(() => tag, readBoxes)
+  restored(() => tag, () => checked, (changed) => {
+    // The tag ticks what stands under a ticked node by itself: that is no change.
+    const { checked: shown } = checkInfo(buildTree(items), checked, parentKeys)
+    if (tag && changed.some((box) => find(items, box.value) && box.checked !== shown.has(box.value))) readBoxes()
+  })
   async function onLoad(event: Told) {
     if (event.target !== tag) return
     const node = find(items, event.detail.key)

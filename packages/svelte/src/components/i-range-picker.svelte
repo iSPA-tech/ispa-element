@@ -64,7 +64,9 @@
     next[end] = dates.read(written, next[end])
     value = next[0] || next[1] ? next : null
   }
-  restored(() => picker.el, () => picker.el!.querySelectorAll<HTMLInputElement>('input:not([role="combobox"])').forEach((input, i) => input.value !== dates.write(value?.[i]) && put(i as 0 | 1, input.value)))
+  restored(() => picker.el, () => value, (changed) => {
+    picker.el!.querySelectorAll<HTMLInputElement>('input:not([role="combobox"])').forEach((input, i) => changed.includes(input) && put(i as 0 | 1, input.value))
+  })
 
   function take(end: 0 | 1, written = '') {
     put(end, written)

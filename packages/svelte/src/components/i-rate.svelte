@@ -41,9 +41,9 @@
     onchange?.(0)
   }
   let root = $state<HTMLElement>()
-  restored(() => root, () => {
-    const chosen = root!.querySelector<HTMLInputElement>('input:checked')
-    if (chosen && Number(chosen.value) !== value) value = Number(chosen.value)
+  restored(() => root, () => value, (changed) => {
+    const chosen = changed.find((input) => input.checked)
+    if (chosen) value = Number(chosen.value)
   })
 </script>
 

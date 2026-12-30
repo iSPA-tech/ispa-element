@@ -6,7 +6,7 @@
  * Docs: https://element.ispa.tech/components/radio-group
  */
 import { bemClasses, radioCardRecipe, radioGroupRecipe, radioRecipe } from '@ispa-tech/element-core'
-import { forwardRef, useId, useRef, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
+import { forwardRef, useId, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
 import { useField, useForwarded, useGroupField, useRestoredBoxes } from '../field'
 
@@ -66,8 +66,13 @@ export function IRadioGroup<V extends string | number = string>({
   const field = useGroupField(rest)
   const generated = useId()
   const cards = look === 'card'
-  const box = useRef<HTMLDivElement>(null)
-  useRestoredBoxes(box, (input) => (value === undefined ? undefined : input.value === String(value)))
+  const inputName = name || `ispa-radio-${generated}`
+  const [box, setBox] = useForwarded((rest as { ref?: Ref<HTMLDivElement> }).ref ?? null)
+  // A label, a description or an `extra` can hold controls of the page.
+  useRestoredBoxes(box, (input) => {
+    const own = value === undefined || input.type !== 'radio' || input.name !== inputName ? undefined : options.find((option) => String(option.value) === input.value)
+    return own && own.value === value
+  })
   const { root } = bemClasses(radioGroupRecipe, { layout: cards ? 'cards' : layout })
   const card = bemClasses(radioCardRecipe)
   const dot = bemClasses(radioRecipe)
@@ -78,7 +83,7 @@ export function IRadioGroup<V extends string | number = string>({
       aria-required={field.required}
       {...rest}
       {...field.aria}
-      ref={box}
+      ref={setBox}
       className={cx(root, className)}
       style={cards ? ({ '--cols': cols, ...style } as CSSProperties) : style}
     >
@@ -87,7 +92,7 @@ export function IRadioGroup<V extends string | number = string>({
           <input
             type="radio"
             className={classes}
-            name={name || `ispa-radio-${generated}`}
+            name={inputName}
             value={option.value}
             disabled={disabled || option.disabled}
             {...(value === undefined ? { defaultChecked: option.value === defaultValue } : { checked: option.value === value })}

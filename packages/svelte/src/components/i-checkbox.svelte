@@ -18,7 +18,7 @@
   const look = bemClasses(checkboxRecipe)
   const parts = look.parts
   let input = $state<HTMLInputElement>()
-  restored(() => input, () => input!.checked !== Boolean(checked) && (checked = input!.checked))
+  restored(() => input, () => checked, () => (checked = input!.checked))
 </script>
 
 <label class={[look.root, className]} {style}>

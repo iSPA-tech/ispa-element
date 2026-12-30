@@ -1,4 +1,4 @@
-import { onRestored } from '@ispa-tech/element-core'
+import { isTouched, onRestored } from '@ispa-tech/element-core'
 
 export type PlanCompareOptions = {
   /** Start with the rows that are equal for every plan hidden. */
@@ -83,7 +83,8 @@ export function ispaPlanCompare(options: PlanCompareOptions = {}) {
         applyRows()
         if (moved) applyTotals()
       }
-      read()
+      if ([...el.querySelectorAll('input')].some(isTouched)) read()
+      else applyRows()
       stop = onRestored(el, read)
     },
     destroy: () => stop(),

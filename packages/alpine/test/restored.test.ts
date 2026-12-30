@@ -68,8 +68,8 @@ describe('a value that the browser put back', () => {
 
   it('gives way in a hidden input: the switch sends what it shows', async () => {
     loading()
-    const host = await mount(`<form><div x-data="ispaSwitch({ value: false })"><button type="button" role="switch" aria-checked="false"></button><input type="hidden" name="lent" value="0" data-part="input" data-on="1" data-off="0"></div></form>`)
-    host.querySelector<HTMLInputElement>('[name="lent"]')!.value = '1'
+    // Firefox and Safari write it before the scripts.
+    const host = await mount(`<form><div x-data="ispaSwitch({ value: false })"><button type="button" role="switch" aria-checked="false"></button><input type="hidden" name="lent" value="1" data-part="input" data-on="1" data-off="0"></div></form>`)
     await show()
     expect([sent(host), host.querySelector('button')!.getAttribute('aria-checked')]).toEqual([['0'], 'false'])
   })
@@ -134,4 +134,48 @@ describe('a field that the page takes away', () => {
     await flush()
     expect(pairs()).toEqual(['hidden=7', 'n=1'])
   })
+})
+
+describe('a person who types while Alpine starts', () => {
+  /** The field has the focus and `text` before Alpine; then `more` is typed after it. */
+  const type = async (options: string, value: string, text: string, more: string, model = '') => {
+    loading()
+    const holder = document.createElement('div')
+    holder.innerHTML = `<form x-data="{ n: ${value} }"><span x-data="ispaInputNumber(${options})" ${model}><input role="spinbutton" name="n" value="${value}"></span></form>`
+    const host = await mount('')
+    const input = holder.querySelector('input')!
+    // Outside the document nothing can have the focus, and Alpine starts on what comes in.
+    Object.defineProperty(document, 'activeElement', { configurable: true, get: () => input })
+    input.value = text
+    host.append(holder)
+    await flush()
+    await show()
+    const between = input.value
+    input.value += more
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    const typed = input.value
+    input.dispatchEvent(new Event('blur'))
+    await flush()
+    Reflect.deleteProperty(document, 'activeElement')
+    return [between, typed, input.value]
+  }
+  it.each([
+    ['{ value: 1 }', '1', '5.', '5', ['5.', '5.5', '5.5']],
+    ['{ value: 20, min: 10 }', '20', '1', '5', ['1', '15', '15']],
+    ['{ value: 1 }', '1', '-', '3', ['-', '-3', '-3']],
+    ['{ value: 1, precision: 2 }', '1.00', '5', '0', ['5', '50', '50.00']],
+  ])('keeps the text of %s', async (options, value, text, more, seen) => {
+    expect(await type(options, value, text, more)).toEqual(seen)
+  })
+  it('also with `x-model`', async () => {
+    expect(await type('{}', '1', '2', '5', 'x-modelable="value" x-model="n"')).toEqual(['2', '25', '25'])
+  })
+})
+
+it('a number that the markup does not write stays the one of the options', async () => {
+  loading()
+  const host = await mount('<span id="n" x-data="ispaInputNumber({ value: 5 })"><input role="spinbutton"></span><span id="s" x-data="ispaSlider({ value: 20 })"><input type="range"></span>')
+  await show()
+  expect([data(host.querySelector('#n')!).value, data(host.querySelector('#s')!).value]).toEqual([5, 20])
 })

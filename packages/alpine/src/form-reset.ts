@@ -1,4 +1,4 @@
-import { onRestored } from '@ispa-tech/element-core'
+import { isTouched, onRestored } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 /**
@@ -29,9 +29,9 @@ export function firstOf<Value>(root: HTMLElement, value: Value): Value {
  * even when it is the one that was held. While `busy` says so, the value is being saved and stays.
  *
  * A browser that opens the page again, or a person who is faster than the scripts, puts a value into the native field and nothing tells of it.
- * `read` takes that value over. A page that holds the value itself (`x-model`) keeps its own, and a control without `read` starts with the value of
- * the markup: `repaint` writes it, so what is shown is what is sent. The value for a reset stays the one of the markup. `fields` is false for a
- * control that the browser puts nothing into, because its inputs are made or written by the script: a repaint would drop a text that is refused.
+ * `read` takes that value over. After Back a page that holds the value itself (`x-model`) keeps its own, and a control without `read` starts with the
+ * value of the markup: `repaint` writes it, so what is shown is what is sent. Neither happens for a field that has the markup's value, and nothing is
+ * written to one that the person is in while Alpine starts. The value for a reset stays the one of the markup. `fields` is false for a control that the browser puts nothing into, because its inputs are made or written by the script: a repaint would drop a text that is refused.
  */
 export function resettable<Args extends unknown[], Data extends { repaint: () => void; read?: () => void; busy?: () => boolean }>(key: string, factory: (...args: Args) => Data, fields = true): (...args: Args) => Data {
   return (...args) => {
@@ -44,15 +44,24 @@ export function resettable<Args extends unknown[], Data extends { repaint: () =>
         const copy = (value: unknown) => (Array.isArray(value) ? [...value] : value)
         let first = copy(this[key])
         const root = this.$el
+        const reads = () => data.read && !('_x_model' in root)
         const restored = () => {
-          if (data.busy?.call(this as unknown as Data)) return
-          const held = '_x_model' in root
-          ;((!held && data.read) || data.repaint).call(this as unknown as Data)
+          if (!data.busy?.call(this as unknown as Data)) (reads() ? data.read! : data.repaint).call(this as unknown as Data)
         }
+        const restores = fields ? onRestored(root, restored) : null
+        // What the page writes is no change of the browser: the control has it by now, for its own watcher runs first.
+        if (restores) this.$watch(key, restores.note)
         // The value of the page (`x-model`) arrives after this.
         void this.$nextTick(() => {
           first = copy(this[key])
-          if (fields) restored()
+          if (!restores || !root.isConnected) return
+          const field = root.querySelector<HTMLInputElement>('input:not([type="hidden"])')
+          if (reads()) {
+            if (field && isTouched(field)) restored()
+          } else if (!field || field !== document.activeElement) {
+            // Only what the browser wrote before the scripts is left to do here.
+            onRestored(root, restored, true)()
+          }
         })
         let held = ''
         const now = () => JSON.stringify(this[key] ?? null)
@@ -64,7 +73,7 @@ export function resettable<Args extends unknown[], Data extends { repaint: () =>
           },
           () => (held = now()),
         )
-        stops = fields ? [stopReset, onRestored(root, restored)] : [stopReset]
+        stops = restores ? [stopReset, restores] : [stopReset]
       },
       destroy(this: unknown) {
         for (const stop of stops) stop()

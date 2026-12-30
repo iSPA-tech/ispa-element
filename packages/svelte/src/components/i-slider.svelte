@@ -18,7 +18,7 @@
   behave()
   const seen = keepInStep(() => tag, () => value, () => [rest.min, rest.max, rest.step, rest.disabled])
   let input = $state<HTMLInputElement>()
-  restored(() => input, () => value !== undefined && input!.value !== String(value) && (value = input!.valueAsNumber))
+  restored(() => input, () => value, () => value !== undefined && (value = input!.valueAsNumber))
 </script>
 
 <ispa-slider class={className} {style} bind:this={tag}>

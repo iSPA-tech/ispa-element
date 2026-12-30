@@ -66,7 +66,7 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
       if (typeof requestAnimationFrame === 'function') readyFrame = requestAnimationFrame(() => highlight?.setAttribute('data-ready', ''))
 
       // A browser that opens the page again chooses a radio, and the prices would still be those of the plan here.
-      stopRestored = onRestored(root, () => root?.querySelectorAll<HTMLInputElement>('[data-part="plan"] input[type="radio"]').forEach((radio) => (radio.checked = Number(radio.value) === this.plan)))
+      stopRestored = onRestored(root, (changed) => (changed as HTMLInputElement[]).forEach((radio) => radio.matches('[data-part="plan"] input[type="radio"]') && (radio.checked = Number(radio.value) === this.plan)))
 
       this.$watch('plan', () => {
         this.moved = true

@@ -54,9 +54,9 @@
   const data = (option: IRadioOption) => Object.fromEntries(Object.entries(option).filter(([key]) => key.startsWith('data-')))
   const shared = $derived({ name, required, 'data-value-missing': missing, 'data-message': message })
   let box = $state<HTMLDivElement>()
-  restored(() => box, () => {
-    const chosen = box!.querySelector<HTMLInputElement>('input:checked')?.value
-    if (chosen !== undefined && chosen !== String(value)) value = options.find((option) => String(option.value) === chosen)?.value
+  restored(() => box, () => value, (changed) => {
+    const chosen = changed.find((input) => input.checked)
+    if (chosen) value = options.find((option) => String(option.value) === chosen.value)?.value
   })
 </script>
 

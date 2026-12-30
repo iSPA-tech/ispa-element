@@ -27,7 +27,7 @@
   const length = $derived([...new Intl.Segmenter().segment(value ?? '')].length)
   behave()
   let area = $state<HTMLTextAreaElement>()
-  restored(() => area, () => area!.value !== (value ?? '') && (value = area!.value))
+  restored(() => area, () => value, () => (value = area!.value))
 </script>
 
 <span class={[look.root, className]} {style}>

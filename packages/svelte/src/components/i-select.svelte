@@ -53,12 +53,17 @@
   let tag = $state<Tag>()
   behave()
   keepInStep(() => tag, () => value, () => [options, rest.disabled, size, showSearch, allowClear])
-  restored(() => tag, () => {
+  restored(() => tag, () => value, () => {
     const all = options.flatMap((one) => ('options' in one ? one.options : [one]))
+    const select = tag!.querySelector('select')!
     // The options that the page wrote as children have a text for a value.
-    const on = Array.from(tag!.querySelector('select')!.selectedOptions, (option) => all.find((one) => String(one.value) === option.value)?.value ?? option.value)
-    const now = Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]
-    if (on.filter((own) => own !== '').map(String).join('\n') !== now.map(String).join('\n')) value = multiple ? on : on[0]
+    const on = Array.from(select.selectedOptions, (option) => all.find((one) => String(one.value) === option.value)?.value ?? option.value)
+    if (!multiple) return void (value = on[0])
+    // In the order that the page has, with the values that have no option.
+    const has = (list: Array<string | number>, own: string | number) => list.some((one) => String(one) === String(own))
+    const known = Array.from(select.options, (option) => option.value)
+    const now = Array.isArray(value) ? value : []
+    value = [...now.filter((own) => has(on, own) || !known.includes(String(own))), ...on.filter((own) => !has(now, own))]
   })
 </script>
 

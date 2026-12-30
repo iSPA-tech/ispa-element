@@ -9,7 +9,7 @@
 import { chipGroupItemRecipe, chipGroupRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, useId, type PropType } from 'vue'
 import { useFormField } from '../form-field'
-import { useRestored } from '../form-restored'
+import { useRestoredBoxes } from '../form-restored'
 
 defineOptions({ name: 'IChipGroup', inheritAttrs: false })
 
@@ -48,7 +48,7 @@ const chosen = computed<ChipValue[]>(() => (Array.isArray(props.modelValue) ? pr
 /** Chosen values without a chip, because their option is not loaded yet. They stay in the value, and a native form posts them. */
 const others = computed(() => (props.multiple ? chosen.value.filter((v) => !props.options.some((o) => String(o.value) === String(v))) : []))
 const isChecked = (value: ChipValue) => chosen.value.some((v) => String(v) === String(value))
-useRestored((input) => isChecked(input.value))
+useRestoredBoxes((input) => isChecked(input.value))
 
 function onChange(option: ChipOption, event: Event) {
   const input = event.target as HTMLInputElement

@@ -40,7 +40,7 @@
   const locked = $derived(Boolean(rest.disabled || rest.readonly))
   behave()
   let input = $state<HTMLInputElement>()
-  restored(() => input, () => input!.value !== String(value ?? '') && (value = input!.value === '' ? null : input!.valueAsNumber))
+  restored(() => input, () => value, () => (value = input!.value === '' ? null : input!.valueAsNumber))
 </script>
 
 {#snippet part(content: string | Snippet)}{#if typeof content === 'string'}{content}{:else}{@render content()}{/if}{/snippet}

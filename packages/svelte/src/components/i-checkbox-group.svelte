@@ -38,9 +38,9 @@
     onchange?.(chosen)
   }
   let root = $state<HTMLDivElement>()
-  restored(() => root, () => {
-    const on = options.map((option) => option.value).filter((_, i) => root!.querySelectorAll<HTMLInputElement>('input')[i]?.checked)
-    if (on.length !== chosen.length || on.some((own) => !chosen.includes(own))) value = on
+  restored(() => root, () => value, (changed) => {
+    const own = (input: HTMLInputElement) => options.find((option) => String(option.value) === input.value)!.value
+    value = changed.reduce((now, input) => (input.checked ? [...now, own(input)] : now.filter((one) => String(one) !== input.value)), chosen)
   })
 </script>
 

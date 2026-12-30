@@ -11,7 +11,7 @@ import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, onMounted, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { CHECKBOX_GROUP, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
-import { useRestored } from '../form-restored'
+import { useRestoredBoxes } from '../form-restored'
 
 // class and style go to the label; every other attribute goes to the native checkbox.
 defineOptions({ name: 'ICheckbox', inheritAttrs: false })
@@ -39,7 +39,7 @@ const field = useFormField()
 const input = ref<HTMLInputElement | null>(null)
 const inGroup = computed(() => group !== null && props.value !== null)
 const checked = computed(() => (inGroup.value ? group!.has(props.value!) : props.modelValue))
-useRestored(() => checked.value, () => input.value)
+useRestoredBoxes(() => checked.value, () => input.value)
 const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false) || (inGroup.value && group!.locked(props.value!)))
 const chip = computed(() => group?.look() === 'chip')
 

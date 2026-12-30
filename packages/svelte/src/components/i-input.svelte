@@ -51,7 +51,7 @@
   const length = $derived([...new Intl.Segmenter().segment(String(value ?? ''))].length)
   const find = () => onsearch?.(String(value ?? ''))
   behave()
-  restored(() => input, () => input!.value !== String(value ?? '') && (value = input!.value))
+  restored(() => input, () => value, () => (value = input!.value))
 </script>
 
 {#snippet part(content: string | Snippet)}{#if typeof content === 'string'}{content}{:else}{@render content()}{/if}{/snippet}

@@ -95,8 +95,7 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
         value = parseHex(box?.value ?? '') ?? ''
         render(false)
       }
-      read()
-      const stopRestored = onRestored(root, read)
+      const stopRestored = onRestored(root, read, true)
       stop = () => {
         stopReset()
         stopRestored()

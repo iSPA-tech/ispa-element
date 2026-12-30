@@ -11,7 +11,7 @@ import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } fro
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
-import { useRestored } from '../form-restored'
+import { useRestoredText } from '../form-restored'
 import { CLOSE_ICON } from '../icons'
 import { countGraphemes } from '../text'
 
@@ -56,7 +56,7 @@ const field = useFormField()
 
 const input = ref<HTMLInputElement | null>(null)
 const text = ref(String(props.modelValue ?? props.defaultValue ?? ''))
-useRestored()
+useRestoredText(props, () => input.value, (typed) => (text.value = typed))
 watch(
   () => props.modelValue,
   (value) => {

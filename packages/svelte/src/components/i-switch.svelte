@@ -39,7 +39,7 @@
   // The colour when on is a modifier of the control, which the style sheet reads.
   const on = $derived(colorOn && `${parts.control!.split(' ')[0]}--${colorOn}`)
   let input = $state<HTMLInputElement>()
-  restored(() => input, () => input!.checked !== Boolean(checked) && (checked = input!.checked))
+  restored(() => input, () => checked, () => (checked = input!.checked))
 </script>
 
 {#snippet words(text: string | Snippet)}{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}{/snippet}
