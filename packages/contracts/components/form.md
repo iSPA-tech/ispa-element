@@ -92,7 +92,8 @@ A name is a string or a path (`['address', 'city']`); a list of names is an arra
 ## Submit
 
 The form handles its native `submit`: it emits `submit(event)`, validates every field, then emits `finish(values)`
-or `finishFailed(info)` and moves the focus to the first field in error, in Vue the first in the order of the page that can take it. The focus goes to the control with the field's id, else
+or `finishFailed(info)` and moves the focus to the first field in error, in Vue the first in the order of the page that can take it. When
+all of them are in a closed `collapse` panel or an inactive tab, the first one is shown, in the way of the links of the error summary, and gets the focus. The focus goes to the control with the field's id, else
 to the first text field, box or slider of the item, else to its first button: a switch and the button of an upload take the focus
 as an input does.
 
