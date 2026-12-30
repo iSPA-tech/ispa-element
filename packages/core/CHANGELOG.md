@@ -1,5 +1,12 @@
 # @ispa-tech/element-core
 
+## 2026.12.23
+
+### Patch Changes
+
+- 9c70532: The drawer keeps the end of its header free for the close button. What `extra` holds, and a long title, lay under the button before: the last action of `extra` could not be pressed. A drawer with a short title and no `extra` looks the same. Markup copied into an HTML page needs no change.
+- 265d1a4: A stat tile draws the currency sign on the side the locale writes it, as in Vue: `$187,268` and no longer `187,268 $`. A negative amount reads `-$187,268` in every adapter; Vue wrote `$-187,268`.
+
 ## 2026.12.22
 
 First stable release under the shared CalVer number; no change since 2026.12.21.

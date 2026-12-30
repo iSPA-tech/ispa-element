@@ -1,5 +1,11 @@
 # @ispa-tech/element-css
 
+## 2026.12.23
+
+### Patch Changes
+
+- 9c70532: The drawer keeps the end of its header free for the close button. What `extra` holds, and a long title, lay under the button before: the last action of `extra` could not be pressed. A drawer with a short title and no `extra` looks the same. Markup copied into an HTML page needs no change.
+
 ## 2026.12.22
 
 First stable release under the shared CalVer number; no change since 2026.12.21.

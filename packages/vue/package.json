@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-vue",
-  "version": "2026.12.22",
+  "version": "2026.12.23",
   "description": "iSPA Element for Vue 3: plugin, config injection, resolver and components.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.23
 
 - A stat tile draws the currency sign on the side the locale writes it, and a negative amount has its minus sign before the currency: `-$1,234`.
 
