@@ -106,6 +106,10 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 As in the [date picker](date-picker.md#text-that-is-not-accepted), for each end. An end whose text was refused, or one that is missing beside a typed one, stops the submit and gets the focus.
 The old value of a refused end is not used: a new start does not commit with it.
 
+- Emptying one end does not bring its date back: that end is missing (`ispa.rangepicker.incomplete`) until it is entered, both are emptied, or Escape drops it. Emptying both clears the range, or with `allow-clear` off brings it back.
+- An end that the page disabled (`:disabled="[false, true]"`) and that is empty is not missing: the pair is committed with `null` for it.
+- A submit or `validate()` while the panel is open counts what the fields show: a chosen pair is sent, and a new start without an end is refused. A press outside closes the panel first and drops what was only chosen in it.
+
 ## Expressive
 
 Same as the date picker.

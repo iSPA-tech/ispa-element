@@ -217,8 +217,8 @@ function reset() {
   held.forEach((text) => text.cancel())
 }
 
-// The error of a rule comes first: a server often repeats what the rules say.
-const shownErrors = computed(() => (errors.value.length ? errors.value : state.value === 'validating' && refused.value ? [] : form?.serverErrors?.(entry) ?? []))
+// The error of a rule comes first: a server often repeats what the rules say. What it said of the value is not about text that was refused since.
+const shownErrors = computed(() => (errors.value.length ? errors.value : heldText() || (state.value === 'validating' && refused.value) ? [] : form?.serverErrors?.(entry) ?? []))
 const status = computed(() => props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
 const statusRef = computed(() => status.value)
 
@@ -265,11 +265,8 @@ const entry: FormFieldEntry = {
   hasRules: () => mergedRules.value.length > 0 || heldText() !== '',
   heldText,
   settle: () => held.forEach((text) => text.settle()),
-  focusHeld: () => {
-    const text = refusedText()
-    text?.focus()
-    return !!text
-  },
+  focusHeld: () => refusedText()?.focus() === true,
+  typing: () => [...held.values()].some((text) => text.typing()),
   required: () => isRequired.value,
   validate,
   reset,

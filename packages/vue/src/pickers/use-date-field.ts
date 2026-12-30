@@ -21,9 +21,12 @@ export function usePickerBase(disabledDate: () => ((current: any) => boolean) | 
     return { ...rest, 'aria-describedby': field.describedBy(rest['aria-describedby']) }
   })
   const blocked = (d: Date) => disabledDate()?.(forCallback(d)) === true
-  /** The date that a typed text names, or why it is not taken: a blocked date, or text that does not fit the format. */
-  function parse(raw: string, format: string, key: 'datepicker' | 'timepicker' = 'datepicker'): Date | string {
-    const date = parseDate(raw, format, undefined, locale.value)
+  /**
+   * The date that a typed text names, or why it is not taken: a blocked date, or text that does not fit the format. What the format does not show,
+   * the year of `D MMM` or the day of a time, comes from the value; without one it is of today.
+   */
+  function parse(raw: string, format: string, current: Date | null, key: 'datepicker' | 'timepicker' = 'datepicker'): Date | string {
+    const date = parseDate(raw, format, current ?? undefined, locale.value)
     if (date) return blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : date
     const today = new Date()
     const example = formatDate(today, format, locale.value)

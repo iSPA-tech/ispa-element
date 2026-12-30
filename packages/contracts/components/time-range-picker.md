@@ -91,6 +91,8 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 As in the [date picker](date-picker.md#text-that-is-not-accepted), for each end. In Vue a refused text, an end that is missing beside a typed one (`ispa.timepicker.incomplete`) and a typed end before the start stop the submit.
 A bound value in that order is only marked: it is the value, and it is sent.
 
+An emptied end, an empty end that the page disabled, and a submit while the panel is open work as in the [range picker](range-picker.md#text-that-is-not-accepted).
+
 ## Expressive
 
 Same as the time picker.

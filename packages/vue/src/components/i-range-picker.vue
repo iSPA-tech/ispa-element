@@ -58,16 +58,18 @@ const pending = ref<Pair>([null, null])
 const viewDate = ref(startOfDay(new Date()))
 const hover = ref<Date | null>(null)
 const show = (d: Date | null) => (d ? formatDate(d, displayFormat.value, locale.value) : '')
-const { texts, typed, problem, refused, shown, changedText, unread, accept, cancel, readText, settle, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
+const { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
   inputs,
   show,
   formatting: () => [displayFormat.value, locale.value].join(),
-  parse: (raw) => parse(raw, displayFormat.value),
+  parse: (raw, i) => parse(raw, displayFormat.value, committed.value[i]),
   incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
   allowClear: () => props.allowClear,
+  // Not when the form is disabled: it is while it is saved.
+  closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
   awaits: (pair, i) => awaitsOtherEnd(pair, committed.value, i),
   commit: (pair) => commit(pair),
   confirmable: () => !!timeConfig.value,
@@ -101,7 +103,9 @@ function commit(pair: Pair | null) {
     field.onFieldChange()
     return
   }
-  const sorted = (compareDay(pair[0]!, pair[1]!) > 0 || (compareDay(pair[0]!, pair[1]!) === 0 && pair[0]! > pair[1]!) ? [pair[1], pair[0]] : pair) as [Date, Date]
+  const [from, to] = pair
+  // An end that the page disabled can be missing.
+  const sorted: Pair = from && to && (compareDay(from, to) > 0 || (compareDay(from, to) === 0 && from > to)) ? [to, from] : pair
   accept(sorted)
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, displayFormat.value, locale.value))
   emit('update:modelValue', values)
@@ -196,7 +200,8 @@ const clear = () => {
 useHeldText({
   inputs: () => inputs.value,
   problems: () => problem.value,
-  settle,
+  unread: ahead,
+  settle: submit,
   cancel,
   hush: () => (problem.value = ['', '']),
   texts: () => texts.value,

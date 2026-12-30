@@ -34,6 +34,8 @@ export type FormFieldEntry = {
   settle?: () => void
   /** Focuses the input that holds refused text. False when there is none. */
   focusHeld?: () => boolean
+  /** A control of the item holds text that is not its value: somebody types it, or it was refused. */
+  typing?: () => boolean
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */
@@ -60,6 +62,8 @@ export type FormContext = {
   serverErrors?: (entry: FormFieldEntry) => string[] | undefined
   /** A control reports an edit. A form whose model is not reactive sees it by this only. */
   fieldChanged?: () => void
+  /** The controls that can hold refused text and that no named item answers for. `in`: it belongs to this form element now. */
+  loose?: Map<symbol, HeldText & { in: (root: HTMLElement | undefined) => boolean }>
   register: (key: symbol, entry: FormFieldEntry) => void
   unregister: (key: symbol) => void
 }
@@ -108,8 +112,8 @@ export type LoneItem = {
 }
 export const loneItems = new WeakMap<FormFieldContext, LoneItem>()
 
-/** Text in a control that is not its value, because the control could not accept it: a date that does not exist. See `useHeldText`. */
-export type HeldText = { message: () => string; settle: () => void; cancel: () => void; hush: () => void; focus: () => void }
+/** Text in a control that is not its value, because the control could not accept it: a date that does not exist. `focus` says whether the control took it, `typing` whether there is text that is not the value. See `useHeldText`. */
+export type HeldText = { message: () => string; settle: () => void; cancel: () => void; hush: () => void; focus: () => boolean; typing: () => boolean }
 /**
  * Where a control tells its form item of such text. `asked`: the form asks the item before it hands a value over; otherwise the control has to
  * stop the submit itself. Kept beside the context, because the context is public.

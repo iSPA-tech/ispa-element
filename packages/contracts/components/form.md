@@ -79,6 +79,8 @@ Through a template ref:
   message for one with `outOfDate: true`.
   Known limit in Vue: a call resolves with the values that the model holds when it resolves. A value that was typed or written during the
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
+  In Vue a date or time picker with [text that it did not accept](date-picker.md#text-that-is-not-accepted) makes it reject, because the model still holds the old value. A picker in an item without a
+  name, or in none, is asked by a call without `names` only, and its entry in `errorFields` has the name `[]`. A picker that `v-if` took away is not asked: call `validate()` before a wizard changes the step.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.
@@ -213,6 +215,7 @@ async function save(values: Record<string, unknown>) {
 - The focus goes to the first of these fields, in the order of the page, that can take it, or to the heading of the error summary. When the form is `disabled` it waits until the page enables the form.
   It stays where it is when the person has gone to something outside the form, has edited a field since the submit, or is in a field that came after it.
 - No rule and no submit looks at it: `validate()` resolves although it stands, and the next submit is sent also with the same value.
+- While a picker of the field holds text that it did not accept, the message is not shown: it was about the value before.
 - When a rule refuses the same field, its message is shown instead, because a server often repeats what the rules say. The other is shown again when the rule passes and the value is the same.
 
 When an error goes. It is about one value of one field:

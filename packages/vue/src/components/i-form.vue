@@ -10,7 +10,7 @@ import { cloneValue, getValue, nameKey, setValue, toNamePath, type FormRule, typ
 import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, provide, ref, shallowReactive, toRaw, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
-import { FORM, type FieldErrors, type FieldErrorsResult, type FormCol, type FormFieldEntry, type FormLayout, type LabelSpacing, type ShownFieldError, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
+import { FORM, type FieldErrors, type FieldErrorsResult, type FormCol, type FormContext, type FormFieldEntry, type FormLayout, type LabelSpacing, type ShownFieldError, type SubmitEndCause, type ValidateErrorInfo } from '../form-context'
 import { plainValues, rowsOf, sameRows, type Rows } from '../form-rows'
 import { copyOf, differs, followValues, noteValue, sameValue } from '../form-values'
 
@@ -65,6 +65,8 @@ type Moment = { model: unknown; plain: Record<string, unknown>; checked: Map<For
 type ServerError = Pick<Checked, 'name' | 'noted'> & { errors: string[]; moment: Moment; rows: Rows; fresh: boolean }
 /** The messages that `setFieldErrors` gave to fields. No rule reads them and no submit waits for them. */
 const serverErrors = shallowReactive(new Map<FormFieldEntry, ServerError>())
+/** Pickers in an item without a name, or in none. */
+const loose: NonNullable<FormContext['loose']> = new Map()
 /** Counts what controls report. An edit in a model that is not reactive is seen by this only. */
 const edits = ref(0)
 
@@ -82,6 +84,7 @@ provide(FORM, {
   disabled: computed(() => props.disabled),
   serverErrors: (entry) => serverErrors.get(entry)?.errors,
   fieldChanged: () => void edits.value++,
+  loose,
   register: (key, entry) => fields.set(key, entry),
   unregister: (key) => {
     const field = fields.get(key)
@@ -406,6 +409,9 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     if (cycle?.stopped) return refuse([], true)
     const chosen = pick(names)
     chosen.forEach((field) => field.settle?.())
+    // They stop the submit of the form, so they answer a check of the whole form too. They have no name to give.
+    const others = names === undefined ? [...loose.values()].filter((text) => text.in(root.value)) : []
+    others.forEach((text) => text.settle())
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -417,7 +423,7 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
       (results) => {
         // A reset or the end of the cycle has answered already.
         if (!calls.delete(call)) return
-        const errorFields = failedFields(results)
+        const errorFields = [...failedFields(results), ...others.flatMap((text) => (text.message() ? { name: [], errors: [text.message()], warnings: [] } : []))]
         if (errorFields.length || latest !== run) return refuse(errorFields, latest !== run)
         try {
           resolve(getFieldsValue(names))
@@ -692,12 +698,12 @@ function valueNow(field: FormFieldEntry): Pick<Checked, 'name' | 'noted'> {
 
 /**
  * Nobody works elsewhere, so the focus can move to an error: it is where it was, at the submit or at the call, or nowhere, or in the form. Not
- * when a field was edited since the submit, nor in a field that came after it, whose edits are not known.
+ * when a field was edited since the submit or holds text that is still being typed, nor in a field that came after it, whose edits are not known.
  */
 function mayFocus(from: Element | null, answered?: Moment): boolean {
   const active = document.activeElement
   if (active && active !== from && active !== document.body && !root.value?.contains(active)) return false
-  return !answered || pick().every((field) => (answered.checked.has(field) ? !edited(field, answered.checked.get(field)!.noted) : active === from || !field.el()?.contains(active)))
+  return !answered || pick().every((field) => !field.typing?.() && (answered.checked.has(field) ? !edited(field, answered.checked.get(field)!.noted) : active === from || !field.el()?.contains(active)))
 }
 
 /** The heading of the summary, or else the first of the fields. Errors that have gone since do not count, nor those of a form that is gone. */

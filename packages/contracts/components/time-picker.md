@@ -91,7 +91,7 @@ marked invalid, with `ispa.timepicker.invalid` under it. Text typed while the pa
 
 ## Text that is not accepted
 
-As in the [date picker](date-picker.md#text-that-is-not-accepted): the model keeps the last accepted time, a form is not sent, and `textError` tells a page without a form.
+As in the [date picker](date-picker.md#text-that-is-not-accepted): the model keeps the last accepted time, a form is not sent, and `textError` tells a page without a form. A typed time keeps the day of the value; without a value it is of today.
 
 ## Flutter
 

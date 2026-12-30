@@ -47,10 +47,11 @@ const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) 
 const problem = ref('')
 const off = computed(() => props.disabled || field.disabled())
 watch(
-  [committed, () => props.format, locale],
+  // The time and not the object: a page that makes the value anew at each render would take the text from under the person who types.
+  [() => committed.value?.getTime(), () => props.format, locale],
   ([now], [before]) => {
-    if (now?.getTime() !== before?.getTime()) problem.value = ''
-    if (!problem.value) text.value = show(now)
+    if (now !== before) problem.value = ''
+    if (!problem.value) text.value = show(committed.value)
   },
   { immediate: true },
 )
@@ -127,7 +128,7 @@ function readText() {
   const raw = text.value.trim()
   // Emptied text clears the value; without allowClear it goes back.
   if (raw === '') return props.allowClear && committed.value ? commit(null) : cancel()
-  const date = parse(raw, props.format, 'timepicker')
+  const date = parse(raw, props.format, committed.value, 'timepicker')
   if (typeof date === 'string') return void (problem.value = date)
   if (date.getTime() !== committed.value?.getTime()) return commit(date)
   problem.value = ''
@@ -165,6 +166,7 @@ function clear() {
 useHeldText({
   inputs: () => [input.value],
   problems: () => [problem.value],
+  unread,
   settle: () => unread() && readText(),
   cancel,
   hush: () => (problem.value = ''),

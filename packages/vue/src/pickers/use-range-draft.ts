@@ -20,10 +20,12 @@ export function useRangeDraft(options: {
   /** Everything else that changes the text of a date: the format and the locale. */
   formatting: () => unknown
   /** The date of a text, or why it is refused. */
-  parse: (raw: string) => Date | string
+  parse: (raw: string, end: End) => Date | string
   /** What a field says when only the other one has a date. */
   incomplete: () => string
   allowClear: () => boolean
+  /** The page disabled this end: nobody can enter it, so the pair is complete without it. */
+  closed: (end: End) => boolean
   /** A typed end that is out of order with the old value of the other end. */
   awaits: (pair: Pair, end: End) => boolean
   commit: (pair: Pair | null) => void
@@ -46,11 +48,19 @@ export function useRangeDraft(options: {
     problem.value = ['', '']
     refused.value = [false, false]
   }
-  watch(() => times(committed.value), forget)
+  watch(
+    () => times(committed.value),
+    (_, before) => {
+      forget()
+      // An open panel in which nothing was chosen follows the page.
+      if (isOpen.value && times(pending.value) === before) pending.value = [...committed.value]
+    },
+  )
   // The fields show the pair being chosen while the panel is open, and the value (or the draft that was left) otherwise.
   const shown = computed<Pair>(() => (isOpen.value ? pending.value : (typed.value ?? committed.value)))
   const refresh = () => (texts.value = ENDS.map((i) => (refused.value[i] ? texts.value[i] : show(shown.value[i]))) as [string, string])
-  watch([shown, options.formatting], refresh, { immediate: true })
+  // The times and not the objects: a page that makes the value anew at each render would take the text from under the person who types.
+  watch([() => times(shown.value), options.formatting], refresh, { immediate: true })
   const changedText = (i: End) => refused.value[i] || (texts.value[i].trim() !== show(shown.value[i]) && texts.value[i].trim() !== taken?.[i])
 
   /** The pair is the value now, or none is. */
@@ -70,12 +80,17 @@ export function useRangeDraft(options: {
     // At once: the blur that follows a press outside must not find the typed text.
     texts.value = [show(committed.value[0]), show(committed.value[1])]
   }
+  /** The end that still has to be entered, or -1. */
+  const missing = (pair: Pair) => pair.findIndex((date, i) => !date && !options.closed(i as End))
   /** Reads the text of one field. With `hold` the pair stays a draft. */
   function readText(i: End, hold = false) {
     const raw = texts.value[i].trim()
     const other = i === 0 ? 1 : 0
-    if (!raw && options.allowClear() && !texts.value[other].trim()) return committed.value.some(Boolean) ? options.commit(null) : cancel()
-    const date = raw ? options.parse(raw) : null
+    if (!raw && !texts.value[other].trim()) return options.allowClear() && committed.value.some(Boolean) ? options.commit(null) : cancel()
+    const old = committed.value[i]
+    // An end that was emptied beside a filled one is missing. The text of the value is the value, with the time that the field does not show, and also
+    // when it could not be typed now.
+    const date = !raw ? options.incomplete() : old && raw === show(old) ? old : options.parse(raw, i)
     if (typeof date === 'string') {
       problem.value[i] = date
       refused.value[i] = true
@@ -83,26 +98,31 @@ export function useRangeDraft(options: {
     }
     refused.value[i] = false
     problem.value = ENDS.map((end) => (refused.value[end] ? problem.value[end] : '')) as [string, string]
-    // Emptying one field brings its date back.
-    if (date) {
-      const next: Pair = [...shown.value]
-      next[i] = date
-      if (times(next) === times(committed.value)) {
-        typed.value = null
-        pending.value = next
-      } else if (next[0] && next[1] && !hold && !refused.value[other] && !options.awaits(next, i)) return options.commit(next)
-      else typed.value = pending.value = next
-    }
+    const next: Pair = [...shown.value]
+    next[i] = date
+    if (times(next) === times(committed.value)) {
+      typed.value = null
+      pending.value = next
+    } else if (missing(next) < 0 && !hold && !refused.value[other] && !options.awaits(next, i)) return options.commit(next)
+    else typed.value = pending.value = next
     void nextTick(refresh)
   }
-  /** The focus leaves the control, or a form asks for the value: everything is read, and a complete draft becomes the value. */
+  /** The focus leaves the control: everything is read, and a complete draft becomes the value. */
   function settle() {
     for (const i of ENDS) if (changedText(i)) readText(i, true)
     const draft = typed.value
     if (!draft || refused.value.some(Boolean)) return
-    const missing = draft.indexOf(null)
-    if (missing >= 0) problem.value[missing as End] = options.incomplete()
+    const at = missing(draft)
+    if (at >= 0) problem.value[at as End] = options.incomplete()
     else if (times(draft) !== times(committed.value)) options.commit(draft)
+  }
+  const unread = () => !!typed.value || ENDS.some(changedText)
+  /** The fields show something that is not the value: typed text, or a pair that is being chosen in the open panel. */
+  const ahead = () => unread() || (isOpen.value && times(pending.value) !== times(committed.value))
+  /** A form asks for the value: what the fields show counts, and while the panel is open they show the pair that is being chosen in it. */
+  function submit() {
+    if (isOpen.value && times(pending.value) !== times(typed.value ?? committed.value)) typed.value = [...pending.value]
+    settle()
   }
   /** Before the panel closes on Tab: keep what was typed or chosen. The focus may only be going to the other field. */
   function keep() {
@@ -110,15 +130,16 @@ export function useRangeDraft(options: {
     const [from, to] = pending.value
     if (isOpen.value && options.confirmable() && from && to && !refused.value.some(Boolean) && times(pending.value) !== times(committed.value)) typed.value = [from, to]
   }
-  const unread = () => !!typed.value || ENDS.some(changedText)
-  /** A press outside: typed text is read, as when the field is left, and what was only chosen in the panel is dropped. */
-  const pressOutside = () => (unread() ? settle() : cancel())
+  /** A press outside: typed text is read, with what was chosen beside it, and what was only chosen in the panel is dropped. */
+  const pressOutside = () => (unread() ? submit() : cancel())
   /** Before a choice in the panel for end `i`: it replaces the text of that field, and the text of the other one is read. */
   function choose(i: End) {
     const other = i === 0 ? 1 : 0
     if (changedText(other)) readText(other, true)
     refused.value[i] = false
     problem.value[i] = ''
+    // The choice can be the date that the panel had already.
+    void nextTick(refresh)
   }
   /** Before OK: reads what was typed since the last choice. False when it is refused. */
   function ready() {
@@ -129,5 +150,5 @@ export function useRangeDraft(options: {
     if (!inputs.value.includes(event.relatedTarget as HTMLInputElement)) settle()
     else if (changedText(i)) readText(i, true)
   }
-  return { texts, typed, problem, refused, shown, changedText, unread, accept, cancel, readText, settle, keep, pressOutside, choose, ready, blur }
+  return { texts, typed, problem, refused, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready, blur }
 }

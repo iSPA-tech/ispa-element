@@ -54,16 +54,18 @@ const isOpen = ref(false)
 const active = ref<0 | 1>(0)
 const pending = ref<Pair>([null, null])
 const show = (d: Date | null) => (d ? formatDate(d, props.format, locale.value) : '')
-const { texts, typed, problem, shown, changedText, unread, accept, cancel, readText, settle, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
+const { texts, typed, problem, shown, changedText, unread, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready: textsRead, blur } = useRangeDraft({
   committed,
   isOpen,
   pending,
   inputs,
   show,
   formatting: () => [props.format, locale.value].join(),
-  parse: (raw) => parse(raw, props.format, 'timepicker'),
+  parse: (raw, i) => parse(raw, props.format, committed.value[i], 'timepicker'),
   incomplete: () => t('ispa.timepicker.incomplete', 'Enter both times'),
   allowClear: () => props.allowClear,
+  // Not when the form is disabled: it is while it is saved.
+  closed: (i) => Array.isArray(props.disabled) && props.disabled[i] === true,
   awaits: (pair, i) => !props.allowOvernight && awaitsOtherEnd(pair, committed.value, i, seconds),
   commit: (pair) => commit(pair),
   confirmable: () => true,
@@ -118,8 +120,10 @@ function commit(pair: Pair | null) {
     field.onFieldChange()
     return
   }
-  swapped.value = !props.allowOvernight && props.autoSwap && seconds(pair[0]!) > seconds(pair[1]!)
-  const sorted = (swapped.value ? [pair[1], pair[0]] : pair) as [Date, Date]
+  const [from, to] = pair
+  // An end that the page disabled can be missing.
+  swapped.value = !props.allowOvernight && props.autoSwap && !!from && !!to && seconds(from) > seconds(to)
+  const sorted: Pair = swapped.value ? [to, from] : pair
   accept(sorted)
   const values = sorted.map((d, i) => writeDate(d, props.modelValue?.[i], props.valueFormat, props.format, locale.value))
   emit('update:modelValue', values)
@@ -194,7 +198,8 @@ const clear = () => {
 useHeldText({
   inputs: () => inputs.value,
   problems: () => [problem.value[0], problem.value[1] || (typed.value && backwards(typed.value) ? orderText.value : '')],
-  settle,
+  unread: ahead,
+  settle: submit,
   cancel,
   hush: () => (problem.value = ['', '']),
   texts: () => texts.value,
