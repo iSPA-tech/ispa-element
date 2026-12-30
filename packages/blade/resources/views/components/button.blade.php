@@ -43,6 +43,9 @@
         'lg' => 'px-3.5 py-2.5 text-sm',
     ];
     $shapes = ['flat' => 'rounded-none', 'default' => 'rounded-md', 'circle' => 'rounded-full'];
+    // A circle without a label is as wide as it is high; with a label it is a pill. An icon is lower than a line of text, so the height is given.
+    $circles = ['xs' => 'size-6 text-xs', 'sm' => 'size-7 text-xs', 'base' => 'size-8 text-sm', 'md' => 'size-9 text-sm', 'lg' => 'size-10 text-sm'];
+    $iconOnly = $shape === 'circle' && ! $block && trim(($left ?? '').$slot.($right ?? '')) === '';
     // Brand and neutral variants need no dark: classes, because the tokens swap in dark mode.
     $enabled = [
         'primary' => 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent',
@@ -159,7 +162,7 @@
     $classes = [
         'inline-flex items-center justify-center gap-1.5 font-semibold inset-ring transition-all',
         $look,
-        $sizes[$size] ?? $sizes['sm'],
+        $iconOnly ? 'shrink-0 '.($circles[$size] ?? $circles['sm']) : ($sizes[$size] ?? $sizes['sm']),
         $shapes[$shape] ?? $shapes['default'],
         'expressive:active:scale-[.97] expressive:active:duration-120 expressive:hover:-translate-y-px' => $lively,
         'depth:shadow-soft depth:hover:shadow-lift' => $filled,

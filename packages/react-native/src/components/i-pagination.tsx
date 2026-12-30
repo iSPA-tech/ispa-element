@@ -1,4 +1,4 @@
-import { pageCount, pageRange, pageWindow } from '@ispa-tech/element-core/pagination'
+import { pageAfterResize, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core/pagination'
 import { memo, useState, type ReactNode, type Ref } from 'react'
 import { I18nManager, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
@@ -29,6 +29,8 @@ export interface IPaginationProps {
   /** Left out, the page size list shows when there are more than 50 items. */
   showSizeChanger?: boolean
   pageSizeOptions?: number[]
+  /** What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen. */
+  keepOnResize?: 'item' | 'page'
   /** Previous, a page field and next, nothing else. */
   simple?: boolean
   /** One page less on each side of the current page, and jumps of three pages. */
@@ -48,7 +50,7 @@ export interface IPaginationProps {
  */
 export const IPagination = memo(function IPagination({
   ref, current, defaultCurrent = 1, pageSize, defaultPageSize = 10, total = 0, onChange, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100],
-  simple, showLessItems = false, size = 'base', disabled = false, style, testID,
+  keepOnResize = 'page', simple, showLessItems = false, size = 'base', disabled = false, style, testID,
 }: IPaginationProps) {
   const { theme, t } = useIspaConfig()
   const screen = useWindowDimensions()
@@ -80,8 +82,7 @@ export const IPagination = memo(function IPagination({
     setChoosing(false)
     if (next === per) return
     // The page stays when it still exists; with fewer pages it moves to the last one.
-    const count = pageCount(total, next)
-    const kept = count > 0 ? Math.min(page, count) : page
+    const kept = pageAfterResize(page, per, next, total, keepOnResize)
     setPer(next)
     setOwnPage(kept)
     onChange?.(kept, next)

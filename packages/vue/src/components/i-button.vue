@@ -6,9 +6,10 @@
   Docs: https://element.ispa.tech/components/button
 -->
 <script setup lang="ts">
-import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, warnUnknownValue, withoutHover } from '@ispa-tech/element-core'
+import { BUTTON_BUSY, BUTTON_DEPTH, BUTTON_DISABLED, BUTTON_FORCED, BUTTON_FORCED_LINK, BUTTON_ICON_ONLY, BUTTON_LOOK, BUTTON_LOOK_DANGER, BUTTON_LOOK_OFF, BUTTON_PRESS, BUTTON_SIZE, guardBusySubmit, warnUnknownValue, withoutHover } from '@ispa-tech/element-core'
 import { computed, h, isVNode, onBeforeUnmount, ref, useAttrs, useSlots, watch, watchEffect, watchPostEffect, type Component, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
+import { isEmptyNodes } from '../containers-panels'
 import { useRouterLink } from '../composables/router-link'
 
 // Attributes are bound by hand below so the class list is built once, in a fixed order.
@@ -22,6 +23,7 @@ const props = defineProps({
    * (`<IButton danger>`). The value keeps working and keeps its soft fill.
    */
   variant: { type: String, default: 'default' },
+  /** `default`, `flat` or `circle`. A `circle` with an icon and no label is a real circle; with a label it is a pill. */
   shape: { type: String, default: 'default' },
   size: { type: String, default: 'base' },
   loading: { type: Boolean, default: false },
@@ -223,9 +225,15 @@ try {
 // An enabled button that is not a link or text button; the same set the press and lift apply to.
 const glowing = computed(() => props.glow && !isDisabled.value && variantKey.value !== 'link' && variantKey.value !== 'text')
 
-const resolvedClass = computed(() => {
+// Read while the button renders, because a slot may show its label under a condition.
+const isIconOnly = () => props.shape === 'circle' && !props.block && [slots.left, slots.default, slots.right].every((slot) => isEmptyNodes(slot?.()))
+// Two paddings in one list would leave the choice to the order of the stylesheet, so the one of the size goes.
+const iconOnlySize = (size: string) => `${size.replace(/ px-\S+/, '')} ${BUTTON_ICON_ONLY}`
+
+const buttonClass = () => {
   const key = variantKey.value
   const doneLook = isDone.value && !props.disabled ? (key.startsWith('solid-') ? doneClasses.primary : doneClasses[key] || doneFallback) : null
+  const size = (sizeClasses[props.size] || sizeClasses.base)!
   const variants = props.disabled ? variantDisabledClasses : variantEnabledClasses
   // The modifiers apply to an enabled button of a variant that has that style; a disabled one looks disabled.
   // A disabled button looks like the old admin one: one grey look for the filled and the colour variants (a loading one keeps its colour).
@@ -245,7 +253,7 @@ const resolvedClass = computed(() => {
   return [
     baseClass,
     doneLook ?? look,
-    sizeClasses[props.size] || sizeClasses.base,
+    isIconOnly() ? iconOnlySize(size) : size,
     shapeClasses[props.shape] || shapeClasses.default,
     props.block ? 'w-full' : null,
     props.disabled ? BUTTON_DISABLED : null,
@@ -259,7 +267,7 @@ const resolvedClass = computed(() => {
     key === 'link' ? (props.disabled ? null : BUTTON_FORCED_LINK) : key === 'dashed' ? null : BUTTON_FORCED,
     attrs.class,
   ]
-})
+}
 
 const resolvedTag = computed(() => {
   if (asRouterLink.value && routerLink) return routerLink
@@ -319,7 +327,7 @@ watchPostEffect((onCleanup) => {
     :aria-busy="loading ? 'true' : undefined"
     :aria-disabled="isDisabled ? 'true' : undefined"
     :aria-label="ariaLabel || undefined"
-    :class="resolvedClass"
+    :class="buttonClass()"
     :data-state="isDone ? 'done' : undefined"
     :tabindex="disabled && !isButton ? -1 : undefined"
     :title="title || undefined"

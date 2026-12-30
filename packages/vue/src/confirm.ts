@@ -15,6 +15,11 @@ export type ConfirmConfig = {
   onOk?: () => unknown
   /** Called on Cancel and on Escape. */
   onCancel?: () => void
+  /**
+   * Called once after the dialog has closed, whatever closed it: OK, Cancel, Escape or `destroy()`. The page can take the focus then, so
+   * this is where to move it when the control that opened the dialog is gone. With another dialog still open it waits for that one.
+   */
+  afterClose?: () => void
   /** False leaves the Cancel button out: a message to acknowledge. `Modal.info|success|warning|error` set it. */
   okCancel?: boolean
   /** The icon: `confirm` (default), `info`, `success`, `warning` or `error`. */
@@ -75,7 +80,7 @@ export const confirmStore = (): ConfirmStore => store()
 
 /**
  * Ask for a confirmation from anywhere. Same options as the 0.x `Modal.confirm`:
- * `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel }`. Returns `{ destroy, update }`.
+ * `{ title, content, okText, cancelText, okType, okButtonProps, onOk, onCancel, afterClose }`. Returns `{ destroy, update }`.
  * Needs one `<i-confirm />` in the application; a dialog raised before it is mounted opens when it appears.
  */
 export function confirm(config: ConfirmConfig): ConfirmHandle {

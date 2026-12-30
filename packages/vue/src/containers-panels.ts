@@ -1,4 +1,4 @@
-import { Comment, Fragment, type Slot, type VNode } from 'vue'
+import { Comment, Fragment, Text, type Slot, type VNode } from 'vue'
 
 /** One child element (tab panel, collapse panel, descriptions item) as its parent works with it. */
 export type PanelNode = {
@@ -8,6 +8,15 @@ export type PanelNode = {
   /** The named slots of the child; a plain array of children counts as the default slot. */
   slots: Record<string, Slot>
 }
+
+/** Nothing on the page: no nodes, or only comments, white space and empty fragments (what a `v-if` leaves). */
+export const isEmptyNodes = (nodes: VNode[] | undefined): boolean =>
+  !nodes ||
+  nodes.every((node) =>
+    node.type === Comment ||
+    (node.type === Text && String(node.children ?? '').trim() === '') ||
+    (node.type === Fragment && isEmptyNodes(node.children as VNode[])),
+  )
 
 /** A boolean attribute as a template writes it: `disabled` is `''`, `:disabled="true"` is `true`. */
 export const isOn = (value: unknown) => value === true || value === ''

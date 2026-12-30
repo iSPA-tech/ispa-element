@@ -78,6 +78,14 @@ describe('IPagination', () => {
     await fireEvent.press(screen.getByRole('button', { name: '50 / page' }))
     expect(change).toHaveBeenLastCalledWith(2, 50)
   })
+
+  it('keeps the first item on screen with `keepOnResize="item"`', async () => {
+    const change = jest.fn()
+    await show(<IPagination total={95} defaultCurrent={5} keepOnResize="item" onChange={change} />)
+    await fireEvent.press(screen.getByRole('button', { name: 'Page size, 10 / page' }))
+    await fireEvent.press(screen.getByRole('button', { name: '20 / page' }))
+    expect(change).toHaveBeenLastCalledWith(3, 20)
+  })
 })
 
 describe('ICheckbox and ICheckboxGroup', () => {

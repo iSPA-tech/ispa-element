@@ -61,6 +61,7 @@ The package also exports `Modal` with `confirm`. The options:
 | `okButtonProps` | `{ danger, disabled }` |
 | `onOk` | Called on OK. When it returns a promise, OK shows a spinner until the promise settles |
 | `onCancel` | Called on Cancel and on Escape |
+| `afterClose` | Called once after the dialog has closed, whatever closed it; see Move the focus. In Vue |
 | `okCancel` | `false` leaves the Cancel button out |
 | `confirmText` | A text the person must type before OK is enabled; see Type to confirm |
 | `type` | The icon: `confirm` (default), `info`, `success`, `warning` or `error` |
@@ -91,6 +92,22 @@ disabled until the field, trimmed at both ends, equals `confirmText` trimmed at 
 including case. Enter in the field confirms only when the text matches and does nothing before. A `confirmText` that is
 empty after trimming asks for nothing. Each dialog starts with an empty field. In Alpine the option is the same:
 `$ispaConfirm({ ..., confirmText })`. The `danger` variant is the expected pairing.
+
+## Move the focus
+
+```ts
+confirm({
+  title: 'Delete "Dune"?',
+  okType: 'danger',
+  onOk: () => removeRow(id),                 // the button that opened the dialog goes with its row
+  afterClose: () => heading.value?.focus(),  // an element with tabindex="-1"
+})
+```
+
+In `onOk` and `onCancel` the dialog is still open, so the page behind it cannot take the focus. `afterClose` runs after the dialog has
+closed and has given the focus back: after OK, Cancel, Escape and `destroy()`, and not while a rejected `onOk` keeps the dialog open.
+When another dialog is still open it waits until the last one has closed; the calls then come in the order in which the dialogs closed.
+It is an option of `confirm` and `Modal.*` in Vue, with the name of the event of the [modal](modal.md).
 
 ## Behavior
 

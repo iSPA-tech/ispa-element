@@ -61,6 +61,13 @@ List<PageSlot> pageWindow(int current, int pages, bool less) {
 /// The page count for a page size: 0 when there are no items.
 int pageCount(int total, int size) => size > 0 ? ((total - 1) / size).floor() + 1 : 0;
 
+/// The page after a new page size, never past the last one: the page of the first item on screen with [keepItem], else the same number.
+int pageAfterResize(int page, int size, int next, int total, {required bool keepItem}) {
+  final last = pageCount(total, next);
+  final kept = keepItem ? ((page - 1) * size) ~/ next + 1 : page;
+  return kept > last ? (last < 1 ? 1 : last) : kept;
+}
+
 /// The first and last item number of a page.
 ({int first, int last}) pageRange(int current, int size, int total) =>
     (first: total == 0 ? 0 : (current - 1) * size + 1, last: current * size < total ? current * size : total);

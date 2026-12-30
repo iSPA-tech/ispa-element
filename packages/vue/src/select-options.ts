@@ -1,5 +1,6 @@
 import { Comment, Fragment, Text, type Slot, type VNode } from 'vue'
 
+/** The value of one option of a select. A select with several values holds an array of it. */
 export type SelectValue = string | number | boolean
 /** One option as the select works with it, whichever way the page gave it. */
 export type SelectEntry = {

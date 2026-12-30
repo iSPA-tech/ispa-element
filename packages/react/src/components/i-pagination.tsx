@@ -5,7 +5,7 @@
  * Needs: from @ispa-tech/element-css: pagination.css, select.css for the page sizes, input.css for `simple`, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/pagination
  */
-import { bemClasses, inputRecipe, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
+import { bemClasses, inputRecipe, pageAfterResize, pageCount, pageRange, pageWindow, paginationRecipe } from '@ispa-tech/element-core'
 import { useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -26,6 +26,8 @@ export interface IPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onC
   /** Left out, the page size list shows when there are more than 50 items. */
   showSizeChanger?: boolean
   pageSizeOptions?: number[]
+  /** What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen. */
+  keepOnResize?: 'item' | 'page'
   /** Previous, a page field and next, nothing else. */
   simple?: boolean
   /** One page less on each side of the current page, and jumps of three pages. */
@@ -39,7 +41,7 @@ export interface IPaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onC
 
 export function IPagination({
   current, defaultCurrent = 1, pageSize, defaultPageSize = 10, total = 0, onChange, showTotal, showSizeChanger, pageSizeOptions = [10, 20, 50, 100],
-  simple, showLessItems = false, size = 'base', disabled = false, getHref, className, ...rest
+  keepOnResize = 'page', simple, showLessItems = false, size = 'base', disabled = false, getHref, className, ...rest
 }: IPaginationProps) {
   const { t } = useIspaConfig()
   const text = (key: string, fallback: string) => t(`ispa.pagination.${key}`, fallback)
@@ -68,8 +70,9 @@ export function IPagination({
     setDraft({ page, text: String(page) })
   }
   function resize(next: number) {
+    if (next === per) return
     // The page stays when it still exists; with fewer pages it moves to the last one.
-    const kept = pageCount(total, next) > 0 ? Math.min(page, pageCount(total, next)) : page
+    const kept = pageAfterResize(page, per, next, total, keepOnResize)
     setOwnSize(next)
     setOwnPage(kept)
     onChange?.(kept, next)

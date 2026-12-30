@@ -84,6 +84,18 @@ final class Panels
         return $out;
     }
 
+    /**
+     * The page after a new page size, never past the last one: `item` gives the page that holds the first item on screen, `page` keeps the
+     * number of the page. The PHP twin of `pageAfterResize`.
+     */
+    public static function pageAfterResize(int $page, int $size, int $next, int $total, string $keep): int
+    {
+        $next = max(1, $next);
+        $last = $total > 0 ? intdiv($total - 1, $next) + 1 : 1;
+
+        return min($keep === 'item' ? intdiv(($page - 1) * $size, $next) + 1 : $page, $last);
+    }
+
     /** The page numbers and jump marks of a pagination of the 0.x list. The PHP twin of `pageWindow`. */
     public static function pageWindow(int $current, int $pages, bool $less): array
     {
