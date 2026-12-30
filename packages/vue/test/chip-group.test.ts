@@ -59,6 +59,12 @@ describe('IChipGroup', () => {
     expect(w.emitted('update:modelValue')![1]).toEqual([['a']])
   })
 
+  it('multiple mode keeps a value whose option is not there yet', async () => {
+    const w = mountIt({ multiple: true, modelValue: ['later', 'd'] })
+    await w.findAll('input')[0]!.setValue(true)
+    expect(w.emitted('update:modelValue')![0]).toEqual([['later', 'a', 'd']])
+  })
+
   it('a disabled option cannot be chosen', async () => {
     const w = mountIt()
     const disabled = w.findAll('input')[2]!

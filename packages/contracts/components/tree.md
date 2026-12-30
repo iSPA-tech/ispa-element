@@ -69,7 +69,7 @@ A WAI-ARIA treeview: one tab stop, the arrow keys move between nodes, and rows c
 - `check(checkedKeys, { checked, node, checkedNodes })`: checking a parent checks every node under it; a parent is
   checked when all its children are, and half checked when only some are. A disabled node, and everything under it, keeps
   its state when a parent is clicked; such a parent stays half checked until the disabled node is checked too, and a second
-  click clears the nodes the first one set.
+  click clears the nodes the first one set. A checked key that is not in `treeData` (its node is not loaded yet) stays in the list.
 - `expand(expandedKeys, { expanded, node })`.
 - `node` is the data node wrapped: its fields, `key`, `title` and `dataRef` (the data node itself, which
   a page can change).

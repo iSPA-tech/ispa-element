@@ -52,8 +52,9 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
   function change(option: IChipOption, event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     if (option.disabled) return
-    // Option order, whatever order the chips were chosen in.
-    onChange?.(multiple ? options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value) : option.value)
+    // Option order, whatever order the chips were chosen in. A value without a chip (its option is not loaded yet) stays, first in the list.
+    const others = chosen.filter((v) => !options.some((o) => String(o.value) === String(v)))
+    onChange?.(multiple ? [...others, ...options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)] : option.value)
     if (autoSubmit) input.closest('form')?.requestSubmit()
   }
 

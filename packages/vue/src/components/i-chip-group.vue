@@ -51,8 +51,9 @@ function onChange(option: ChipOption, event: Event) {
   if (option.disabled) return
   let next: ChipValue | ChipValue[]
   if (props.multiple) {
-    // Option order, whatever order the chips were chosen in.
-    next = props.options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)
+    // Option order, whatever order the chips were chosen in. A value without a chip (its option is not loaded yet) stays, first in the list.
+    const others = chosen.value.filter((v) => !props.options.some((o) => String(o.value) === String(v)))
+    next = [...others, ...props.options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)]
   } else {
     next = option.value
   }
