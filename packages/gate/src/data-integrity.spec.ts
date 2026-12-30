@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 
 // What a form sends when the person did not finish, was too fast, or an answer came late. Real components in real forms, driven through the page; the
 // test is the server, so it decides when an answer comes and in which order. The pages are in apps/docs/src/data-integrity; the Astro ones are in
-// packages/astro/test/behaviour. The groups A to J are those of the goal, K came out of its audit; `NOT_COVERED` below says which adapter runs which, and why not.
+// packages/astro/test/behaviour. The groups A to J are those of the goal, K to O came out of its audit; `NOT_COVERED` below says which adapter runs which, and why not.
 
 type Adapter = 'vue' | 'react' | 'svelte' | 'html' | 'blade' | 'astro'
 const ADAPTERS: Adapter[] = ['vue', 'react', 'svelte', 'html', 'blade', 'astro']
@@ -11,20 +11,28 @@ const urlOf = (adapter: Adapter, name: string, query = '') =>
   : adapter === 'astro' ? `/astro-behaviour/data-integrity-${name}.html${query}`
   : `/data-integrity.html?page=${adapter}-${name}${query.replace('?', '&')}`
 
-type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I reset' | 'I reopen' | 'J' | 'K'
+type Group = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'F again' | 'G' | 'G told' | 'H' | 'I reset' | 'I clear' | 'I reopen' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O'
 /** Where an adapter does not run a group: the reason. Every other cell runs. */
 const RENDERED = 'the page is rendered once: nothing gives the select other options later'
 const OWN_SEARCH = 'the select filters its own options and has no server search'
 const SAME = 'the tags, their script and the native controls are those of html, which runs it; A, B, F, I and J prove that the rendered markup starts them'
+const others = (runs: Adapter[], why: string) => Object.fromEntries(ADAPTERS.filter((one) => !runs.includes(one)).map((one) => [one, why]))
 const NOT_COVERED: Record<Group, Partial<Record<Adapter, string>>> = {
   A: {}, B: {}, F: {}, 'I reset': {}, J: {},
-  C: Object.fromEntries(ADAPTERS.filter((one) => one !== 'vue').map((one) => [one, 'only the Vue form has rules that wait: here the browser or the server checks'])),
+  C: others(['vue'], 'only the Vue form has rules that wait: here the browser or the server checks'),
   D: { svelte: OWN_SEARCH, html: OWN_SEARCH, blade: RENDERED, astro: RENDERED },
   E: { svelte: OWN_SEARCH, html: OWN_SEARCH, blade: RENDERED, astro: RENDERED },
+  'F again': { blade: 'the page has no script that hears the answer: a form that is sent once is opened again by its own time limit, which the tests of the package have' },
   G: { astro: SAME },
+  'G told': { astro: SAME, blade: 'the server says what is missing: the case after it, with its answer, is in place of this one' },
   H: { astro: SAME },
   'I reopen': { html: 'a script of the page writes the record into native fields: nothing of ours holds it', blade: 'the server renders the record of each dialog', astro: 'as html' },
-  K: { vue: 'the list with its states and the keys are in the model of the page, which decides', ...Object.fromEntries((['react', 'svelte', 'html', 'astro'] as const).map((one) => [one, 'no upload; the tree gives its keys to the page or holds all its nodes'])) },
+  'I clear': others(['blade'], 'the page holds the values itself, and its handler is all there is'),
+  K: { ...others(['vue', 'blade'], 'no upload; the keys are in O'), vue: 'the list with its states is in the model of the page, which decides; the keys are in O' },
+  L: { ...others(['vue'], 'no colour field, and a native number field, which the browser checks'), react: 'no colour field; the number at a submit is still open (AU-03)', blade: 'the colour box posts what it shows, and the server checks it; a number is in the tests of the package' },
+  M: { ...others(['vue'], 'no upload'), blade: 'no check before the upload' },
+  N: { ...others(['vue'], 'no sortable list'), blade: 'the list is in the markup: no page data changes it' },
+  O: { html: 'the page writes every node and option with its box: nothing is loaded later', astro: 'as html', blade: 'in K; its chips are native boxes of the server' },
 }
 const running = (group: Group) => ADAPTERS.filter((adapter) => !NOT_COVERED[group][adapter])
 
@@ -74,7 +82,9 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
     await page.evaluate(() => fetch('/data-integrity.html', { method: 'HEAD' }).then(() => undefined))
   }
   /** A form that the browser sends again takes the place of its first request, which may then never leave: the submits are counted too. */
-  const passed = async () => (['html', 'blade', 'astro'].includes(adapter) ? (await submits()).filter((one) => !one.stopped).length : requests.length)
+  const passed = async () => (await submits()).filter((one) => !one.stopped).length
+  // The page of a framework sends the values itself and holds the browser back each time: a form that the browser sent as well would leave the page.
+  const byBrowser = (count: number) => (['html', 'blade', 'astro'].includes(adapter) ? count : 0)
   return {
     requests, questions, submits, model, settled,
     /** The question for a text, once it has been asked. */
@@ -87,13 +97,13 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
       await expect.poll(() => requests.length, { message: 'requests' }).toBe(count)
       await settled()
       expect(requests.length, 'requests').toBe(count)
-      expect(await passed(), 'submits that the browser sent').toBe(count)
+      expect(await passed(), 'submits that the browser sent').toBe(byBrowser(count))
       return requests[count - 1]!
     },
     async notSent(count = 0) {
       await settled()
       expect(requests.map((one) => one.values), 'requests').toHaveLength(count)
-      expect(await passed(), 'submits that the browser sent').toBe(count)
+      expect(await passed(), 'submits that the browser sent').toBe(byBrowser(count))
     },
   }
 }
@@ -109,7 +119,7 @@ test.beforeEach(({ page }) => {
 })
 test.afterEach(({ page }) => expect(pageErrors.get(page)).toEqual([]))
 
-const field = (page: Page, name: string) => page.getByRole('combobox', { name, exact: true }).or(page.getByRole('textbox', { name, exact: true })).first()
+const field = (page: Page, name: string) => (['combobox', 'textbox', 'spinbutton'] as const).map((role) => page.getByRole(role, { name, exact: true })).reduce((all, one) => all.or(one)).first()
 const save = (page: Page) => page.getByRole('button', { name: 'Save', exact: true })
 
 /** Selects what the field shows and types over it, as a person does. */
@@ -355,8 +365,7 @@ for (const adapter of running('F'))
       await page.getByLabel('Title').press('Enter')
       await page.evaluate(() => document.querySelector('form')!.requestSubmit())
       await form.notSent(1)
-      // Blade has no script of the page that says when the answer came: how a form that is sent once is opened again is its own case.
-      if (adapter === 'blade') return
+      if (!running('F again').includes(adapter)) return
       await first.answer()
       await expect(save(page)).not.toHaveAttribute('aria-busy', 'true')
       await save(page).click()
@@ -450,19 +459,56 @@ test('I blade: a reset puts every control back, in what it shows and in what it 
       for (const key of ['Space', 'ArrowDown', 'Space']) await page.keyboard.press(key)
     },
   }
+  // Those whose value the page holds with `x-model`, where the markup has none or another one.
+  const HELD = ['number', 'slider', 'complete', 'switch', 'date', 'time']
+  for (const name of HELD) change[`held_${name}`] = () => ({
+    number: () => type(control('held_number').getByRole('spinbutton'), '7'),
+    slider: () => control('held_slider').getByRole('slider').press('ArrowRight'),
+    complete: () => type(combobox('held_complete'), 'newer'),
+    switch: () => control('held_switch').getByRole('switch').click(),
+    date: () => type(combobox('held_date'), '28/02/2027'),
+    time: () => type(combobox('held_time'), '10:10'),
+  })[name]!()
+  change.held_select = () => pick('held_select', 'Three')
+  change.held_range = () => type(combobox('held_range', 1), '25/01/2026')
+  change.held_times = () => type(combobox('held_times', 1), '18:00')
   expect(Object.keys(change).sort()).toEqual([...names].sort())
   const before = await now()
+  expect(before.held_number!.sends, 'the page gave its values').toEqual(['5'])
+  const reset = async () => {
+    await page.getByRole('button', { name: 'Reset', exact: true }).click()
+    await form.settled()
+    const after = await now()
+    for (const name of names) {
+      expect.soft(after[name]!.sends, `${name} sends`).toEqual(before[name]!.sends)
+      expect.soft(after[name]!.shows, `${name} shows`).toBe(before[name]!.shows)
+    }
+  }
+  // Nobody has changed anything yet: the browser still puts its fields back to the markup.
+  await reset()
   for (const name of names) await change[name]!()
   const between = await sends()
   for (const name of names) expect(between.filter(([key]) => key === name).map(([, value]) => value), `${name} was changed`).not.toEqual(before[name]!.sends)
-  await page.getByRole('button', { name: 'Reset', exact: true }).click()
-  await form.settled()
-  const after = await now()
-  for (const name of names) {
-    expect.soft(after[name]!.sends, `${name} sends`).toEqual(before[name]!.sends)
-    expect.soft(after[name]!.shows, `${name} shows`).toBe(before[name]!.shows)
-  }
+  await reset()
 })
+
+for (const adapter of running('I clear'))
+  for (const changed of [false, true])
+    test(`I ${adapter}: a reset handler of the page that clears the filters wins${changed ? ', also when somebody has changed them' : ''}`, async ({ page }) => {
+      const form = await open(page, adapter, 'filters')
+      if (changed) {
+        await page.getByRole('spinbutton', { name: 'Copies' }).fill('7')
+        await typeOver(page, 'Due', '28/02/2027')
+        await page.keyboard.press('Tab')
+      }
+      await page.getByRole('button', { name: 'Clear filters' }).click()
+      await form.settled()
+      await expect(page.getByRole('spinbutton', { name: 'Copies' })).toHaveValue('')
+      await expect(field(page, 'Due')).toHaveValue('')
+      await save(page).click()
+      const { values } = await form.sent()
+      expect({ ...typed(values), shelf: values.shelf || null, due: values.due || null }).toEqual({ copies: null, score: 0, shelf: null, due: null, lent: false })
+    })
 
 for (const adapter of running('I reopen'))
   test.describe(`I ${adapter} reopen`, () => {
@@ -511,7 +557,7 @@ for (const adapter of running('G'))
       await formNo(page, 2).getByRole('button', { name: 'Save' }).click()
       expect(typed((await form.sent(2)).values)).toEqual({ reason: 'Changed', copies: 2, kind: 'lost', lent: false })
     })
-    if (adapter !== 'blade')
+    if (running('G told').includes(adapter))
       test(`G ${adapter}: a missing value is told at the form that was sent, and only there`, async ({ page }) => {
         const form = await open(page, adapter, 'two-forms')
         await formNo(page, 2).getByRole('button', { name: 'Save' }).click()
@@ -633,3 +679,128 @@ test('K blade: without a script the saved keys that are not loaded are sent', as
   await expect(page.locator('input[name="rights[]"]:enabled')).toHaveCount(2)
   await page.close()
 })
+
+// --- L. A colour and a number that are still being typed -------------------------------------------------------------------------------------------------
+
+for (const adapter of running('L'))
+  test.describe(`L ${adapter}`, () => {
+    const SHELF = { title: 'Shelf', color: '#112233', copies: 5 }
+    for (const [way, submit] of Object.entries(WAYS)) {
+      test(`L ${adapter}: a text that is no colour, then ${way}, sends nothing and says why`, async ({ page }) => {
+        const form = await open(page, adapter, 'typing')
+        await typeOver(page, 'Hex color code', 'zzz')
+        await submit(page)
+        await form.notSent()
+        await expect(field(page, 'Hex color code')).toHaveValue('zzz')
+        expect(await reason(page, 'Hex color code')).not.toBe('')
+        await typeOver(page, 'Hex color code', '#ABC')
+        await submit(page)
+        expect((await form.sent()).values).toEqual({ ...SHELF, color: '#aabbcc' })
+      })
+      test(`L ${adapter}: a number under the limit, then ${way}, sends the number that is shown`, async ({ page }) => {
+        const form = await open(page, adapter, 'typing')
+        await typeOver(page, 'Copies', '3')
+        await submit(page)
+        expect((await form.sent()).values).toEqual(SHELF)
+        await expect(page.getByRole('spinbutton', { name: 'Copies' })).toHaveValue(/^5(\.00)?$/)
+      })
+    }
+    test(`L ${adapter}: a page that checks the form at every change does not rewrite what is being typed`, async ({ page }) => {
+      const form = await open(page, adapter, 'typing')
+      const copies = page.getByRole('spinbutton', { name: 'Copies' })
+      await copies.click()
+      await copies.press('ControlOrMeta+a')
+      for (const key of ['7', '5']) {
+        await page.keyboard.type(key)
+        await form.settled()
+      }
+      await expect(copies).toHaveValue('75')
+      await save(page).click()
+      expect((await form.sent()).values).toEqual({ ...SHELF, copies: 75 })
+    })
+  })
+
+// --- M. A file whose check answers late ------------------------------------------------------------------------------------------------------------------
+
+for (const adapter of running('M'))
+  test.describe(`M ${adapter}`, () => {
+    const choose = async (page: Page, form: Awaited<ReturnType<typeof open>>, name: string) => {
+      await page.locator('input[type="file"]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+      return form.asked(name)
+    }
+    test(`M ${adapter}: a file chosen first and checked last does not take the place of the newer one`, async ({ page }) => {
+      const form = await open(page, adapter, 'files')
+      const older = await choose(page, form, 'old.txt')
+      await (await choose(page, form, 'new.txt')).answer({})
+      await expect(page.getByText('new.txt')).toBeVisible()
+      await older.answer({})
+      await save(page).click()
+      expect((await form.sent()).values).toEqual({ record: 'A', files: ['new.txt'] })
+    })
+    for (const [button, record, files] of [['Open B', 'B', ['b.txt']], ['Reset', 'A', []]] as const)
+      test(`M ${adapter}: "${button}" while a file is checked: the file does not come into that list`, async ({ page }) => {
+        const form = await open(page, adapter, 'files')
+        const check = await choose(page, form, 'forA.txt')
+        await page.getByRole('button', { name: button, exact: true }).click()
+        await check.answer({})
+        await form.settled()
+        await save(page).click()
+        expect((await form.sent()).values).toEqual({ record, files })
+      })
+    test(`M ${adapter}: a record whose files are null has none, and takes one`, async ({ page }) => {
+      const form = await open(page, adapter, 'files')
+      await page.getByRole('button', { name: 'Open B' }).click()
+      await expect(page.getByText('b.txt')).toBeVisible()
+      await page.getByRole('button', { name: 'Open C' }).click()
+      await expect(page.locator('[data-part="file"]')).toHaveCount(0)
+      await (await choose(page, form, 'c.txt')).answer({})
+      await expect(page.getByText('c.txt')).toBeVisible()
+      await save(page).click()
+      expect((await form.sent()).values).toEqual({ record: 'C', files: ['c.txt'] })
+    })
+  })
+
+// --- N. A list that the page changes itself --------------------------------------------------------------------------------------------------------------
+
+for (const adapter of running('N'))
+  test(`N ${adapter}: rows that the page adds, also while one is being moved, are all sent once`, async ({ page }) => {
+    const form = await open(page, adapter, 'order')
+    // The list is null before it is loaded.
+    await page.getByRole('button', { name: 'Load' }).click()
+    const add = (label: string) => page.getByRole('button', { name: `Add ${label}` }).evaluate((button: HTMLElement) => button.click())
+    await add('New A')
+    await add('New B')
+    await expect(page.locator('[data-part="handle"]')).toHaveCount(4)
+    await page.locator('[data-part="handle"]').first().focus()
+    await page.keyboard.press('Space')
+    await page.keyboard.press('ArrowDown')
+    await add('New C')
+    await page.keyboard.press('Space')
+    await expect(page.locator('[data-part="handle"]')).toHaveCount(5)
+    await save(page).click()
+    expect((await form.sent()).values).toEqual({ rows: ['Two', 'One', 'New A', 'New B', 'New C'] })
+  })
+
+// --- O. Saved keys that are not loaded yet ---------------------------------------------------------------------------------------------------------------
+
+for (const adapter of running('O'))
+  test(`O ${adapter}: a saved key whose node or option is not loaded stays, until its own box says otherwise`, async ({ page }) => {
+    const form = await open(page, adapter, 'later')
+    const pages = page.getByRole('treeitem', { name: 'Pages' })
+    await pages.focus()
+    await pages.press('Space')
+    await page.getByText('Kind A', { exact: true }).click()
+    await save(page).click()
+    expect((await form.sent()).values).toEqual({ rights: ['a1', 'b'], kinds: ['later', 'a', 'b'] })
+    const native = (await form.submits())[0]!.formData.filter(([name]) => name === 'kinds[]').map(([, value]) => value)
+    expect(native, 'what a form without a script of the page posts').toEqual(['later', 'a', 'b'])
+    const books = page.getByRole('treeitem', { name: 'Books' })
+    await books.focus()
+    await books.press('ArrowRight')
+    const write = page.getByRole('treeitem', { name: 'Write' })
+    await expect(write).toBeVisible()
+    await write.focus()
+    await write.press('Space')
+    await save(page).click()
+    expect((await form.sent(2)).values).toMatchObject({ rights: ['b'] })
+  })
