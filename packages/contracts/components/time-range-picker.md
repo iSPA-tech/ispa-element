@@ -81,18 +81,18 @@ It is the time picker twice.
 The panel works on a draft: nothing is emitted while the choice is being made.
 
 - **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field: it takes a valid typed value, and what was chosen in the open panel. A preset is a complete choice and commits at once. A range commits once, with both ends.
-- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside on the empty page, on nothing that acts, closes the panel and drops what was only chosen in it.
-- **Going on.** A press outside on something that acts or takes text (a button, a link, another field, a label) is no cancel: the person goes on with what the fields show. A complete and valid choice commits, before the press does its work. Half a pair stays, marked invalid. So a choice without **OK** followed by a press on Save is sent, and so is one followed by Enter or by a submit from a script.
-- **Typed text.** A press outside does not cancel typed text: it is read, as when the field is left. A person who types a date and presses a submit button has not cancelled it.
-- **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
+- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. Nothing else cancels: a control that means to cancel says so.
+- **Leaving.** Tab out of the control, leaving its field, and a press outside are one thing, whatever is pressed: a button, another field or the empty page. A complete and valid choice commits, before the press does its work, and typed text is read. Half a pair, or a value that is refused, stays in the fields, marked invalid with the reason. A submit from a script does the same. Moving between the two fields of a range keeps the draft, and so does a change to another window.
+- **Touch.** A finger acts when it is lifted. One that scrolls the page is no press: the panel stays open and the choice stays as it is.
+- **Refused is refused everywhere.** A blocked value is refused by **OK**, by Enter, by leaving and by a submit alike, whether it was typed or chosen.
 - **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
 
 ## Text that is not accepted
 
 As in the [date picker](date-picker.md#text-that-is-not-accepted), for each end. A refused text, an end that is missing beside a typed one (`ispa.timepicker.incomplete`) and a typed end before the start stop the submit.
-A bound value in that order is only marked: it is the value, and it is sent.
+A bound value in that order is only marked: it is the value, and it is sent, in every web package, until a person changes it.
 
-An emptied end, an empty end that the page disabled, and a submit while the panel is open work as in the [range picker](range-picker.md#text-that-is-not-accepted).
+An emptied end, an end that the page disabled (it keeps its value, so `autoSwap` does not swap it), and a submit while the panel is open work as in the [range picker](range-picker.md#text-that-is-not-accepted).
 
 ## Expressive
 
