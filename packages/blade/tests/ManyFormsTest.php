@@ -143,6 +143,14 @@ class ManyFormsTest extends TestCase
         $this->assertStringNotContainsString('ispa-error', $form('a'));
     }
 
+    public function test_a_select_of_several_values_that_another_form_emptied_keeps_its_own(): void
+    {
+        $form = fn (string $key): string => $this->render('<x-ispa::form method="post" :form-key="$key"><x-ispa::select name="f" mode="multiple" :value="[\'own\']" :options="[[\'value\' => \'own\', \'label\' => \'Own\']]" /></x-ispa::form>', ['key' => $key]);
+        $this->flash(['_ispa_fields' => ['f'], '_ispa_form' => 'b']);
+        $this->assertStringContainsString('name="f[]" value="own"', $form('a'));
+        $this->assertStringNotContainsString('name="f[]" value="own"', $form('b'));
+    }
+
     public function test_a_page_without_a_key_works_as_before_and_a_form_without_one_ignores_a_request_of_one_with(): void
     {
         $plain = '<x-ispa::form method="post"><x-ispa::form-item name="f"><x-ispa::input name="f" value="own" /></x-ispa::form-item></x-ispa::form>';

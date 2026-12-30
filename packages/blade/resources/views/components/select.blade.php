@@ -56,7 +56,7 @@
     $takesEmpty = isset($known['']);
     $given = $field['value'];
     $dotName = Support::dotName($name);
-    $old = $dotName !== null && app()->bound('session') ? (array) old() : [];
+    $old = $dotName !== null && app()->bound('session') ? (array) Support::old() : [];
     if ($dotName !== null && \Illuminate\Support\Arr::has($old, $dotName)) {
         // Laravel turns a posted '' into null.
         $given = ! $several && $given === null && $takesEmpty ? '' : $given;
