@@ -648,7 +648,8 @@ test.describe('vue: the errors of a server', () => {
     const bodies = await openPage(page, '&open', [{ title: ['old'] }, { 'rows.0.city': ['old'] }], promises)
     await press(page, 'Save')
     await expect.poll(() => bodies.length).toBe(1)
-    await press(page, 'Reset')
+    // With the keyboard: Safari gives a button no focus when it is clicked.
+    await page.getByRole('button', { name: 'Reset' }).press('Enter')
     release[0]!()
     await expect(page.getByTestId('other')).toHaveText('(stale title)')
     await expect(page.getByRole('button', { name: 'Reset' })).toBeFocused()
