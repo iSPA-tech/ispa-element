@@ -107,6 +107,21 @@ describe('ispaUpload', () => {
     expect(files(root)[0]!.textContent).toContain('old.pdf')
   })
 
+  it('a form reset brings back the files the server gave: a new file leaves the list, its upload stops, a removed one returns', async () => {
+    const host = await mount(`<form>${markup({ files: [{ name: 'old.pdf', value: 'old.pdf' }] })}</form>`)
+    const root = host.querySelector<HTMLElement>('[x-data]')!
+    await pick(root, png('done.png'), png('going.png'))
+    FakeXhr.all[0]!.finish(200, '{"path":"done.png"}')
+    await flush()
+    files(root)[0]!.querySelector('button')!.click()
+    expect(posted(root)).toEqual(['docs[]=done.png'])
+    host.querySelector('form')!.reset()
+    await flush()
+    expect(files(root).map((row) => row.querySelector('[data-part="name"]')!.textContent)).toEqual(['old.pdf'])
+    expect(posted(root)).toEqual(['docs[]=old.pdf'])
+    expect(FakeXhr.all[1]!.aborted).toBe(true)
+  })
+
   it('upload progress announces start, steps and done; failure goes to role=alert', async () => {
     document.head.innerHTML = '<meta name="csrf-token" content="tok123">'
     const host = await mount(markup())

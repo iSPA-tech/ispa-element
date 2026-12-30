@@ -87,6 +87,8 @@ The files stay in the native input and post with the form. The input always hold
 removed file leaves it, and a file that `accept` or `maxCount` leaves out is not posted. The dialog replaces the files of the input,
 as a native file input does; a drop adds to them, or replaces the one file without `multiple`.
 
+A reset of the form brings the list back to the files the server gave, with or without an `action`; an upload that still runs is stopped.
+
 ## List
 
 `showUploadList` shows each file with its name, a progress bar while it uploads, a check when it is done, the reason when it
