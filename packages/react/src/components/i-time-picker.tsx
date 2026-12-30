@@ -141,8 +141,8 @@ export const ITimePicker = forwardRef(function ITimePicker({
       clearLabel={t('ispa.timepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.timepicker.panel', 'Time')}
-      onClose={(how) => {
-        draft.leave(how !== 'outside')
+      onClose={() => {
+        draft.submit()
         setOpen(false)
       }}
       onEscape={escape}

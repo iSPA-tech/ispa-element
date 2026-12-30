@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { complaint, sequences } from '../../core/test/picker-sequences.ts'
 import { ispaDatePicker } from '../src/date-picker.ts'
 import { ispaTimePicker } from '../src/time-picker.ts'
 import { flush, mount } from './alpine.ts'
@@ -111,17 +112,28 @@ describe('a choice in the open panel that was not confirmed', () => {
     expect(sent.mock.calls).toEqual([NEW])
     expect(reasons).toHaveBeenLastCalledWith('')
   })
-  it.each(['Escape', 'press'])('goes with %s and does not come back', async (drop) => {
+  it('goes with Escape and does not come back', async () => {
     const f = await make('Date', RANGE)
     await press(f.drawn[0]!)
     day('2026-12-16')
     day('2026-12-18')
-    if (drop === 'Escape') key(f.drawn[0]!, 'Escape')
-    else await press(document.querySelector('p')!)
+    key(f.drawn[0]!, 'Escape')
     await f.save()
     await press(f.drawn[0]!)
     await f.save()
     expect(sent.mock.calls).toEqual([OLD, OLD])
+  })
+  it('is the value after a press on the empty page, and half a pair stays with the reason', async () => {
+    const f = await make('Date', RANGE)
+    await press(f.drawn[0]!)
+    day('2026-12-16')
+    await press(document.querySelector('p')!)
+    expect([document.getElementById('p1')!.hidden, f.texts(), f.error()]).toEqual([true, ['2026-12-16 08:00', ''], 'Nhập đủ'])
+    await press(f.drawn[1]!)
+    day('2026-12-18')
+    await press(document.querySelector('p')!)
+    await f.requestSubmit()
+    expect([sent.mock.calls, f.error()]).toEqual([[NEW], ''])
   })
 })
 
@@ -198,7 +210,7 @@ describe('text that is refused', () => {
     const page = await make('Time', { ...TIMES, value: ['18:00', '09:00'], autoSwap: false })
     expect(page.error()).toBe('Sai thứ tự')
     await page.requestSubmit()
-    expect(sent.mock.calls).toEqual([[]])
+    expect(sent.mock.calls).toEqual([['18:00', '09:00']])
   })
   it('one emptied end is missing, and an end that the page disabled is not', async () => {
     const f = await make('Time', TIMES)
@@ -223,4 +235,90 @@ it.each(['press', 'script'])('a page that binds the value with x-model has the n
   if (way === 'press') await f.save()
   else await f.requestSubmit()
   expect(send.mock.calls).toEqual([[JSON.stringify(NEW)]])
+})
+
+describe('what is shown is what is sent', () => {
+  it.each([
+    ['range', 'Date', { value: ['2026-12-10 10:00', '2026-12-10 12:00'], time: { format: 'HH:mm' } }, '2026-12-10 '],
+    ['times with autoSwap', 'Time', { ...TIMES, value: ['10:00', '12:00'], autoSwap: true }, ''],
+  ] as const)('%s: any order of typing, Enter and choices', async (_, kind, config, prefix) => {
+    const wrong: string[] = []
+    // Each step waits for Alpine and `x-show`, so fewer runs than the other packages.
+    for (const steps of sequences(100)) {
+      const f = await make(kind, config)
+      for (const step of steps) {
+        if (step.do === 'type') {
+          put(f.drawn[step.end]!, prefix + step.time)
+          if (step.enter) key(f.drawn[step.end]!, 'Enter')
+          await flush()
+        } else if (step.do === 'hour') document.getElementById('p1')!.hidden || hour(step.hour)
+        else if (step.do === 'field') await press(f.drawn[step.end]!)
+        else if (step.do === 'page') await press(document.querySelector('p')!)
+        else key(document.activeElement!, 'Escape')
+      }
+      const before = f.texts()
+      await f.save()
+      const says = complaint({ before, after: f.texts(), sent: sent.mock.calls as string[][], error: f.error()! })
+      if (says) wrong.push(`${JSON.stringify(steps)} ${says}`)
+      f.host.remove()
+      await flush()
+    }
+    expect(wrong).toEqual([])
+  }, 120000)
+  it('a blocked day is refused by OK and by Enter in the other field, as by Save', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 12, 12) })
+    try {
+      const one = await make('Date', { value: null, time: { format: 'HH:mm' }, disabledDates: ['2026-12-12'] })
+      await press(one.drawn[0]!)
+      hour(9)
+      document.querySelector<HTMLElement>('[data-part="ok"]')!.click()
+      await flush()
+      expect([one.texts(), one.error()]).toEqual([['2026-12-12 09:00'], 'Không chọn được ngày này'])
+      await one.save()
+      expect(sent).not.toHaveBeenCalled()
+      one.host.remove()
+      const two = await make('Date', { range: true, value: null, time: { format: 'HH:mm' }, disabledDates: ['2026-12-12'] })
+      await press(two.drawn[0]!)
+      hour(9)
+      put(two.drawn[1]!, '2026-12-14 17:00')
+      key(two.drawn[1]!, 'Enter')
+      await two.save()
+      expect([sent.mock.calls, two.error()]).toEqual([[], 'Không chọn được ngày này'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('an end that the page fixed is not swapped, cleared by a new start, or filled by the next press', async () => {
+    const fixed = await make('Date', { ...RANGE, disabled: [true, false] })
+    put(fixed.drawn[1]!, '2026-12-05 09:00')
+    await fixed.save()
+    expect([sent.mock.calls, fixed.texts(), fixed.error()]).toEqual([[], ['2026-12-10 08:00', '2026-12-05 09:00'], 'Sai thứ tự'])
+    fixed.host.remove()
+    const start = await make('Date', { ...RANGE, disabled: [false, true] })
+    await press(start.drawn[0]!)
+    day('2026-12-11')
+    day('2026-12-12')
+    await press(document.querySelector('p')!)
+    expect(start.texts()).toEqual(['2026-12-12 08:00', '2026-12-14 17:00'])
+    await start.save()
+    expect(sent.mock.calls).toEqual([['2026-12-12 08:00']])
+  })
+  // Run once with TZ=America/New_York, where the clocks skip 02:00 to 03:00 on that day.
+  it('a time that nobody touched is sent as the server wrote it, also on the day of a clock change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 2, 8, 12) })
+    try {
+      const f = await make('Time', { value: '02:30', format: 'HH:mm', valueFormat: 'HH:mm' })
+      await f.requestSubmit()
+      put(f.drawn[0]!, '02:45')
+      await f.requestSubmit()
+      put(f.drawn[0]!, '')
+      await f.requestSubmit()
+      await press(f.drawn[0]!)
+      hour(2)
+      await f.save()
+      expect(sent.mock.calls).toEqual([['02:30'], ['02:45'], [''], ['02:00']])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

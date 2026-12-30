@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, readPickerText, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, leavesWindow, monthGrid, monthNames, moveDay, quarterOf, readPickerText, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { clsOf, createShell, focusWhenShown, heldDraft, make, pageLocale, readFormatted, timeColumns, toggleClasses, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -292,14 +292,12 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     if (range) {
       const k = active as 0 | 1
       const day = time ? withTime(date, held.pending()[k] ?? committed[k]) : date
-      // A new start asks for a new end, unless the end was chosen first.
-      held.take(k, (pair) => (k === 0 ? [day, pair[0] ? null : pair[1]] : [pair[0], day]))
-      const next = held.pending()
-      if (!next[0] || !next[1]) {
-        active = k === 0 ? 1 : 0
+      const next = held.chooseDay(k, day)
+      if (next >= 0) {
+        active = next
         repaint()
       } else if (!time) {
-        held.commit(next)
+        held.commit(held.pending())
         shell.close(true)
       }
       return
@@ -379,7 +377,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       const created = createShell(root, {
         disabled,
         onLeave(how) {
-          if (how !== 'tab') return held.leave(how === 'on')
+          if (how !== 'tab') return held.submit()
           // The focus may only be going to the other field: the blur decides.
           held.readTyping()
           held.keep()
@@ -406,6 +404,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         read: (raw, end) => readPickerText(raw, { format, current: committed[end], locale, blocked, text }),
         blocked: (date) => (blocked(date) ? text('ispa.datepicker.blocked', 'This date is not available') : ''),
         incomplete: () => text('ispa.rangepicker.incomplete', 'Enter both dates'),
+        backwards: ([a, b]) => (a && b && a > b && disabled.some(Boolean) ? text('order', 'The end is before the start') : ''),
         order: ([a, b]) => (a && b && a > b ? [b, a] : [a, b]),
         allowClear: () => allowClear,
         closed: (end) => disabled[end]!,
@@ -465,6 +464,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           held.readTyping()
+          if (leavesWindow(input)) return
           if (!isField(event.relatedTarget)) held.settle()
           else if (held.unread(end)) held.read(end)
         })

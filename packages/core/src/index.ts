@@ -20,7 +20,7 @@ export {
   type Picker,
 } from './calendar.ts'
 export {
-  afterPress, createPickerDraft, focusRefused, holdSubmit, markRefused, pressGoesOn, readPickerText,
+  afterPress, createPickerDraft, dayInPair, focusRefused, holdSubmit, leavesWindow, markRefused, onPressOutside, readPickerText, timeDay,
   type HeldText, type PickerDraft, type PickerDraftOptions, type PickerDraftState, type PickerPair,
 } from './picker-draft.ts'
 export {

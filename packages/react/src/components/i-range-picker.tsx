@@ -6,7 +6,7 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/range-picker
  */
-import { addDays, awaitsOtherEnd, bemClasses, formatDate, pickerRecipe, rangePickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, rangePickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { forwardRef, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -105,6 +105,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
     read: (raw, end) => readPickerText(raw, { format: displayFormat, blocked, current: committed[end], locale, text: t }),
     blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
     incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
+    backwards: ([start, end]) => (start && end && start > end && (off(0) || off(1)) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
     order: ([start, end]) => (start && end && start > end ? [end, start] : [start, end]),
     allowClear: () => allowClear,
     closed: off,
@@ -142,13 +143,11 @@ export const IRangePicker = forwardRef(function IRangePicker({
     setViewDate(date)
     const end = activeNow.current
     if (time) date = withTime(date, draft.pending()[end] ?? committed[end])
-    // A new start asks for a new end, unless the end was chosen first.
-    draft.take(end, (pair) => (end === 0 ? [date, pair[0] ? null : pair[1]] : [pair[0], date]))
-    const next = draft.pending()
-    if (!next[0] || !next[1]) setActive(end === 0 ? 1 : 0)
+    const next = draft.chooseDay(end, date)
+    if (next >= 0) setActive(next as End)
     else if (!time) {
       // With a time, OK commits once both have a day and a time.
-      draft.commit(next)
+      draft.commit(draft.pending())
       close()
     }
   }
@@ -190,7 +189,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
   }
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!readOnly) {
+    if (!readOnly && !leavesWindow(event.currentTarget)) {
       if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) draft.settle()
       else if (draft.unread(end)) draft.read(end)
     }
@@ -219,7 +218,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
       onClose={(how) => {
         // Tab may only go to the other field: the blur decides.
         if (how === 'tab') draft.keep()
-        else draft.leave(how === 'on')
+        else draft.submit()
         setOpen(false)
       }}
       onEscape={() => {
@@ -266,7 +265,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
             </div>
             {time && (
               <div className={look.footer} data-part="footer">
-                <button type="button" className={look.ok} disabled={!(pending[0] && pending[1])} data-part="ok" onClick={confirm}>
+                <button type="button" className={look.ok} disabled={!draft.complete()} data-part="ok" onClick={confirm}>
                   {t('ispa.datepicker.ok', 'OK')}
                 </button>
               </div>

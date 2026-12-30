@@ -9,7 +9,7 @@
 import { formatDate, pickerRecipe, recipeClasses, timePickerRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
-import { readDate, toStep, writeDate } from '../pickers/date-value'
+import { dayOfText, readDate, toStep, writeDate } from '../pickers/date-value'
 import PickerShell from '../pickers/picker-shell.vue'
 import TimePanel from '../pickers/time-panel.vue'
 import { usePickerBase } from '../pickers/use-date-field'
@@ -36,7 +36,8 @@ const emit = defineEmits(['update:modelValue', 'change', 'openChange', 'ok', 'fo
 
 const { field, locale, t, ready, rootAttrs, inputAttrs, parse } = usePickerBase(() => null)
 
-const committed = computed(() => readDate(props.modelValue, props.valueFormat, props.format, locale.value))
+const day = computed(() => dayOfText(props.modelValue, props.valueFormat, props.format))
+const committed = computed(() => readDate(props.modelValue, props.valueFormat, props.format, locale.value, day.value))
 const input = ref<HTMLInputElement | null>(null)
 const panel = ref<InstanceType<typeof TimePanel> | null>(null)
 const isOpen = ref(false)
@@ -88,14 +89,13 @@ function submit() {
   if (unread()) readText()
   else if (chosen()) commit(draft.value)
 }
-// A press on the empty page drops a choice that was not confirmed. A press on something that acts, such as Save, takes it along, and so does Tab.
-function dismiss(reason?: 'outside' | 'on' | 'tab') {
-  if (reason === 'outside' && !unread()) cancel()
-  else submit()
+// Tab, or a press anywhere outside, leaves the control: a choice that was not confirmed is taken.
+function dismiss() {
+  submit()
   setOpen(false)
 }
 const leave = () => {
-  dismiss('tab')
+  dismiss()
   input.value?.focus()
 }
 function commit(date: Date | null) {
@@ -134,13 +134,17 @@ function readText() {
   const raw = text.value.trim()
   // Emptied text clears the value; without allowClear it goes back.
   if (raw === '') return props.allowClear && committed.value ? commit(null) : cancel()
-  const date = parse(raw, props.format, committed.value, 'timepicker')
+  const date = parse(raw, props.format, committed.value ?? day.value, 'timepicker')
   if (typeof date === 'string') return void (problem.value = date)
   if (date.getTime() !== committed.value?.getTime()) return commit(date)
   problem.value = ''
   text.value = show(date)
 }
-const now = () => choose(toStep(new Date(), props, props.use12Hours || /a/i.test(props.format)))
+function now() {
+  const at = new Date()
+  const on = day.value ?? at
+  choose(toStep(new Date(on.getFullYear(), on.getMonth(), on.getDate(), at.getHours(), at.getMinutes(), at.getSeconds()), props, props.use12Hours || /a/i.test(props.format)))
+}
 function onKeydown(event: KeyboardEvent) {
   if (off.value || event.isComposing) return
   if (event.key === 'ArrowDown' && !event.altKey) {
@@ -208,7 +212,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.timepicker.clear', 'Clear')"
     :panel-label="t('ispa.timepicker.panel', 'Time')"
-    @update:open="(_, reason) => dismiss(reason)"
+    @update:open="dismiss"
     @clear="clear"
     @escape="escape"
     @leave="leave"
@@ -241,7 +245,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     <template v-if="$slots.suffixIcon" #suffix><slot name="suffixIcon" /></template>
     <template #panel>
       <div v-if="ready" :class="look.body">
-        <TimePanel ref="panel" :value="draft" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="choose($event)" />
+        <TimePanel ref="panel" :value="draft" :day="day" :format="format" :use12-hours="use12Hours" :hour-step="hourStep" :minute-step="minuteStep" :second-step="secondStep" @change="choose($event)" />
         <div :class="look.footer" data-part="footer">
           <button type="button" :class="look.now" data-part="now" @click="now">{{ t('ispa.timepicker.now', 'Now') }}</button>
           <button type="button" :class="look.ok" :disabled="!draft" data-part="ok" @click="confirm">{{ t('ispa.datepicker.ok', 'OK') }}</button>

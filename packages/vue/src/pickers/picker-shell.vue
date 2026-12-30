@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { afterPress, anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, pickerRecipe, pressGoesOn, recipeClasses } from '@ispa-tech/element-core'
+import { afterPress, anchorTo, isUnderDialog, movePanelFocus, pickerPanelRecipe, onPressOutside, pickerRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { computed, nextTick, normalizeClass, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
@@ -34,7 +34,7 @@ const props = defineProps({
 // `update:open` (false): a press outside, or Tab in the field; the second argument says which. `outside`: on the empty page, which only puts the panel
 // away. `on`: on something that acts or takes text, so the person goes on with what the picker shows. `escape`: close and focus the field. `leave`: Tab went past the last stop of the
 // panel; close and focus the field at once (not on the next tick), so the browser's own Tab goes on from there.
-const emit = defineEmits<{ 'update:open': [boolean, ('outside' | 'on' | 'tab')?]; clear: []; escape: []; leave: [] }>()
+const emit = defineEmits<{ 'update:open': [boolean, ('press' | 'tab')?]; clear: []; escape: []; leave: [] }>()
 
 const config = useIspaConfig()
 const root = ref<HTMLElement | null>(null)
@@ -73,14 +73,12 @@ watch(
 onBeforeUnmount(() => callOff())
 
 let stopAnchor: (() => void) | null = null
+let stopPresses: (() => void) | null = null
 const stop = () => {
   stopAnchor?.()
   stopAnchor = null
-}
-const onOutside = (event: Event) => {
-  const target = event.target as Node
-  if (root.value?.contains(target) || panel.value?.contains(target)) return
-  emit('update:open', false, root.value && pressGoesOn(event, root.value) ? 'on' : 'outside')
+  stopPresses?.()
+  stopPresses = null
 }
 const onKey = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
@@ -100,11 +98,10 @@ watch(
   async (now) => {
     stop()
     if (!now) {
-      document.removeEventListener('pointerdown', onOutside, true)
       document.removeEventListener('keydown', onKey, true)
       return
     }
-    document.addEventListener('pointerdown', onOutside, true)
+    stopPresses = onPressOutside((event) => [root.value, panel.value].some((el) => el?.contains(event.target as Node)), () => emit('update:open', false, 'press'))
     document.addEventListener('keydown', onKey, true)
     await nextTick()
     const el = panel.value
@@ -114,7 +111,6 @@ watch(
 )
 onBeforeUnmount(() => {
   stop()
-  document.removeEventListener('pointerdown', onOutside, true)
   document.removeEventListener('keydown', onKey, true)
 })
 

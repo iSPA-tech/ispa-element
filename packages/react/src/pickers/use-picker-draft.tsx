@@ -29,8 +29,10 @@ export function usePickerDraft({ inputs, off, onTextError, errorId, also, ...opt
   const message = problems.find(Boolean) ?? ''
 
   const latest = useRef({ draft, message, off, onTextError })
+  const answered = useRef<(() => void) | null>(null)
   useBrowserLayoutEffect(() => {
     draft.sync()
+    if (answered.current && !draft.unanswered()) setTimeout(answered.current)
     latest.current = { draft, message, off, onTextError }
     markRefused(inputs(), problems)
   })
@@ -60,6 +62,16 @@ export function usePickerDraft({ inputs, off, onTextError, errorId, also, ...opt
       typing: () => !out() && latest.current.draft.ahead(),
       // The page has the new value before the form is sent, also in a hidden input that it renders.
       settle: () => flushSync(() => latest.current.draft.submit()),
+      // React cannot render at once inside an effect, and a page may set its state later (`startTransition`): the submit waits for the new value.
+      // A page that does not take it gets the submit after a second.
+      get rendered() {
+        if (!latest.current.draft.unanswered()) return undefined
+        return () =>
+          new Promise<void>((done) => {
+            answered.current = done
+            setTimeout(done, 1000)
+          }).finally(() => (answered.current = null))
+      },
       focus: () => focusRefused(inputs(), latest.current.draft.problems()),
       report: (reason) => latest.current.onTextError?.(reason),
     })

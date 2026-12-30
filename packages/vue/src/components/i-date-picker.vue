@@ -99,19 +99,25 @@ const chosen = () => isOpen.value && !!timeConfig.value && taken === null && !!d
 function submit() {
   if (unread()) return readText()
   if (!chosen()) return
-  const date = draft.value!
-  if (!blocked(date)) return commit(date)
-  text.value = show(date)
-  problem.value = t('ispa.datepicker.blocked', 'This date is not available')
+  take(draft.value!)
 }
-// A press on the empty page drops a choice that was not confirmed. A press on something that acts, such as Save, takes it along, and so does Tab.
-function dismiss(reason?: 'outside' | 'on' | 'tab') {
-  if (reason === 'outside' && !unread()) cancel()
-  else submit()
+/** What was chosen becomes the value, or stays in the field with the reason. False when it is refused. */
+function take(date: Date): boolean {
+  if (date.getTime() !== committed.value?.getTime() && blocked(date)) {
+    text.value = show(date)
+    problem.value = t('ispa.datepicker.blocked', 'This date is not available')
+    return false
+  }
+  commit(date)
+  return true
+}
+// Tab, or a press anywhere outside, leaves the control: a choice that was not confirmed is taken, or refused.
+function dismiss() {
+  submit()
   setOpen(false)
 }
 const leave = () => {
-  dismiss('tab')
+  dismiss()
   input.value?.focus()
 }
 
@@ -154,8 +160,7 @@ function confirm() {
     return close()
   }
   const date = draft.value ?? committed.value
-  if (!date) return
-  commit(date)
+  if (!date || !take(date)) return
   emit('ok', date)
   close()
 }
@@ -251,7 +256,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :width="width"
     :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="(_, reason) => dismiss(reason)"
+    @update:open="dismiss"
     @clear="clear"
     @escape="escape"
     @leave="leave"

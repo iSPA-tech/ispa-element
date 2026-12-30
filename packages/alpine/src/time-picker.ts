@@ -1,4 +1,4 @@
-import { awaitsOtherEnd, formatDate, readPickerText, secondOfDay as seconds } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, formatDate, leavesWindow, readPickerText, secondOfDay as seconds, timeDay } from '@ispa-tech/element-core'
 import { createShell, heldDraft, pageLocale, readFormatted, timeColumns, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
@@ -47,6 +47,8 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   const count = range ? 2 : 1
   const steps = { hourStep: options.hourStep ?? 1, minuteStep: options.minuteStep ?? 1, secondStep: options.secondStep ?? 1 }
 
+  const day = () => timeDay(valueFormat)
+
   let self: Self
   let root: HTMLElement
   let shell: Shell
@@ -64,7 +66,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   let orderText = ''
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale) ?? readFormatted(v, format, locale)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale, day()) ?? readFormatted(v, format, locale, day())
   const toPair = (model: unknown): Pair => {
     const list = Array.isArray(model) ? model : [model]
     return [readValue(list[0]), count === 2 ? readValue(list[1]) : null]
@@ -79,11 +81,11 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
 
   function paint() {
     const pair = held.shown()
-    // A pair of the page in the wrong order is marked too; it is still its value.
+    // A pair of the page in the wrong order is marked too; it is still its value, and is sent. One that is being chosen is not.
     const order = refused(pair) ? orderText : ''
     held.paint(order)
     // While the fields show what was refused, the form must not send the earlier value in its place.
-    shell.writeValues(written(committed), !!order || !!held.message())
+    shell.writeValues(written(committed), !!held.message() || (!!order && held.chosen()))
     paintHint(pair)
     root.toggleAttribute('data-reversed', !!order)
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
@@ -123,7 +125,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   function confirm() {
     held.readTyping()
     if (!held.pending()[active]) return
-    if (range && active === 0) {
+    if (range && active === 0 && !disabled[1]) {
       // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
       const focused = shell.panel.contains(document.activeElement)
       active = 1
@@ -151,7 +153,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       const created = createShell(root, {
         disabled,
         onLeave(how) {
-          if (how !== 'tab') return held.leave(how === 'on')
+          if (how !== 'tab') return held.submit()
           // The focus may only be going to the other field: the blur decides.
           held.readTyping()
           held.keep()
@@ -182,9 +184,10 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
           isOpen,
           value: () => committed,
           show,
-          read: (raw, end) => readPickerText(raw, { format, kind: 'timepicker', current: committed[end], locale, text }),
+          read: (raw, end) => readPickerText(raw, { format, kind: 'timepicker', current: committed[end] ?? day(), locale, text }),
           incomplete: () => text('ispa.timepicker.incomplete', 'Enter both times'),
-          backwards: (pair) => (refused(pair) ? orderText : ''),
+          // An end that the page fixed is not swapped either.
+          backwards: (pair) => (refused(pair) || (options.allowOvernight !== true && reversed(pair) && disabled.some(Boolean)) ? orderText : ''),
           order: ([from, to]) => (options.allowOvernight !== true && reversed([from, to]) ? [to, from] : [from, to]),
           allowClear: () => allowClear,
           closed: (end) => disabled[end]!,
@@ -201,7 +204,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         held.take(active as 0 | 1, (pair) => (active ? [pair[0], date] : [date, pair[1]]))
       }
       const host = shell.panel.querySelector<HTMLElement>('[data-part="time"]')
-      if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, take)
+      if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, take, day)
 
       shell.inputs.forEach((input, i) => {
         const end = i as 0 | 1
@@ -243,12 +246,18 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
           held.readTyping()
+          if (leavesWindow(input)) return
           if (!isField(event.relatedTarget)) held.settle()
           else if (held.unread(end)) held.read(end)
         })
       })
       const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')
-      if (now) listen(now, 'click', () => take(new Date()))
+      if (now) listen(now, 'click', () => {
+        const at = new Date()
+        const now = day()
+        now.setHours(at.getHours(), at.getMinutes(), at.getSeconds())
+        take(now)
+      })
       const ok = shell.panel.querySelector<HTMLElement>('[data-part="ok"]')
       if (ok) listen(ok, 'click', confirm)
 

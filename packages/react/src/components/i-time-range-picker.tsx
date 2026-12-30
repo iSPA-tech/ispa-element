@@ -6,7 +6,7 @@
  * time-range-picker.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
-import { awaitsOtherEnd, bemClasses, formatDate, pickerRecipe, readPickerText, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, readPickerText, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -104,7 +104,8 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
     show,
     read: (raw, end) => readPickerText(raw, { format, kind: 'timepicker', current: committed[end], locale, text: t }),
     incomplete: () => t('ispa.timepicker.incomplete', 'Enter both times'),
-    backwards: orderError,
+    // An end that the page fixed is not swapped either.
+    backwards: (pair) => orderError(pair) || (!allowOvernight && reversed(pair) && (off(0) || off(1)) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
     also: orderError,
     order: (pair) => (!allowOvernight && reversed(pair) ? [pair[1], pair[0]] : pair),
     allowClear: () => allowClear,
@@ -139,10 +140,10 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
     inputs.current[activeNow.current]?.focus()
   }
   const changeTime = (date: Date) => draft.take(activeNow.current, ([start, end]) => (activeNow.current ? [start, date] : [date, end]))
-  // OK on the start moves to the end; OK on the end commits the pair.
+  // OK on the start moves to the end, unless the page fixed it; OK on the end commits the pair.
   function confirm() {
     if (!draft.pending()[activeNow.current]) return
-    if (activeNow.current === 0) {
+    if (activeNow.current === 0 && !off(1)) {
       setActive(1)
       // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
       if (document.activeElement?.closest('.ispa-picker-panel')) setFocusRequest((n) => n + 1)
@@ -177,7 +178,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
   }
   function blur(event: FocusEvent<HTMLInputElement>, end: End) {
     if ((event.relatedTarget as HTMLElement | null)?.closest('.ispa-picker-panel')) return
-    if (!readOnly) {
+    if (!readOnly && !leavesWindow(event.currentTarget)) {
       if (!inputs.current.includes(event.relatedTarget as HTMLInputElement | null)) draft.settle()
       else if (draft.unread(end)) draft.read(end)
     }
@@ -213,7 +214,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
       onClose={(how) => {
         // Tab may only go to the other field: the blur decides.
         if (how === 'tab') draft.keep()
-        else draft.leave(how === 'on')
+        else draft.submit()
         setOpen(false)
       }}
       onEscape={() => {

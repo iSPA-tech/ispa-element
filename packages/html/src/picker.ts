@@ -1,4 +1,4 @@
-import { addDays, afterPress, anchorTo, awaitsOtherEnd, bemClasses, CLOSE_ICON, createPickerDraft, datePickerRecipe, focusRefused, formatDate, holdSubmit, isUnderDialog, markRefused, movePanelFocus, parseDate, pickerPanelRecipe, pickerRecipe, pressGoesOn, readPickerText, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, afterPress, anchorTo, awaitsOtherEnd, bemClasses, CLOSE_ICON, createPickerDraft, datePickerRecipe, focusRefused, formatDate, holdSubmit, isUnderDialog, leavesWindow, markRefused, movePanelFocus, onPressOutside, parseDate, pickerPanelRecipe, pickerRecipe, readPickerText, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 import { createCalendar, type Pair } from './picker/calendar.ts'
 import { createTime } from './picker/time.ts'
@@ -54,6 +54,7 @@ export class IspaPicker extends IspaElement {
     const kind = this.getAttribute('picker') ?? first?.getAttribute('type') ?? 'date'
     if (!field || !first || !VALUE[kind]) return
     const range = natives.length === 2
+    let active = 0
     const [dated, timed] = [kind !== 'time', kind === 'time' || kind === 'datetime-local']
     const step = Number(first.step) || 60
     const seconds = timed && step < 60 ? ':ss' : ''
@@ -68,9 +69,13 @@ export class IspaPicker extends IspaElement {
     const base = kind === 'time' ? new Date(2026, 0, 1) : undefined
     const read = (native: HTMLInputElement) => (kind === 'week' ? readWeek(native.value) : (parseDate(native.value, `${VALUE[kind]}:ss`, base) ?? parseDate(native.value, VALUE[kind]!, base)))
     const values = () => [read(first), natives[1] ? read(natives[1]) : null] as Pair
-    const blocked = (date: Date) => {
-      const own = write(date).slice(0, 10)
-      return (!!first.min && own < first.min.slice(0, 10)) || (!!first.max && own > first.max.slice(0, 10)) || this.disabledDate?.(date) === true
+    // The browser checks `min` and `max` itself, but not for a quarter or a year, nor with `novalidate`. Of two inputs, the limits of the first count for
+    // an end that has none.
+    const blocked = (date: Date, end = active, whole = false) => {
+      if (!dated) return false
+      const [min, max] = (['min', 'max'] as const).map((name) => (natives[end]?.[name] || first[name]).slice(0, whole ? undefined : 10))
+      const own = (limit: string) => write(date).slice(0, limit.length)
+      return (!!min && own(min) < min) || (!!max && own(max) > max) || this.disabledDate?.(date) === true
     }
 
     // --- the order of two times. Read each time, so a change of an attribute counts at once.
@@ -80,6 +85,7 @@ export class IspaPicker extends IspaElement {
     const refuses = () => !overnight() && flag('auto-swap') === false
     const reversed = ([from, to]: Pair) => !!from && !!to && secondOfDay(from) > secondOfDay(to)
     const refused = (pair: Pair) => refuses() && reversed(pair)
+    const wrongWay = ([from, to]: Pair) => !overnight() && !!from && !!to && (times ? reversed([from, to]) : from > to)
 
     // --- the field
     const look = bemClasses(pickerRecipe).parts
@@ -96,7 +102,6 @@ export class IspaPicker extends IspaElement {
     )
     const suffix = field.querySelector('.ispa-picker__suffix')
 
-    let active = 0
     let panel: { el: HTMLElement; paint: () => void; show: (date: Date | null, focus?: boolean) => void; close: () => void } | null = null
     // What the native inputs held right after a swap: "Swapped" is said for as long as they do.
     let swapped = ''
@@ -107,19 +112,19 @@ export class IspaPicker extends IspaElement {
       value: values,
       show,
       read: (raw, end) => {
-        const own = (date: Date) => dated && this.disabledDate?.(date) === true
+        const own = (date: Date) => blocked(date, end, true)
         if (format !== VALUE.week) return readPickerText(raw, { format, kind: dated ? 'datepicker' : 'timepicker', current: values()[end] ?? base ?? null, locale, text, blocked: own })
         const week = readWeek(raw)
         if (!week || show(week) !== raw) return text('ispa.datepicker.invalid', 'Use the format {format}').replace('{format}', show(new Date()))
         return own(week) ? text('ispa.datepicker.blocked', 'This date is not available') : week
       },
-      // `min` and `max` are checked by the browser, on the native inputs.
-      blocked: (date) => (dated && this.disabledDate?.(date) ? text('ispa.datepicker.blocked', 'This date is not available') : ''),
+      blocked: (date, end) => (blocked(date, end, true) ? text('ispa.datepicker.blocked', 'This date is not available') : ''),
       incomplete: () => (dated ? text('ispa.rangepicker.incomplete', 'Enter both dates') : text('ispa.timepicker.incomplete', 'Enter both times')),
-      backwards: (pair) => (refused(pair) ? text('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
-      order: ([from, to]) => (!overnight() && from && to && (times ? reversed([from, to]) : from > to) ? [to, from] : [from, to]),
+      // An end that the page fixed is not swapped either.
+      backwards: (pair) => (refused(pair) || (wrongWay(pair) && natives.some((native) => native.disabled || native.readOnly)) ? text('ispa.timepicker.end_before_start', 'The end is before the start') : ''),
+      order: (pair) => (wrongWay(pair) ? [pair[1], pair[0]] : pair),
       allowClear: () => true,
-      closed: (end) => natives[end]!.disabled,
+      closed: (end) => !!natives[end]?.disabled || !!natives[end]?.readOnly,
       openEnded: true,
       awaits: (pair, end) => !overnight() && awaitsOtherEnd(pair, values(), end, times ? secondOfDay : undefined),
       /** Writes the values into the native inputs. */
@@ -217,11 +222,11 @@ export class IspaPicker extends IspaElement {
       const pair = draft.shown() as Pair
       const wrong = problems()
       const message = wrong.find(Boolean) ?? ''
-      // A bound pair in the wrong order is marked too; it is still the value.
+      // A pair of the page in the wrong order is marked too; it is still the value, and is sent. One that is being chosen is not.
       const order = refused(pair) ? text('ispa.timepicker.end_before_start', 'The end is before the start') : ''
       markRefused(inputs, wrong)
       markRefused(natives, wrong)
-      withhold(!!message || !!order)
+      withhold(!!message || (!!order && draft.chosen()))
       if (times) {
         const nextDay = overnight() && reversed(pair) ? text('ispa.timepicker.next_day', 'Next day') : ''
         const swap = !overnight() && swapped === written() && !draft.typed() ? text('ispa.timepicker.swapped', 'Swapped') : ''
@@ -316,13 +321,12 @@ export class IspaPicker extends IspaElement {
               if (kind === 'week') date = addDays(date, -((date.getDay() + 6) % 7))
               const from = draft.pending()[active] ?? values()[active]
               if (timed) date = new Date(date.getFullYear(), date.getMonth(), date.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
-              // A new start asks for a new end, unless the end was chosen first.
-              choose((pair) => (active ? [pair[0], date] : [date, range && !pair[0] ? pair[1] : null]))
+              readTyping()
+              const next = draft.chooseDay(active as 0 | 1, date)
               calendar!.show(date)
-              const chosen = draft.pending()
-              if (range && !(chosen[0] && chosen[1])) return open(1 - active)
+              if (next >= 0) return open(next)
               if (timed) return
-              draft.commit(chosen)
+              draft.commit(draft.pending())
               close(true)
             },
           })
@@ -369,7 +373,7 @@ export class IspaPicker extends IspaElement {
         })
       ok?.addEventListener('click', () => {
         // The start of two times goes on to the end; by keyboard the focus goes to its columns.
-        if (range && !dated && active === 0) return open(1, el.contains(document.activeElement))
+        if (range && !dated && active === 0 && !natives[1]!.disabled && !natives[1]!.readOnly) return open(1, el.contains(document.activeElement))
         readTyping()
         if (draft.confirm()) close(true)
       })
@@ -378,17 +382,15 @@ export class IspaPicker extends IspaElement {
         calendar?.paint()
         const pending = draft.pending() as Pair
         time?.show(pending[active] ?? null)
-        if (ok) ok.disabled = range && dated ? !(pending[0] && pending[1]) : !pending[active] || (active === 1 && refused(pending))
+        if (ok) ok.disabled = range && dated ? !draft.complete() : !pending[active] || (active === 1 && refused(pending))
       }
       // A press in the panel leaves the focus in the field.
       el.addEventListener('mousedown', (event) => event.preventDefault())
-      const outside = (event: Event) => {
-        if (event.composedPath().includes(this)) return
+      const stopPresses = onPressOutside((event) => event.composedPath().includes(this), () => {
         readTyping()
-        draft.leave(pressGoesOn(event, this))
+        draft.submit()
         close()
-      }
-      document.addEventListener('pointerdown', outside, true)
+      })
       document.addEventListener('keydown', onKey, true)
       this.append(el)
       el.showPopover()
@@ -401,7 +403,7 @@ export class IspaPicker extends IspaElement {
           if (!calendar) time!.show(draft.pending()[active] ?? null, focus)
         },
         close: () => {
-          document.removeEventListener('pointerdown', outside, true)
+          stopPresses()
           document.removeEventListener('keydown', onKey, true)
           unplace()
           el.remove()
@@ -442,7 +444,7 @@ export class IspaPicker extends IspaElement {
         draft.input(i as 0 | 1, input.value)
       }, { signal })
       input.addEventListener('blur', (event) => {
-        if (panel) return
+        if (panel || leavesWindow(input)) return
         readTyping()
         if (isField(event.relatedTarget)) readText(i)
         else draft.settle()

@@ -1,4 +1,4 @@
-import { afterPress, createPickerDraft, focusRefused, holdSubmit, markRefused, movePanelFocus, parseDate, pressGoesOn, weekStartOf, type PickerDraft, type PickerDraftOptions } from '@ispa-tech/element-core'
+import { afterPress, createPickerDraft, focusRefused, holdSubmit, markRefused, movePanelFocus, onPressOutside, parseDate, weekStartOf, type PickerDraft, type PickerDraftOptions } from '@ispa-tech/element-core'
 import { placeFloating } from './floating.ts'
 import { onEscape, openLayer } from './layers.ts'
 import type { Magics } from './types.ts'
@@ -37,8 +37,8 @@ export function toggleClasses(el: Element, classes: string[], on: boolean): void
 export type ShellOptions = {
   /** One flag for each text input. A disabled input posts nothing and does not open the panel. */
   disabled: boolean[]
-  /** Before the panel closes: Tab leaves the field or the panel (`tab`), or a press outside is `on` something that acts or takes text, or on the empty page (`outside`). */
-  onLeave: (how: 'tab' | 'on' | 'outside') => void
+  /** Before the panel closes: Tab leaves the field or the panel, or there was a press outside. */
+  onLeave: (how: 'tab' | 'press') => void
   /** Escape, before the panel closes. */
   onEscape?: () => void
   /** After the panel opened or closed. */
@@ -100,12 +100,8 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
   let stopAnchor: (() => void) | null = null
   let releaseLayer: (() => void) | null = null
   let stopEscape: (() => void) | null = null
+  let stopPresses: (() => void) | null = null
 
-  const onOutside = (event: Event) => {
-    const target = event.target as Node | null
-    if (target && (root.contains(target) || panel.contains(target))) return
-    leave(pressGoesOn(event, root) ? 'on' : 'outside')
-  }
   const onTab = (event: KeyboardEvent) => {
     if (event.key !== 'Tab') return
     if (panel.contains(document.activeElement)) {
@@ -113,7 +109,7 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
       else leave('tab', true) // the browser's own Tab goes on from the field
     } else if (root.contains(document.activeElement)) leave('tab')
   }
-  function leave(how: 'tab' | 'on' | 'outside', refocus = false) {
+  function leave(how: 'tab' | 'press', refocus = false) {
     options.onLeave(how)
     close(refocus)
   }
@@ -132,7 +128,7 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
       options.onEscape?.()
       close(true)
     })
-    document.addEventListener('pointerdown', onOutside, true)
+    stopPresses = onPressOutside((event) => [root, panel].some((el) => el.contains(event.target as Node | null)), () => leave('press'))
     document.addEventListener('keydown', onTab, true)
     panel.addEventListener('mousedown', keepFocus)
     stopAnchor = placeFloating(field, panel, 'bottom-start', 4)
@@ -147,7 +143,8 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
     releaseLayer = null
     stopEscape?.()
     stopEscape = null
-    document.removeEventListener('pointerdown', onOutside, true)
+    stopPresses?.()
+    stopPresses = null
     document.removeEventListener('keydown', onTab, true)
     panel.removeEventListener('mousedown', keepFocus)
     panel.hidden = true
@@ -196,7 +193,6 @@ export type HeldDraft = PickerDraft & {
   readTyping: () => void
   /** Writes the texts, the reasons and the marks. `order` is a reason about a pair that is the value of the page. */
   paint: (order?: string) => void
-  leave: (goesOn: boolean) => void
   destroy: () => void
 }
 
@@ -282,9 +278,9 @@ export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options
   form?.addEventListener('reset', onReset)
   return {
     ...draft, readTyping, paint,
-    leave(goesOn) {
+    submit() {
       readTyping()
-      draft.leave(goesOn)
+      draft.submit()
     },
     destroy() {
       free?.()
@@ -312,16 +308,17 @@ const range = (count: number, step: number, first = 0) => Array.from({ length: M
 /**
  * Hour, minute, second and AM/PM columns inside `host` (each a listbox; up and down move inside one, left and right go to
  * the next column, Enter and Space choose). The columns come from the format: `HH:mm` has hours and minutes only.
+ * `day` is the day of a time that is chosen without a value.
  * It owns no value: `onChange` gets the new `Date`, and `update` shows the value the owner holds.
  */
-export function timeColumns(host: HTMLElement, panel: HTMLElement, options: TimeOptions, onChange: (value: Date) => void): TimeColumns {
+export function timeColumns(host: HTMLElement, panel: HTMLElement, options: TimeOptions, onChange: (value: Date) => void, day = () => new Date()): TimeColumns {
   const cls = clsOf(panel)
   const tokens = options.format.replace(/\[[^\]]*\]/g, '')
   const twelve = options.use12Hours || /[Aa]/.test(tokens)
   const has = { hour: /[Hh]/.test(tokens), minute: /m/.test(tokens), second: /s/.test(tokens) }
   let value: Date | null = null
   const base = () => {
-    const now = new Date()
+    const now = day()
     return new Date(now.getFullYear(), now.getMonth(), now.getDate())
   }
   const current = () => value ?? base()

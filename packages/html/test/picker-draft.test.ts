@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { complaint, sequences } from '../../core/test/picker-sequences.ts'
 import '../src/index.ts'
 import type { IspaPicker } from '../src/picker.ts'
 
@@ -95,19 +96,27 @@ describe('a choice in the open panel that was not confirmed', () => {
       expect(reasons).toHaveBeenLastCalledWith('')
     }
   })
-  it('goes with Escape and with a press on the empty page, and does not come back', () => {
-    for (const drop of ['Escape', 'press']) {
-      const f = make(RANGE)
-      press(f.drawn[0]!)
-      day('2026-12-16')
-      day('2026-12-18')
-      if (drop === 'Escape') key(f.drawn[0]!, 'Escape')
-      else press(document.querySelector('p')!)
-      f.save()
-      press(f.drawn[0]!)
-      f.save()
-      expect(f.sent.mock.calls, drop).toEqual([OLD, OLD])
-    }
+  it('goes with Escape, and does not come back', () => {
+    const f = make(RANGE)
+    press(f.drawn[0]!)
+    day('2026-12-16')
+    day('2026-12-18')
+    key(f.drawn[0]!, 'Escape')
+    f.save()
+    press(f.drawn[0]!)
+    f.save()
+    expect(f.sent.mock.calls).toEqual([OLD, OLD])
+  })
+  it('is in the native inputs after a press on the empty page, and half a pair stays with the reason', () => {
+    const f = make(RANGE)
+    press(f.drawn[0]!)
+    day('2026-12-16')
+    press(document.querySelector('p')!)
+    expect([document.querySelector('[role="dialog"]'), f.natives.map((native) => native.value), f.texts(), f.error()]).toEqual([null, OLD, ['2026-12-16 08:00', ''], 'Enter both dates'])
+    press(f.drawn[1]!)
+    day('2026-12-18')
+    press(document.querySelector('p')!)
+    expect([f.natives.map((native) => native.value), f.error()]).toEqual([NEW, ''])
   })
   it('is in the native inputs after a press on another field', () => {
     const f = make(RANGE)
@@ -225,5 +234,62 @@ describe('text that is refused', () => {
     expect(document.querySelector('form')!.checkValidity()).toBe(false)
     expect(document.querySelector('.ispa-form-item__help')!.textContent).toBe('A hint')
     expect(document.querySelector('[data-part="error"]')!.textContent).toBe('Use the format YYYY-MM-DD')
+  })
+})
+
+describe('what is shown is what is sent', () => {
+  it.each([
+    ['range', '<input type="datetime-local" name="from" value="2026-12-10T10:00"><input type="datetime-local" name="to" value="2026-12-10T12:00">', '', '2026-12-10 '],
+    ['times with auto-swap', '<input type="time" name="from" value="10:00"><input type="time" name="to" value="12:00">', 'auto-swap', ''],
+  ])('%s: any order of typing, Enter and choices', (_, natives, tag, prefix) => {
+    const wrong: string[] = []
+    for (const steps of sequences(300)) {
+      const f = make(natives, tag)
+      for (const step of steps) {
+        if (step.do === 'type') {
+          put(f.drawn[step.end]!, prefix + step.time)
+          if (step.enter) key(f.drawn[step.end]!, 'Enter')
+        } else if (step.do === 'hour') document.querySelector('[role="dialog"]') && option('hour', step.hour)
+        else if (step.do === 'field') press(f.drawn[step.end]!)
+        else if (step.do === 'page') press(document.querySelector('p')!)
+        else key(document.activeElement!, 'Escape')
+      }
+      const before = f.texts()
+      f.save()
+      const says = complaint({ before, after: f.texts(), sent: f.sent.mock.calls.map((pair) => pair.map((text: string) => text.replace('T', ' '))), error: f.error() })
+      if (says) wrong.push(`${JSON.stringify(steps)} ${says}`)
+    }
+    expect(wrong).toEqual([])
+  }, 60000)
+  it('a day outside min and max is refused, chosen or typed, also with novalidate and for a quarter', () => {
+    const date = make('<input type="datetime-local" name="due" max="2026-12-01T12:00">', '', 'novalidate')
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 12, 12) })
+    press(date.drawn[0]!)
+    option('hour', 9)
+    vi.useRealTimers()
+    date.save()
+    expect([date.sent.mock.calls, date.error()]).toEqual([[], 'This date is not available'])
+    put(date.drawn[0]!, '2026-12-01 13:00')
+    date.save()
+    expect(date.sent).not.toHaveBeenCalled()
+    put(date.drawn[0]!, '2026-12-01 11:00')
+    date.save()
+    expect(date.sent.mock.calls).toEqual([['2026-12-01T11:00']])
+    const quarter = make('<input type="text" name="q" value="2026-Q1" max="2026-Q2">', 'picker="quarter"')
+    put(quarter.drawn[0]!, '2027-Q4')
+    quarter.save()
+    expect(quarter.sent).not.toHaveBeenCalled()
+  })
+  it('an end that the page fixed is not swapped, cleared by a new start, or filled by the next press', () => {
+    const fixed = make(RANGE.replace('name="from"', 'name="from" disabled'))
+    put(fixed.drawn[1]!, '2026-12-05 09:00')
+    fixed.save()
+    expect([fixed.sent.mock.calls, fixed.texts(), fixed.error()]).toEqual([[], ['2026-12-10 08:00', '2026-12-05 09:00'], 'The end is before the start'])
+    const start = make(RANGE.replace('name="to"', 'name="to" readonly'))
+    press(start.drawn[0]!)
+    day('2026-12-11')
+    day('2026-12-12')
+    start.save()
+    expect(start.sent.mock.calls).toEqual([['2026-12-12T08:00', '2026-12-14T17:00']])
   })
 })

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { StrictMode, useState, type FormEvent, type ReactNode } from 'react'
+import { startTransition, StrictMode, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { complaint, sequences } from '../../core/test/picker-sequences.ts'
 import { IDatePicker, IRangePicker, ITimePicker, ITimeRangePicker } from '../src'
 
 // What a form sends while a picker shows something that is not its value. The page sends its state, as a page with React does.
@@ -137,19 +138,27 @@ describe('a choice in the open panel that was not confirmed', () => {
       cleanup()
     }
   })
-  it('goes with Escape and with a press on the empty page, and does not come back', () => {
-    for (const drop of [() => fireEvent.keyDown(fields()[0]!, { key: 'Escape' }), () => press(document.querySelector('p')!)]) {
-      mount(OLD, range)
-      chooseRange()
-      drop()
-      expect(panel()).toBeNull()
-      expect(fields()[0]!.value).toBe('2026-12-10 08:00')
-      press(save())
-      press(fields()[0]!)
-      press(save())
-      expect(send.mock.calls).toEqual([[OLD.map(iso)], [OLD.map(iso)]])
-      cleanup()
-    }
+  it('goes with Escape, and does not come back', () => {
+    mount(OLD, range)
+    chooseRange()
+    fireEvent.keyDown(fields()[0]!, { key: 'Escape' })
+    expect(panel()).toBeNull()
+    expect(fields()[0]!.value).toBe('2026-12-10 08:00')
+    press(save())
+    press(fields()[0]!)
+    press(save())
+    expect(send.mock.calls).toEqual([[OLD.map(iso)], [OLD.map(iso)]])
+  })
+  it('is the value after a press on the empty page, and half a pair stays with the reason', () => {
+    mount(OLD, range)
+    press(fields()[0]!)
+    fireEvent.click(day('2026-12-16'))
+    press(document.querySelector('p')!)
+    expect([panel(), current, fields().map((el) => el.value), error()]).toEqual([null, OLD, ['2026-12-16 08:00', ''], 'Enter both dates'])
+    press(fields()[1]!)
+    fireEvent.click(day('2026-12-18'))
+    press(document.querySelector('p')!)
+    expect([(current as Date[]).map(iso), error()]).toEqual([NEW, ''])
   })
   it('is taken by Enter in the field', () => {
     mount(OLD, range)
@@ -252,4 +261,99 @@ it('leaves a complete pair without the end that the page disabled', () => {
   put(fields()[0]!, '2026-12-12')
   press(save())
   expect(send.mock.calls).toEqual([[['2026-12-12T00:00', null]]])
+})
+
+describe('what is shown is what is sent', () => {
+  const at = (hour: number) => new Date(2026, 11, 10, hour)
+  const shortRange = (value: never, onChange: (next: unknown) => void) => <IRangePicker value={value} onChange={onChange} showTime={{ format: 'HH:mm' }} />
+  const swap = (value: never, onChange: (next: unknown) => void) => <ITimeRangePicker value={value} onChange={onChange} format="HH:mm" autoSwap />
+  it.each([['range', shortRange, '2026-12-10 '], ['times with autoSwap', swap, '']] as const)('%s: any order of typing, Enter and choices', (_, picker, prefix) => {
+    const wrong: string[] = []
+    for (const steps of sequences(300)) {
+      mount([at(10), at(12)], picker)
+      for (const step of steps) {
+        if (step.do === 'type') {
+          put(fields()[step.end]!, prefix + step.time)
+          if (step.enter) fireEvent.keyDown(fields()[step.end]!, { key: 'Enter' })
+        } else if (step.do === 'hour') panel() && fireEvent.click(option('hour', step.hour))
+        else if (step.do === 'field') press(fields()[step.end]!)
+        else if (step.do === 'page') press(document.querySelector('p')!)
+        else fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+      }
+      const before = fields().map((el) => el.value)
+      press(save())
+      const sent = send.mock.calls.map(([pair]) => (pair as string[]).map((text) => prefix + text.slice(11)))
+      const says = complaint({ before, after: fields().map((el) => el.value), sent, error: error() ?? '' })
+      if (says) wrong.push(`${JSON.stringify(steps)} ${says}`)
+      cleanup()
+    }
+    expect(wrong).toEqual([])
+  }, 60000)
+
+  it('a blocked day is refused by OK and by Enter in the other field, as by Save', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 12, 12) })
+    try {
+      const blocked = (date: Date) => date.getDate() === 12
+      mount(null, (value, onChange) => <IDatePicker value={value} onChange={onChange} showTime={{ format: 'HH:mm' }} disabledDate={blocked} />)
+      press(fields()[0]!)
+      fireEvent.click(option('hour', 9))
+      fireEvent.click(document.querySelector('[data-part="ok"]')!)
+      expect([current, fields()[0]!.value, error()]).toEqual([null, '2026-12-12 09:00', 'This date is not available'])
+      press(save())
+      expect(send).not.toHaveBeenCalled()
+      cleanup()
+      mount(null, (value, onChange) => <IRangePicker value={value} onChange={onChange} showTime={{ format: 'HH:mm' }} disabledDate={blocked} />)
+      press(fields()[0]!)
+      fireEvent.click(option('hour', 9))
+      put(fields()[1]!, '2026-12-14 17:00')
+      fireEvent.keyDown(fields()[1]!, { key: 'Enter' })
+      press(save())
+      expect([send.mock.calls, current, error()]).toEqual([[], null, 'This date is not available'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+  it('an end that the page fixed is not swapped, cleared by a new start, or filled by the next press', () => {
+    mount(OLD, (value, onChange) => <IRangePicker value={value} onChange={onChange} showTime={{ format: 'HH:mm' }} disabled={[true, false]} />)
+    put(fields()[1]!, '2026-12-05 09:00')
+    press(save())
+    expect([send.mock.calls, fields().map((el) => el.value), error()]).toEqual([[], ['2026-12-10 08:00', '2026-12-05 09:00'], 'The end is before the start'])
+    cleanup()
+    mount(OLD, (value, onChange) => <IRangePicker value={value} onChange={onChange} showTime={{ format: 'HH:mm' }} disabled={[false, true]} />)
+    press(fields()[0]!)
+    fireEvent.click(day('2026-12-11'))
+    fireEvent.click(day('2026-12-12'))
+    press(save())
+    expect(send.mock.calls).toEqual([[['2026-12-12T08:00', '2026-12-14T17:00']]])
+  })
+  it.each(['an effect', 'a page with startTransition', 'a page that sets its state later'])('a script that submits: %s', async (how) => {
+    const seen = vi.fn()
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    function Late() {
+      const [value, setValue] = useState<Date | null>(new Date(2026, 11, 10))
+      const [asked, setAsked] = useState(0)
+      const submit = () => document.querySelector('form')!.requestSubmit()
+      useEffect(() => {
+        if (asked) submit()
+      }, [asked])
+      const take = (next: Date | null) => {
+        if (how === 'an effect') setValue(next)
+        else if (how === 'a page with startTransition') startTransition(() => setValue(next))
+        else queueMicrotask(() => setValue(next))
+      }
+      return (
+        <form onSubmit={(event) => (event.preventDefault(), seen(iso(value)))}>
+          <IDatePicker value={value} onChange={take} />
+          <button type="button" onClick={() => (how === 'an effect' ? setAsked((n) => n + 1) : submit())}>Ask</button>
+        </form>
+      )
+    }
+    render(<Late />)
+    put(fields()[0]!, '2026-12-20')
+    await act(async () => document.querySelector<HTMLElement>('form > button')!.click())
+    // `act` renders when it ends; the submit follows.
+    await act(() => new Promise((done) => setTimeout(done, 50)))
+    quiet.mockRestore()
+    expect([seen.mock.calls, fields()[0]!.value]).toEqual([[['2026-12-20T00:00']], '2026-12-20'])
+  })
 })

@@ -186,8 +186,8 @@ export const IDatePicker = forwardRef(function IDatePicker({
       clearLabel={t('ispa.datepicker.clear', 'Clear')}
       panelId={panelId}
       panelLabel={t('ispa.datepicker.calendar', 'Calendar')}
-      onClose={(how) => {
-        draft.leave(how !== 'outside')
+      onClose={() => {
+        draft.submit()
         setOpen(false)
       }}
       onEscape={escape}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { awaitsOtherEnd, createPickerDraft, formatDate, holdSubmit, pressGoesOn, readPickerText, secondOfDay, type PickerDraftOptions, type PickerPair } from '../src/index.ts'
+import { awaitsOtherEnd, createPickerDraft, formatDate, holdSubmit, onPressOutside, readPickerText, secondOfDay, type PickerDraftOptions, type PickerPair } from '../src/index.ts'
 
 afterEach(() => (document.body.innerHTML = ''))
 
@@ -38,6 +38,13 @@ describe('readPickerText', () => {
   })
   it('refuses a blocked date', () => expect(read('2026-12-20', DAY, { blocked: (date) => date.getDay() === 0 })).toBe('This date is not available'))
 
+  it('takes a day that starts at 01:00, because the clocks change at midnight', () => {
+    // TZ=Asia/Beirut, Africa/Cairo, America/Santiago and America/Asuncion each lose the first hour of one of these days.
+    for (const day of ['2026-03-29', '2026-04-24', '2026-09-06', '2026-10-04']) {
+      expect(read(day.split('-').reverse().join('/'), 'DD/MM/YYYY').slice(0, 10)).toBe(day)
+      expect(read(`${day} 12:00`, 'YYYY-MM-DD HH:mm')).toBe(`${day} 12:00:00`)
+    }
+  })
   // Run once more with TZ=Europe/Berlin and TZ=America/New_York: the clocks go forward on one of these nights.
   it('refuses a time that the clocks skip, and takes every other one as it is written', () => {
     let skipped = 0
@@ -101,7 +108,7 @@ describe('createPickerDraft', () => {
     const d = draftOf(OLD)
     d.open()
     d.choose(0, '2026-12-16')
-    d.leave(true)
+    d.submit()
     d.close()
     expect([d.texts(), d.problems(), d.value()]).toEqual([['2026-12-16', ''], ['', 'both'], OLD])
     d.submit()
@@ -110,17 +117,24 @@ describe('createPickerDraft', () => {
     d.submit()
     expect([d.message(), d.value()]).toEqual(['', ['2026-12-16', '2026-12-17']])
   })
-  it('a press on the empty page drops the choice, and takes text along', () => {
-    const d = draftOf(OLD)
+  it('a blocked day is refused by OK, by Enter in the other field and by a submit alike', () => {
+    for (const way of ['confirm', 'enter', 'submit']) {
+      const d = draftOf([null, null], { blocked: (date) => (formatDate(date, DAY) === '2026-12-12' ? 'blocked' : '') })
+      d.open()
+      d.choose(0, '2026-12-12')
+      d.input(1, '2026-12-20')
+      if (way === 'confirm') expect(d.confirm()).toBeNull()
+      else if (way === 'enter') d.read(1)
+      else d.submit()
+      expect([d.commit.mock.calls.length, d.problems(), d.texts()], way).toEqual([0, ['blocked', ''], ['2026-12-12', '2026-12-20']])
+    }
+  })
+  it('an end that the page fixed keeps its value when a new start is chosen', () => {
+    const d = draftOf(['2026-12-10', '2026-12-14'], { closed: (end) => end === 1 })
     d.open()
-    d.choose(0, '2026-12-16')
-    d.leave(false)
-    d.close()
-    expect([d.texts(), d.ahead()]).toEqual([OLD, false])
-    d.open()
-    d.input(1, '2026-12-20')
-    d.leave(false)
-    expect(d.value()).toEqual(['2026-12-10', '2026-12-20'])
+    expect(d.chooseDay(0, at('2026-12-11'))).toBe(-1)
+    d.submit()
+    expect(d.value()).toEqual(['2026-12-11', '2026-12-14'])
   })
   it('refused text stays until it is typed anew, and the choice for the other end does not revive its old value', () => {
     const d = draftOf(OLD)
@@ -201,18 +215,59 @@ describe('createPickerDraft', () => {
   })
 })
 
-it('pressGoesOn: something that acts goes on, the page and what holds the picker do not', () => {
-  document.body.innerHTML = '<main tabindex="0"><label id="own"><span id="picker"></span></label><p>Text</p><button><b>Save</b></button><label id="next">Name</label><a href="#">Link</a><div tabindex="-1"></div></main>'
-  const picker = document.getElementById('picker')!
-  const on = (selector: string) => {
-    let answer = false
-    const hear = (event: Event) => (answer = pressGoesOn(event, picker))
-    document.addEventListener('pointerdown', hear, { once: true })
-    document.querySelector(selector)!.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }))
-    return answer
-  }
-  expect(['b', '#next', 'a'].map(on)).toEqual([true, true, true])
-  expect(['p', 'main', '#own', 'div'].map(on)).toEqual([false, false, false, false])
+it('onPressOutside: a mouse acts at once, a finger when it is lifted, and a scroll or the own label never', () => {
+  document.body.innerHTML = '<label id="own" for="f">Due</label><span id="picker"><input id="f" aria-expanded="true"></span><p>Text</p>'
+  const act = vi.fn()
+  const stop = onPressOutside((event) => document.getElementById('picker')!.contains(event.target as Node), act)
+  const send = (selector: string, type: string, pointerType: string, pointerId = 1) =>
+    document.querySelector(selector)!.dispatchEvent(Object.assign(new Event(type, { bubbles: true, composed: true }), { pointerType, pointerId }))
+  send('#f', 'pointerdown', 'mouse')
+  send('#own', 'pointerdown', 'mouse')
+  expect(act).toHaveBeenCalledTimes(0)
+  send('p', 'pointerdown', 'mouse')
+  expect(act).toHaveBeenCalledTimes(1)
+  send('p', 'pointerdown', 'touch')
+  send('p', 'pointercancel', 'touch')
+  send('p', 'pointerup', 'touch')
+  expect(act).toHaveBeenCalledTimes(1)
+  send('p', 'pointerdown', 'touch')
+  send('p', 'pointerup', 'touch', 2)
+  expect(act).toHaveBeenCalledTimes(1)
+  send('p', 'pointerup', 'touch')
+  expect(act).toHaveBeenCalledTimes(2)
+  stop()
+  send('p', 'pointerdown', 'mouse')
+  expect(act).toHaveBeenCalledTimes(2)
+})
+
+// A browser ignores `requestSubmit()` in a microtask of the press, because the first submit event is not over yet. jsdom does not, and a script that clicks has no such microtask.
+it('holdSubmit: a submit whose event is not over is made again from a task of its own, once', async () => {
+  document.body.innerHTML = '<form><input><button>Save</button></form>'
+  const form = document.querySelector('form')!
+  form.addEventListener('submit', (event) => Object.defineProperty(event, 'eventPhase', { value: 2 }), true)
+  form.addEventListener('submit', (event) => event.preventDefault())
+  holdSubmit(form, { message: () => '', typing: () => true, settle: () => {}, focus: () => true, report: () => {}, rendered: () => Promise.resolve() })
+  const again = vi.spyOn(form, 'requestSubmit')
+  form.querySelector('button')!.click()
+  for (let i = 0; i < 10; i++) await Promise.resolve()
+  expect(again).not.toHaveBeenCalled()
+  await new Promise((done) => setTimeout(done, 5))
+  expect(again).toHaveBeenCalledTimes(1)
+})
+
+it('holdSubmit: a value that never comes does not lock the form', async () => {
+  document.body.innerHTML = '<form><input><button>Save</button></form>'
+  const form = document.querySelector('form')!
+  const sent = vi.fn((event: Event) => event.preventDefault())
+  form.addEventListener('submit', sent)
+  let typing = true
+  holdSubmit(form, { message: () => '', typing: () => typing, settle: () => {}, focus: () => true, report: () => {}, rendered: () => Promise.reject(new Error('gone')) })
+  form.requestSubmit()
+  await new Promise((done) => setTimeout(done))
+  expect(sent).not.toHaveBeenCalled()
+  typing = false
+  form.requestSubmit()
+  expect(sent).toHaveBeenCalledTimes(1)
 })
 
 it('holdSubmit: a throw of the page stops one submit and not the next, and formnovalidate passes a refused text', () => {

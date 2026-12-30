@@ -1,3 +1,4 @@
+import { leavesWindow } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
 
 export type Pair = [Date | null, Date | null]
@@ -8,8 +9,8 @@ const ENDS = [0, 1] as const
 
 /**
  * The draft of a two-field picker. `pending` is what the open panel works on; `typed` is a draft that stays in the fields after
- * the panel closed. Escape drops both, and so does a press on the empty page with what was only chosen in the panel. A complete draft is committed when
- * the focus leaves the control, by Tab, by a press on something else that acts, and when a form asks. Text that was refused, and an end that is missing, wait in their fields: the value does not change, and `problem` says why.
+ * the panel closed. Escape drops both. A complete draft is committed when the focus leaves the control, by Tab or by a press anywhere else, and when a
+ * form asks. Text that was refused, and an end that is missing, wait in their fields: the value does not change, and `problem` says why.
  */
 export function useRangeDraft(options: {
   committed: Readonly<Ref<Pair>>
@@ -28,8 +29,9 @@ export function useRangeDraft(options: {
   closed: (end: End) => boolean
   /** A typed end that is out of order with the old value of the other end. */
   awaits: (pair: Pair, end: End) => boolean
-  commit: (pair: Pair | null) => void
-  /** Why a date that was chosen in the panel is not taken; empty when it is. */
+  /** False when the pair is refused as a whole. */
+  commit: (pair: Pair | null) => boolean | void
+  /** Why a date is not taken; empty when it is. It is asked before each commit, for an end that is not the value. */
   blocked?: (date: Date) => string
 }) {
   const { committed, isOpen, pending, inputs, show } = options
@@ -82,6 +84,15 @@ export function useRangeDraft(options: {
   }
   /** The end that still has to be entered, or -1. */
   const missing = (pair: Pair) => pair.findIndex((date, i) => !date && !options.closed(i as End))
+  /** What a person entered becomes the value, or stays in the fields with the reason. False when it is refused. */
+  function take(pair: Pair): boolean {
+    const why = ENDS.map((i) => (pair[i] && pair[i].getTime() !== committed.value[i]?.getTime() && options.blocked?.(pair[i])) || '') as [string, string]
+    if (!why.some(Boolean)) return options.commit(pair) !== false
+    typed.value = pending.value = pair
+    problem.value = why
+    void nextTick(refresh)
+    return false
+  }
   /** Reads the text of one field. With `hold` the pair stays a draft. */
   function readText(i: End, hold = false) {
     const raw = texts.value[i].trim()
@@ -103,7 +114,7 @@ export function useRangeDraft(options: {
     if (times(next) === times(committed.value)) {
       typed.value = null
       pending.value = next
-    } else if (missing(next) < 0 && !hold && !refused.value[other] && !options.awaits(next, i)) return options.commit(next)
+    } else if (missing(next) < 0 && !hold && !refused.value[other] && !options.awaits(next, i)) return void take(next)
     else typed.value = pending.value = next
     void nextTick(refresh)
   }
@@ -113,28 +124,26 @@ export function useRangeDraft(options: {
     const draft = typed.value
     if (!draft || refused.value.some(Boolean)) return
     const at = missing(draft)
-    const why = ENDS.map((i) => (draft[i] && draft[i].getTime() !== committed.value[i]?.getTime() && options.blocked?.(draft[i])) || '')
     if (at >= 0) problem.value[at as End] = options.incomplete()
-    else if (why.some(Boolean)) problem.value = why as [string, string]
-    else if (times(draft) !== times(committed.value)) options.commit(draft)
+    else if (times(draft) !== times(committed.value)) take(draft)
+    // The value again: nothing is left to read.
+    else typed.value = null
   }
   const unread = () => !!typed.value || ENDS.some(changedText)
   /** The fields show something that is not the value: typed text, or a pair that is being chosen in the open panel. */
   const ahead = () => unread() || (isOpen.value && times(pending.value) !== times(committed.value))
   /** The open panel holds a choice that Enter can confirm; an end that was typed alone only waits for the other one. */
-  const chosen = () => isOpen.value && times(pending.value) !== times(committed.value) && (pending.value.every(Boolean) || times(pending.value) !== times(typed.value ?? [null, null]))
+  const chosen = () => isOpen.value && times(pending.value) !== times(committed.value) && (missing(pending.value) < 0 || times(pending.value) !== times(typed.value ?? [null, null]))
   /** Before the panel closes on Tab: keep what was typed or chosen. The focus may only be going to the other field. */
   function keep() {
     if (chosen()) typed.value = [...pending.value]
     for (const i of ENDS) if (changedText(i)) readText(i, true)
   }
-  /** A form asks for the value, or the person goes on to something else: what the fields show counts, also the pair of the open panel. */
+  /** A form asks for the value, or the person leaves the control, also by a press on the empty page: what the fields show counts, also the pair of the open panel. */
   function submit() {
     keep()
     settle()
   }
-  /** A press outside. On the empty page it drops what was only chosen in the panel; typed text is read, with what was chosen beside it. */
-  const pressOutside = (goesOn: boolean) => (goesOn || unread() ? submit() : cancel())
   /** Before a choice in the panel for end `i`: it replaces the text of that field, and the text of the other one is read. */
   function choose(i: End) {
     const other = i === 0 ? 1 : 0
@@ -150,8 +159,9 @@ export function useRangeDraft(options: {
     return !refused.value.some(Boolean)
   }
   function blur(event: FocusEvent, i: End) {
+    if (leavesWindow(event.target)) return
     if (!inputs.value.includes(event.relatedTarget as HTMLInputElement)) settle()
     else if (changedText(i)) readText(i, true)
   }
-  return { texts, typed, problem, refused, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, pressOutside, choose, ready, blur }
+  return { texts, typed, problem, refused, shown, changedText, unread, chosen, ahead, accept, cancel, readText, submit, keep, missing, take, choose, ready, blur }
 }

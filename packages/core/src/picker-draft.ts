@@ -52,8 +52,8 @@ export type PickerDraftOptions = {
   show: (date: Date | null) => string
   /** The date of a text, or why it is refused. */
   read: (raw: string, end: End) => Date | string
-  /** Why a date that was chosen in the panel is not taken; empty when it is. */
-  blocked?: (date: Date) => string
+  /** Why a date is not taken as an end of the pair; empty when it is. It is asked before each commit of a draft, for an end that is not the value. */
+  blocked?: (date: Date, end: End) => string
   /** What a field says when only the other one has a date. */
   incomplete?: () => string
   /** Why a pair is refused as a whole, such as an end before the start; empty when it is not. */
@@ -72,6 +72,10 @@ export type PickerDraftOptions = {
   /** Something that the fields or the panel show has changed. */
   changed: () => void
 }
+
+/** The pair after a day was chosen for `end`: a new start asks for a new end, unless the end was chosen first or the page disabled it. */
+export const dayInPair = (pair: PickerPair, end: End, date: Date, closed?: (end: End) => boolean): PickerPair =>
+  end ? [pair[0], date] : [date, pair[0] && !closed?.(1) ? null : pair[1]]
 
 const keyOf = (pair: PickerPair) => pair.map((date) => date?.getTime()).join()
 
@@ -112,7 +116,9 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
   const anyUnread = () => ENDS.some(unread)
   /** The open panel holds a choice that is not the value. */
   const chosen = () => isOpen() && ![now().over, now().given].includes(keyOf(now().pending))
-  const missing = (pair: PickerPair) => (!range || (options.openEnded && !now().unfinished) ? -1 : pair.findIndex((date, i) => !date && !options.closed?.(i as End)))
+  /** The end that still has to be entered, or -1. */
+  const lacks = (pair: PickerPair) => (range ? pair.findIndex((date, i) => !date && !options.closed?.(i as End)) : -1)
+  const missing = (pair: PickerPair) => (options.openEnded && !now().unfinished ? -1 : lacks(pair))
 
   function input(end: End, raw: string) {
     set({ raw: put(now().raw, end, raw === show(shown()[end]) ? null : raw), problem: put(now().problem, end, '') })
@@ -134,6 +140,19 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     options.commit(pair, entered)
     changed()
     return true
+  }
+  /** Why the ends of a draft are not taken. The value of the page is not asked about: the person did not enter it. */
+  const refusals = (pair: PickerPair): [string, string] => {
+    const why = ENDS.map((end) => (pair[end] && pair[end].getTime() !== value()[end]?.getTime() ? (options.blocked?.(pair[end], end) ?? '') : ''))
+    return [why[0]!, why[1] ?? '']
+  }
+  /** What a person entered becomes the value, or stays in the fields with the reason. */
+  function accept(pair: PickerPair): boolean {
+    const problem = refusals(pair)
+    if (!problem.some(Boolean)) return commit(pair)
+    set({ pending: pair, problem, ...(range ? { typed: pair, raw: [null, null] } : { raw: [show(pair[0]), null] }) })
+    changed()
+    return false
   }
   /** Reads the text of one field. With `hold` the pair stays a draft. */
   function read(end: End, hold = false) {
@@ -157,7 +176,7 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     set({ raw: put(now().raw, end, null), problem: range && waits ? put(now().problem, end, '') : ['', ''] })
     if (!date || next.every(Boolean)) set({ unfinished: false })
     if (keyOf(next) === keyOf(value())) set({ typed: null, pending: next })
-    else if (!range || (missing(next) < 0 && !hold && !waits && !options.awaits?.(next, end))) return void commit(next)
+    else if (!range || (missing(next) < 0 && !hold && !waits && !options.awaits?.(next, end))) return void accept(next)
     else set({ typed: next, pending: next })
     changed()
   }
@@ -168,9 +187,8 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     const { typed } = now()
     if (!typed || anyUnread()) return
     const at = missing(typed)
-    const why = ENDS.map((end) => (at === end ? (options.incomplete?.() ?? '') : typed[end] && typed[end].getTime() !== value()[end]?.getTime() ? (options.blocked?.(typed[end]) ?? '') : ''))
-    if (why.some(Boolean)) set({ problem: [why[0]!, why[1] ?? ''] })
-    else if (keyOf(typed) !== keyOf(value())) return void commit(typed)
+    if (at >= 0) set({ problem: put(refusals(typed), at as End, options.incomplete?.() ?? '') })
+    else if (keyOf(typed) !== keyOf(value())) return void accept(typed)
     else set({ typed: null })
     changed()
   }
@@ -180,19 +198,14 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     // Text that was typed after the choice counts, also when it is refused.
     if (!chosen() || (!range && anyUnread())) return
     const { pending } = now()
-    if (range) return void set({ typed: pending })
-    const why = pending[0] ? (options.blocked?.(pending[0]) ?? '') : ''
-    if (!why) return void commit(pending)
-    set({ raw: [show(pending[0]), null], problem: [why, ''] })
-    changed()
+    if (range) set({ typed: pending })
+    else accept(pending)
   }
-  /** What the fields and the panel show counts: a form asks for the value, or the person goes on to something else. */
+  /** What the fields and the panel show counts: a form asks for the value, or the person leaves the control, also by a press on the empty page. */
   function submit() {
     keep()
     settle()
   }
-  /** A press outside. On something that acts or takes text the person goes on; on the empty page the panel is only put away, with what was chosen in it. */
-  const leave = (goesOn: boolean) => (goesOn || anyUnread() || now().typed ? submit() : cancel())
   /** A choice in the panel for one end: it replaces the text of that field, and the text of the other one is read. */
   function take(end: End, choose: (pair: PickerPair) => PickerPair) {
     const other: End = end ? 0 : 1
@@ -201,28 +214,35 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     const waits = range && unread(other)
     const pending = choose(waits ? put(now().pending, other, null) : now().pending)
     set({
-      pending, typed: now().typed && pending, unfinished: range && !pending.every(Boolean),
+      pending, typed: now().typed && pending, unfinished: range && lacks(pending) >= 0,
       raw: put(waits ? now().raw : [null, null], end, null), problem: put(waits ? now().problem : ['', ''], end, ''),
     })
     changed()
+  }
+  /** A day in the panel. A new start asks for a new end, unless the end was chosen first or is fixed. Gives the end to choose next, or -1. */
+  function chooseDay(end: End, date: Date): End | -1 {
+    take(end, (pair) => dayInPair(pair, end, date, options.closed))
+    return lacks(now().pending) as End | -1
   }
   /** OK. Gives the pair that is the value now, or null when there is nothing to confirm or it was refused. */
   function confirm(): PickerPair | null {
     readAll()
     if (anyUnread()) return null
     const pair = range || now().pending[0] ? now().pending : value()
-    if (range && !options.openEnded ? !pair.every((date, i) => date || options.closed?.(i as End)) : !pair.some(Boolean)) return null
+    if (!pair.some(Boolean) || (!options.openEnded && lacks(pair) >= 0)) return null
     // Text that was read a moment ago is the value already.
     if (now().given === keyOf(pair)) return pair
-    return commit(pair) ? now().pending : null
+    return accept(pair) ? now().pending : null
   }
   const problems = (): [string, string] => {
     const { problem, typed } = now()
     return [problem[0], problem[1] || (typed ? (options.backwards?.(typed) ?? '') : '')]
   }
   return {
-    text, shown, unread, input, read, settle, keep, submit, leave, take, confirm, cancel, commit, problems,
+    text, shown, unread, input, read, settle, keep, submit, take, chooseDay, confirm, cancel, commit, problems,
     pending: () => now().pending,
+    /** The panel holds all that OK needs. */
+    complete: () => now().pending.some(Boolean) && lacks(now().pending) < 0,
     /** The pair that stays in its fields. */
     typed: () => now().typed,
     /** The panel opens on what the fields show. */
@@ -230,30 +250,50 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
       set({ pending: now().typed ?? [...value()], given: '' })
       changed()
     },
+    /** The page got a value and did not render it yet. */
+    unanswered: () => !!box.current?.given && box.current.given !== keyOf(value()),
     /** The page may have another value: a draft over the old one is gone for good. */
     sync: () => void (box.current = now()),
     message: () => problems().find(Boolean) ?? '',
     /** The open panel holds a choice that Enter can confirm; an end that was typed alone only waits for the other one. */
-    chosen: () => chosen() && (!range || now().unfinished || now().pending.every(Boolean)),
+    chosen: () => chosen() && (!range || now().unfinished || lacks(now().pending) < 0),
     /** The fields or the panel hold something that is not the value. */
     ahead: () => anyUnread() || !!now().typed || chosen(),
   }
 }
 
-const ACTS = 'a[href], button, input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="link"], [role="menuitem"], [role="option"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [tabindex]:not([tabindex^="-"])'
-
 /**
- * Whether a press outside a picker is on something that acts or takes text: a button that may save, a link, the next field. The person goes on with
- * what the picker shows, as with Tab. A press on the empty page only puts the panel away. What contains the picker itself does not count.
+ * Calls `act` for a press outside a picker. A finger may only start to scroll: nothing happens until it is lifted, and nothing at all when the browser
+ * takes the gesture over. A press on the label of a field is one on the picker. Returns the way to stop.
  */
-export function pressGoesOn(event: Event, picker: Element): boolean {
-  for (const el of event.composedPath()) {
-    if (!(el instanceof Element)) continue
-    if (el.contains(picker)) return false
-    if (el.matches(ACTS)) return true
+export function onPressOutside(isInside: (event: Event) => boolean, act: () => void): () => void {
+  let forget = () => {}
+  const onDown = (event: Event) => {
+    forget()
+    const labels = event.composedPath().filter((el): el is HTMLLabelElement => el instanceof HTMLLabelElement)
+    if (isInside(event) || labels.some((label) => label.control?.getAttribute('aria-expanded') === 'true')) return
+    const { pointerType, pointerId } = event as PointerEvent
+    if (pointerType !== 'touch') return act()
+    const onEnd = (end: Event) => {
+      if ((end as PointerEvent).pointerId !== pointerId) return
+      forget()
+      if (end.type === 'pointerup') act()
+    }
+    for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, onEnd, true)
+    forget = () => ['pointerup', 'pointercancel'].forEach((type) => document.removeEventListener(type, onEnd, true))
   }
-  return false
+  document.addEventListener('pointerdown', onDown, true)
+  return () => {
+    forget()
+    document.removeEventListener('pointerdown', onDown, true)
+  }
 }
+
+/** Another window came to the front: the field loses the focus and is still where the person is. */
+export const leavesWindow = (field: EventTarget | null): boolean => document.activeElement === field && !document.hasFocus()
+
+/** The day of a time that is written in `format`: one on which no clock changes, so that each time exists, or today where the text also has the date. */
+export const timeDay = (format: string): Date => (/[YMDQWG]/.test(format.replace(/\[[^\]]*\]/g, '')) ? new Date() : new Date(2026, 0, 1))
 
 const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
 /**
@@ -359,8 +399,10 @@ function onSubmit(event: SubmitEvent) {
   if (!rendered) return
   stop()
   state.waits = waits
-  void rendered().then(() => {
-    state.waits = undefined
+  const over = () => (state.waits = undefined)
+  // A form ignores `requestSubmit()` while its submit event is still going round, as in a microtask of a press: then from a task of its own.
+  void rendered().then(() => (event.eventPhase ? new Promise((done) => setTimeout(done)) : undefined)).then(() => {
+    over()
     const by = waits?.by ?? undefined
     // What the person submitted is not there any more.
     if (!form.isConnected || !read.every((member) => state.members.has(member)) || (by && (by as HTMLButtonElement).form !== form)) return
@@ -370,7 +412,7 @@ function onSubmit(event: SubmitEvent) {
     } finally {
       state.again = false
     }
-  })
+  }, over)
 }
 
 /** Keeps `form` from sending the old value while the fields of `member` show something else. Returns the way out. */
