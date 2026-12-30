@@ -103,6 +103,7 @@ console warning. No `danger` combination gives that same soft look; the closest 
 - A `circle` button with a label is a pill. So is one with `block`, which asks for the full width.
 - "No label" is what the component can see: nothing in the slots `left`, `default` and `right` (in React and Svelte: no
   children). The icon goes in `icon`; an icon that is written as the label counts as a label, and so does hidden text beside it.
+  In Svelte an empty `{#if}` counts as a label too: write one button with the label and one without.
 - Plain HTML: CSS cannot see that text is missing, so the page adds `ispa-button--icon-only` beside `ispa-button--round`.
 
 ## Icon

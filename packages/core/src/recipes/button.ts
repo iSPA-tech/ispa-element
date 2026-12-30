@@ -14,8 +14,9 @@ export const BUTTON_SIZE = {
 /**
  * A circle button without a label: as wide as it is high, whatever is in it. CSS cannot see that text is missing, so the component adds it
  * (`circle` and no label), and plain HTML has the class `ispa-button--icon-only`. It comes after the padding of the size, which it takes away.
+ * The width keeps a flex column from stretching it; it has no weight, so a width of the page wins.
  */
-export const BUTTON_ICON_ONLY = 'aspect-square shrink-0 px-0'
+export const BUTTON_ICON_ONLY = 'aspect-square shrink-0 px-0 [:where(&)]:w-fit'
 
 // `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
 // button with a dashed edge, drawn as an outline, so it adds nothing to the height; the focus outline takes its place while focused.

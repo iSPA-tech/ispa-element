@@ -77,7 +77,7 @@ function go(page: number) {
 function changeSize(next: number) {
   if (props.disabled || !Number.isFinite(next) || next === size.value) return
   const before = current.value
-  const page = pageAfterResize(before, size.value, next, props.total, props.keepOnResize)
+  const page = pageAfterResize(before, size.value, next, props.total, props.keepOnResize === 'page' ? 'page' : 'item')
   if (!sizeIsGiven()) innerSize.value = next
   if (props.modelValue === undefined) innerPage.value = page
   emit('update:pageSize', next)

@@ -347,6 +347,43 @@ describe('confirm and IConfirm', () => {
       expect(calls).toEqual(['second true', 'first true'])
     })
 
+    it('runs once for a dialog that ends while no host is mounted, and once with two hosts', async () => {
+      const host = mountHost()
+      const afterClose = vi.fn()
+      const handle = ask({ title: 'Leave?', afterClose })
+      await flushPromises()
+      host.unmount()
+      hosts.length = 0
+      await flushPromises()
+      expect(afterClose).not.toHaveBeenCalled()
+      handle.destroy()
+      await flushPromises()
+      expect(afterClose).toHaveBeenCalledOnce()
+      mountHost()
+      mountHost()
+      const second = vi.fn()
+      ask({ title: 'Again?', afterClose: second }).destroy()
+      await flushPromises()
+      expect(second).toHaveBeenCalledOnce()
+      expect(afterClose).toHaveBeenCalledOnce()
+    })
+
+    it('reports an error of one call and still runs the others', async () => {
+      const report = vi.fn()
+      vi.stubGlobal('reportError', report)
+      mountHost()
+      const error = new Error('page')
+      const calls = vi.fn()
+      const [first, second] = [ask({ title: 'A', afterClose: () => { throw error } }), ask({ title: 'B', afterClose: calls })]
+      await flushPromises()
+      first.destroy()
+      second.destroy()
+      await flushPromises()
+      vi.unstubAllGlobals()
+      expect(report).toHaveBeenCalledWith(error)
+      expect(calls).toHaveBeenCalledOnce()
+    })
+
     it('can ask the next question, takes a changed option, and works for `Modal.info`', async () => {
       const w = mountHost()
       const last = vi.fn()

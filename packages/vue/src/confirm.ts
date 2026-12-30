@@ -1,4 +1,4 @@
-import type { VNode } from 'vue'
+import { nextTick, type VNode } from 'vue'
 
 type Content = string | VNode
 
@@ -45,7 +45,20 @@ export type ConfirmStore = {
 // One store per page, on globalThis under a registered symbol (see toast.ts).
 const STORE = Symbol.for('ispa-element.confirm-store')
 
-type Internal = ConfirmStore & { serial: number; subscribers: Set<(list: ConfirmEntry[]) => void>; notify: () => void }
+/** `closed`: the dialogs that left the list and whose `afterClose` has not run yet. */
+type Internal = ConfirmStore & { serial: number; closed: ConfirmEntry[]; subscribers: Set<(list: ConfirmEntry[]) => void>; notify: () => void }
+
+/** Here and not in the host, because a dialog can end while no host is mounted, and a page can have two. */
+function runAfterClose(state: Internal) {
+  // While a dialog is open the page behind it cannot take the focus. A call can also open the next one.
+  while (state.closed.length && !state.list.length) {
+    try {
+      state.closed.shift()!.config.afterClose?.()
+    } catch (error) {
+      reportError(error)
+    }
+  }
+}
 
 function store(): Internal {
   const host = globalThis as { [STORE]?: Internal }
@@ -53,14 +66,19 @@ function store(): Internal {
     const state: Internal = {
       list: [],
       serial: 0,
+      closed: [],
       subscribers: new Set(),
       notify: () => {
         for (const fn of state.subscribers) fn([...state.list])
       },
       remove: (id) => {
-        if (!state.list.some((entry) => entry.id === id)) return
-        state.list = state.list.filter((entry) => entry.id !== id)
+        const gone = state.list.find((entry) => entry.id === id)
+        if (!gone) return
+        state.list = state.list.filter((entry) => entry !== gone)
+        state.closed.push(gone)
         state.notify()
+        // After the host has closed its dialog and given the focus back.
+        void nextTick(() => runAfterClose(state))
       },
       subscribe: (fn) => {
         state.subscribers.add(fn)

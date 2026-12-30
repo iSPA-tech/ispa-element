@@ -99,23 +99,9 @@ watch(
   { flush: 'post' },
 )
 
-// The dialogs that left the list and whose `afterClose` has not run yet. While one is still open the page behind it cannot take the focus.
-let closed: ConfirmEntry[] = []
-function runAfterClose() {
-  if (current.value) return
-  const entries = closed
-  closed = []
-  for (const entry of entries) entry.config.afterClose?.()
-}
-
 onMounted(() => {
   unsubscribe = store.subscribe((next) => {
-    const gone = list.value.filter((entry) => !next.some((one) => one.id === entry.id))
     list.value = next
-    if (!gone.length) return
-    closed.push(...gone)
-    // After the watcher above has closed the dialog and given the focus back.
-    void nextTick(runAfterClose)
   })
 })
 onBeforeUnmount(() => {
