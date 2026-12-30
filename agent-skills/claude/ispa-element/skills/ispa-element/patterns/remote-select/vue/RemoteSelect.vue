@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// A select whose options come from the server as the person types.
+// A select whose options come from the server as the person types. Needs `options-for` of the select: 2026.12.25.
 import { ISelect } from '@ispa-tech/element-vue'
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 type Option = { value: number; label: string }
 
@@ -10,7 +10,8 @@ const props = defineProps<{ search: (term: string, signal: AbortSignal) => Promi
 const value = ref<number>()
 /** Kept with its label: the next search may not contain the chosen option. */
 const chosen = shallowRef<Option>()
-const found = shallowRef<Option[]>([])
+/** The rows with the text they answer. The select never takes a row of another text by Enter. */
+const answer = shallowRef<{ query: string; rows: Option[] }>({ query: '', rows: [] })
 const loading = ref(false)
 const failed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -23,11 +24,11 @@ async function fetchOptions(term: string) {
   controller = new AbortController()
   failed.value = false
   try {
-    const answer = await props.search(term, controller.signal)
-    if (mine === request) found.value = answer
+    const rows = await props.search(term, controller.signal)
+    if (mine === request) answer.value = { query: term, rows }
   } catch {
     if (mine === request) {
-      found.value = []
+      answer.value = { query: term, rows: [] }
       failed.value = true
     }
   } finally {
@@ -44,10 +45,12 @@ function onSearch(term: string) {
   timer = setTimeout(() => fetchOptions(term.trim()), 250)
 }
 function onChange(next: unknown) {
-  chosen.value = [...found.value, chosen.value].find((o) => o?.value === next)
+  chosen.value = [...answer.value.rows, chosen.value].find((o) => o?.value === next)
 }
-const options = () =>
-  chosen.value && !found.value.some((o) => o.value === chosen.value!.value) ? [chosen.value, ...found.value] : found.value
+const options = computed(() => {
+  const { rows } = answer.value
+  return chosen.value && !rows.some((o) => o.value === chosen.value!.value) ? [...rows, chosen.value] : rows
+})
 
 onMounted(() => {
   loading.value = true
@@ -65,7 +68,8 @@ onBeforeUnmount(() => {
       Person
       <ISelect
         v-model="value"
-        :options="options()"
+        :options="options"
+        :options-for="answer.query"
         show-search
         :filter-option="false"
         :loading="loading"

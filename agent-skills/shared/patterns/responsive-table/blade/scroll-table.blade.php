@@ -1,6 +1,7 @@
 {{--
     A table that keeps its columns on a phone: it scrolls sideways and the action stays in view.
     <x-scroll-table :rows="$people" :edit="fn ($person) => route('people.edit', $person)" />
+    `@ispaCell` needs the Blade package from 2026.12.25; before, the `cells` prop takes a function for each column.
 --}}
 @props(['rows', 'edit'])
 @php
@@ -12,15 +13,12 @@
         ['title' => 'Joined', 'dataIndex' => 'joined', 'width' => 130, 'sorter' => true],
         ['title' => 'Edit', 'key' => 'edit', 'width' => 84, 'fixed' => 'right'],
     ];
-    $cells = [
-        // `Blade::render` escapes what stands in braces; the result is markup, so it is handed over as such.
-        'edit' => fn ($row) => new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render(
-            '<x-ispa::button :href="$href" :aria-label="$label">Edit</x-ispa::button>',
-            ['href' => $edit($row), 'label' => 'Edit '.data_get($row, 'name')],
-        )),
-    ];
 @endphp
 <section aria-label="People, all columns" {{ $attributes }}>
     {{-- The scroll padding is the width of the fixed column: without it a header that takes the focus can stop behind that column. --}}
-    <x-ispa::table class="**:data-[part=scroll]:scroll-pe-21" :columns="$columns" :data-source="$rows" :cells="$cells" row-key="id" size="middle" :pagination="false" :scroll="['x' => 734]" />
+    <x-ispa::table class="**:data-[part=scroll]:scroll-pe-21" :columns="$columns" :data-source="$rows" row-key="id" size="middle" :pagination="false" :scroll="['x' => 734]">
+        @ispaCell('edit')
+            <x-ispa::button :href="$edit($record)" :aria-label="'Edit '.data_get($record, 'name')">Edit</x-ispa::button>
+        @endIspaCell
+    </x-ispa::table>
 </section>

@@ -7,7 +7,7 @@ vi: [focus sau khi tải lại trang, mất focus sau reload, mở lại hộp t
 
 ## Dependencies
 
-- Blade: `opener` on `<x-ispa::modal>` and `<x-ispa::drawer>`, after 2026.12.24.
+- Blade: `opener` on `<x-ispa::modal>` and `<x-ispa::drawer>`, from 2026.12.25.
 
 ## Behaviour
 

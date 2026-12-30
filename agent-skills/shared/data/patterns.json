@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.24",
+ "testedWith": "2026.12.25",
  "patterns": [
   {
    "id": "audit-history",
@@ -238,11 +238,22 @@
       "modal",
       "spin"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/person-dialog.blade.php"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "form",
+      "form-item",
+      "input",
+      "modal"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "dashboard-statistics",
@@ -371,7 +382,7 @@
     }
    },
    "unavailable": {
-    "react": "React has no form component. After 2026.12.24 its pickers keep refused text and stop the submit themselves; check other rules in your form code.",
+    "react": "React has no form component. From 2026.12.25 its pickers keep refused text and stop the submit themselves; check other rules in your form code.",
     "blade": "No Blade version was written: check the dates with the rules of the Laravel request."
    }
   },
@@ -450,7 +461,7 @@
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.24 has no upload component.",
+    "react": "`@ispa-tech/element-react` 2026.12.25 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
   },
@@ -855,7 +866,6 @@
      ],
      "components": [
       "form-item",
-      "input",
       "select"
      ]
     }

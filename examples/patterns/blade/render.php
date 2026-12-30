@@ -65,5 +65,10 @@ $edit = fn (array $row) => '/people/'.$row['id'];
 $page('responsive-table', '<x-scroll-table :rows="$rows" :edit="$edit" />', ['rows' => $rows, 'edit' => $edit]);
 $page('responsive-table-cards', '<x-table-or-cards :rows="$rows" :edit="$edit" />', ['rows' => $rows, 'edit' => $edit]);
 $page('responsive-table-cards-none', '<x-table-or-cards :rows="$rows" :edit="$edit" />', ['rows' => [], 'edit' => $edit]);
+// A new record and two stored ones, as a list has them; then the page after the second one was refused.
+$dialogs = '<h1>People</h1><x-person-dialog action="/people" />@foreach ($people as $person)<x-person-dialog :action="\'/people/\'.$person[\'id\']" :person="$person" />@endforeach';
+$two = ['people' => [['id' => 1, 'name' => 'Ada Sample', 'email' => 'ada@example.test'], ['id' => 2, 'name' => 'Briar Sample', 'email' => 'briar@example.test']]];
+$page('create-edit-dialog', $dialogs, $two);
+$page('create-edit-dialog-refused', $dialogs, $two, errors: ['email' => ['This email is already used.'], 'plan' => ['Your plan is full.']], old: ['_ispa_form' => 'person-2', 'name' => 'Briar Changed', 'email' => 'taken@example.test']);
 
 echo "rendered\n";

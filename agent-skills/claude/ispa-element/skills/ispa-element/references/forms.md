@@ -23,7 +23,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 - Give the form item `html-for` and the control the same `id`, so that the label is tied to the field. [6]
 - Give `method="put"` (or `patch`, `delete`) on `x-ispa::form`: it writes the CSRF token and the `_method` field itself, so do not add `@csrf` or `@method` again. [9]
 - Fields post under `name` without JavaScript and refill from `old()`. [6]
-- After 2026.12.24: `send-once` stops a second submit, `form-key` keeps forms with the same field names apart, `error-bag` names the bag to read. `lookup pattern send-once`, `lookup pattern same-field-names`. [9]
+- From 2026.12.25: `send-once` stops a second submit, `form-key` keeps forms with the same field names apart, `error-bag` names the bag to read. `lookup pattern send-once`, `lookup pattern same-field-names`. [9]
 
 ## Svelte and Astro
 
@@ -31,7 +31,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 
 ## Saving
 
-While a submit button of a Vue or React form is `loading`, the form is not sent again, also by Enter or `requestSubmit()`. In Blade, `send-once` does this after 2026.12.24. Set `loading` when the request starts and clear it when it ends. On failure keep the typed values and show the error. [2][4]
+While a submit button of a Vue or React form is `loading`, the form is not sent again, also by Enter or `requestSubmit()`. In Blade, `send-once` does this from 2026.12.25. Set `loading` when the request starts and clear it when it ends. On failure keep the typed values and show the error. [2][4]
 
 ## Sources
 

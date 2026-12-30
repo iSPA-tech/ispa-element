@@ -7,7 +7,7 @@ vi: [gửi hai lần, chặn gửi hai lần, bấm lưu hai lần, gửi trùng
 
 ## Dependencies
 
-- Blade: `send-once` on `<x-ispa::form>`, after 2026.12.24. It needs the Alpine plugin.
+- Blade: `send-once` on `<x-ispa::form>`, from 2026.12.25. It needs the Alpine plugin.
 - Vue and React: `loading` on the submit button.
 
 ## Behaviour
