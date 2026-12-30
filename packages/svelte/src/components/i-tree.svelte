@@ -62,6 +62,8 @@
       if (found) return found
     }
   }
+  /** Ticked keys whose node is not loaded yet: they stay in the list, and a form sends them. */
+  const later = $derived(checkable ? checked.filter((key) => !find(items, key)) : [])
   type Told = CustomEvent<{ key: string; item: HTMLElement }>
   const set = (list: string[], key: string, on: boolean) => (on ? [...list.filter((one) => one !== key), key] : list.filter((one) => one !== key))
 
@@ -79,7 +81,7 @@
   }
   function onChange() {
     if (!checkable) return
-    const next = Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)
+    const next = [...later, ...Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)]
     if (next.join('\n') === checked.join('\n')) return
     checked = next
     seen()
@@ -121,6 +123,7 @@
   <!-- A tree role without tree items is an error for a screen reader, so the text stands alone. -->
   <div {...rest} class={[parts.empty, className]} data-part="empty">{#if typeof empty === 'function'}{@render empty()}{:else}{empty ?? text('ispa.tree.empty', 'No data')}{/if}</div>
 {:else}
+  {#if name}{#each later as key (key)}<input type="hidden" {name} value={key} />{/each}{/if}
   {#key items}
     <ispa-tree {...rest} class={[root, className]} lines={flag(lines)} block={flag(block)} bind:this={tag} {...heard}>{@render level(items)}</ispa-tree>
   {/key}
