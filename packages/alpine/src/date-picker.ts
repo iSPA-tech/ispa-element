@@ -359,7 +359,8 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     if (open) {
       held.open()
       hover = null
-      viewDate = new Date(held.pending()[active] ?? startOfDay(new Date()))
+      // A missing end opens on the month of the other one.
+      viewDate = new Date(held.pending()[active] ?? held.pending()[active ? 0 : 1] ?? startOfDay(new Date()))
       mode = picker === 'year' ? 'year' : picker === 'month' || picker === 'quarter' ? 'month' : 'date'
       builtKey = ''
     }

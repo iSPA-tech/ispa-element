@@ -121,7 +121,9 @@ export const IRangePicker = forwardRef(function IRangePicker({
     if (next && (allOff || readOnly)) return
     if (next) setActive(which)
     const turned = draft.setOpen(next)
-    const date = next ? (draft.pending()[which] ?? (turned ? startOfDay(new Date()) : committed[which])) : null
+    const held = draft.pending()
+    // A missing end opens on the month of the other one.
+    const date = next ? (held[which] ?? (turned ? (held[which ? 0 : 1] ?? startOfDay(new Date())) : committed[which])) : null
     if (date) setViewDate(date)
     if (!turned) return
     if (next) {

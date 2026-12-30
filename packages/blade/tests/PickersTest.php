@@ -302,4 +302,14 @@ class PickersTest extends TestCase
         }
         $this->assertFalse($line->parentNode->hasAttribute('data-noted'));
     }
+
+    public function test_the_views_name_every_class_for_a_refused_text(): void
+    {
+        // The Tailwind of a site scans `resources/views` and not `src`.
+        $views = implode(' ', array_map('file_get_contents', [...glob(__DIR__.'/../resources/views/*/*.blade.php')]));
+        $classes = explode(' ', implode(' ', [Pickers::ERROR, Pickers::ROOT, Pickers::FIELD_INVALID, ...array_values(Pickers::FIELD_NOTED)]));
+        foreach ($classes as $class) {
+            $this->assertMatchesRegularExpression('~(?<=[\s"\'])'.preg_quote($class, '~').'(?=[\s"\'])~', $views, $class);
+        }
+    }
 }

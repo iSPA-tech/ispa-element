@@ -86,7 +86,8 @@ function setOpen(next: boolean, which: 0 | 1 = active.value) {
   isOpen.value = next
   if (next) {
     pending.value = [...(typed.value ?? committed.value)]
-    viewDate.value = new Date(pending.value[which] ?? startOfDay(new Date()))
+    // A missing end opens on the month of the other one.
+    viewDate.value = new Date(pending.value[which] ?? pending.value[which ? 0 : 1] ?? startOfDay(new Date()))
   }
   emit('openChange', next)
 }
