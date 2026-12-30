@@ -486,6 +486,33 @@ describe('ITable', () => {
     expect(document.body.textContent).toContain('Nothing here')
   })
 
+  it('goes back to page 1 when it is sorted, and says so', () => {
+    const [onChange, onPage] = [vi.fn(), vi.fn()]
+    const columns = [{ title: 'Name', dataIndex: 'name', sorter: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name) }]
+    const { unmount } = render(<ITable rowKey="id" dataSource={rows} columns={columns} pagination={{ defaultCurrent: 2, pageSize: 1, onChange: onPage }} onChange={onChange} />)
+    expect(names()).toEqual(['Apple'])
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(names()).toEqual(['Apple'])
+    expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('1')
+    expect(onPage.mock.calls).toEqual([[1, 1]])
+    expect(onChange.mock.calls).toEqual([[{ current: 1, pageSize: 1, total: 2 }, {}, { columnKey: 'name', field: 'name', order: 'ascend' }]])
+    // On page 1 already: only the order is told.
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(onPage).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalledTimes(2)
+    unmount()
+
+    // A page that keeps `current` is asked, and nothing moves until it answers.
+    const table = (current: number) => <ITable rowKey="id" dataSource={rows} columns={columns} pagination={{ current, pageSize: 1, onChange: onPage }} onChange={onChange} />
+    const { rerender } = render(table(2))
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+    expect(onPage).toHaveBeenLastCalledWith(1, 1)
+    expect(onChange.mock.lastCall![0].current).toBe(1)
+    expect(document.querySelector('[aria-current="page"]')!.textContent).toBe('2')
+    rerender(table(1))
+    expect(names()).toEqual(['Apple'])
+  })
+
   describe('the order of a column', () => {
     const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
     const order = () => screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort')
