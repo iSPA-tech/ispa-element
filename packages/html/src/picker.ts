@@ -369,7 +369,7 @@ export class IspaPicker extends IspaElement {
     const readText = (i: number) => {
       const raw = inputs[i]!.value.trim()
       if (raw === shown(i) || natives[i]!.readOnly) return
-      const date = raw ? (format === VALUE.week ? readWeek(raw) : parseDate(raw, format)) : null
+      const date = raw ? (format === VALUE.week ? readWeek(raw) : parseDate(raw, format, undefined, locale)) : null
       if (raw && (!date || (dated && this.disabledDate?.(date)))) return drawField()
       const pair = withEnd(current(), i, date)
       // Out of order with the old value of the other end: a new range is being typed. Swapping now would put the old date where nobody typed it.

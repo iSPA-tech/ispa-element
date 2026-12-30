@@ -104,7 +104,7 @@ export const ITimePicker = forwardRef(function ITimePicker({
     const raw = text.trim()
     // Emptied text clears the value; without allowClear it goes back.
     if (raw === '' && allowClear) return commit(null)
-    const date = raw === '' ? null : parseDate(raw, format)
+    const date = raw === '' ? null : parseDate(raw, format, undefined, locale)
     if (date && date.getTime() !== committed?.getTime()) commit(date)
     // A value that the page does not change leaves the text as typed, so the value shows again.
     setText(shown)

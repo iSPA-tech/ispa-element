@@ -148,7 +148,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
     const raw = text.trim()
     // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
     if (raw === '' && allowClear) return commit(null)
-    const date = raw === '' ? null : parseDate(raw, displayFormat)
+    const date = raw === '' ? null : parseDate(raw, displayFormat, undefined, locale)
     if (date && !blocked(date) && (!committed || date.getTime() !== committed.getTime())) commit(date)
     // A value that the page does not change leaves the text as typed, so the value shows again.
     setText(shown)
