@@ -147,7 +147,7 @@
   ],
   "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
   "adapter_notes":[
-   "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React with `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it."
+   "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React and Vue with only `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it."
   ]
  },
  "deprecated":[],

@@ -46,7 +46,7 @@
    "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
-   "value":{"type":"number | null","fallback":["''"]}
+   "value":{"type":"number | null"}
   },
   "slots":{"addonAfter":{"type":"string | Snippet"},"addonBefore":{"type":"string | Snippet","doc":"Attached outside the field."}},
   "models":[{"prop":"value","bind":"bind:value"}],

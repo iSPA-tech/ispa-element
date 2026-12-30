@@ -9,7 +9,7 @@
  "import":"import { ITree } from '@ispa-tech/element-vue'",
  "use":"<ITree>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
@@ -19,7 +19,14 @@
   "mapping":{"state":"partial","reason":"written by hand for 15 concepts, 15 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"models":{"by":"runtime"},"required":{"by":"types"}},
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types","left":["title"]}
+ },
  "source":{"export":"ITree","file":"packages/vue/src/components/i-tree.vue"},
  "api":{
   "names_of":"vue",

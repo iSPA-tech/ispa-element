@@ -12,7 +12,7 @@ export type { RowSelection, TableColumn } from './components/i-table.vue'
 export type { UploadFile } from './components/i-upload.vue'
 export { CONTROL_HEIGHT_PX, type ControlSize } from './control-size'
 // The set-up of an application: apply the stored theme before the app mounts, without a dependency on the core package of its own.
-export { applyTheme, readTheme, type ThemeChoice } from './theme-switch.ts'
+export { applyTheme, readTheme, type ThemeChoice } from './theme-switch'
 export { IspaElementResolver, type ComponentResolver, type ResolvedComponent } from './resolver'
 export * from './components/index'
 export { confirm, confirmStore, Modal, type ConfirmConfig, type ConfirmHandle } from './confirm'

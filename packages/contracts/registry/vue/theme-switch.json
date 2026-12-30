@@ -19,7 +19,14 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"runtime"},"event_signatures":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
+ },
  "source":{"export":"IThemeSwitch","file":"packages/vue/src/components/i-theme-switch.vue"},
  "api":{
   "names_of":"vue",

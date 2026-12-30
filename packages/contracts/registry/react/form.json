@@ -43,7 +43,7 @@
   ],
   "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
   "adapter_notes":[
-   "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React with `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.",
+   "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React and Vue with only `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.",
    "**The page holds the value** (`v-model`, `x-model`, `value` in React): the page's value is written back into the field. To keep what was typed, the page stores its own draft.",
    "Vue and a React `value` do not read what stands in a field before their script has started: an early autofill in HTML of a server is lost. Give a login form in React `defaultValue`, and let the script draw it in Vue."
   ]
