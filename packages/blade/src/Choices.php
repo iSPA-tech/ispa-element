@@ -29,12 +29,12 @@ final class Choices
             return null;
         }
         $missing = new \stdClass;
-        $old = old($key, $missing);
+        $old = Support::old($key, $missing);
         if ($old === $missing) {
             // Without the list the last form was not a `<x-ispa::form>`: any old input then counts for this control.
-            $posted = old(self::MARKER);
+            $posted = Support::old(self::MARKER);
 
-            return ($posted === null ? old() !== [] : in_array($key, (array) $posted, true)) ? [] : null;
+            return ($posted === null ? Support::old() !== [] : in_array($key, (array) $posted, true)) ? [] : null;
         }
 
         return array_values(array_map(

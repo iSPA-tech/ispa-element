@@ -153,18 +153,68 @@ final class Support
         return $fields;
     }
 
-    /** The error bag of the request, from the shared `$errors` view variable or the session. */
-    public static function errors(): \Illuminate\Contracts\Support\MessageBag
-    {
-        $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
+    /** The hidden field of a `<x-ispa::form form-key="...">`: Laravel flashes it with the old input, which then says which form was refused. */
+    public const FORM_KEY = '_ispa_form';
 
-        return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag('default') : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    /**
+     * A prop of the `<x-ispa::form>` around the component being rendered, or of the form itself. A slot renders before the view of the
+     * form that holds it, so the form cannot hand it down; Laravel keeps the props of every open component, which is what `@aware` reads.
+     */
+    private static function formProp(string $prop): string
+    {
+        $value = app('view')->getConsumableComponentData($prop);
+
+        return is_scalar($value) || $value instanceof \Stringable ? trim((string) $value) : '';
     }
 
-    /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item. */
+    /** The `form-key` of the form around the component being rendered; an empty string without one. */
+    public static function formKey(): string
+    {
+        return self::formProp('formKey');
+    }
+
+    /**
+     * Whether the last request was sent by the form with this `form-key` and came back with its input. For what belongs to the form and
+     * is outside it: `<x-ispa::modal :open="Support::refused('reject-12')">`.
+     */
+    public static function refused(string|int $key): bool
+    {
+        $posted = old(self::FORM_KEY);
+
+        return (is_scalar($posted) ? (string) $posted : '') === trim((string) $key);
+    }
+
+    /**
+     * `old()` for the form around the component being rendered. Laravel keeps one flat list of old input for the whole page, so the input
+     * of one form would also fill a field of the same name in another. Every component reads old input here: nothing when another form sent it.
+     */
+    public static function old(?string $key = null, mixed $default = null): mixed
+    {
+        if (! self::refused(self::formKey())) {
+            return $key === null ? [] : $default;
+        }
+
+        return old($key, $default);
+    }
+
+    /**
+     * The error bag of the request, from the shared `$errors` view variable or the session: the one that `error-bag` of the form names, and
+     * an empty one when another form was refused.
+     */
+    public static function errors(): \Illuminate\Contracts\Support\MessageBag
+    {
+        if (! self::refused(self::formKey())) {
+            return new \Illuminate\Support\MessageBag;
+        }
+        $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
+
+        return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag(self::formProp('errorBag') ?: 'default') : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    }
+
+    /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item, and another one in a form with another `form-key`. */
     public static function errorId(string $name): string
     {
-        return 'ispa-error-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) self::dotName($name))), '-');
+        return 'ispa-error-'.trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(self::formKey().'-'.self::dotName($name))), '-');
     }
 
     /**
@@ -182,7 +232,7 @@ final class Support
         $invalid = self::errors()->has($key);
 
         return [
-            'value' => app()->bound('session') ? old($key, $value) : $value,
+            'value' => app()->bound('session') ? self::old($key, $value) : $value,
             'invalid' => $invalid,
             'describedby' => $invalid ? self::errorId($key) : null,
         ];

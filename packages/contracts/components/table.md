@@ -80,6 +80,11 @@ sort carets of an end-aligned header sit before the label, so the label stays on
 body draws the leaves (a leaf inside a group can sort too). A cell shows the `bodyCell` slot when the slot renders something for that column, otherwise
 `customRender`, otherwise the value at `dataIndex`.
 
+## Cells in Blade
+
+`@ispaCell('key') ... @endIspaCell` inside the tag is the `bodyCell` slot of one column: any Blade, drawn for every row with `$record`, `$value` and `$index`, and with the variables of the
+page. `{{ }}` escapes as everywhere. It wins over the `cells` prop, functions by column key whose result is escaped unless it is `Htmlable`, as a view is.
+
 ## Behaviour
 
 - **Pagination.** Ten records a page unless `pagination` is `false`. With a `total` above the number of records

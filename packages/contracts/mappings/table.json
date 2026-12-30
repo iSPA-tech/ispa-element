@@ -81,7 +81,7 @@
         "svelte": {"status": "different", "kind": "slot", "name": "cell", "evidence": ["source: A cell with markup. It draws every cell, so it writes the plain value of the others."], "note": "In the contract an empty slot leaves the plain value."},
         "html": {"status": "unknown"},
         "astro": {"status": "different", "kind": "slot", "name": "default", "evidence": ["source: `(column, row) => markup` for a cell with markup; when it gives nothing, the plain value stands there."], "note": "The slot is a function."},
-        "blade": {"status": "different", "kind": "prop", "name": "cells", "evidence": ["usage: a Blade slot is rendered once, before the component runs, and cannot take arguments, so the Vue `bodyCell`"]}
+        "blade": {"status": "different", "kind": "prop", "name": "cells", "evidence": ["usage: Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag"], "note": "`@ispaCell('key') ... @endIspaCell` inside the tag draws one column in Blade; `cells` takes functions by column key."}
       }
     },
     {

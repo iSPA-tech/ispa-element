@@ -38,7 +38,7 @@
     // After a failed request the last input decides, when it holds this name.
     if ($asCards && $name !== '' && request()->hasSession()) {
         $missing = new \stdClass;
-        $old = old(Support::dotName($name), $missing);
+        $old = Support::old(Support::dotName($name), $missing);
         if ($old !== $missing && ! is_array($old)) {
             $current = $old;
         }
