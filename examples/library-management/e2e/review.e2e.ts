@@ -21,6 +21,22 @@ test('M1: a typed date is read, and it is the date that is saved', async ({ page
   expect((await lentTo(page, 'r7'))[0].due).toBe('2027-02-20')
 })
 
+test('M1: a typed date is saved also when the button is pressed straight from the field', async ({ page }) => {
+  await desk(page)
+  await page.locator('#lend_due').fill('20/02/2027')
+  await confirmLoan(page).click()
+  await expect(toast(page, /^Lent/)).toBeVisible()
+  expect((await lentTo(page, 'r7'))[0].due).toBe('2027-02-20')
+})
+
+test('M1: Enter in the date field takes the typed date and sends nothing yet', async ({ page }) => {
+  await desk(page)
+  await page.locator('#lend_due').fill('21/02/2027')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('summary')).toContainText('until 21 Feb 2027')
+  expect(await calls(page, 'lend')).toBe(0)
+})
+
 for (const field of ['due', 'borrowed']) {
   test(`M1: a ${field} date that cannot be read stops the loan`, async ({ page }) => {
     await desk(page)
