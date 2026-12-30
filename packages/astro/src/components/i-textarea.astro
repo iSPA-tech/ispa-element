@@ -24,7 +24,7 @@ const { root, parts } = bemClasses(textareaRecipe, { tone: status === 'error' ||
 // A line is 22px and the padding 10px.
 const height = (count: number) => `${count * 22 + 10}px`
 const bounds = [minRows && `min-height: ${height(minRows)}`, maxRows && `max-height: ${height(maxRows)}`].filter(Boolean).join('; ')
-const length = [...(value ?? '')].length
+const length = [...new Intl.Segmenter().segment(value ?? '')].length
 ---
 <span class:list={[root, className]} style={style}>
   <span class={parts.field}>

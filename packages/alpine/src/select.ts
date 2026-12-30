@@ -1,4 +1,4 @@
-import { anchorTo, createListbox, type ListboxController } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText, readsSame } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type SelectOptions = {
@@ -64,6 +64,9 @@ export function ispaSelect(options: SelectOptions = {}) {
   let stopListbox: (() => void) | null = null
   let stopListening: (() => void) | null = null
   let takeText: () => void = () => {}
+  // While an input method composes, the text is shown and filters the list, but the page is not asked: it is not finished. This is the text before.
+  const composition = createComposition()
+  let untold: string | null = null
   let read: () => string[] = () => []
   let write: (values: string[]) => void = () => {}
 
@@ -84,15 +87,17 @@ export function ispaSelect(options: SelectOptions = {}) {
 
   // ---- the list: filter, active option ---------------------------------------------------------------------------
 
+  /** Whether a typed text is the name of an option, also when one of them is written with its marks apart from the letters. */
+  const isNamed = (entry: Entry, text: string) => readsSame(entry.value, text) || readsSame(entry.label, text)
   const matches = (entry: Entry, text: string) => {
-    const needle = text.toLowerCase()
-    if ((filterProp === 'label' ? entry.label : entry.value).toLowerCase().includes(needle)) return true
+    const needle = plainText(text)
+    if (plainText(filterProp === 'label' ? entry.label : entry.value).includes(needle)) return true
     // With a second line or an avatar, an option is also found by its label and its description (a username).
-    return options.rich === true && `${entry.label}\n${entry.description ?? ''}`.toLowerCase().includes(needle)
+    return options.rich === true && plainText(`${entry.label}\n${entry.description ?? ''}`).includes(needle)
   }
 
   function updateCreated(text: string) {
-    const need = tags && text !== '' && !entries.some((entry) => entry.value === text || entry.label === text)
+    const need = tags && text !== '' && !entries.some((entry) => isNamed(entry, text))
     if (!need) {
       created?.el.remove()
       created = null
@@ -285,13 +290,17 @@ export function ispaSelect(options: SelectOptions = {}) {
 
   // ---- typing ----------------------------------------------------------------------------------------------------
 
-  function setSearch(text: string, notify: boolean, self?: Magics) {
-    if (search === text) return
-    search = text
-    if (input && input.value !== text) input.value = text
-    syncText()
-    applyFilter()
-    if (notify) self?.$dispatch('search', text)
+  function setSearch(text: string, notify: boolean, self?: Magics, holds = false) {
+    const before = untold
+    if (search === text && !(notify && before !== null && !holds)) return
+    untold = notify && holds ? (before ?? search) : null
+    if (search !== text) {
+      search = text
+      if (input && input.value !== text) input.value = text
+      syncText()
+      applyFilter()
+    }
+    if (notify && !holds && text !== before) self?.$dispatch('search', text)
   }
 
   /** In tags mode a separator ends a tag: "mango, lime," becomes two tags at once. */
@@ -304,7 +313,7 @@ export function ispaSelect(options: SelectOptions = {}) {
     if (added.length) {
       const next = read()
       for (const piece of added) {
-        const value = entries.find((entry) => entry.label === piece || entry.value === piece)?.value ?? piece
+        const value = entries.find((entry) => isNamed(entry, piece))?.value ?? piece
         if (!next.includes(value)) next.push(value)
       }
       commit(next, self)
@@ -369,13 +378,13 @@ export function ispaSelect(options: SelectOptions = {}) {
         const text = input?.value.trim() ?? ''
         if (!tags || !text || disabled) return
         setSearch('', false)
-        const entry = entries.find((item) => item.label === text || item.value === text)
+        const entry = entries.find((item) => isNamed(item, text))
         const value = entry?.value ?? text
         if (!entry?.disabled && !read().includes(value)) commit([...read(), value], self)
       }
 
       const onKeydown = (event: KeyboardEvent) => {
-        if (disabled || event.isComposing) return
+        if (disabled || isImeKey(event)) return
         const key = event.key
         const removeLast = () => {
           const chosen = read()
@@ -412,12 +421,18 @@ export function ispaSelect(options: SelectOptions = {}) {
         // A field that cannot be typed in: a letter jumps to the option that starts with it.
         if (!searchable && key.length === 1 && key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) listbox.typeahead(key)
       }
-      const onInput = () => {
+      const onInput = (event: Event) => {
         if (!searchable || !input) return
-        const rest = splitTokens(input.value, self)
+        const holds = composition.holds(event)
+        const rest = holds ? null : splitTokens(input.value, self)
         if (rest !== null) input.value = rest
-        setSearch(input.value, true, self)
+        setSearch(input.value, true, self, holds)
         open()
+      }
+      const onCompositionEnd = (event: Event) => {
+        composition.end()
+        // A choice or a press outside has emptied the field by then.
+        if (untold !== null) onInput(event)
       }
       const onMouseDown = (event: MouseEvent) => {
         if (disabled) return
@@ -459,6 +474,8 @@ export function ispaSelect(options: SelectOptions = {}) {
       root.addEventListener('mousedown', onMouseDown)
       root.addEventListener('click', onClick)
       input?.addEventListener('input', onInput)
+      input?.addEventListener('compositionstart', composition.start)
+      input?.addEventListener('compositionend', onCompositionEnd)
       input?.addEventListener('keydown', onKeydown)
       input?.addEventListener('blur', onBlur)
       panel?.addEventListener('mousedown', keepFocus)
@@ -469,6 +486,8 @@ export function ispaSelect(options: SelectOptions = {}) {
         root.removeEventListener('mousedown', onMouseDown)
         root.removeEventListener('click', onClick)
         input?.removeEventListener('input', onInput)
+        input?.removeEventListener('compositionstart', composition.start)
+        input?.removeEventListener('compositionend', onCompositionEnd)
         input?.removeEventListener('keydown', onKeydown)
         input?.removeEventListener('blur', onBlur)
         panel?.removeEventListener('mousedown', keepFocus)

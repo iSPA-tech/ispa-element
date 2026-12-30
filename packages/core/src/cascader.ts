@@ -52,19 +52,22 @@ export function findNode(nodes: CascaderNode[], values: unknown[]): CascaderNode
 
 const leavesOf = (node: CascaderNode): CascaderNode[] => (node.children.length ? node.children.flatMap(leavesOf) : [node])
 
+// One form for the letters with marks, which can be written in two ways.
+const lower = (text: string) => text.normalize('NFC').toLocaleLowerCase()
+
 /**
  * Nodes whose path matches `query` (a label along the path contains it, ignoring case): the leaves, or every node with
  * `includeBranches`. `filter(query, path)` replaces the default test.
  */
 export function searchNodes(nodes: CascaderNode[], query: string, filter?: (query: string, path: CascaderNode[]) => boolean, includeBranches = false, limit = 200): CascaderNode[] {
-  const needle = query.trim().toLocaleLowerCase()
+  const needle = lower(query.trim())
   const out: CascaderNode[] = []
   const walk = (list: CascaderNode[]) => {
     for (const node of list) {
       if (out.length >= limit) return
       const path = pathOf(node)
       if (!node.children.length || includeBranches) {
-        const hit = filter ? filter(query, path) : path.some((p) => p.label.toLocaleLowerCase().includes(needle))
+        const hit = filter ? filter(query, path) : path.some((p) => lower(p.label).includes(needle))
         if (hit) out.push(node)
       }
       walk(node.children)

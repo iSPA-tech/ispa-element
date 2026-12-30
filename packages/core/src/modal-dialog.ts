@@ -1,3 +1,4 @@
+import { isImeKey } from './input-method.ts'
 import { keepFocus } from './keep-focus.ts'
 import { knowsModal } from './top-dialog.ts'
 
@@ -65,7 +66,7 @@ const escapeStack: HTMLDialogElement[] = []
 export function onDialogEscape(dialog: HTMLDialogElement, close: () => void): () => void {
   escapeStack.push(dialog)
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || escapeStack[escapeStack.length - 1] !== dialog) return
+    if (event.key !== 'Escape' || event.defaultPrevented || isImeKey(event) || escapeStack[escapeStack.length - 1] !== dialog) return
     // The focus is in a dialog that is not ours (opened over this one): the key is for that one.
     const inside = event.target instanceof Element ? event.target.closest('dialog') : null
     if (inside && inside !== dialog) return

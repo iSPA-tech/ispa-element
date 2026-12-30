@@ -6,7 +6,7 @@
  * time-range-picker.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-range-picker
  */
-import { awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, readPickerText, secondOfDay as seconds, timeRangePickerRecipe } from '@ispa-tech/element-core'
+import { awaitsOtherEnd, bemClasses, formatDate, leavesWindow, pickerRecipe, readPickerText, secondOfDay as seconds, timeRangePickerRecipe, isImeKey } from '@ispa-tech/element-core'
 import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -157,7 +157,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>, end: End) {
     onKeyDown?.(event)
-    if (event.nativeEvent.isComposing || off(end)) return
+    if (isImeKey(event.nativeEvent) || off(end)) return
     if (event.key === 'ArrowDown' && !event.altKey) {
       event.preventDefault()
       setOpen(true, end)

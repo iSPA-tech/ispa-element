@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING, isImeKey, createComposition, plainText, readsSame } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -134,17 +134,19 @@ const matches = (entry: SelectEntry, text: string) => {
   if (typeof props.filterOption === 'function') return props.filterOption(text, entry.raw)
   const prop = props.optionFilterProp === 'children' ? 'label' : props.optionFilterProp
   const source = prop === 'label' ? entry.label : prop === 'value' ? entry.value : entry.raw[prop]
-  const needle = text.toLowerCase()
-  if (String(source ?? '').toLowerCase().includes(needle)) return true
+  const needle = plainText(text)
+  if (plainText(source).includes(needle)) return true
   // An option with a second line or an avatar is also found by its label and by its description (a username).
-  return isRichEntry(entry) && `${entry.label}\n${entryDescription(entry)}`.toLowerCase().includes(needle)
+  return isRichEntry(entry) && plainText(`${entry.label}\n${entryDescription(entry)}`).includes(needle)
 }
+/** Whether a typed text is the name of an option, also when one of them is written with its marks apart from the letters. */
+const isNamed = (entry: SelectEntry, text: string) => readsSame(entry.label, text) || readsSame(entry.value, text)
 /** The options in the list: filtered by the typed text, and in tags mode with that text offered first. */
 const visible = computed<SelectEntry[]>(() => {
   const text = search.value.trim()
   let list = entries.value
   if (searchable.value && text && props.filterOption !== false) list = list.filter((entry) => matches(entry, text))
-  if (tags.value && text && !entries.value.some((entry) => String(entry.value) === text || entry.label === text)) {
+  if (tags.value && text && !entries.value.some((entry) => isNamed(entry, text))) {
     list = [{ value: text, label: text, disabled: false, group: '', raw: { value: text, label: text }, slot: null, created: true }, ...list]
   }
   return list
@@ -165,7 +167,7 @@ watch(entries, (now) => {
   if (askedWith.value && !sameValues(askedWith.value.map((entry) => entry.value), now.map((entry) => entry.value))) askedWith.value = null
 })
 /** In tags mode: what the person typed, as a new tag or as the option of that very name. It needs no answer. */
-const isTyped = (entry: SelectEntry) => tags.value && (entry.created || String(entry.value) === search.value.trim() || entry.label === search.value.trim())
+const isTyped = (entry: SelectEntry) => tags.value && (entry.created || isNamed(entry, search.value.trim()))
 /** Not to be chosen: a disabled option, or one of an older search. */
 const isOff = (entry: SelectEntry) => entry.disabled || (oldAnswer.value && !isTyped(entry))
 /**
@@ -351,15 +353,29 @@ function clear() {
 
 // ---- typing ----------------------------------------------------------------------------------------------------
 
-function setSearch(text: string, notify: boolean) {
-  if (search.value === text) return
-  const sameText = search.value.trim() === text.trim()
+// While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is not asked: the text is not
+// finished. This is how it was before.
+const composition = createComposition()
+let untold: { text: string; asked: string; askedWith: SelectEntry[] | null } | null = null
+function setSearch(text: string, notify: boolean, holds = false) {
+  const before = untold
+  if (search.value === text && !(notify && before && !holds)) return
+  const now = { text: search.value, asked: asked.value, askedWith: askedWith.value }
   search.value = text
-  if (notify) {
+  untold = notify && holds ? (before ?? now) : null
+  if (notify && !holds && before?.text === text) {
+    // The composition was dropped, and the text before it has its answer.
+    asked.value = before.asked
+    askedWith.value = before.askedWith
+  } else if (notify) {
+    // The end of a composition compares with the text before it: what came in between was for that one.
+    const told = !holds && before ? before : now
+    const sameText = told.text.trim() === text.trim()
     // Before the event: a page can answer at once.
     asked.value = text
-    if (!sameText) askedWith.value = entries.value
-    emit('search', text)
+    askedWith.value = sameText ? told.askedWith : entries.value
+    if (!sameText && props.filterOption === false) listbox.setActive(firstMatch())
+    if (!holds) emit('search', text)
   } else if (props.filterOption === false) listedFor = text
 }
 
@@ -373,7 +389,7 @@ function splitTokens(text: string): string | null {
   if (added.length) {
     const next = [...selected.value]
     for (const piece of added) {
-      const entry = entries.value.find((item) => item.label === piece || String(item.value) === piece) ?? entryOf(piece)
+      const entry = entries.value.find((item) => isNamed(item, piece)) ?? entryOf(piece)
       if (!next.some((item) => item.value === entry.value)) next.push(entry)
     }
     commit(next)
@@ -401,7 +417,7 @@ function takeText() {
   const text = typedTag()
   if (!text) return
   setSearch('', false)
-  const entry = entries.value.find((item) => item.label === text || String(item.value) === text) ?? entryOf(text)
+  const entry = entries.value.find((item) => isNamed(item, text)) ?? entryOf(text)
   if (entry.disabled || isChosen(entry)) return
   emit('select', entry.value, entry.raw)
   commit([...selected.value, entry])
@@ -423,14 +439,20 @@ useHeldText({
 function onInput(event: Event) {
   if (!searchable.value) return
   const el = event.target as HTMLInputElement
-  const rest = splitTokens(el.value)
+  const holds = composition.holds(event)
+  const rest = holds ? null : splitTokens(el.value)
   if (rest !== null) el.value = rest
-  setSearch(el.value, true)
+  setSearch(el.value, true, holds)
   open()
+}
+function onCompositionEnd(event: Event) {
+  composition.end()
+  // A choice or a press outside has emptied the field by then.
+  if (untold) onInput(event)
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (off.value || event.isComposing) return
+  if (off.value || isImeKey(event)) return
   const key = event.key
   if (!isOpen.value) {
     if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || (key === ' ' && !searchable.value)) {
@@ -590,6 +612,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
           :readonly="!searchable"
           :disabled="off"
           @input="onInput"
+          @compositionstart="composition.start"
+          @compositionend="onCompositionEnd"
           @keydown="onKeydown"
           @focus="onFocus"
           @blur="onBlur"

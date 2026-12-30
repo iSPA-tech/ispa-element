@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/range-picker
 -->
 <script setup lang="ts">
-import { addDays, awaitsOtherEnd, dayInPair, formatDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, awaitsOtherEnd, dayInPair, formatDate, pickerRecipe, rangePickerRecipe, recipeClasses, startOfDay, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, useAttrs, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -180,7 +180,7 @@ const leave = () => {
   inputs.value[active.value]?.focus()
 }
 function onKeydown(event: KeyboardEvent, i: 0 | 1) {
-  if (event.isComposing || isDisabled(i)) return
+  if (isImeKey(event) || isDisabled(i)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true, i)

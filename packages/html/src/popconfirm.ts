@@ -1,4 +1,4 @@
-import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, ownPanel, popconfirmRecipe, STATUS_ICONS, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { ask, draw, escapeText, idOf, IspaElement, textOf } from './base.ts'
 
 /**
@@ -88,6 +88,7 @@ export class IspaPopconfirm extends IspaElement {
         shut(true)
       })
       panel.addEventListener('keydown', (event) => {
+        if (isImeKey(event)) return
         if (event.key === 'Escape') {
           // Used up here, so a dialog around the trigger stays open.
           event.preventDefault()

@@ -1,4 +1,4 @@
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, recipeValue, selectRecipe, type ListboxController } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, recipeValue, selectRecipe, type ListboxController, isImeKey } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 
 const CLOSE = `<svg class="ispa-select__clear-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${CLOSE_ICON}"/></svg>`
@@ -180,7 +180,7 @@ export class IspaSelect extends IspaElement {
       drawField()
     })
     on(input, 'keydown', (event: KeyboardEvent) => {
-      if (event.isComposing) return
+      if (isImeKey(event)) return
       const typing = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
       if (event.key === 'Escape' && isOpen()) {
         // Used up here, so a dialog around the field stays open.
