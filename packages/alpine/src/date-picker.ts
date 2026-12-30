@@ -1,5 +1,5 @@
-import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
-import { clsOf, createShell, focusWhenShown, make, pageLocale, readFormatted, timeColumns, toggleClasses, type Shell, type TimeColumns } from './picker-shell.ts'
+import { addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, moveDay, quarterOf, readPickerText, startOfDay, weekdayNames, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { clsOf, createShell, focusWhenShown, heldDraft, make, pageLocale, readFormatted, timeColumns, toggleClasses, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
 type TimeConfig = { format: string; use12Hours: boolean; hourStep: number; minuteStep: number; secondStep: number }
@@ -51,7 +51,7 @@ const keyToDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.
  *
  * A day cell is `[role="gridcell"][data-date]`; it has `aria-selected`, `aria-disabled` when it cannot be chosen,
  * `data-in-range` and `data-range-edge`. Typing: Enter and leaving the field read the text; text that does not fit, or a
- * day that cannot be chosen, goes back.
+ * day that cannot be chosen, stays with the reason in `data-part="error"` (see `heldDraft`), and the form is not sent.
  */
 export function ispaDatePicker(options: DatePickerOptions = {}) {
   const range = options.range === true
@@ -74,10 +74,8 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   let locale = 'en-US'
   let weekStart = 1
   let committed: Pair = [null, null]
-  let pending: Pair = [null, null]
-  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-  let typed: Pair | null = null
-  let draft: Date | null = null
+  // What is typed or chosen and not the value yet.
+  let held: HeldDraft
   let viewDate = startOfDay(new Date())
   let mode: Mode = picker === 'year' ? 'year' : picker === 'month' || picker === 'quarter' ? 'month' : 'date'
   let active = 0
@@ -85,7 +83,6 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   let builtKey = ''
   let cells: Array<{ el: HTMLElement; date: Date }> = []
   let stopListening: Array<() => void> = []
-  let started = false
 
   // ---- values ----------------------------------------------------------------------------------------------------
 
@@ -105,36 +102,33 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     return list.some((item) => (Array.isArray(item) ? key >= item[0] && key <= item[1] : key === item))
   }
   const isOpen = () => shell.isOpen()
-  const shown = (): Pair => (isOpen() ? pending : (typed ?? committed))
-  const selected = (): Date | null => (range ? null : time ? draft : committed[0])
+  const selected = (): Date | null => (range ? null : time ? held.pending()[0] : committed[0])
 
   // ---- the fields ------------------------------------------------------------------------------------------------
 
   function paintFields() {
-    const pair = shown()
-    shell.inputs.forEach((input, i) => {
-      // The first paint keeps the text the server wrote when it holds no date (text that is no date, shown as typed).
-      if (started || pair[i]) input.value = show(pair[i] ?? null)
-    })
-    shell.writeValues(written(committed))
+    held.paint()
+    // While the fields show what was refused, the form must not send the earlier value in its place.
+    shell.writeValues(written(committed), !!held.message())
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
     const on = cls('active-input')
     shell.inputs.forEach((input, i) => toggleClasses(input, on, isOpen() && range && i === active))
   }
 
-  function commit(pair: Pair | null) {
-    if (!pair) committed = [null, null]
-    else {
-      const [a, b] = pair
-      committed = a && b && (compareDay(a, b) > 0 || (compareDay(a, b) === 0 && a > b)) ? [b, a] : pair
-    }
-    pending = [...committed]
-    draft = committed[0]
-    typed = null
+  /** The pair is the value now. */
+  function commit(pair: Pair) {
+    committed = pair
     const model = modelOf(committed)
     self.model = model
     paintFields()
     root.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: model }))
+  }
+  /** After something changed that the fields or the open panel show. */
+  function repaint() {
+    paintFields()
+    if (!isOpen()) return
+    columns?.update(time ? held.pending()[active]! : null)
+    render()
   }
 
   // ---- the panel -------------------------------------------------------------------------------------------------
@@ -144,8 +138,8 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
 
   function bounds(): [Date, Date] | null {
     if (!range) return null
-    const start = pending[0]
-    const end = pending[1] ?? (pending[0] ? hover : null)
+    const [start, chosen] = held.pending()
+    const end = chosen ?? (start ? hover : null)
     if (!start || !end) return null
     return compareDay(start, end) <= 0 ? [start, end] : [end, start]
   }
@@ -293,31 +287,25 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   function pick(date: Date) {
     if (picker === 'week') date = addDays(date, -((date.getDay() - weekStart + 7) % 7))
     viewDate = date
+    // Text that was typed in the other field counts beside the choice.
+    held.readTyping()
     if (range) {
-      const k = active
-      const day = time ? withTime(date, pending[k] ?? committed[k] ?? null) : date
+      const k = active as 0 | 1
+      const day = time ? withTime(date, held.pending()[k] ?? committed[k]) : date
       // A new start asks for a new end, unless the end was chosen first.
-      pending = k === 0 ? [day, pending[0] ? null : pending[1]] : [pending[0], day]
-      typed = null
-      if (pending[0] && pending[1]) {
-        if (!time) {
-          commit(pending)
-          shell.close(true)
-          return
-        }
-      } else active = k === 0 ? 1 : 0
-      paintFields()
-      columns?.update(pending[active] ?? null)
-      render()
+      held.take(k, (pair) => (k === 0 ? [day, pair[0] ? null : pair[1]] : [pair[0], day]))
+      const next = held.pending()
+      if (!next[0] || !next[1]) {
+        active = k === 0 ? 1 : 0
+        repaint()
+      } else if (!time) {
+        held.commit(next)
+        shell.close(true)
+      }
       return
     }
-    if (time) {
-      draft = withTime(date, draft ?? committed[0])
-      columns?.update(draft)
-      render()
-      return
-    }
-    commit([picker === 'date' ? withTime(date, committed[0]) : date, null])
+    if (time) return held.take(0, (pair) => [withTime(date, pair[0] ?? committed[0]), null])
+    held.commit([picker === 'date' ? withTime(date, committed[0]) : date, null])
     shell.close(true)
   }
 
@@ -337,16 +325,9 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
   }
 
   function confirm() {
-    if (range) {
-      if (!(pending[0] && pending[1])) return
-      commit(pending)
-      root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
-    } else {
-      const date = draft ?? committed[0]
-      if (!date) return
-      commit([date, null])
-      root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
-    }
+    held.readTyping()
+    if (!held.confirm()) return
+    root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
     shell.close(true)
   }
 
@@ -354,7 +335,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     const value = presets[index]?.value
     const pair = toPair(value)
     if (!pair[0] || (range && !pair[1])) return
-    commit(pair)
+    held.commit(pair)
     shell.close(true)
   }
 
@@ -362,42 +343,11 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
     const date = new Date()
     if (blocked(date)) return
     if (time) {
-      draft = date
-      columns?.update(draft)
       viewDate = startOfDay(date)
-      render()
+      held.take(0, () => [date, null])
     } else pick(date)
   }
 
-  // ---- typing ----------------------------------------------------------------------------------------------------
-
-  function readText(i: number) {
-    const raw = shell.inputs[i]!.value.trim()
-    const others = shell.inputs.some((input, j) => j !== i && input.value.trim() !== '')
-    if (raw === '') {
-      // Emptying every field clears the value (the keyboard and touch way to clear); emptying one goes back.
-      if (allowClear && !others) {
-        commit(null)
-        return
-      }
-    } else {
-      const date = readFormatted(raw, format, locale, committed[i])
-      if (date && !blocked(date) && !(count === 1 && committed[0] && date.getTime() === committed[0].getTime())) {
-        const next: Pair = [...shown()]
-        next[i] = date
-        if (count === 1 || (next[0] && next[1] && !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1))) {
-          commit(next)
-        } else typed = pending = next
-      }
-    }
-    paintFields()
-  }
-  const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
-  const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
-  /** The focus leaves the control: a pair that waited for its other end is the value now. */
-  const commitTyped = () => {
-    if (typed?.[0] && typed[1]) commit(typed)
-  }
   const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function listen(target: EventTarget, type: string, handler: (event: any) => void) {
@@ -407,16 +357,13 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
 
   function onOpen(open: boolean) {
     if (open) {
-      pending = [...(typed ?? committed)]
-      draft = committed[0]
+      held.open()
       hover = null
-      viewDate = new Date(pending[active] ?? startOfDay(new Date()))
+      viewDate = new Date(held.pending()[active] ?? startOfDay(new Date()))
       mode = picker === 'year' ? 'year' : picker === 'month' || picker === 'quarter' ? 'month' : 'date'
       builtKey = ''
-      columns?.update(time ? ((range ? pending[active] : draft) ?? null) : null)
-      render()
     }
-    paintFields()
+    repaint()
     root.dispatchEvent(new CustomEvent('open-change', { bubbles: true, detail: open }))
   }
 
@@ -430,15 +377,16 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       committed = toPair(this.model)
       const created = createShell(root, {
         disabled,
-        onLeave(refocus) {
-          readChanged()
-          // A press outside while the focus is in the panel: no field will blur.
-          if (!refocus && !isField(document.activeElement)) commitTyped()
+        onLeave(how) {
+          if (how !== 'tab') return held.leave(how === 'on')
+          // The focus may only be going to the other field: the blur decides.
+          held.readTyping()
+          held.keep()
         },
-        onEscape: () => (typed = null),
+        onEscape: () => held.cancel(),
         onToggle: onOpen,
         onClear() {
-          commit(null)
+          held.commit([null, null])
           shell.close(true)
         },
       })
@@ -448,30 +396,46 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       grid = gridEl
       cls = clsOf(shell.panel)
 
+      const initial = committed
+      held = heldDraft(this, root, shell, (text) => ({
+        count,
+        isOpen,
+        value: () => committed,
+        show,
+        read: (raw, end) => readPickerText(raw, { format, current: committed[end], locale, blocked, text }),
+        blocked: (date) => (blocked(date) ? text('ispa.datepicker.blocked', 'This date is not available') : ''),
+        incomplete: () => text('ispa.rangepicker.incomplete', 'Enter both dates'),
+        order: ([a, b]) => (a && b && a > b ? [b, a] : [a, b]),
+        allowClear: () => allowClear,
+        closed: (end) => disabled[end]!,
+        awaits: (pair, end) => awaitsOtherEnd(pair, committed, end),
+        commit,
+        changed: () => held && repaint(),
+      }), () => {
+        committed = initial
+        self.model = modelOf(initial)
+      })
+
       const host = part('time')
       if (host && time) columns = timeColumns(host, shell.panel, time, (date) => {
-        if (range) {
-          pending = pending.slice() as Pair
-          pending[active] = date
-          paintFields()
-        } else draft = date
-        columns?.update(date)
+        held.readTyping()
+        held.take(active as 0 | 1, (pair) => (active ? [pair[0], date] : [date, pair[1]]))
       })
 
       shell.inputs.forEach((input, i) => {
+        const end = i as 0 | 1
         if (disabled[i]) input.disabled = true
         listen(input, 'click', () => {
           if (disabled[i]) return
           active = i
           if (isOpen()) {
-            viewDate = new Date(pending[i] ?? committed[i] ?? viewDate)
-            columns?.update(pending[i] ?? null)
-            paintFields()
-            render()
+            viewDate = new Date(held.pending()[i] ?? committed[i] ?? viewDate)
+            repaint()
           } else shell.open(i)
         })
         listen(input, 'keydown', (event: KeyboardEvent) => {
           if (disabled[i] || event.isComposing) return
+          held.readTyping()
           if (event.key === 'ArrowDown' && !event.altKey) {
             event.preventDefault()
             active = i
@@ -480,18 +444,28 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
             focusCell()
           } else if (event.key === 'Enter') {
             event.preventDefault()
-            if (changedText(i)) readText(i)
-            else if (isOpen()) shell.close(false)
+            if (held.unread(end)) held.read(end)
+            else if (held.chosen()) {
+              held.submit()
+              if (!held.message()) shell.close(false)
+            } else if (isOpen()) shell.close(false)
             else {
               active = i
               shell.open(i)
             }
+          } else if (event.key === 'Escape' && !isOpen() && held.ahead()) {
+            // With the panel closed: only the text goes back, and a dialog around the field stays open.
+            event.preventDefault()
+            event.stopPropagation()
+            held.cancel()
           }
         })
+        listen(input, 'input', () => held.input(end, input.value))
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
-          if (changedText(i)) readText(i)
-          if (!isField(event.relatedTarget)) commitTyped()
+          held.readTyping()
+          if (!isField(event.relatedTarget)) held.settle()
+          else if (held.unread(end)) held.read(end)
         })
       })
 
@@ -589,22 +563,18 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
       if (ok) listen(ok, 'click', confirm)
 
       paintFields()
-      started = true
       // A value set from outside (`x-model`) shows the same way as one chosen here.
       this.$watch('model', (value) => {
         if (sameModel(value, modelOf(committed))) return
         committed = toPair(value)
-        pending = [...committed]
-        typed = null
-        draft = committed[0]
-        paintFields()
-        if (isOpen()) render()
+        repaint()
       })
     },
     destroy() {
       for (const stop of stopListening) stop()
       stopListening = []
       columns?.destroy()
+      held?.destroy()
       shell?.destroy()
     },
   }

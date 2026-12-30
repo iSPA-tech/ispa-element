@@ -1,6 +1,6 @@
 {{--
   What it does: Field that chooses a time of day with hour, minute and second columns, a 12 or 24 hour clock and steps.
-  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok.
+  How to use it: props modelValue, valueFormat, format, use12Hours, hourStep, minuteStep, secondStep, allowClear, placeholder, disabled, size, status; also name, value; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error.
   Footprint: fluid, min-width 144px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: Alpine (`ispaTimePicker`) for the panel; the field works without it.
   Values are strings in `value-format` (default `HH:mm:ss`); `format` is what the field shows. The columns come from `format` (`HH:mm`: hours and minutes only),
@@ -9,6 +9,9 @@
   refills from `old()` and shows the error state of its name). With Alpine the visible input loses its `name` and a hidden input takes it, posting the time in `value-format`.
   `class`, `style` and `x-*` attributes go to the root, every other attribute to the input.
   The panel has no Vue twin label string for its dialog name: it takes the placeholder text.
+  Text that is not accepted stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden
+  input out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event
+  `text-error` gives the reason, and an empty string when it is over.
   Vue twin: i-time-picker.
 --}}
 @props([
@@ -59,8 +62,8 @@
         'allowClear' => $allowClear,
     ], JSON_UNESCAPED_UNICODE);
 @endphp
-<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-36')])->merge(['x-data' => "ispaTimePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
-    <span class="flex h-full min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring @if ($disabled) aria-disabled="true" @endif>
+<span {{ $attributes->filter($isRoot)->class(['i-picker group/picker relative inline-flex min-w-0 max-w-full items-center align-middle', Pickers::ROOT, Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], Pickers::width($pageClass, 'w-36')])->merge(['x-data' => "ispaTimePicker({$config})", 'x-modelable' => 'model']) }} data-size="{{ $s }}">
+    <span class="flex {{ Pickers::FIELD_NOTED[$s] }} min-w-0 flex-1 items-center gap-1 {{ Support::FIELD_BOX }} {{ Support::FIELD_RADIUS[$s] }} {{ Pickers::PADDING[$s] }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : Pickers::FIELD_INVALID }}" data-part="field" data-focus-ring @if ($disabled) aria-disabled="true" @endif>
         <input {{ $attributes->filter(fn ($v, $k) => ! $isRoot($v, $k))->class(['h-full min-w-0 flex-1 bg-transparent p-0 text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET])->merge(array_filter([
             'id' => $id,
             'type' => 'text',
@@ -75,5 +78,6 @@
         ], fn ($v) => $v !== null && $v !== false)) }} />
         {!! Pickers::partial('suffix', ['canClear' => $allowClear && ! $disabled, 'icon' => 'clock', 'suffix' => $suffixIcon ?? null, 'clearLabel' => __('ispa-element::element.timepicker.clear')]) !!}
     </span>
+    {!! Pickers::partial('error', ['id' => $id, 'kind' => 'timepicker']) !!}
     {!! Pickers::partial('time', ['panelId' => $panelId, 'label' => $hint, 'now' => true]) !!}
 </span>

@@ -286,4 +286,20 @@ class PickersTest extends TestCase
         $this->assertSame('', $overnight->query('//*[@data-part="end"]')->item(0)->getAttribute('aria-invalid'));
         $this->assertSame('Next day', trim($overnight->query('//*[@data-part="hint"]')->item(0)->textContent));
     }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('pickers')]
+    public function test_the_place_of_the_reason_is_there_from_the_start_with_the_texts_of_the_page(string $id): void
+    {
+        app()->setLocale('vi');
+        $dom = $this->dom($this->render("<x-ispa::{$id} name=\"at\" />"));
+        $line = $dom->query('//*[@data-part="error"]')->item(0);
+        $this->assertSame(['', 'sr-only', 'polite'], [$line->textContent, $line->getAttribute('class'), $line->getAttribute('aria-live')]);
+        $this->assertSame('Nhập theo định dạng {format}', $line->getAttribute('data-label-invalid'));
+        $this->assertSame(str_starts_with($id, 'time') ? 'Nhập đủ giờ bắt đầu và giờ kết thúc' : 'Nhập đủ ngày bắt đầu và ngày kết thúc', $line->getAttribute('data-label-incomplete'));
+        foreach (['blocked', 'choose', 'order'] as $name) {
+            $this->assertStringNotContainsString('element.', $line->getAttribute("data-label-{$name}"));
+            $this->assertNotSame('', $line->getAttribute("data-label-{$name}"));
+        }
+        $this->assertFalse($line->parentNode->hasAttribute('data-noted'));
+    }
 }

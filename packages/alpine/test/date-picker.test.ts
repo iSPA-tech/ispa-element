@@ -159,11 +159,11 @@ describe('ispaDatePicker', () => {
     await flush()
     expect(visible(host).value).toBe('2026-12-14')
 
-    // Typing a blocked day goes back to the value.
+    // A blocked day that is typed stays, refused.
     visible(host).value = '2026-12-21'
     key(visible(host), 'Enter')
     await flush()
-    expect(visible(host).value).toBe('2026-12-14')
+    expect([visible(host).value, visible(host).validationMessage]).toEqual(['2026-12-21', 'This date is not available'])
   })
 
   it('vi month names from Intl', async () => {
@@ -195,7 +195,7 @@ describe('ispaDatePicker', () => {
     input.value = '31/02/2026'
     key(input, 'Enter')
     await flush()
-    expect(input.value).toBe('25/12/2026')
+    expect([input.value, input.validationMessage]).toEqual(['31/02/2026', 'Use the format DD/MM/YYYY'])
 
     const clear = host.querySelector<HTMLButtonElement>('[data-part="clear"]')!
     expect(clear.hidden).toBe(false)

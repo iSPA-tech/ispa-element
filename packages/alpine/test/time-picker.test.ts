@@ -148,7 +148,7 @@ describe('ispaTimePicker', () => {
     expect(hidden(host)[0]!.value).toBe('2024-05-05 07:45')
   })
 
-  it('typing a time commits it and text that does not fit goes back', async () => {
+  it('typing a time commits it and text that does not fit stays with the reason', async () => {
     const host = await mount(single({ format: 'HH:mm', valueFormat: 'HH:mm' }, '10:30'))
     const input = host.querySelector<HTMLInputElement>('input')!
     input.value = '07:45'
@@ -158,7 +158,7 @@ describe('ispaTimePicker', () => {
     input.value = '25:99'
     key(input, 'Enter')
     await flush()
-    expect(input.value).toBe('07:45')
+    expect([input.value, input.validationMessage]).toEqual(['25:99', 'Use the format HH:mm'])
   })
 })
 

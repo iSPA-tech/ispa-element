@@ -1,6 +1,7 @@
-import { movePanelFocus, parseDate, weekStartOf } from '@ispa-tech/element-core'
+import { afterPress, createPickerDraft, focusRefused, holdSubmit, markRefused, movePanelFocus, parseDate, pressGoesOn, weekStartOf, type PickerDraft, type PickerDraftOptions } from '@ispa-tech/element-core'
 import { placeFloating } from './floating.ts'
 import { onEscape, openLayer } from './layers.ts'
+import type { Magics } from './types.ts'
 
 // What the four pickers (date, range, time, time range) share on the Alpine side: the page language, the classes the
 // Blade view writes on the panel, the shell (hidden inputs, ARIA, the floating panel, the clear button) and the hour,
@@ -36,8 +37,8 @@ export function toggleClasses(el: Element, classes: string[], on: boolean): void
 export type ShellOptions = {
   /** One flag for each text input. A disabled input posts nothing and does not open the panel. */
   disabled: boolean[]
-  /** The person leaves the field or the panel (Tab, a press outside), before the panel closes: read the text typed so far. */
-  onLeave: (refocus: boolean) => void
+  /** Before the panel closes: Tab leaves the field or the panel (`tab`), or a press outside is `on` something that acts or takes text, or on the empty page (`outside`). */
+  onLeave: (how: 'tab' | 'on' | 'outside') => void
   /** Escape, before the panel closes. */
   onEscape?: () => void
   /** After the panel opened or closed. */
@@ -103,17 +104,17 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
   const onOutside = (event: Event) => {
     const target = event.target as Node | null
     if (target && (root.contains(target) || panel.contains(target))) return
-    leave(false)
+    leave(pressGoesOn(event, root) ? 'on' : 'outside')
   }
   const onTab = (event: KeyboardEvent) => {
     if (event.key !== 'Tab') return
     if (panel.contains(document.activeElement)) {
       if (movePanelFocus(panel, event.shiftKey)) event.preventDefault()
-      else leave(true) // the browser's own Tab goes on from the field
-    } else if (root.contains(document.activeElement)) leave(false)
+      else leave('tab', true) // the browser's own Tab goes on from the field
+    } else if (root.contains(document.activeElement)) leave('tab')
   }
-  function leave(refocus: boolean) {
-    options.onLeave(refocus)
+  function leave(how: 'tab' | 'on' | 'outside', refocus = false) {
+    options.onLeave(how)
     close(refocus)
   }
   // A press in the panel keeps the focus where it is, so the field does not blur and re-read its text.
@@ -186,6 +187,111 @@ export function createShell(root: HTMLElement, options: ShellOptions): Shell | n
       clear?.removeEventListener('click', press)
       clear?.removeEventListener('mousedown', keepFocus)
       for (const hidden of hiddens) hidden?.remove()
+    },
+  }
+}
+
+export type HeldDraft = PickerDraft & {
+  /** Takes in what was typed since the fields were painted, also when no event told of it. */
+  readTyping: () => void
+  /** Writes the texts, the reasons and the marks. `order` is a reason about a pair that is the value of the page. */
+  paint: (order?: string) => void
+  leave: (goesOn: boolean) => void
+  destroy: () => void
+}
+
+/**
+ * The draft of a picker (`createPickerDraft`) on the shell: the fields show it, a form asks it, and a reset drops it. The reasons come from
+ * `data-part="error"` in the root: `data-label-invalid` (with `{format}`), `-blocked`, `-choose`, `-incomplete` and `-order`, with the classes of
+ * the line in `data-cls-on` and `data-cls-off`. The root has `data-noted` while the line says something. `text-error` is sent with the reason, and
+ * with an empty string when it is over.
+ */
+export function heldDraft(self: Magics, root: HTMLElement, shell: Shell, options: (text: (key: string, fallback: string) => string) => PickerDraftOptions, reset: () => void): HeldDraft {
+  const { inputs } = shell
+  const line = root.querySelector<HTMLElement>('[data-part="error"]')
+  const own = inputs.map((input) => [input.getAttribute('aria-invalid'), input.getAttribute('aria-describedby')] as const)
+  const text = (key: string, fallback: string) => line?.dataset['label' + key.split('.').pop()!.replace(/^./, (c) => c.toUpperCase())] || fallback
+  const draft = createPickerDraft(options(text))
+  const drawn = inputs.map(() => '')
+  const out = () => inputs.every((input) => input.matches(':disabled'))
+  const problems = () => (out() ? ['', ''] : draft.problems())
+  const message = () => problems().find(Boolean) ?? ''
+  const readTyping = () => inputs.forEach((input, i) => !input.disabled && input.value !== drawn[i] && draft.input(i as 0 | 1, input.value))
+  const tell = (reason: string) => root.dispatchEvent(new CustomEvent('text-error', { bubbles: true, detail: reason }))
+
+  // The reason moves what is under the field, so it waits until the press that caused it has ended.
+  let said = line?.textContent?.trim() ?? ''
+  let later = () => {}
+  const say = (reason: string) => {
+    if (reason === said) return
+    later()
+    said = reason
+    const put = () => {
+      root.toggleAttribute('data-noted', !!reason)
+      if (!line) return
+      line.textContent = reason
+      line.className = (reason ? line.dataset.clsOn : line.dataset.clsOff) ?? ''
+    }
+    if (reason) later = afterPress(put)
+    else put()
+  }
+  let told = ''
+  function paint(order = '') {
+    draft.sync()
+    const wrong = problems()
+    inputs.forEach((input, i) => {
+      drawn[i] = draft.text(i as 0 | 1)
+      if (input.value !== drawn[i]) input.value = drawn[i]!
+      const refused = !!wrong[i] || (i === 1 && !!order)
+      const [invalid, described] = own[i]!
+      const ids = [described, refused && line?.id && !described?.split(' ').includes(line.id) && line.id].filter(Boolean).join(' ')
+      for (const [name, value] of [['aria-invalid', refused ? 'true' : invalid], ['aria-describedby', ids]] as const) {
+        if (value) input.setAttribute(name, value)
+        else input.removeAttribute(name)
+      }
+    })
+    markRefused(inputs, wrong)
+    say(message() || order)
+    if (message() === told) return
+    told = message()
+    tell(told)
+  }
+
+  // The text that the server wrote and that is no date, as after a form that came back: it is what the person typed.
+  inputs.forEach((input, i) => !input.disabled && input.value.trim() && !draft.shown()[i] && draft.input(i as 0 | 1, input.value))
+  const form = inputs[0]!.form
+  const free = form && holdSubmit(form, {
+    message,
+    typing: () => {
+      readTyping()
+      return !out() && draft.ahead()
+    },
+    settle: draft.submit,
+    focus: () => focusRefused(inputs, problems()),
+    report: tell,
+    // A page that binds the value with `x-model` has it a moment later.
+    get rendered() {
+      return '_x_model' in root ? () => new Promise<void>((done) => self.$nextTick(() => done())) : undefined
+    },
+  })
+  // The browser puts the text of the server back into the fields, and leaves the hidden inputs as they are.
+  const onReset = () => setTimeout(() => {
+    if (!('_x_model' in root)) reset()
+    draft.cancel()
+  })
+  form?.addEventListener('reset', onReset)
+  return {
+    ...draft, readTyping, paint,
+    leave(goesOn) {
+      readTyping()
+      draft.leave(goesOn)
+    },
+    destroy() {
+      free?.()
+      form?.removeEventListener('reset', onReset)
+      later()
+      markRefused(inputs, [])
+      if (told) tell('')
     },
   }
 }
