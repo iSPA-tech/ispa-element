@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
-import { IButton, IEmpty, IPagination, ISelect, ITable, ITag, message } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ITable, ITag, message, type TableColumn } from '@ispa-tech/element-vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../api'
 import LoadError from '../components/LoadError.vue'
@@ -40,12 +40,12 @@ const statuses = [
   { value: 'active', label: 'Active' },
   { value: 'blocked', label: 'Blocked' },
 ]
-const columns = [
+const columns: TableColumn[] = [
   { title: 'Reader', key: 'reader' },
-  { title: 'Email', dataIndex: 'email', key: 'email', responsive: ['xl' as const] },
-  { title: 'On loan', key: 'open', responsive: ['md' as const] },
-  { title: 'Account', key: 'status', responsive: ['md' as const] },
-  { title: 'Actions', key: 'actions', align: 'right' as const, responsive: ['md' as const] },
+  { title: 'Email', dataIndex: 'email', key: 'email', responsive: ['xl'] },
+  { title: 'On loan', key: 'open', responsive: ['md'] },
+  { title: 'Account', key: 'status', responsive: ['md'] },
+  { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
 ]
 const readerOf = (record: unknown) => record as ReaderRow
 </script>
@@ -66,7 +66,7 @@ const readerOf = (record: unknown) => record as ReaderRow
     <TablePanel v-if="!failed || data">
       <i-table
         :columns="columns"
-        :data-source="((data?.rows ?? []) as unknown as Record<string, unknown>[])"
+        :data-source="data?.rows ?? []"
         row-key="id"
         size="small"
         :loading="loading"

@@ -25,6 +25,8 @@ export const pickerRecipe: Recipe = {
     clear: { base: 'relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 hidden size-4 cursor-pointer items-center justify-center rounded-full hover:text-ink-muted [@media(hover:none)]:flex', reset: 'button' },
     'clear-icon': { base: 'size-3.5' },
     icon: { base: 'size-4' },
+    // Why the typed text was not taken, under the field.
+    error: { base: 'basis-full pt-1 text-xs text-danger-ink' },
   },
   variants: {
     size: {

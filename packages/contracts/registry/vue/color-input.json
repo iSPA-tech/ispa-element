@@ -96,7 +96,10 @@
    {"keys":["Space","Enter"],"action":"on a preset: choose it"}
   ],
   "aria":{"role":"radiogroup","attributes":["aria-label","aria-checked","aria-invalid","aria-describedby","aria-live"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "Vue: a form that is submitted while the box holds text that is not the value reads it first. A colour is sent; anything else refuses the submit and `validate()`, with the message under the box, so the old colour is never sent in its place. Blade posts the text as it stands, for the server to judge.",
+   "Vue: refused text stops the submit in a hidden part of the page too, as an invalid control of the browser does. In a `<fieldset>` that the page disables it takes no part. A form reset puts the box back to the value that the page gives."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

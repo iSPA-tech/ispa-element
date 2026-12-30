@@ -99,7 +99,7 @@ Every sample in `demo/` has the full markup.
 | `<ispa-dialog>` | A `<dialog>` | None. See `closedby` above. |
 | `<ispa-popover>` | A button and its `[popover]` panel | `placement` (`bottom-start`, `top` and so on), `trigger` (`hover`, `focus` or both; left out, the button opens it with `popovertarget`) |
 | `<ispa-select>` | The field of a `<select>`, also with `multiple` and `<optgroup>` | `searchable`, `clearable`, `placeholder`, `empty-text`, `clear-label`, `remove-label` |
-| `<ispa-picker>` | An `<input>` of the type `date`, `week`, `month`, `time` or `datetime-local`, or two of them for a range | `picker` (`quarter` or `year`, with a text input), `format` (`DD/MM/YYYY`; the form still sends `YYYY-MM-DD`), `clearable`, `locale`, `week-start`. The limits are `min`, `max` and `step` of the input, and the presets a `<datalist>`. Two times also take `auto-swap` (swap an end before the start and say so), `auto-swap="false"` (refuse it; the form sends neither end until the two are in order) and `allow-overnight` (keep it and say "Next day"); without them the two swap without a word. Property `disabledDate`: a function that gets a day and says whether it is blocked. |
+| `<ispa-picker>` | An `<input>` of the type `date`, `week`, `month`, `time` or `datetime-local`, or two of them for a range | `picker` (`quarter` or `year`, with a text input), `format` (`DD/MM/YYYY`; the form still sends `YYYY-MM-DD`), `clearable`, `locale`, `week-start`. The limits are `min`, `max` and `step` of the input (a date outside `min` and `max` is refused with a message, chosen or typed), and the presets a `<datalist>`. Two times also take `auto-swap` (swap an end before the start and say so), `auto-swap="false"` (refuse one that a person entered; the form sends neither end until the two are in order) and `allow-overnight` (keep it and say "Next day"); without them the two swap without a word. Property `disabledDate`: a function that gets a day and says whether it is blocked. |
 | `<ispa-slider>` | An `<input type="range">` | None |
 | `<ispa-segmented>` | Labels with radios | None |
 | `<ispa-form>` | A `<form>` | None. On a control: `data-value-missing="Enter your name"`, a name of `ValidityState`, or `data-message` for all of them. |
@@ -140,6 +140,7 @@ All of them bubble. "Can wait" means that the page can call `preventDefault()`, 
 | `ispa:confirm`, `ispa:cancel` | `<ispa-popconfirm>` | Can wait. When the promise fails, the press goes no further. |
 | `ispa:save`, `ispa:cancel` | `<ispa-editable-text>` | `value`. Can wait. A text that the promise gives is the reason why it was not saved. |
 | `ispa:finish` | `<ispa-countdown>` | |
+| `ispa:text-error` | A date or time picker | Why the typed text or the choice was not taken, and an empty string when that ends. A form is stopped without it; a page that sends by script saves only while it is empty. |
 | `ispa:open`, `ispa:close` | `<ispa-lightbox>` | |
 
 ```html

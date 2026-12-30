@@ -16,12 +16,12 @@ read by the generator alone, however complete it looks. A fact that was compared
 | Unsupported: the adapter has none | 0 | 53 | 55 | 56 | 55 | 3 |
 | With a tested example | 25 | 27 | 25 | 25 | 25 | 25 |
 | With a page that the browser gate opens | 104 | 61 | 58 | 58 | 0 | 102 |
-| With code in the documentation of a package | 17 | 5 | 8 | 4 | 10 | 3 |
+| With code in the documentation of a package | 18 | 5 | 8 | 4 | 10 | 3 |
 | Without any example | 14 | 2 | 3 | 2 | 38 | 13 |
 | Mapped to the other adapters | 53 | 46 | 47 | 46 | 47 | 53 |
-| Mapped concepts | 367 | 318 | 325 | 323 | 325 | 367 |
+| Mapped concepts | 368 | 319 | 326 | 324 | 326 | 368 |
 | ... of them unknown | 2 | 1 | 3 | 145 | 28 | 7 |
-| ... of them unsupported | 4 | 40 | 67 | 8 | 69 | 23 |
+| ... of them unsupported | 4 | 34 | 64 | 5 | 66 | 20 |
 | With something not read in the source | 1 | 0 | 0 | 15 | 6 | 115 |
 | With a name of the contract that is unknown here | 0 | 6 | 16 | 29 | 33 | 27 |
 
@@ -38,10 +38,10 @@ Entries that were compared, of the entries that have the fact. `0 / n`: no check
 | Two-way bindings | 118 / 118 | 8 / 65 | 63 / 63 | none | none | 0 / 115 | runtime, types |
 | The import | 118 / 118 | 65 / 65 | 63 / 63 | 62 / 62 | 0 / 63 | 0 / 115 | package |
 | The example runs | 25 / 25 | 27 / 27 | 25 / 25 | 25 / 25 | 25 / 25 | 25 / 25 | tests |
-| Types of props | 111 / 111 (6 left out) | 65 / 65 (16 left out) | 62 / 62 (5 left out) | none | 62 / 62 (15 left out) | 0 / 110 | types |
+| Types of props | 111 / 111 (6 left out) | 65 / 65 (17 left out) | 62 / 62 (5 left out) | none | 62 / 62 (15 left out) | 0 / 110 | types |
 | Required props | 118 / 118 | 65 / 65 | 63 / 63 | none | 63 / 63 | 0 / 110 | types |
-| Defaults of props | 111 / 111 | 47 / 55 (50 left out) | 47 / 49 (31 left out) | none | 52 / 56 (11 left out) | 110 / 110 | code, php, render, runtime |
-| What events hand over | 22 / 63 | 37 / 39 (1 left out) | 30 / 30 | 21 / 22 (3 left out) | 21 / 22 (3 left out) | 25 / 51 (4 left out) | sent, types |
+| Defaults of props | 111 / 111 | 47 / 55 (51 left out) | 47 / 49 (31 left out) | none | 52 / 56 (11 left out) | 110 / 110 | code, php, render, runtime |
+| What events hand over | 22 / 63 | 37 / 39 (1 left out) | 30 / 30 | 21 / 22 (7 left out) | 21 / 22 (7 left out) | 26 / 51 (7 left out) | sent, types |
 | What slots hand over | 66 / 69 (10 left out) | 34 / 34 | 34 / 34 | none | 0 / 36 | 0 / 71 | types |
 | Exposed members | 16 / 16 | 9 / 11 | none | 23 / 23 | 0 / 24 | none | script, types |
 | Importable types | 54 / 54 | 25 / 25 | 20 / 20 | none | 21 / 21 | 0 / 1 | types |
@@ -188,7 +188,7 @@ An entry can have more than one kind. `none`: there is no example of any kind.
 | --- | --- | --- | --- | --- | --- | --- |
 | tested: a test of the package runs it | 25 | 27 | 25 | 25 | 25 | 25 |
 | gate: a page of the repository that the browser gate opens | 104 | 61 | 58 | 58 | 0 | 102 |
-| documentation: code that a text of a package shows | 17 | 5 | 8 | 4 | 10 | 3 |
+| documentation: code that a text of a package shows | 18 | 5 | 8 | 4 | 10 | 3 |
 | documentation only | 0 | 1 | 0 | 0 | 0 | 0 |
 | none | 14 | 2 | 3 | 2 | 38 | 13 |
 
@@ -263,22 +263,22 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | checkbox | 4 | 8 | 5 |  | 4 | 1 | 2 |
 | checkbox-group | 7 | 10 | 3 | 7 | 5 | 6 | 4 |
 | chip-group | 8 | 21 | 2 | 5 | 8 | 2 | 2 |
-| date-picker | 11 | 10 | 4 | 2 | 18 | 14 | 7 |
+| date-picker | 11 | 10 | 6 | 2 | 21 | 9 | 7 |
 | form | 7 | 3 |  |  | 6 | 10 | 9 |
 | form-item | 6 | 7 | 3 | 6 | 4 | 5 | 5 |
 | input | 8 | 14 | 4 | 2 | 8 | 3 | 9 |
 | input-number | 9 | 15 | 4 |  | 11 | 7 | 8 |
 | radio | 3 | 6 | 4 |  | 2 |  | 3 |
 | radio-group | 7 | 12 | 1 | 9 | 6 | 3 | 4 |
-| range-picker | 9 | 7 | 3 |  | 14 | 13 | 8 |
+| range-picker | 9 | 7 | 5 |  | 17 | 8 | 8 |
 | rate | 7 | 15 | 4 | 3 | 4 | 4 | 5 |
 | segmented | 5 | 12 | 3 | 3 | 7 |  |  |
-| select | 9 | 8 | 7 | 4 | 9 | 10 | 7 |
+| select | 10 | 10 | 8 | 4 | 9 | 12 | 7 |
 | slider | 3 |  | 1 | 2 | 12 |  |  |
 | switch | 7 | 9 | 3 |  | 11 | 8 | 4 |
 | textarea | 7 | 14 | 3 |  | 9 | 3 | 6 |
-| time-picker | 9 | 6 | 2 |  | 14 | 15 | 8 |
-| time-range-picker | 11 | 11 | 2 | 5 | 14 | 15 | 8 |
+| time-picker | 9 | 6 | 4 |  | 17 | 10 | 8 |
+| time-range-picker | 11 | 11 | 4 | 5 | 17 | 10 | 8 |
 | upload | 10 | 3 |  | 2 | 4 | 1 |  |
 | back-to-top | 4 | 4 |  |  |  |  |  |
 | breadcrumb | 6 | 10 |  | 4 | 4 | 8 | 4 |
@@ -312,12 +312,12 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | skeleton | 5 | 11 |  |  | 2 | 9 | 3 |
 | spin | 5 | 18 | 2 |  | 3 |  | 2 |
 | button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
-| **Total** | 367 | 612 | 128 | 124 | 403 | 207 | 184 |
-| in react |  | 147 | 63 | 23 | 44 | 40 | 1 |
-| in svelte |  | 118 | 46 | 33 | 58 | 67 | 3 |
-| in html |  | 8 | 9 | 14 | 139 | 8 | 145 |
-| in astro |  | 120 | 7 | 27 | 74 | 69 | 28 |
-| in blade |  | 219 | 3 | 27 | 88 | 23 | 7 |
+| **Total** | 368 | 614 | 137 | 124 | 415 | 189 | 184 |
+| in react |  | 149 | 68 | 23 | 44 | 34 | 1 |
+| in svelte |  | 118 | 50 | 33 | 58 | 64 | 3 |
+| in html |  | 8 | 9 | 14 | 143 | 5 | 145 |
+| in astro |  | 120 | 7 | 27 | 78 | 66 | 28 |
+| in blade |  | 219 | 3 | 27 | 92 | 20 | 7 |
 
 Without a mapping: 65 components.
 
@@ -327,17 +327,17 @@ Names with the fact, of all names of that kind in the adapter.
 
 | Field | vue | react | svelte | html | astro | blade |
 | --- | --- | --- | --- | --- | --- | --- |
-| Props with a type | 772 / 772 | 555 / 555 | 524 / 524 | 0 / 81 | 448 / 448 | 0 / 788 |
-| Props with a default in the source | 765 / 772 | 198 / 555 | 133 / 524 | 0 / 81 | 153 / 448 | 788 / 788 |
-| Props with a comment | 486 / 772 | 234 / 555 | 249 / 524 | 0 / 81 | 269 / 448 | 0 / 788 |
-| Events with a declared signature | 45 / 188 | 102 / 102 | 44 / 44 | 0 / 41 | 0 / 41 | 0 / 87 |
-| Events with the arguments where they are raised | 143 / 188 | 0 / 102 | 0 / 44 | 41 / 41 | 41 / 41 | 87 / 87 |
+| Props with a type | 774 / 774 | 557 / 557 | 524 / 524 | 0 / 81 | 448 / 448 | 0 / 793 |
+| Props with a default in the source | 767 / 774 | 199 / 557 | 133 / 524 | 0 / 81 | 153 / 448 | 793 / 793 |
+| Props with a comment | 488 / 774 | 236 / 557 | 249 / 524 | 0 / 81 | 269 / 448 | 0 / 793 |
+| Events with a declared signature | 45 / 188 | 107 / 107 | 48 / 48 | 0 / 45 | 0 / 45 | 0 / 92 |
+| Events with the arguments where they are raised | 143 / 188 | 0 / 107 | 0 / 48 | 45 / 45 | 45 / 45 | 92 / 92 |
 | Slots with what they hand over read | 124 / 124 | 79 / 79 | 70 / 70 | none | 74 / 74 | 117 / 117 |
 | Entries whose exposed members were read | 118 / 118 | 65 / 65 | 63 / 63 | 62 / 62 | 63 / 63 | 0 / 115 |
 | Entries that expose something | 16 / 118 | 11 / 65 | 0 / 63 | 23 / 62 | 24 / 63 | 0 / 115 |
 | Entries with a two-way binding | 49 / 118 | 8 / 65 | 30 / 63 | 0 / 62 | 0 / 63 | 18 / 115 |
 | Entries with a message to the developer | 8 / 118 | 0 / 65 | 0 / 63 | 0 / 62 | 0 / 63 | 2 / 115 |
-| Entries with a note about the adapter | 36 / 118 | 13 / 65 | 9 / 63 | 2 / 62 | 8 / 63 | 49 / 115 |
+| Entries with a note about the adapter | 39 / 118 | 14 / 65 | 10 / 63 | 4 / 62 | 8 / 63 | 49 / 115 |
 | Entries with a deprecated name | 4 / 118 | 3 / 65 | 3 / 63 | 3 / 62 | 3 / 63 | 3 / 115 |
 
 ### Not read

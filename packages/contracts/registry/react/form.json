@@ -18,7 +18,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Errors from a server","Error summary","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Error summary","Blade","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},

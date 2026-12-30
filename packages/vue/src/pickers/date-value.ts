@@ -1,4 +1,4 @@
-import { formatDate, parseDate } from '@ispa-tech/element-core'
+import { formatDate, parseDate, timeDay } from '@ispa-tech/element-core'
 
 /** What the pickers need from a dayjs (or moment) value. Duck-typed: this package never imports dayjs at load time. */
 type DayjsLike = {
@@ -35,13 +35,13 @@ export const isDayjs = (v: unknown): v is DayjsLike =>
 
 const valid = (d: Date): Date | null => (Number.isNaN(d.getTime()) ? null : d)
 
-/** The `Date` a bound value stands for: a dayjs, a `Date`, a number, or a string read with `valueFormat` (else `fallback`). */
-export function readDate(value: unknown, valueFormat: string, fallback: string, locale?: string): Date | null {
+/** The `Date` a bound value stands for: a dayjs, a `Date`, a number, or a string read with `valueFormat` (else `fallback`, on the day of `base`). */
+export function readDate(value: unknown, valueFormat: string, fallback: string, locale?: string, base?: Date | null): Date | null {
   if (value === null || value === undefined || value === '') return null
   if (isDayjs(value)) return value.isValid() ? value.toDate() : null
   if (value instanceof Date) return valid(new Date(value))
   if (typeof value === 'number') return valid(new Date(value))
-  if (typeof value === 'string') return parseDate(value, valueFormat || fallback, undefined, locale) ?? (valueFormat ? null : valid(new Date(value)))
+  if (typeof value === 'string') return parseDate(value, valueFormat || fallback, base ?? undefined, locale) ?? (valueFormat ? null : valid(new Date(value)))
   return null
 }
 
@@ -61,6 +61,10 @@ export function writeDate(date: Date | null, current: unknown, valueFormat: stri
   if (current instanceof Date) return new Date(date)
   return make ? make(date) : new Date(date)
 }
+
+/** The day of a time that a string holds or will hold. Null for a value with a day of its own: a `Date`, a dayjs, or the one of today that is made without a value. */
+export const dayOfText = (current: unknown, valueFormat: string, fallback: string): Date | null =>
+  (typeof current === 'string' && current) || ((current === null || current === undefined || current === '') && valueFormat) ? timeDay(valueFormat || fallback) : null
 
 /** A `Date` handed to a page's callback (`disabledDate`): a dayjs when dayjs is loaded, else the `Date`. */
 export const forCallback = (date: Date): unknown => (make ? make(date) : date)

@@ -24,11 +24,19 @@ export function resolveTheme(choice: ThemeChoice): 'light' | 'dark' {
 }
 
 /**
+ * Put the resolved theme on `<html data-theme>` and tell the switches of the page, without remembering the choice: for a change that nobody chose on this
+ * page, such as the OS that turns dark while the choice is `system`. Another tab can have stored a choice since, which stays.
+ */
+export function showTheme(choice: ThemeChoice): void {
+  document.documentElement.dataset.theme = resolveTheme(choice)
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { choice } }))
+}
+
+/**
  * Put the resolved theme on `<html data-theme>` and remember the choice. The choice is written only when it differs
  * from what is stored, so `applyTheme(readTheme())` at start-up writes nothing. Blocked storage is ignored.
  */
 export function applyTheme(choice: ThemeChoice): void {
-  document.documentElement.dataset.theme = resolveTheme(choice)
   const same = choice === readTheme()
   if (!same) {
     try {
@@ -37,14 +45,30 @@ export function applyTheme(choice: ThemeChoice): void {
       // Blocked or full: the theme still applies to this page.
     }
   }
-  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { choice } }))
+  showTheme(choice)
 }
 
-/** Call `onChange(choice)` whenever `applyTheme` runs on this page, whoever called it. Returns the cleanup. */
+/** Those that watch now. One listener serves them all, so that a choice of another tab is shown, and told to each of them, once. */
+const watching = new Set<object>()
+// Only the other tabs get this event. Without a key the whole storage was emptied.
+const onStorage = (event: StorageEvent) => {
+  if (event.key === KEY || event.key === null) showTheme(readTheme())
+}
+
+/**
+ * Call `onChange(choice)` whenever `applyTheme` or `showTheme` runs on this page, whoever called it. A choice that another tab stores is shown here too:
+ * the tabs share what is remembered, so one that kept an older choice would mark the wrong one. Returns the cleanup.
+ */
 export function watchTheme(onChange: (choice: ThemeChoice) => void): () => void {
   const listener = (event: Event) => onChange((event as CustomEvent<{ choice: ThemeChoice }>).detail.choice)
+  watching.add(listener)
   window.addEventListener(THEME_EVENT, listener)
-  return () => window.removeEventListener(THEME_EVENT, listener)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    window.removeEventListener(THEME_EVENT, listener)
+    watching.delete(listener)
+    if (!watching.size) window.removeEventListener('storage', onStorage)
+  }
 }
 
 /** Call `onChange` when the OS switches between light and dark. Returns the cleanup. */

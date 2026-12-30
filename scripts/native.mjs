@@ -277,7 +277,7 @@ const special = {
     const { checked, half } = core.checkInfo(tree, keys)
     return { args: [keys], result: { checked: [...checked].sort(), half: [...half].sort() } }
   }),
-  toggleCheck: [[[], 'a'], [['a1', 'a31', 'a32'], 'a'], [['b1'], 'b'], [[], 'a31'], [['a31'], 'a3']].map(([keys, key]) => ({ args: [keys, key], result: core.toggleCheck(tree, keys, core.flattenTree(tree, new Set(['a', 'a3', 'b'])).find((row) => row.node.key === key).node) })),
+  toggleCheck: [[[], 'a'], [['a1', 'a31', 'a32'], 'a'], [['b1'], 'b'], [[], 'a31'], [['a31'], 'a3'], [['later', 'b1'], 'a31']].map(([keys, key]) => ({ args: [keys, key], result: core.toggleCheck(tree, keys, core.flattenTree(tree, new Set(['a', 'a3', 'b'])).find((row) => row.node.key === key).node) })),
 }
 const encode = (value) =>
   value instanceof Date ? { date: [value.getFullYear(), value.getMonth() + 1, value.getDate(), value.getHours(), value.getMinutes(), value.getSeconds()] }

@@ -249,7 +249,8 @@ class SelectControlsTest extends TestCase
         $first = $dom->query('//*[@role="option"]')->item(0);
         $second = $dom->query('//*[@role="option"]')->item(1);
         $this->assertStringContainsString('h-12', $first->getAttribute('class'));
-        $this->assertSame('Nguyễn Văn An, an.nguyen', $first->getAttribute('aria-label'));
+        // Named by its two lines: a name of its own would not match the text on the screen.
+        $this->assertFalse($first->hasAttribute('aria-label'));
         $this->assertSame('an.nguyen', $first->getAttribute('data-description'));
         $this->assertSame('', $dom->query('.//img[@data-part="option-avatar"]', $first)->item(0)->getAttribute('alt'));
         $this->assertSame('an.nguyen', trim($dom->query('.//*[@data-part="option-description"]', $first)->item(0)->textContent));

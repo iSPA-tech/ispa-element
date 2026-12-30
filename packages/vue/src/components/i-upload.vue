@@ -7,8 +7,9 @@
 -->
 <script setup lang="ts">
 import { acceptsFile, safeHref, sendFile, type UploadFailure } from '@ispa-tech/element-core'
-import { computed, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
+import { FORM_ITEM, heldTexts } from '../form-context'
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 
@@ -58,9 +59,27 @@ const several = computed(() => props.multiple || (props.maxCount !== null && pro
 
 // The files are the page's (`v-model:fileList`), or kept here when it does not bind them.
 const files = ref<UploadFile[]>([...(props.fileList ?? [])])
-watch(() => props.fileList, (next) => {
-  if (next) files.value = next
-})
+// A page that empties its list with `null` or `undefined`, as a form reset does, has no files either.
+// The copy also tells of a file that the page adds or takes away in place.
+let givenOut = false
+// A check of `beforeUpload` that began before the page put other files here, or before a reset of the form, is over.
+let replaced = 0
+let resets = 0
+watch(
+  () => [...(props.fileList ?? [])],
+  (next) => {
+    // No file is left of those before: the page shows another record. What it does to a list that this control has just given out is no such change.
+    if (!givenOut && next.length + files.value.length && !next.some((file) => files.value.some((old) => old.uid === file.uid))) replaced++
+    files.value = next
+  },
+)
+const context = inject(FORM_ITEM, null)
+const held = context ? heldTexts.get(context) : undefined
+const key = Symbol()
+const onReset = () => void resets++
+held?.add(key, { message: () => '', settle: () => {}, cancel: onReset, hush: () => {}, focus: () => false, typing: () => false })
+let form: HTMLFormElement | null | undefined
+onMounted(() => (form = input.value?.form)?.addEventListener('reset', onReset))
 const aborts = new Map<string, () => void>()
 const buckets = new Map<string, number>()
 
@@ -75,6 +94,8 @@ const announce = (kind: 'uploading' | 'done', file: UploadFile) => {
 
 function setFiles(next: UploadFile[]) {
   files.value = next
+  givenOut = true
+  void nextTick(() => (givenOut = false))
   emit('update:fileList', next)
 }
 /** Change one file, tell the page, and return the changed file. */
@@ -87,6 +108,17 @@ function patch(uid: string, changes: Partial<UploadFile>): UploadFile | undefine
   setFiles(next)
   emit('change', { file, fileList: next })
   return file
+}
+
+/** Says which files were left out and why, or takes the line away when there are none. */
+function refuse(rejected: File[], reasons: string[]) {
+  rejectText.value = rejected
+    .map((f, i) => (reasons[i] === 'type'
+      ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
+      : reasons[i] === 'replaced' ? fmt('ispa.upload.rejected_replaced', '{name}: not added, because the list of files changed. Choose it again', { name: f.name })
+      : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
+    .join('. ')
+  if (rejected.length) emit('reject', rejected, reasons)
 }
 
 let counter = 0
@@ -131,21 +163,21 @@ function start(uid: string, name: string, blob: File) {
     })
 }
 
+// A check of `beforeUpload` can answer after a newer choice took the place, or after the control left the page.
+let choices = 0
+let placed = 0
+let gone = false
 async function addFiles(picked: File[]) {
   if (isDisabled.value) return
+  const choice = ++choices
+  const [began, form] = [replaced, resets]
   const accepted = picked.filter((f) => acceptsFile(f, props.accept))
   const room = props.maxCount === 1 ? 1 : props.maxCount ? Math.max(0, props.maxCount - files.value.length) : accepted.length
   const incoming = accepted.slice(0, room)
   // Refused files are never listed: the person reads why here, and the page hears of them with a reason for each.
   const rejected = picked.filter((f) => !incoming.includes(f))
-  const reasons = rejected.map((f) => (accepted.includes(f) ? 'count' : 'type'))
-  rejectText.value = rejected
-    .map((f, i) => (reasons[i] === 'type'
-      ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
-      : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
-    .join('. ')
-  if (rejected.length) emit('reject', rejected, reasons)
-  for (const file of incoming) {
+  refuse(rejected, rejected.map((f) => (accepted.includes(f) ? 'count' : 'type')))
+  for (const [i, file] of incoming.entries()) {
     let blob = file
     let send = props.action !== ''
     if (props.beforeUpload) {
@@ -156,7 +188,18 @@ async function addFiles(picked: File[]) {
       } catch {
         continue // a rejected promise drops the file
       }
+      if (gone || form !== resets || (props.maxCount === 1 && choice < placed)) return
+      if (began !== replaced) {
+        // The list may be the late answer of a server for the same record, so the person is told.
+        const left = incoming.slice(i)
+        return refuse(left, left.map(() => 'replaced'))
+      }
+      if (props.maxCount && props.maxCount > 1 && files.value.length >= props.maxCount) {
+        refuse([file], ['count'])
+        continue
+      }
     }
+    placed = choice
     // The current file of a one-file upload goes only now, when the new one has passed its check.
     if (props.maxCount === 1) {
       for (const f of files.value) aborts.get(f.uid)?.()
@@ -215,6 +258,9 @@ function thumbOf(file: UploadFile): string | undefined {
   return file.url && /\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i.test(file.url) ? file.url : undefined
 }
 onBeforeUnmount(() => {
+  gone = true
+  held?.remove(key)
+  form?.removeEventListener('reset', onReset)
   for (const url of thumbs.values()) URL.revokeObjectURL(url)
   for (const abort of aborts.values()) abort()
 })

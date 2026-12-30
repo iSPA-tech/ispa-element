@@ -59,6 +59,23 @@ describe('IChipGroup', () => {
     expect(w.emitted('update:modelValue')![1]).toEqual([['a']])
   })
 
+  it('multiple mode keeps a value whose option is not there yet', async () => {
+    const w = mountIt({ multiple: true, modelValue: ['later', 'd'] })
+    await w.findAll('input')[0]!.setValue(true)
+    expect(w.emitted('update:modelValue')![0]).toEqual([['later', 'a', 'd']])
+  })
+
+  it('a native form posts such a value too, but not one of a disabled group, nor without a name', async () => {
+    const posted = async (attributes: string) => {
+      const w = mount({ components: { IChipGroup }, setup: () => ({ options }), template: `<form><IChipGroup label="Type" :options="options" ${attributes} /></form>` }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+      return [...new FormData(w.element as HTMLFormElement)].map(([name, value]) => `${name}=${String(value)}`)
+    }
+    expect(await posted(`multiple name="type" :model-value="['later', 7, 'a']"`)).toEqual(['type[]=later', 'type[]=7', 'type[]=a'])
+    expect(await posted(`multiple name="type" disabled :model-value="['later', 'a']"`)).toEqual([])
+    expect(await posted(`multiple :model-value="['later', 'a']"`)).toEqual([])
+    expect(await posted(`name="type" model-value="later"`)).toEqual([])
+  })
+
   it('a disabled option cannot be chosen', async () => {
     const w = mountIt()
     const disabled = w.findAll('input')[2]!

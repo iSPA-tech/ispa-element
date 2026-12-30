@@ -61,6 +61,22 @@ final class Pickers
 
     public const PADDING = ['xs' => 'pl-2 pr-1.5', 'sm' => 'pl-2 pr-1.5', 'base' => 'pl-[11px] pr-2', 'md' => 'pl-3 pr-2', 'lg' => 'pl-3 pr-2.5'];
 
+    /** The line under the field with the reason why a text or a choice was not taken. While the root has `data-noted`, the field keeps its height and the root grows. */
+    public const ERROR = 'basis-full pt-1 text-xs text-danger-ink';
+
+    public const ROOT = 'data-noted:h-auto data-noted:flex-wrap';
+
+    public const FIELD_NOTED = [
+        'xs' => 'h-full group-data-noted/picker:h-6',
+        'sm' => 'h-full group-data-noted/picker:h-7',
+        'base' => 'h-full group-data-noted/picker:h-8',
+        'md' => 'h-full group-data-noted/picker:h-9',
+        'lg' => 'h-full group-data-noted/picker:h-10',
+    ];
+
+    /** The script marks the input that it refuses. */
+    public const FIELD_INVALID = 'has-[[aria-invalid=true]]:inset-ring-danger';
+
     private const TOKENS = '/\[([^\]]*)\]|YYYY|YY|MMMM|MMM|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a|Q|WW|W|GGGG/';
 
     private const PARSE = [

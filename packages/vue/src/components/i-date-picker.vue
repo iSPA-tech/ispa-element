@@ -93,15 +93,31 @@ const escape = () => {
   cancel()
   close()
 }
-// A press outside drops a choice that was not confirmed; typed text is read, as when the field is left. Tab keeps such a choice.
-function dismiss(reason?: 'outside' | 'tab') {
-  const date = draft.value
-  if (reason === 'outside') unread() ? readText() : cancel()
-  else if (isOpen.value && timeConfig.value && !unread() && date && date.getTime() !== committed.value?.getTime() && !blocked(date)) commit(date)
+/** The open panel holds a choice that waits for OK. */
+const chosen = () => isOpen.value && !!timeConfig.value && taken === null && !!draft.value && draft.value.getTime() !== committed.value?.getTime()
+/** A form asks for the value, or the person goes on to something else: typed text is read, or else the choice in the panel is the value. */
+function submit() {
+  if (unread()) return readText()
+  if (!chosen()) return
+  take(draft.value!)
+}
+/** What was chosen becomes the value, or stays in the field with the reason. False when it is refused. */
+function take(date: Date): boolean {
+  if (date.getTime() !== committed.value?.getTime() && blocked(date)) {
+    text.value = show(date)
+    problem.value = t('ispa.datepicker.blocked', 'This date is not available')
+    return false
+  }
+  commit(date)
+  return true
+}
+// Tab, or a press anywhere outside, leaves the control: a choice that was not confirmed is taken, or refused.
+function dismiss() {
+  submit()
   setOpen(false)
 }
 const leave = () => {
-  dismiss('tab')
+  dismiss()
   input.value?.focus()
 }
 
@@ -144,8 +160,7 @@ function confirm() {
     return close()
   }
   const date = draft.value ?? committed.value
-  if (!date) return
-  commit(date)
+  if (!date || !take(date)) return
   emit('ok', date)
   close()
 }
@@ -183,7 +198,10 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     if (unread()) readText()
-    else setOpen(!isOpen.value)
+    else if (chosen()) {
+      submit()
+      if (!problem.value) setOpen(false)
+    } else setOpen(!isOpen.value)
   } else if (event.key === 'Escape' && !isOpen.value && unread()) {
     // With the panel closed: only the text goes back, and a dialog around the field stays open.
     event.preventDefault()
@@ -206,8 +224,8 @@ function clear() {
 useHeldText({
   inputs: () => [input.value],
   problems: () => [problem.value],
-  unread,
-  settle: () => unread() && readText(),
+  unread: () => unread() || chosen(),
+  settle: submit,
   cancel,
   hush: () => (problem.value = ''),
   texts: () => [text.value],
@@ -238,7 +256,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
     :width="width"
     :can-clear="allowClear && committed !== null && !off"
     :clear-label="t('ispa.datepicker.clear', 'Clear')"
-    @update:open="(_, reason) => dismiss(reason)"
+    @update:open="dismiss"
     @clear="clear"
     @escape="escape"
     @leave="leave"

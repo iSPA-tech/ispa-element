@@ -53,11 +53,11 @@
    "value",
    "weekStart"
   ],
-  "events":["onBlur","onChange","onClick","onFocus","onKeyDown","onOk","onOpenChange"],
+  "events":["onBlur","onChange","onClick","onFocus","onKeyDown","onOk","onOpenChange","onTextError"],
   "slots":["separator"],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue","textError"],"slots":["suffixIcon"]},
+  "missing":{"props":["modelValue","valueFormat"],"events":["update:modelValue"],"slots":["suffixIcon"]},
   "unverified":false,
   "notes":[]
  },
@@ -83,12 +83,16 @@
   },
   "events":{
    "onBlur":{"type":"(event: FocusEvent<HTMLInputElement>) => void"},
-   "onChange":{"type":"(value: [ Date, Date ] | null) => void"},
+   "onChange":{"type":"(value: [ Date, Date ] | null) => void","doc":"Both dates, or null. An end that the page disabled with nothing in it is null in the pair."},
    "onClick":{"type":"MouseEventHandler<HTMLInputElement>"},
    "onFocus":{"type":"(event: FocusEvent<HTMLInputElement>) => void"},
    "onKeyDown":{"type":"KeyboardEventHandler<HTMLInputElement>"},
    "onOk":{"type":"(value: [ Date, Date ]) => void","doc":"A range with a time was confirmed."},
-   "onOpenChange":{"type":"(open: boolean) => void"}
+   "onOpenChange":{"type":"(open: boolean) => void"},
+   "onTextError":{
+    "type":"(message: string) => void",
+    "doc":"Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form."
+   }
   },
   "slots":{"separator":{"type":"ReactNode","doc":"Between the two fields; an arrow when left out."}},
   "exposed":{"ref":"Ref<HTMLInputElement>"},
@@ -131,10 +135,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"renamed",
+   "name":"onTextError",
+   "note":"With the reason, and with an empty string when that ends.",
    "kind":"event",
-   "evidence":[{"file":"packages/react/src/components/i-range-picker.tsx","absent":"onTextError"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-range-picker.tsx","text":"Why the typed text or the choice was not taken"}]
   },
   {
    "concept":"A range with a time was confirmed with OK",
@@ -232,7 +238,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -249,9 +255,7 @@
    "item_role":"gridcell",
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
-  "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[

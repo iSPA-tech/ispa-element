@@ -130,4 +130,19 @@ final class Tables
     {
         return $value === null ? '' : (is_scalar($value) ? (string) $value : (string) json_encode($value));
     }
+
+    /**
+     * What `@ispaCell('key')` compiles to: gives the function to the table whose tag is open. Compiled pages call this with these arguments, and the
+     * function with a record, a value and an index: keep both as they are.
+     */
+    public static function cell(\Illuminate\Contracts\View\Factory $env, string $key, \Closure $draw): void
+    {
+        if (property_exists($env, 'componentStack')) {
+            $stack = \Closure::bind(fn (): array => $this->componentStack, $env, $env::class)();
+            if (end($stack) !== hash('xxh128', 'ispa').'::table') {
+                throw new \LogicException("@ispaCell('{$key}') has to stand directly inside the tag of <x-ispa::table>, not in another component.");
+            }
+        }
+        $env->slot('cell:'.$key, $draw);
+    }
 }

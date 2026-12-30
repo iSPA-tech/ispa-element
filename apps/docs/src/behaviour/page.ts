@@ -94,6 +94,21 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./kept-panels.vue')])
     createApp(page.default).use(IspaElement).mount(target)
   },
+  // A form whose required fields are in a closed panel and in a tab that is not shown.
+  async 'vue-hidden-fields'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./hidden-fields.vue')])
+    createApp(page.default).use(IspaElement).mount(target)
+  },
+  // A theme switch, for two tabs of one browser.
+  async 'vue-theme'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./theme.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-theme'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./theme.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'alpine-theme': () => import('./theme-alpine.ts').then((page) => page.default(target)),
   // A form whose checks answer when the test says so, for a submit that overlaps other validations.
   async 'vue-overlap'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./overlap.vue')])
@@ -156,6 +171,30 @@ const pages: Record<string, () => Promise<unknown>> = {
   },
   'alpine-time-range': () => import('./time-range-alpine.ts').then((page) => page.default(target)),
   'svelte-time-range': () => mountSvelte('./time-range.svelte'),
+  // Pickers with text and choices that are not the value yet, in a form that is really sent. The Alpine half is the Blade page.
+  async 'react-picker-draft'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./picker-draft.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-picker-draft': () => mountSvelte('./picker-draft.svelte'),
+  async 'html-picker-draft'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./picker-draft-html.ts')).default(target)
+  },
+  // For packages/gate/src/server-search.spec.ts: a field whose options come from a server. `&kind` and `&signal`: see server-search.ts.
+  async 'vue-server-search'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./server-search.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-server-search'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./server-search.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  // For packages/gate/src/typed-tags.spec.ts: tags that are typed and not entered.
+  async 'vue-typed-tags'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./typed-tags.vue')])
+    createApp(page.default).mount(target)
+  },
   // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
   async 'vue-escape-order'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])

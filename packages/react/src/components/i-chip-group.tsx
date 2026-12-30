@@ -45,6 +45,8 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
   const field = useGroupField(rest)
   const inputName = multiple ? (name ? `${name}[]` : undefined) : name || `ispa-chip-${generated}`
   const chosen = Array.isArray(value) ? value : value === null ? [] : [value]
+  // Chosen values without a chip, because their option is not loaded yet. They stay in the value, and a native form posts them.
+  const others = multiple ? chosen.filter((v) => !options.some((o) => String(o.value) === String(v))) : []
   const isChecked = (own: IChipValue) => chosen.some((v) => String(v) === String(own))
   const look = bemClasses(chipGroupRecipe, { size, rows: wrap ? 'wrap' : 'scroll', 'label-hidden': hideLabel })
   const item = bemClasses(chipGroupItemRecipe, { size })
@@ -52,8 +54,8 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
   function change(option: IChipOption, event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     if (option.disabled) return
-    // Option order, whatever order the chips were chosen in.
-    onChange?.(multiple ? options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value) : option.value)
+    // Option order, whatever order the chips were chosen in, after the values without a chip.
+    onChange?.(multiple ? [...others, ...options.filter((o) => (o === option ? input.checked : isChecked(o.value))).map((o) => o.value)] : option.value)
     if (autoSubmit) input.closest('form')?.requestSubmit()
   }
 
@@ -63,6 +65,7 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
       <legend className={look.parts.legend} data-part="legend">
         {label}
       </legend>
+      {name && others.map((v) => <input key={String(v)} type="hidden" name={inputName} value={String(v)} />)}
       <div className={look.parts.list} data-part="list">
         {options.map((option) => (
           <label key={String(option.value)} className={item.root} data-part="chip">

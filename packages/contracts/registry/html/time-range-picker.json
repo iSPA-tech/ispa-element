@@ -20,7 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"event_signatures":{"by":"sent"},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
+ "checks":{"event_signatures":{"by":"sent","left":["ispa:text-error"]},"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-picker","class":"ispa-time-range-picker","file":"packages/html/demo/time-picker.html"},
  "api":{
   "names_of":"html",
@@ -28,18 +28,22 @@
   "sources":["packages/html/demo/time-picker.html","packages/html/src/picker.ts"],
   "event_model":"dom",
   "props":["allow-overnight","auto-swap","clearable","format","locale","picker","week-start"],
-  "events":["change","input"],
+  "events":["change","input","ispa:text-error"],
   "slots":[],
   "inherited":[],
   "bindable":[],
-  "missing":{"props":[],"events":["update:modelValue","openChange","ok","textError"],"slots":[]},
+  "missing":{"props":[],"events":["update:modelValue","openChange","ok"],"slots":[]},
   "unknown":{"events":["focus","blur"]},
   "unverified":true,
   "notes":["props are the attributes <ispa-picker> reads itself; contract names are not matched against the markup"]
  },
  "signatures":{
-  "doc":"`<ispa-picker class=\"ispa-picker …\">` around the field of a native date or time input: a panel of our own opens under it, and the person can type as well. The `type` of the native input says what is chosen: `date`, `week`, `month`, `time` or `datetime-local`; `picker=\"quarter\"` and `picker=\"year\"` go with a text input. Two inputs in the field are the start and the end of a range. The native inputs stay: the form reads them, `min`, `max`, `step` and `required` count, and each choice sends their `input` and `change` events. `step` below 60 adds the seconds. Presets come from the `<datalist>` of the (first) input, for a range as `2026-12-01/2026-12-07`. After the page sets a value by a script, call `refresh()`. Two times take `auto-swap` and `allow-overnight`. Without both, an end before the start swaps the two without a word. `auto-swap` swaps them and says \"Swapped\"; `auto-swap=\"false\"` refuses the pair: it stays in the fields, the end is marked with the reason, and the native inputs keep what they held but lose their `name` until the pair is in order, so the form sends neither. `allow-overnight` keeps the two as entered and says \"Next day\"; it wins. Attributes: `format` (what the field shows), `clearable`, `locale` (else the `lang` of the page), `week-start`. Property: `disabledDate`.",
-  "events":{"change":{"calls":["new Event('change', { bubbles: true })"]},"input":{"calls":["new Event('input', { bubbles: true })"]}},
+  "doc":"`<ispa-picker class=\"ispa-picker …\">` around the field of a native date or time input: a panel of our own opens under it, and the person can type as well. The `type` of the native input says what is chosen: `date`, `week`, `month`, `time` or `datetime-local`; `picker=\"quarter\"` and `picker=\"year\"` go with a text input. Two inputs in the field are the start and the end of a range. The native inputs stay: the form reads them, `min`, `max`, `step` and `required` count, and each choice sends their `input` and `change` events. `step` below 60 adds the seconds. Presets come from the `<datalist>` of the (first) input, for a range as `2026-12-01/2026-12-07`. After the page sets a value by a script, call `refresh()`. Two times take `auto-swap` and `allow-overnight`. Without both, an end before the start swaps the two without a word. `auto-swap` swaps them and says \"Swapped\"; `auto-swap=\"false\"` refuses the pair. `allow-overnight` keeps the two as entered and says \"Next day\"; it wins. What the picker cannot take stays in its field, with the reason under it: text that is no date, a date that `disabledDate` blocks, half of a range that was chosen in the panel, a refused pair. The native inputs keep what they held, but lose their `name` until the field is right, so the form sends no old value, and both inputs have the reason as their custom validity. The tag sends `ispa:text-error` with the reason as its `detail`, and with an empty string when it is over. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. Attributes: `format` (what the field shows), `clearable`, `locale` (else the `lang` of the page), `week-start`. Property: `disabledDate`.",
+  "events":{
+   "change":{"calls":["new Event('change', { bubbles: true })"]},
+   "input":{"calls":["new Event('input', { bubbles: true })"]},
+   "ispa:text-error":{"calls":["new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"]}
+  },
   "exposed":{"disabledDate":"((date: Date) => boolean) | null","refresh":"() => void"},
   "not_read":["props.type"]
  },
@@ -67,10 +71,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"different",
+   "name":"ispa:text-error",
+   "note":"An event of the tag; the reason, or an empty string, is in `detail`.",
    "kind":"event",
-   "evidence":[{"file":"packages/html/demo/time-picker.html","absent":"text-error"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/picker.ts","text":"new CustomEvent('ispa:text-error', { bubbles: true, detail: message })"}]
   },
   {"concept":"Confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
   {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
@@ -155,7 +161,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],

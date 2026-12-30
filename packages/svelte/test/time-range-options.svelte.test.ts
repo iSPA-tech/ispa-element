@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ITimeRangePicker } from '../src/index.ts'
 // jsdom has no popovers: the same stand-ins as the tests of the script use.
 import '../../html/test/setup.ts'
+// The components load this script when they mount. Loaded here first, no case has to wait for the disk.
+import '@ispa-tech/element-html'
 
 // The behaviour matrix of the two options through the component: what is typed, what the form sends and what the page hears.
 
@@ -96,7 +98,13 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of
       const [sent, shown] = mode === 'refuse' ? [NONE, ['22:00', '06:00']] : [PAST_MIDNIGHT[mode].sent, PAST_MIDNIGHT[mode].sent]
       return run((made) => made.both(['22:00', '06:00'], key), sent as Pair, shown as Pair, null)
     })
-    it('text that is no time goes back', () => run((made) => made.put(made.start, '25:99', key, null), OLD))
+    it('text that is no time stays, and the form sends neither end', async () => {
+      const made = await make(OPTIONS[mode])
+      made.put(made.start, '25:99', key, null)
+      expect([made.sent(), made.shown(), made.line('error')]).toEqual([NONE, ['25:99', '17:30'], 'Use the format HH:mm'])
+      expect(made.onchange).not.toHaveBeenCalled()
+      await made.done()
+    })
   })
 
   const enter = (made: Awaited<ReturnType<typeof make>>, then?: string) => {

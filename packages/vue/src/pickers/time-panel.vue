@@ -9,6 +9,8 @@ import { focusSoon } from './focus'
 
 const props = defineProps({
   value: { type: Date as PropType<Date | null>, default: null },
+  /** The day of a time that is chosen without a value; today when it is left out. */
+  day: { type: Date as PropType<Date | null>, default: null },
   /** The columns come from the format: `HH:mm` has hours and minutes only. */
   format: { type: String, default: 'HH:mm:ss' },
   use12Hours: { type: Boolean, default: false },
@@ -27,7 +29,7 @@ const twelve = computed(() => props.use12Hours || /[Aa]/.test(tokens.value))
 const has = computed(() => ({ hour: /[Hh]/.test(tokens.value), minute: /m/.test(tokens.value), second: /s/.test(tokens.value) }))
 
 const base = () => {
-  const n = new Date()
+  const n = props.day ?? new Date()
   return new Date(n.getFullYear(), n.getMonth(), n.getDate())
 }
 const current = computed(() => props.value ?? base())

@@ -53,7 +53,9 @@ export function IChipGroup({
   const isChosen = (v: IChipValue) => chosen.some((c) => String(c) === String(v))
 
   const press = (option: IChipOption) => {
-    if (multiple) setOwn(options.filter((o) => isChosen(o.value) !== (o === option)).map((o) => o.value))
+    // A value without a chip (its option is not loaded yet) stays, first in the list.
+    const others = chosen.filter((v) => !options.some((o) => String(o.value) === String(v)))
+    if (multiple) setOwn([...others, ...options.filter((o) => isChosen(o.value) !== (o === option)).map((o) => o.value)])
     else if (!isChosen(option.value)) setOwn(option.value)
   }
   const chips = options.map((option) => (

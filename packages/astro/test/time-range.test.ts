@@ -137,10 +137,10 @@ describe.each(MODES)('the rest of the matrix, %s', (mode) => {
       if (mode === 'refuse') made.expect([], ['22:00', '06:00'])
       else made.expect(overnight ? ['22:00', '06:00'] : ['06:00', '22:00'])
     })
-    it('text that is no time goes back', () => {
+    it('text that is no time stays, and the form sends neither end', () => {
       const made = fresh(mode, OLD)
       made.put(made.start, '25:99', key, null)
-      made.expect(OLD)
+      made.expect([], ['25:99', '17:30'])
     })
   })
 

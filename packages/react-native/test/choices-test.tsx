@@ -150,6 +150,13 @@ describe('IChipGroup', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'One' }))
     expect(many).toHaveBeenLastCalledWith(['a', 'c'])
   })
+
+  it('keeps a value whose option is not there yet when multiple', async () => {
+    const many = jest.fn()
+    await show(<IChipGroup label="Many" multiple options={options} defaultValue={['later', 'c']} onChange={many} />)
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'One' }))
+    expect(many).toHaveBeenLastCalledWith(['later', 'a', 'c'])
+  })
 })
 
 describe('ICollapse', () => {

@@ -11,6 +11,7 @@ api:
     disabled: { type: boolean, default: false }
     allowClear: { type: boolean, default: false }
     filterOption: { type: boolean | function, default: true }
+    optionsFor: { type: string, default: null }
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     status: { type: string, default: '', values: ['', error, warning] }
   slots: []
@@ -46,6 +47,8 @@ A text field with suggestions. `v-model` holds the text: the person may choose a
   The values must be unique.
 - `filterOption`: `true` (default) keeps the suggestions that contain the typed text; a function
   `(input, option)` decides; `false` shows them as given, for suggestions that come from the server on `search`.
+- `optionsFor`: with `filterOption` false, the text that `options` answer, as in the [select](select.md#a-search-on-a-server). While another
+  text is typed the suggestions are disabled. With or without it, typing leaves no suggestion active, so Enter sends the text to the form.
 - The list shows only while there is something to suggest.
 - `allowClear` adds a button that empties the field; it is not a tab stop.
 

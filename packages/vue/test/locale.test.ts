@@ -73,7 +73,6 @@ const DYNAMIC: Record<string, () => [string, string][]> = {
   [`${strength} | id | FALLBACKS[id]!`]: () => under('ispa.password-strength.', record(strength, 'FALLBACKS')),
   [`${strength} | ['weak', 'fair', 'good', 'strong'][level.value - 1]! | ['Weak', 'Fair', 'Good', 'Strong'][level.value - 1]!`]: () => under('ispa.password-strength.', levels()),
   'components/i-embed.vue | `ispa.embed.${key}` | fallback': () => under('ispa.embed.', embeds()),
-  "pickers/use-date-field.ts | `ispa.${key}.invalid` | 'Use the format {format}'": () => ['datepicker', 'timepicker'].map((key) => [`ispa.${key}.invalid`, 'Use the format {format}']),
   // The name of a row control: `nameOfRow` passes its own two arguments on.
   'components/i-table.vue | key | fallback': () =>
     under('ispa.table.', [...read('components/i-table.vue').matchAll(/nameOfRow\('(\w+)', '([^']+)'/g)].map((m): [string, string] => [m[1]!, m[2]!])),
@@ -112,7 +111,19 @@ function collect() {
       else keys.forEach((k, i) => asked.push({ key: head + k, text: texts[i]!, file }))
     }
   }
+  asked.push(...pickerTexts())
   return { asked, unknown, used }
+}
+
+/** Why the pickers refuse a text: core asks for these with the `text` that the control hands on. */
+function pickerTexts() {
+  const file = 'pickers/use-date-field.ts'
+  expect(read(file)).toContain('readPickerText(')
+  const code = readFileSync(path.resolve(src, '../../core/src/picker-draft.ts'), 'utf8')
+  const calls = [...code.matchAll(/\btext\((`[^`]*`|'[^']*'), '([^']*)'\)/g)]
+  // Each call is read: one in another form would be a text that nobody translates.
+  expect(calls).toHaveLength([...code.matchAll(/\btext\(['`]/g)].length)
+  return calls.flatMap(([, key, text]) => (key!.includes('${kind}') ? ['datepicker', 'timepicker'] : ['']).map((kind) => ({ key: key!.slice(1, -1).replace('${kind}', kind), text: text!, file })))
 }
 
 const { asked, unknown, used } = collect()

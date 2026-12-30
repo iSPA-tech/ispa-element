@@ -1,4 +1,5 @@
 import { sortableIdle, sortableKeys, startPointerSort, type SortableNote, type SortableState } from '@ispa-tech/element-core'
+import { firstOf, onFormReset } from './form-reset.ts'
 
 /** The announcements, with `{label}`, `{position}` and `{total}` in them. Missing ones use the English text. */
 export type SortableListOptions = Partial<Record<SortableNote, string>>
@@ -25,6 +26,7 @@ export function ispaSortableList(options: SortableListOptions = {}) {
   let held: HTMLElement | null = null
   // The click that ends a drag is not a press.
   let dragged = false
+  let stopReset = () => {}
   const list = () => root?.querySelector<HTMLElement>('[data-part="list"]') ?? null
   const rows = () => [...(list()?.children ?? [])].filter((el): el is HTMLElement => el instanceof HTMLElement)
   const handleOf = (row: HTMLElement | undefined | null) => row?.querySelector<HTMLElement>('[data-part="handle"]') ?? null
@@ -132,12 +134,23 @@ export function ispaSortableList(options: SortableListOptions = {}) {
   return {
     init(this: { $el: HTMLElement }) {
       root = this.$el
+      const first = firstOf(root, rows())
+      stopReset = onFormReset(root, () => {
+        mark(held, false)
+        held = null
+        state = sortableIdle()
+        const live = root?.querySelector('[data-part="live"]')
+        if (live) live.textContent = ''
+        // A row that the page has added since stays behind them, and one that it removed does not come back.
+        list()?.prepend(...first.filter((row) => row.isConnected))
+      })
       root.addEventListener('keydown', onKeydown)
       root.addEventListener('pointerdown', onPointerdown)
       root.addEventListener('click', onClick)
       root.addEventListener('keyup', onKeyup)
     },
     destroy() {
+      stopReset()
       root?.removeEventListener('keydown', onKeydown)
       root?.removeEventListener('pointerdown', onPointerdown)
       root?.removeEventListener('click', onClick)

@@ -16,7 +16,7 @@
   "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
@@ -47,6 +47,7 @@
    "notFoundContent",
    "optionFilterProp",
    "options",
+   "optionsFor",
    "placeholder",
    "showSearch",
    "size",
@@ -86,6 +87,11 @@
     "type":"unknown[] | null",
     "default":"null",
     "doc":"Values, `{ label, value, disabled }`, or groups `{ label, options }`. Without it, `i-select-option` children are the options."
+   },
+   "optionsFor":{
+    "type":"string | null",
+    "default":"null",
+    "doc":"With `filterOption` false: the text that `options` answer. Set it together with them. While another text is typed, the options are shown as disabled, so that nobody takes a result of the older search for one of the new."
    },
    "placeholder":{"type":"string","default":"''"},
    "showSearch":{"type":"boolean","default":"false","doc":"Type in the field to filter the options."},
@@ -205,6 +211,15 @@
    "evidence":[{"file":"packages/contracts/components/select.md","text":"loading"}]
   },
   {
+   "concept":"Which search the options answer",
+   "contract":"optionsFor",
+   "status":"equivalent",
+   "name":"optionsFor",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/contracts/components/select.md","text":"optionsFor"}]
+  },
+  {
    "concept":"The typed search changed",
    "contract":"search",
    "status":"equivalent",
@@ -236,7 +251,14 @@
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
    "files":["apps/docs/src/examples/select/basic.vue","apps/docs/src/examples/select/long.vue","apps/docs/src/examples/select/people.vue"]
   },
-  "documentation":[],
+  "documentation":[
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/select.md",
+    "language":"vue",
+    "code":"<script setup>\nconst answer = ref({ query: '', people: [] })\nlet latest = 0\nasync function search(query) {\n  const request = ++latest\n  loading.value = true\n  try {\n    const people = await api.people(query)\n    if (request === latest) answer.value = { query, people }\n  } catch {\n    // The person has to hear of it, and nothing old may look like a result.\n    if (request === latest) answer.value = { query, people: [] }\n  } finally {\n    if (request === latest) loading.value = false\n  }\n}\n</script>\n\n<i-select show-search :filter-option=\"false\" :options=\"answer.people\" :options-for=\"answer.query\" :loading=\"loading\" @search=\"search\" />"
+   }
+  ],
   "missing":false
  },
  "contract":{
@@ -268,6 +290,7 @@
    "showSearch":{"type":"boolean","default":false},
    "filterOption":{"type":"boolean | function","default":true},
    "optionFilterProp":{"type":"string","default":"value"},
+   "optionsFor":{"type":"string","default":null},
    "loading":{"type":"boolean","default":false},
    "notFoundContent":{"type":"string","default":""},
    "maxTagCount":{"type":"number","default":null},
@@ -282,8 +305,8 @@
    {"keys":["ArrowDown","ArrowUp"],"action":"open the list; move to the next or previous enabled option","wraps":true},
    {"keys":["Enter"],"action":"open the list; choose the active option. Enter never submits the form around the field"},
    {"keys":["Space"],"action":"open the list, when the field cannot be typed in"},
-   {"keys":["Escape"],"action":"close the list and keep the value"},
-   {"keys":["Tab"],"action":"close the list and move on"},
+   {"keys":["Escape"],"action":"close the list, drop the typed text and keep the value"},
+   {"keys":["Tab"],"action":"close the list and move on; in tags mode the typed text becomes a tag"},
    {"keys":["Home","End","PageUp","PageDown"],"action":"jump in the list"},
    {"keys":["Backspace"],"action":"multiple and tags: remove the last chosen value when no text is typed"},
    {"keys":["Backspace","Delete"],"action":"one value with allowClear: clear it while the list is closed"},
@@ -309,7 +332,10 @@
     "aria-label"
    ]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "React: `onSearch` tells what is typed and erased. There is no event for opening and closing, and the clear button and a choice empty the text without `onSearch`; in Vue the clear button sends `search` with an empty text. A page that wants the full list back after a choice loads it in `onChange`.",
+   "`mode=\"multiple\"` shows the chosen values as tags and keeps the list open. `mode=\"tags\"` also takes what the person types: Enter adds it, and each of `tokenSeparators` ends a tag while typing or pasting. A person who types a tag and goes on without Enter means the tag. So the typed text becomes one, without the spaces around it, when the focus leaves the field, when a press beside the field closes the list, and in a submit that leaves the focus in the field, such as `requestSubmit()` (Vue and Blade). A text that names an option takes that option. A tag that is chosen already stays, and the text goes. The name of a disabled option is dropped, as before: there is no message for it. Escape drops the text, a press on an option takes the option in its place, and another window that comes to the front changes nothing. With the press that leaves the field the value changes at once and the tag is drawn when the press has ended, so that no button moves away from under the pointer. In `multiple` mode the text is only a search and is dropped."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"select-option, select-opt-group","source":"packages/contracts/components/select.md"}],

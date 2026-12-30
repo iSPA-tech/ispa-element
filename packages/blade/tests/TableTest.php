@@ -191,6 +191,77 @@ class TableTest extends TestCase
         $this->assertSame(3, $dom->query('//tr[@data-part="row"]/td[2]//i')->length);
     }
 
+    public function test_a_cell_is_written_in_blade_with_the_row_the_value_and_the_variables_of_the_page(): void
+    {
+        $html = $this->render(<<<'BLADE'
+            <x-ispa::table :columns="$columns" :data-source="$rows" row-key="id" :cells="['state' => fn () => 'not used']">
+                @ispaCell('state')
+                    <x-ispa::badge :id="'state-'.$record['id']">{{ $value }}</x-ispa::badge>
+                    @if ($index === 1) <em>{{ $label }}</em> @endif
+                @endIspaCell
+                @ispaCell('user.name')
+                    <a href="/users/{{ $record['id'] }}">{{ $value }}</a>
+                @endIspaCell
+            </x-ispa::table>
+            BLADE, [
+            'columns' => [['key' => 'state', 'dataIndex' => 'state'], ['dataIndex' => ['user', 'name']], ['key' => 'plain', 'dataIndex' => 'state']],
+            'rows' => [['id' => 7, 'state' => '<script>alert(1)</script>', 'user' => ['name' => '"><img src=x onerror=alert(1)>']], ['id' => 8, 'state' => 'Open', 'user' => ['name' => 'An']]],
+            'label' => 'from the page',
+        ]);
+        $dom = $this->dom($html);
+        $this->assertSame('<script>alert(1)</script>', trim($dom->query('//*[@id="state-7"]')->item(0)->textContent));
+        $this->assertSame('Open', trim($dom->query('//*[@id="state-8"]')->item(0)->textContent));
+        $this->assertSame('"><img src=x onerror=alert(1)>', $dom->query('//a[@href="/users/7"]')->item(0)->textContent);
+        $this->assertSame(0, $dom->query('//script | //img')->length);
+        $this->assertSame(1, $dom->query('//em[text()="from the page"]')->length);
+        $this->assertStringNotContainsString('not used', $html);
+    }
+
+    public function test_a_cell_can_hold_a_table_with_cells_of_its_own_and_a_closure_can_return_a_view(): void
+    {
+        view()->addNamespace('laravel', __DIR__.'/Laravel/views');
+        $html = $this->render(<<<'BLADE'
+            <x-ispa::table id="outer" :columns="[['key' => 'a'], ['key' => 'b', 'dataIndex' => 'name']]" :data-source="$rows" row-key="id" :cells="['b' => fn ($record) => view('laravel::name', ['name' => $record['name']])]">
+                @ispaCell('a')
+                    <x-ispa::table :columns="[['key' => 'a', 'dataIndex' => 'n']]" :data-source="$record['lines']" row-key="n" :pagination="false">
+                        @ispaCell('a')<i>{{ $value }}</i>@endIspaCell
+                    </x-ispa::table>
+                    <b>{{ $record['name'] }}</b>
+                @endIspaCell
+            </x-ispa::table>
+            BLADE, ['rows' => [['id' => 1, 'name' => '<u>One</u>', 'lines' => [['n' => 11], ['n' => 12]]], ['id' => 2, 'name' => 'Two', 'lines' => [['n' => 21]]]]]);
+        $dom = $this->dom($html);
+        $texts = fn (string $path) => array_map(fn ($node) => $node->textContent, iterator_to_array($dom->query($path)));
+        $this->assertSame(['11', '12', '21'], $texts('//i'));
+        $this->assertSame(['<u>One</u>', 'Two'], $texts('//b'));
+        $this->assertSame(['<u>One</u>', 'Two'], $texts('//strong'));
+    }
+
+    public function test_a_cell_outside_the_tag_of_a_table_says_so(): void
+    {
+        $cell = "@ispaCell('a') x @endIspaCell";
+        foreach ([$cell, "<x-ispa::badge>{$cell}</x-ispa::badge>", "<x-ispa::table :columns=\"[['key' => 'a']]\"><x-ispa::badge>{$cell}</x-ispa::badge></x-ispa::table>", "<x-dynamic-component component=\"ispa::table\">{$cell}</x-dynamic-component>"] as $blade) {
+            try {
+                $this->render($blade);
+                $this->fail('No error: '.$blade);
+            } catch (\Throwable $error) {
+                $this->assertStringContainsString("@ispaCell('a')", $error->getMessage());
+            }
+        }
+    }
+
+    public function test_an_error_in_a_cell_leaves_no_output_open(): void
+    {
+        $level = ob_get_level();
+        try {
+            $this->render("<x-ispa::table :columns=\"[['key' => 'a']]\" :data-source=\"[['key' => 1]]\">@ispaCell('a')<x-ispa::badge>{{ \$record['none']->x() }}</x-ispa::badge>@endIspaCell</x-ispa::table>");
+            $this->fail('No error');
+        } catch (\Throwable $error) {
+            $this->assertNotInstanceOf(\PHPUnit\Framework\AssertionFailedError::class, $error);
+        }
+        $this->assertSame($level, ob_get_level());
+    }
+
     public function test_alignment_footprint_and_header_row_classes_follow_the_vue_twin(): void
     {
         $dom = $this->dom($this->table(':pagination="false" size="middle"'));

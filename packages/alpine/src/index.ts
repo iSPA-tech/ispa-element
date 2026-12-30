@@ -1,8 +1,10 @@
 import { guardBusyButtons } from './busy-button.ts'
+import { guardSendOnce } from './send-once.ts'
 import type { Alpine } from 'alpinejs'
 import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
 import { ispaCollapse } from './collapse.ts'
+import { resettable } from './form-reset.ts'
 import { ispaFormSummary } from './form-summary.ts'
 import { ispaEmailSuggest } from './email-suggest.ts'
 import { ispaDialog } from './dialog.ts'
@@ -96,11 +98,12 @@ const magicToast = {
  *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
  * - magics `$ispaToast`, `$ispaConfirm` and `$ispaNotify`.
- * It also stops presses of a loading button (`guardBusyButtons`).
+ * It also stops presses of a loading button (`guardBusyButtons`) and the second submit of a form with `send-once` (`guardSendOnce`).
  * The Blade components use all of them. Put `<x-ispa::strings />` in the layout for the texts that JavaScript builds.
  */
 export default function IspaAlpine(Alpine: Alpine): void {
   guardBusyButtons()
+  guardSendOnce()
   Alpine.directive('ispa-reveal', reveal)
   Alpine.directive('ispa-count', count)
   Alpine.data('ispaImage', ispaImage)
@@ -143,19 +146,19 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.data('ispaRatingSummary', ispaRatingSummary)
   Alpine.data('ispaTextEffect', ispaTextEffect)
   Alpine.data('ispaSegmented', ispaSegmented)
-  Alpine.data('ispaSwitch', ispaSwitch)
+  Alpine.data('ispaSwitch', resettable('value', ispaSwitch))
   Alpine.data('ispaAlert', ispaAlert)
   Alpine.data('ispaToast', ispaToast)
   Alpine.data('ispaPricingToggle', ispaPricingToggle)
-  Alpine.data('ispaInputNumber', ispaInputNumber)
-  Alpine.data('ispaSelect', ispaSelect)
-  Alpine.data('ispaAutoComplete', ispaAutoComplete)
-  Alpine.data('ispaSlider', ispaSlider)
+  Alpine.data('ispaInputNumber', resettable('value', ispaInputNumber))
+  Alpine.data('ispaSelect', resettable('model', ispaSelect))
+  Alpine.data('ispaAutoComplete', resettable('text', ispaAutoComplete))
+  Alpine.data('ispaSlider', resettable('value', ispaSlider))
   Alpine.data('ispaTabs', ispaTabs)
   Alpine.data('ispaTable', ispaTable)
   Alpine.data('ispaTree', ispaTree)
-  Alpine.data('ispaDatePicker', ispaDatePicker)
-  Alpine.data('ispaTimePicker', ispaTimePicker)
+  Alpine.data('ispaDatePicker', resettable('model', ispaDatePicker))
+  Alpine.data('ispaTimePicker', resettable('model', ispaTimePicker))
   Alpine.data('ispaCascader', ispaCascader)
   Alpine.data('ispaUpload', ispaUpload)
   Alpine.data('ispaCollapse', ispaCollapse)

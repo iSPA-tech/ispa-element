@@ -325,6 +325,7 @@
     {"args":[["a1","a31","a32"],"a"],"result":[]},
     {"args":[["b1"],"b"],"result":[]},
     {"args":[[],"a31"],"result":["a31"]},
-    {"args":[["a31"],"a3"],"result":["a3","a31","a32"]}
+    {"args":[["a31"],"a3"],"result":["a3","a31","a32"]},
+    {"args":[["later","b1"],"a31"],"result":["later","a31","b","b1"]}
   ]
 }

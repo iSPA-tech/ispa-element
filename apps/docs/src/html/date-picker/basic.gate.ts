@@ -41,10 +41,16 @@ export const gateActions = [
     await birthday.fill('01/01/2027')
     await page.keyboard.press('Enter')
     await expect(value(page, 'birthday')).toHaveText('2027-01-01')
-    // Text that is no date goes back.
+    // Text that is no date stays, with the reason, and the value is the last date. Escape drops the text.
     await birthday.fill('soon')
     await page.keyboard.press('Enter')
+    await expect(birthday).toHaveValue('soon')
+    await expect(birthday).toHaveAttribute('aria-invalid', 'true')
+    await expect(birthday).toHaveAccessibleDescription(/dd\/mm\/yyyy|DD\/MM\/YYYY/)
+    await expect(value(page, 'birthday')).toHaveText('2027-01-01')
+    await page.keyboard.press('Escape')
     await expect(birthday).toHaveValue('01/01/2027')
+    await expect(birthday).not.toHaveAttribute('aria-invalid')
     await page.keyboard.press('Escape')
   },
   // Blocked by `min` and by the page: not chosen by a click, and marked for a screen reader.

@@ -1,5 +1,5 @@
-import { awaitsOtherEnd, formatDate, secondOfDay as seconds } from '@ispa-tech/element-core'
-import { createShell, pageLocale, readFormatted, timeColumns, type Shell, type TimeColumns } from './picker-shell.ts'
+import { awaitsOtherEnd, formatDate, leavesWindow, readPickerText, secondOfDay as seconds, timeDay } from '@ispa-tech/element-core'
+import { createShell, heldDraft, pageLocale, readFormatted, timeColumns, type HeldDraft, type Shell, type TimeColumns } from './picker-shell.ts'
 import type { Magics } from './types.ts'
 
 export type TimePickerOptions = {
@@ -34,9 +34,9 @@ type Self = Magics & { model: string | null | Array<string | null> }
  *
  * Parts, by `data-part`: `input` (or `start` and `end`), `clear`, `icon`, `panel` (with `data-label-hour|minute|second|period`
  * and the `data-cls-*` classes), `time` (the columns go here), `now`, `ok`; of a range also `hint` (`data-label-next-day`, `data-label-swapped`) and
- * `error` (`data-label-order`), each with its classes in `data-cls-on` and `data-cls-off`. A `change` event carries the value (a string, or
+ * `error` (see `heldDraft`), each with its classes in `data-cls-on` and `data-cls-off`. A `change` event carries the value (a string, or
  * the pair); bind it with `x-modelable="model"`. Typing: Enter and leaving the field read the text, and text that does not
- * fit goes back.
+ * fit stays with the reason, and the form is not sent.
  */
 export function ispaTimePicker(options: TimePickerOptions = {}) {
   const range = options.range === true
@@ -47,26 +47,26 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   const count = range ? 2 : 1
   const steps = { hourStep: options.hourStep ?? 1, minuteStep: options.minuteStep ?? 1, secondStep: options.secondStep ?? 1 }
 
+  const day = () => timeDay(valueFormat)
+
   let self: Self
   let root: HTMLElement
   let shell: Shell
   let columns: TimeColumns | null = null
   let locale = 'en-US'
   let committed: Pair = [null, null]
-  let pending: Pair = [null, null]
-  // One end typed while the other is still missing: it stays in its field, with no value yet, until the other end is known.
-  let typed: Pair | null = null
+  // What is typed or chosen and not the value yet.
+  let held: HeldDraft
   let active = 0
   let stopListening: Array<() => void> = []
   let swapped = false
   const reversed = ([from, to]: Pair) => range && !!from && !!to && seconds(from) > seconds(to)
   /** An end before the start that the page does not want: it stays as entered and is not a value. */
   const refused = (pair: Pair) => options.allowOvernight !== true && options.autoSwap === false && reversed(pair)
-  // What the server said about the end, before the script.
-  let ownInvalid: string | null = null
+  let orderText = ''
 
   const show = (d: Date | null) => (d ? formatDate(d, format, locale) : '')
-  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale) ?? readFormatted(v, format, locale)
+  const readValue = (v: unknown): Date | null => readFormatted(v, valueFormat, locale, day()) ?? readFormatted(v, format, locale, day())
   const toPair = (model: unknown): Pair => {
     const list = Array.isArray(model) ? model : [model]
     return [readValue(list[0]), count === 2 ? readValue(list[1]) : null]
@@ -78,18 +78,19 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
   }
   const sameModel = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
   const isOpen = () => shell.isOpen()
-  const shown = (): Pair => (isOpen() ? pending : (typed ?? committed))
 
   function paint() {
-    const pair = shown()
-    shell.inputs.forEach((input, i) => {
-      input.value = show(pair[i] ?? null)
-    })
-    // While the fields show a refused pair, the form must not send the earlier one in its place.
-    shell.writeValues(written(committed), refused(pair))
-    paintOrder(pair)
+    const pair = held.shown()
+    // A pair of the page in the wrong order is marked too; it is still its value, and is sent. One that is being chosen is not.
+    const order = refused(pair) ? orderText : ''
+    held.paint(order)
+    // While the fields show what was refused, the form must not send the earlier value in its place.
+    shell.writeValues(written(committed), !!held.message() || (!!order && held.chosen()))
+    paintHint(pair)
+    root.toggleAttribute('data-reversed', !!order)
     shell.setClearable(allowClear && committed.slice(0, count).some(Boolean))
     if (isOpen()) {
+      const pending = held.pending()
       // OK confirms the field being chosen: with no time in it (or, for an end, no start before it) there is nothing to confirm.
       const ok = shell.panel.querySelector<HTMLButtonElement>('[data-part="ok"]')
       if (ok) ok.disabled = !pending[active] || (range && active === 1 && (!pending[0] || refused(pending)))
@@ -100,78 +101,31 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
     }
   }
 
-  /** The line after the end (`hint`), and the reason under the field when the end is before the start (`error`). */
-  function paintOrder(pair: Pair) {
-    if (!range) return
-    const line = (name: string, text: string) => {
-      const el = root.querySelector<HTMLElement>(`[data-part="${name}"]`)
-      if (!el) return
-      if (el.textContent !== text) el.textContent = text
-      el.className = (text ? el.dataset.clsOn : el.dataset.clsOff) ?? ''
-    }
-    const label = (part: string, name: string) => root.querySelector<HTMLElement>(`[data-part="${part}"]`)?.dataset[name] ?? ''
-    line('hint', options.allowOvernight === true ? (reversed(pair) ? label('hint', 'labelNextDay') : '') : options.autoSwap === true && swapped ? label('hint', 'labelSwapped') : '')
-    const wrong = refused(pair)
-    line('error', wrong ? label('error', 'labelOrder') : '')
-    root.toggleAttribute('data-reversed', wrong)
-    const end = shell.inputs[1]
-    if (wrong) end?.setAttribute('aria-invalid', 'true')
-    else if (ownInvalid === null) end?.removeAttribute('aria-invalid')
-    else end?.setAttribute('aria-invalid', ownInvalid)
+  /** The line after the end. */
+  function paintHint(pair: Pair) {
+    const el = root.querySelector<HTMLElement>('[data-part="hint"]')
+    if (!range || !el) return
+    const { labelNextDay = '', labelSwapped = '', clsOn = '', clsOff = '' } = el.dataset
+    const text = options.allowOvernight === true ? (reversed(pair) ? labelNextDay : '') : options.autoSwap === true && swapped && !held.typed() ? labelSwapped : ''
+    if (el.textContent !== text) el.textContent = text
+    el.className = text ? clsOn : clsOff
   }
 
-  function commit(pair: Pair | null) {
-    if (pair && refused(pair)) {
-      typed = pending = pair
-      paint()
-      return
-    }
-    swapped = !!pair && options.allowOvernight !== true && reversed(pair)
-    if (!pair) committed = [null, null]
-    else committed = swapped ? [pair[1], pair[0]] : pair
-    pending = [...committed]
-    typed = null
+  /** The pair is the value now. */
+  function commit(pair: Pair, entered: Pair) {
+    swapped = pair[0] !== entered[0]
+    committed = pair
     const model = modelOf(committed)
     self.model = model
     paint()
     root.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: model }))
   }
-
-  function readText(i: number) {
-    const raw = shell.inputs[i]!.value.trim()
-    const others = shell.inputs.some((input, j) => j !== i && input.value.trim() !== '')
-    if (raw === '') {
-      // Emptying every field clears the value (the keyboard way to clear); emptying one goes back.
-      if (allowClear && !others) {
-        commit(null)
-        return
-      }
-    } else {
-      const date = readFormatted(raw, format, locale, committed[i])
-      if (date) {
-        const next: Pair = [...shown()]
-        next[i] = date
-        if (count === 1 || (next[0] && next[1] && (options.allowOvernight === true || !awaitsOtherEnd(next, committed, i === 0 ? 0 : 1, seconds)))) {
-          commit(next)
-        } else {
-          swapped = false
-          typed = pending = next
-        }
-      }
-    }
-    paint()
-  }
-  const changedText = (i: number) => shell.inputs[i]!.value.trim() !== show(shown()[i] ?? null)
-  const readChanged = () => shell.inputs.forEach((_, i) => changedText(i) && readText(i))
-  /** The focus leaves the control: a pair that waited for its other end is the value now. */
-  const commitTyped = () => {
-    if (typed?.[0] && typed[1]) commit(typed)
-  }
   const isField = (target: EventTarget | null) => shell.inputs.includes(target as HTMLInputElement)
 
   function confirm() {
-    if (!pending[active]) return
-    if (range && active === 0) {
+    held.readTyping()
+    if (!held.pending()[active]) return
+    if (range && active === 0 && !disabled[1]) {
       // By keyboard the focus goes to the columns of the end (OK is off until a time is chosen in them).
       const focused = shell.panel.contains(document.activeElement)
       active = 1
@@ -179,8 +133,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       if (focused) columns?.focus()
       return
     }
-    if (range && (!pending[0] || refused(pending))) return
-    commit(pending)
+    if (!held.confirm()) return
     root.dispatchEvent(new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) }))
     shell.close(true)
   }
@@ -192,44 +145,65 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
 
   return {
     model: (options.value ?? null) as string | null | Array<string | null>,
-    init(this: Self) {
+    init(this: Self & { repaint(): void }) {
       self = this
       root = this.$el
       locale = pageLocale()
       committed = toPair(this.model)
       const created = createShell(root, {
         disabled,
-        onLeave(refocus) {
-          readChanged()
-          // A press outside while the focus is in the panel: no field will blur.
-          if (!refocus && !isField(document.activeElement)) commitTyped()
+        onLeave(how) {
+          if (how !== 'tab') return held.submit()
+          // The focus may only be going to the other field: the blur decides.
+          held.readTyping()
+          held.keep()
         },
-        onEscape: () => (typed = null),
+        onEscape: () => held.cancel(),
         onToggle(open) {
           if (open) {
             swapped = false
-            pending = [...(typed ?? committed)]
-            columns?.update(pending[active] ?? null)
+            held.open()
           }
           paint()
           root.dispatchEvent(new CustomEvent('open-change', { bubbles: true, detail: open }))
         },
         onClear() {
-          commit(null)
+          held.commit([null, null])
           shell.close(true)
         },
       })
       if (!created) return
       shell = created
-      ownInvalid = refused(committed) ? null : (shell.inputs[1]?.getAttribute('aria-invalid') ?? null)
-      const host = shell.panel.querySelector<HTMLElement>('[data-part="time"]')
-      if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, (date) => {
-        pending = pending.slice() as Pair
-        pending[active] = date
-        paint()
+      // The server marks a pair in the wrong order; the script does it from here on.
+      if (refused(committed)) shell.inputs[1]?.removeAttribute('aria-invalid')
+      held = heldDraft(this, root, shell, (text) => {
+        orderText = text('order', 'The end is before the start')
+        return {
+          count,
+          isOpen,
+          value: () => committed,
+          show,
+          read: (raw, end) => readPickerText(raw, { format, kind: 'timepicker', current: committed[end] ?? day(), locale, text }),
+          incomplete: () => text('ispa.timepicker.incomplete', 'Enter both times'),
+          // An end that the page fixed is not swapped either.
+          backwards: (pair) => (refused(pair) || (options.allowOvernight !== true && reversed(pair) && disabled.some(Boolean)) ? orderText : ''),
+          order: ([from, to]) => (options.allowOvernight !== true && reversed([from, to]) ? [to, from] : [from, to]),
+          allowClear: () => allowClear,
+          closed: (end) => disabled[end]!,
+          awaits: (pair, end) => options.allowOvernight !== true && awaitsOtherEnd(pair, committed, end, seconds),
+          commit,
+          changed: () => held && paint(),
+        }
       })
+      const take = (date: Date) => {
+        held.readTyping()
+        held.take(active as 0 | 1, (pair) => (active ? [pair[0], date] : [date, pair[1]]))
+      }
+      const host = shell.panel.querySelector<HTMLElement>('[data-part="time"]')
+      if (host) columns = timeColumns(host, shell.panel, { format, use12Hours: options.use12Hours === true, ...steps }, take, day)
 
       shell.inputs.forEach((input, i) => {
+        const end = i as 0 | 1
         if (disabled[i]) input.disabled = true
         listen(input, 'click', () => {
           if (disabled[i]) return
@@ -239,6 +213,7 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
         })
         listen(input, 'keydown', (event: KeyboardEvent) => {
           if (disabled[i] || event.isComposing) return
+          held.readTyping()
           if (event.key === 'ArrowDown' && !event.altKey) {
             event.preventDefault()
             active = i
@@ -247,25 +222,37 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
             columns?.focus()
           } else if (event.key === 'Enter') {
             event.preventDefault()
-            if (changedText(i)) readText(i)
-            else if (isOpen()) shell.close(false)
+            if (held.unread(end)) held.read(end)
+            else if (held.chosen()) {
+              held.submit()
+              if (!held.message()) shell.close(false)
+            } else if (isOpen()) shell.close(false)
             else {
               active = i
               shell.open(i)
             }
+          } else if (event.key === 'Escape' && !isOpen() && held.ahead()) {
+            // With the panel closed: only the text goes back, and a dialog around the field stays open.
+            event.preventDefault()
+            event.stopPropagation()
+            held.cancel()
           }
         })
+        listen(input, 'input', () => held.input(end, input.value))
         listen(input, 'blur', (event: FocusEvent) => {
           if (shell.panel.contains(event.relatedTarget as Node | null)) return
-          if (changedText(i)) readText(i)
-          if (!isField(event.relatedTarget)) commitTyped()
+          held.readTyping()
+          if (leavesWindow(input)) return
+          if (!isField(event.relatedTarget)) held.settle()
+          else if (held.unread(end)) held.read(end)
         })
       })
       const now = shell.panel.querySelector<HTMLElement>('[data-part="now"]')
       if (now) listen(now, 'click', () => {
-        pending = pending.slice() as Pair
-        pending[active] = new Date()
-        paint()
+        const at = new Date()
+        const now = day()
+        now.setHours(at.getHours(), at.getMinutes(), at.getSeconds())
+        take(now)
       })
       const ok = shell.panel.querySelector<HTMLElement>('[data-part="ok"]')
       if (ok) listen(ok, 'click', confirm)
@@ -275,15 +262,19 @@ export function ispaTimePicker(options: TimePickerOptions = {}) {
       this.$watch('model', (value) => {
         if (sameModel(value, modelOf(committed))) return
         committed = toPair(value)
-        pending = [...committed]
-        typed = null
         paint()
       })
+    },
+    /** Show the value, and drop what was typed. */
+    repaint(this: { model: unknown }) {
+      committed = toPair(this.model)
+      held?.cancel()
     },
     destroy() {
       for (const stop of stopListening) stop()
       stopListening = []
       columns?.destroy()
+      held?.destroy()
       shell?.destroy()
     },
   }

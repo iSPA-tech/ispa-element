@@ -6,10 +6,11 @@
  * Docs: https://element.ispa.tech/components/input-number
  */
 import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
-import { useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField } from '../field'
+import { useHeldSubmit } from '../held-submit'
 import { setsWidth } from '../pickers/picker-shell'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'size' | 'type' | 'className' | 'style'
@@ -79,6 +80,24 @@ export function IInputNumber({
     const next = settledNumber(text, current, limits, parser)
     update(next, { focused: stays, draft: stays && !formatter ? plain(next) : null })
   }
+  // A form that is submitted while the person is still in the field settles it first, so what is sent is what is shown. No text is refused here.
+  const root = useRef<HTMLSpanElement>(null)
+  const given = useRef<{ over: typeof value } | null>(null)
+  useHeldSubmit(() => [root.current?.querySelector('input') ?? null], {
+    off: disabled || readOnly,
+    message: () => '',
+    typing: () => {
+      const next = settledNumber(text, current, limits, parser)
+      return focused && (next !== current || (formatter ? parseNumberText(text, parser) !== next : text !== plain(next)))
+    },
+    settle: () => {
+      given.current = onChange && settledNumber(text, current, limits, parser) !== current ? { over: value } : null
+      settle(true)
+    },
+    unanswered: () => given.current !== null && Object.is(given.current.over, value),
+    focus: () => false,
+    report: () => {},
+  })
   function stepBy(direction: 1 | -1, factor = 1) {
     if (disabled || readOnly) return
     const { value: next, offset } = stepNumber(current, direction, step, factor, limits)
@@ -107,7 +126,7 @@ export function IInputNumber({
   const sized = !setsWidth(className)
   const before = Boolean(addonBefore)
   const after = Boolean(addonAfter)
-  const { root, parts } = bemClasses(inputNumberRecipe, {
+  const { root: rootClass, parts } = bemClasses(inputNumberRecipe, {
     size,
     tone: disabled ? 'disabled' : item.status,
     look,
@@ -153,7 +172,7 @@ export function IInputNumber({
     )
 
   return (
-    <span className={cx(root, className)} style={style} data-size={Object.hasOwn(inputNumberRecipe.variants.size!, size ?? '') ? size : 'base'} data-look={look}>
+    <span ref={root} className={cx(rootClass, className)} style={style} data-size={Object.hasOwn(inputNumberRecipe.variants.size!, size ?? '') ? size : 'base'} data-look={look}>
       {before && (
         <span className={parts['addon-before']} data-part="addon-before">
           {addonBefore}

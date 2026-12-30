@@ -178,6 +178,8 @@ onBeforeUnmount(() => {
       <TransitionGroup
         tag="div"
         class="flex flex-col gap-2"
+        :role="list.length ? 'region' : undefined"
+        :aria-label="list.length ? config.t('ispa.toast.label', 'Messages') : undefined"
         :move-class="STACK_MOVE"
         leave-active-class="animate-none transition-opacity duration-fast ease-standard"
         leave-to-class="opacity-0"

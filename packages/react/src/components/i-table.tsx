@@ -106,6 +106,12 @@ export function ITable<Row>({
   function toggleSort(key: string) {
     const next = { key, order: nextSortOrder(sort.key === key ? sort.order : null) }
     setOwnSort(next)
+    // A new order is read from its top: a sort from a later page goes back to page 1 and says so. A page that keeps `current` itself decides.
+    if (pagination !== false && current > 1) {
+      setOwnPage(1)
+      given.onChange?.(1, pageSize)
+      return report(1, pageSize, next)
+    }
     report(current, pageSize, next)
   }
 

@@ -117,6 +117,12 @@ the modal works.
   the remaining height and scrolls, with the header and the footer in place.
 - `bodyStyle` is an object of CSS properties set on the body element.
 
+## Blade: a dialog that is open after a reload
+
+`open` renders the dialog open, for example after a refused form. No press opened it, so there is no control for the focus to go back to. `opener` is the id of
+that control: it gets the focus when the dialog closes, also when something else on the page had taken the focus on load. A dialog that a press opens still gives
+the focus back to what was pressed; `opener` is only for when nothing was.
+
 ## Expressive
 
 Under `data-motion="expressive"` the panel pops in (`animate-pop-in`, 220ms, spring) and the dark area fades in over 200ms. Under `data-look="expressive"` nothing changes. There is no exit animation.

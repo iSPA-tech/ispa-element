@@ -2,7 +2,7 @@
 
 > **This is a reference application written by an agent with full access to the library's documentation. It is not one of the applications of an independent benchmark, and it must not serve as an answer in a benchmark or be given to a measured agent as context.**
 
-A lending desk for a small library: what needs doing today, lending, returns and renewals, books and readers. It uses the published packages only (`@ispa-tech/element-vue` and `@ispa-tech/element-tokens` 2026.12.22). There is no backend. A fake server in the browser answers after a short delay and keeps the data in `localStorage`. All books, people and addresses are invented.
+A lending desk for a small library: what needs doing today, lending, returns and renewals, books and readers. It uses the published packages only (`@ispa-tech/element-vue`, `@ispa-tech/element-core` and `@ispa-tech/element-tokens`, at the version in `package.json`). There is no backend. A fake server in the browser answers after a short delay and keeps the data in `localStorage`. All books, people and addresses are invented.
 
 ## Run it
 

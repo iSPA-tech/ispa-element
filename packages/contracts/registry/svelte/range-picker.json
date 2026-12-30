@@ -47,11 +47,11 @@
    "value",
    "weekStart"
   ],
-  "events":["onchange"],
+  "events":["onchange","ontexterror"],
   "slots":[],
   "inherited":[],
   "bindable":["value"],
-  "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok","textError"],"slots":["suffixIcon"]},
+  "missing":{"props":["modelValue","valueFormat","separator"],"events":["update:modelValue","openChange","ok"],"slots":["suffixIcon"]},
   "unknown":{"events":["focus","blur"]},
   "native_handlers":["onblur","onfocus"],
   "unverified":false,
@@ -80,7 +80,13 @@
    "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."},
    "weekStart":{"type":"number","doc":"0 Sunday to 6 Saturday; the default comes from the locale."}
   },
-  "events":{"onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"}},
+  "events":{
+   "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},
+   "ontexterror":{
+    "type":"(message: string) => void",
+    "doc":"Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form."
+   }
+  },
   "models":[{"prop":"value","bind":"bind:value"}],
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
@@ -120,10 +126,12 @@
   {
    "concept":"Typed text was refused, with the reason",
    "contract":"textError",
-   "status":"unsupported",
-   "note":"The last accepted value comes back into the field, without a message.",
+   "status":"renamed",
+   "name":"ontexterror",
+   "note":"With the reason, and with an empty string when that ends.",
    "kind":"event",
-   "evidence":[{"file":"packages/svelte/src/components/i-range-picker.svelte","absent":"ontexterror"}]
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/picker.svelte.ts","text":"Why the typed text or the choice was not taken"}]
   },
   {
    "concept":"A range with a time was confirmed with OK",
@@ -215,7 +223,7 @@
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],
-    "action":"close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value"
+    "action":"close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value"
    },
    {
     "keys":["Tab","Shift+Tab"],
@@ -233,7 +241,8 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "**Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing."
+   "The page fixes the value of an end that it disabled, and so does `readonly` on one native input in HTML, Astro and Svelte. A choice for the other end does not clear it, the panel does not go on to it, and the two do not swap: an order that is wrong is refused (`ispa.timepicker.end_before_start`).",
+   "HTML, Astro and Svelte have pairs with an open end: two native inputs, of which one may be empty. There a pair that was typed or emptied to one end, or confirmed with **OK**, is a value. Half a choice in the panel is not, and stops the submit."
   ]
  },
  "deprecated":[],

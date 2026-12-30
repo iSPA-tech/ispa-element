@@ -1,5 +1,6 @@
 // What the four pickers share: the dates as the native inputs write them, and the tag `<ispa-picker>`.
 import { addDays, formatDate, parseDate } from '@ispa-tech/element-core'
+import { untrack } from 'svelte'
 import { keepInStep, type Tag } from './behaviour.svelte.ts'
 
 /** How each kind writes its value: what a native input of that type has. */
@@ -16,6 +17,8 @@ export interface PickerOptions {
   /** What the field shows, for example `DD/MM/YYYY`. */
   format?: string
   locale?: string
+  /** Why the typed text or the choice was not taken, as the field says it, and an empty string when that ends. For a page that sends without a form. */
+  ontexterror?: (message: string) => void
 }
 
 /** The text of a native input for a date, and back. `previous` gives what the text does not say, such as the day of a time. */
@@ -35,9 +38,15 @@ export function nativeDate(kind: string, step: unknown) {
 }
 
 /** Call it while the component starts. `value` is what the inputs hold, `markup` what the tag reads when it starts. */
-export function pickerTag(value: () => unknown, markup: () => unknown, disabledDate?: () => ((date: Date) => boolean) | undefined) {
+export function pickerTag(value: () => unknown, markup: () => unknown, ontexterror: () => PickerOptions['ontexterror'], disabledDate?: () => ((date: Date) => boolean) | undefined) {
   let tag = $state<Tag & { disabledDate?: ((date: Date) => boolean) | null }>()
   const seen = keepInStep(() => tag, value, markup)
+  $effect(() => {
+    const el = tag
+    const tell = (event: Event) => untrack(ontexterror)?.((event as CustomEvent<string>).detail)
+    el?.addEventListener('ispa:text-error', tell)
+    return () => el?.removeEventListener('ispa:text-error', tell)
+  })
   if (disabledDate)
     $effect(() => {
       const blocked = disabledDate()

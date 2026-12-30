@@ -216,7 +216,7 @@
   "file":"packages/contracts/components/modal.md",
   "published":"components/modal.md",
   "status":"beta",
-  "sections":["Behavior","Expressive"],
+  "sections":["Behavior","Blade: a dialog that is open after a reload","Expressive"],
   "summary":"Dialog over the page with a title, a body and OK and Cancel buttons, on a native modal dialog element.",
   "props":{
    "modelValue":{"type":"boolean","default":false},

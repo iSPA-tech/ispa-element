@@ -154,7 +154,7 @@ import '@ispa-tech/element-css/all.css'
 - `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.
 - The components that write numbers (`ICount`, `IStatistic`, `IRatingSummary`, `IUsageMeter`) take a `locale`, `en-US` by default.
-- `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`.
+- `ICard` has no `spotlight`. `IDatePicker` has no custom icon and takes no part in a form component, but has `readOnly`. Text that a picker refuses stops the form around it, and `onTextError` tells a page without one.
 
 ## Texts
 

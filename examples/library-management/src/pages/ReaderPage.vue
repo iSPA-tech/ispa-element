@@ -51,12 +51,12 @@ function toggleBlock() {
 <template>
   <i-breadcrumb :items="[{ label: 'Readers', to: '/readers' }, { label: reader?.name ?? 'Reader' }]" />
 
-  <!-- While there is no reader to name, the page still has its level 1 heading. -->
-  <h1 v-if="!reader" class="sr-only">{{ data === null ? 'Reader not found' : 'Reader' }}</h1>
+  <!-- While the reader loads, the page still has its level 1 heading. -->
+  <h1 v-if="!reader && data !== null" class="sr-only">Reader</h1>
   <LoadError v-if="failed" class="mt-4" message="The reader did not load." @retry="reload()" />
   <i-card v-if="loading" class="mt-4"><i-skeleton :rows="6" /></i-card>
   <template v-else-if="data === null">
-    <i-result status="404" title="No reader has this address">
+    <i-result status="404" title="Reader not found" sub-title="No reader has this address." :heading-level="1">
       <template #extra><i-button variant="primary" @click="router.push('/readers')">Back to readers</i-button></template>
     </i-result>
   </template>

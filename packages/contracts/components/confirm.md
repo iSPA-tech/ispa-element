@@ -63,7 +63,7 @@ button. There the texts and the labels are any React content, and on a server a 
 | `okButtonProps` | `{ danger, disabled }` |
 | `onOk` | Called on OK. When it returns a promise, OK shows a spinner until the promise settles |
 | `onCancel` | Called on Cancel and on Escape |
-| `afterClose` | Called once after the dialog has closed, whatever closed it; see Move the focus. In Vue |
+| `afterClose` | Called once after the dialog has closed, whatever closed it; see Move the focus. In Vue and React |
 | `okCancel` | `false` leaves the Cancel button out |
 | `confirmText` | A text the person must type before OK is enabled; see Type to confirm |
 | `type` | The icon: `confirm` (default), `info`, `success`, `warning` or `error` |
@@ -109,7 +109,7 @@ confirm({
 In `onOk` and `onCancel` the dialog is still open, so the page behind it cannot take the focus. `afterClose` runs after the dialog has
 closed and has given the focus back: after OK, Cancel, Escape and `destroy()`, and not while a rejected `onOk` keeps the dialog open.
 When another dialog is still open it waits until the last one has closed; the calls then come in the order in which the dialogs closed.
-It is an option of `confirm` and `Modal.*` in Vue, with the name of the event of the [modal](modal.md).
+It is an option of `confirm` and `Modal.*` in Vue and of `confirm` in React, with the name of the event of the [modal](modal.md).
 
 ## Behavior
 

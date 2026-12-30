@@ -25,7 +25,7 @@ export function ispaSlider(options: SliderOptions = {}) {
   let bubble: HTMLElement | null = null
   let stopListening: (() => void) | null = null
 
-  type Ctx = Magics & { value: number; show(): void; move(next: number, finished: boolean): void }
+  type Ctx = Magics & { value: number; show(): void; repaint(): void; move(next: number, finished: boolean): void }
 
   return {
     value: snapToStep(options.value ?? min, min, max, step),
@@ -73,10 +73,13 @@ export function ispaSlider(options: SliderOptions = {}) {
         field.removeEventListener('pointercancel', onUp)
       }
 
-      this.$watch('value', () => {
-        if (Number(field.value) !== this.value) field.value = String(this.value)
-        this.show()
-      })
+      this.$watch('value', () => this.repaint())
+      this.show()
+    },
+
+    /** Write the value to the input, the bubble and the rail. */
+    repaint(this: Ctx) {
+      if (input && Number(input.value) !== this.value) input.value = String(this.value)
       this.show()
     },
 

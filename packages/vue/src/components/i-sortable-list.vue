@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { moveItem, sortableIdle, sortableKeys, startPointerSort, type SortableNote, type SortableState } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useId, watch, type PropType } from 'vue'
+import { computed, nextTick, ref, toRaw, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'ISortableList' })
@@ -16,7 +16,7 @@ type Row = Record<string, unknown>
 
 const props = defineProps({
   /** The list. The component never changes it: it emits the new array when an item is dropped. */
-  modelValue: { type: Array as PropType<Row[]>, default: () => [] },
+  modelValue: { type: Array as PropType<Row[] | null>, default: () => [] },
   /** The field that identifies an item. */
   itemKey: { type: String, default: 'id' },
   /** The field with the text read out in announcements, or a function that returns it. */
@@ -35,20 +35,36 @@ const config = useIspaConfig()
 const uid = useId()
 const root = ref<HTMLElement | null>(null)
 const list = ref<HTMLElement | null>(null)
-const order = ref<Row[]>([...props.modelValue])
+const order = ref<Row[]>([...(props.modelValue ?? [])])
 const state = ref<SortableState>(sortableIdle())
 const live = ref('')
 const dragging = ref(false)
 
-// A new list from the page replaces the working order, unless an item is in the hand.
+// The list of the page replaces the working order, also when the page changed it in place. While an item is in the hand it waits for the drop.
+let waiting: Row[] | null = null
 watch(
-  () => props.modelValue,
+  () => [...(props.modelValue ?? [])],
   (value) => {
-    if (!state.value.held && !dragging.value) order.value = [...value]
+    if (state.value.held || dragging.value) waiting = value
+    else order.value = value
   },
 )
+/** The move is over: the rows of the page that waited, in the order of the move, or as they are when it was cancelled. */
+function takeWaiting(moved: boolean) {
+  if (!waiting) return
+  const page = waiting
+  waiting = null
+  if (!moved) return void (order.value = page)
+  const rows = new Map(page.map((row) => [identity(row), row]))
+  const known = new Set(order.value.map(identity))
+  const next = order.value.filter((row) => rows.has(identity(row))).map((row) => rows.get(identity(row))!)
+  page.forEach((row, index) => known.has(identity(row)) || next.splice(index, 0, row))
+  order.value = next
+}
 
 const keyOf = (item: Row) => String(item[props.itemKey] ?? '')
+/** A new row often has no key until it is saved: then the object itself tells it from the others. */
+const identity = (item: Row) => keyOf(item) || toRaw(item)
 const labelOf = (item: Row | undefined) => {
   if (!item) return ''
   return String(typeof props.itemLabel === 'function' ? props.itemLabel(item) : (item[props.itemLabel] ?? ''))
@@ -80,8 +96,13 @@ async function focusHandle(key: string) {
 }
 
 function commit(from: number, to: number) {
+  const key = identity(order.value[to] as Row)
+  takeWaiting(true)
+  const at = order.value.findIndex((row) => identity(row) === key)
+  // The page took the item away while it was held: there is no move to tell of.
+  if (at < 0) return
   emit('update:modelValue', [...order.value])
-  emit('change', { from, to, item: order.value[to] as Row })
+  emit('change', { from, to: at, item: order.value[at] as Row })
 }
 
 function onKeydown(event: KeyboardEvent, index: number) {
@@ -97,6 +118,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
   state.value = step.state
   announce(step.note, step.note === 'cancelled' ? before.from : step.state.index)
   if (step.commit) commit(step.commit.from, step.commit.to)
+  if (!step.state.held) takeWaiting(false)
   if (step.handled) void focusHandle(key)
 }
 
@@ -112,6 +134,7 @@ function onClick(index: number) {
   state.value = step.state
   announce(step.note!, index)
   if (step.commit) commit(step.commit.from, step.commit.to)
+  if (!step.state.held) takeWaiting(false)
   void focusHandle(key)
 }
 
@@ -135,10 +158,11 @@ function onPointerdown(event: PointerEvent, index: number) {
     event,
     onEnd: (result, press) => {
       dragging.value = false
-      if (press) return
+      if (press) return takeWaiting(false)
       dragged = true
       if (!result) {
         announce('cancelled', index)
+        takeWaiting(false)
       } else {
         order.value = moveItem(order.value, result.from, result.to)
         announce('dropped', result.to)

@@ -1,7 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
-import { IUpload, IspaElement } from '../src/index.ts'
+import { reactive, ref } from 'vue'
+import { IForm, IFormItem, IUpload, IspaElement } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 type Handler = ((event?: unknown) => void) | null
@@ -351,4 +351,139 @@ describe('IUpload refused files', () => {
     expect(reasons).toEqual(['count', 'type'])
     expect(w.get('[data-part="rejected"]').text()).toContain('d.pdf: this file type is not accepted')
   })
+})
+
+describe('checks of beforeUpload that answer late', () => {
+  const pick = (name: string) => new File(['x'], name, { type: 'text/plain' })
+  const names = (w: W) => w.findAll('[data-part="name"]').map((el) => el.text())
+  /** `beforeUpload` waits for the test, by the name of the file. */
+  const held = () => {
+    const answer: Record<string, (ok?: boolean) => void> = {}
+    return { answer, before: (file: File) => new Promise<boolean>((resolve) => (answer[file.name] = (ok = true) => resolve(ok))) }
+  }
+
+  it('a file that was replaced while it was checked does not take the place of the newer one', async () => {
+    stub()
+    const { answer, before } = held()
+    const w = mountWith('<IUpload action="/up" :max-count="1" :before-upload="before"><button>Choose</button></IUpload>', { before })
+    await choose(w, pick('old.txt'))
+    await choose(w, pick('new.txt'))
+    answer['new.txt']!()
+    await flushPromises()
+    answer['old.txt']!()
+    await flushPromises()
+    expect(names(w)).toEqual(['new.txt'])
+    expect(FakeXhr.all.map((x) => (x.body!.get('file') as File).name)).toEqual(['new.txt'])
+  })
+
+  it('two choices that are checked at once stay inside maxCount, and the page hears of the file left out', async () => {
+    const { answer, before } = held()
+    const reject = vi.fn()
+    const w = mountWith('<IUpload multiple :max-count="2" :before-upload="before" @reject="reject"><button>Choose</button></IUpload>', { before, reject })
+    await choose(w, pick('a.txt'))
+    await choose(w, pick('b.txt'))
+    await choose(w, pick('c.txt'))
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) answer[name]!()
+    await flushPromises()
+    expect(names(w)).toEqual(['a.txt', 'b.txt'])
+    expect(reject.mock.calls.map(([files, reasons]) => [files.map((f: File) => f.name), reasons])).toEqual([[['c.txt'], ['count']]])
+    expect(w.text()).toContain('c.txt: not added, the file limit is 2')
+  })
+
+  it('nothing goes up once the control has left the page', async () => {
+    stub()
+    const { answer, before } = held()
+    const w = mountWith('<IUpload action="/up" :before-upload="before"><button>Choose</button></IUpload>', { before })
+    await choose(w, pick('a.txt'))
+    w.unmount()
+    answer['a.txt']!()
+    await flushPromises()
+    expect(FakeXhr.all).toHaveLength(0)
+  })
+
+  it('a file does not come into the list of another record that the page opened meanwhile', async () => {
+    stub()
+    for (const record of [[{ uid: 'b', name: 'b.txt', status: 'done' }], []]) {
+      const { answer, before } = held()
+      const list = ref<unknown[]>([{ uid: 'a', name: 'a.txt', status: 'done' }])
+      const w = mountWith('<IUpload v-model:file-list="list" action="/up" :max-count="1" :before-upload="before"><button>Choose</button></IUpload>', { before, list })
+      await choose(w, pick('forA.txt'))
+      list.value = record
+      await flushPromises()
+      answer['forA.txt']!()
+      await flushPromises()
+      expect(names(w)).toEqual(record.map((f) => f.name))
+      expect(FakeXhr.all).toHaveLength(0)
+      // The next choice is for the list that is there now.
+      await choose(w, pick('next.txt'))
+      answer['next.txt']!()
+      await flushPromises()
+      expect(names(w)).toEqual(['next.txt'])
+      FakeXhr.all = []
+    }
+  })
+
+  it('files that are dropped because the page put another list there are named, and the page hears of them', async () => {
+    const { answer, before } = held()
+    const [reject, list] = [vi.fn(), ref<unknown[]>([])]
+    const w = mountWith('<IUpload v-model:file-list="list" multiple :before-upload="before" @reject="reject"><button>Choose</button></IUpload>', { before, list, reject })
+    await choose(w, pick('one.txt'), pick('two.txt'))
+    list.value = [{ uid: 's', name: 'saved.txt', status: 'done' }]
+    await flushPromises()
+    answer['one.txt']!()
+    await flushPromises()
+    expect(names(w)).toEqual(['saved.txt'])
+    expect(reject.mock.calls.map(([files, reasons]) => [files.map((f: File) => f.name), reasons])).toEqual([[['one.txt', 'two.txt'], ['replaced', 'replaced']]])
+    expect(w.text()).toContain('one.txt: not added, because the list of files changed. Choose it again')
+  })
+
+  it.each(['the form item', 'the native form'])('a reset of %s ends the check, also when the list was empty', async (kind) => {
+    const { answer, before } = held()
+    const form = ref<{ resetFields: () => void }>()
+    const model = reactive({ files: [] as unknown[] })
+    const upload = '<IUpload v-model:file-list="model.files" :before-upload="before"><button type="button">Choose</button></IUpload>'
+    const w = mount({ components: { IUpload, IForm, IFormItem }, setup: () => ({ before, form, model }), template: kind === 'the form item' ? `<IForm ref="form" :model="model"><IFormItem name="files">${upload}</IFormItem></IForm>` : `<form>${upload}</form>` }, { attachTo: document.body, global: { plugins: [IspaElement] } })
+    wrappers.push(w)
+    await choose(w, pick('a.txt'))
+    if (form.value) form.value.resetFields()
+    else w.get<HTMLFormElement>('form').element.reset()
+    await flushPromises()
+    answer['a.txt']!()
+    await flushPromises()
+    expect(model.files).toEqual([])
+  })
+
+  it('a page that changes the list as the files come in, or writes the same empty list again, loses none of them', async () => {
+    const { answer, before } = held()
+    const list = ref<Array<{ name: string }>>()
+    const w = mountWith('<IUpload multiple :file-list="list ?? []" :data-tick="tick" :before-upload="before" @update:file-list="keep"><button>Choose</button></IUpload>', { before, list, tick: ref(0), keep: (next: Array<{ name: string }>) => (list.value = next.filter((f) => f.name !== 'a.txt')) })
+    await choose(w, pick('a.txt'), pick('b.txt'), pick('c.txt'))
+    list.value = undefined
+    await flushPromises()
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) {
+      answer[name]!()
+      await flushPromises()
+    }
+    expect(names(w)).toEqual(['b.txt', 'c.txt'])
+  })
+})
+
+it('a file that the page adds to its list in place is shown, and stays when the person removes another', async () => {
+  const list = ref([{ uid: '1', name: 'a.txt', status: 'done' }])
+  const w = mountWith('<IUpload v-model:file-list="list"><button>Choose</button></IUpload>', { list })
+  list.value.push({ uid: '2', name: 'b.txt', status: 'done' })
+  await flushPromises()
+  expect(w.findAll('[data-part="name"]').map((el) => el.text())).toEqual(['a.txt', 'b.txt'])
+  await w.get('[data-part="remove"]').trigger('click')
+  expect(list.value.map((f) => f.uid)).toEqual(['2'])
+})
+
+it('a list that the page empties with undefined or null, as a form reset does, is shown empty', async () => {
+  for (const empty of [undefined, null]) {
+    const list = ref<unknown>([{ uid: '1', name: 'a.txt', status: 'done' }])
+    const w = mountWith('<IUpload v-model:file-list="list"><button>Choose</button></IUpload>', { list })
+    list.value = empty
+    await flushPromises()
+    expect(w.findAll('[data-part="file"]')).toHaveLength(0)
+  }
 })

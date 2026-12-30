@@ -16,7 +16,7 @@ A working Vue example is the admin list in the library repository; the pattern h
 ## Per adapter
 
 - **React:** give the table a new array when the data changes. [2]
-- **Blade:** cells are written with `cells` closures; see the header comment of the view (`lookup types table`). Filters are an ordinary `GET` form and pagination comes from the server. [3]
+- **Blade:** cells are written with `@ispaCell` (after 2026.12.24) or with `cells` closures; see the header comment of the view (`lookup types table`). Filters are an ordinary `GET` form and pagination comes from the server. [3]
 - **Astro:** `ITable` has no pages or loading state of its own, and `IPagination` has links only; use `paginate()` of Astro. [4]
 - **Svelte:** cells come from one `cell` snippet. [5]
 - **HTML:** sorting and row choice come from `<ispa-table>`; `preventDefault()` on `ispa:sort` for server sorting. [6]

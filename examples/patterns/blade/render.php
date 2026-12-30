@@ -59,5 +59,11 @@ $page('server-pagination', $list, ['rows' => array_slice($people, 10, 10), 'tota
 $page('server-pagination-empty', $list, ['rows' => [], 'total' => 0, 'page' => 1]);
 $page('server-pagination-past', $list, ['rows' => [], 'total' => 47, 'page' => 9]);
 $page('server-errors', '<x-profile-form action="/profile" />', errors: ['email' => ['This email is already used.'], 'plan' => ['Your plan is full.']], old: ['name' => 'Ada', 'email' => 'taken@example.test']);
+$rows = array_map(fn (int $i) => ['id' => $i, 'name' => "Person {$i}", 'email' => "person{$i}@example.test", 'status' => ['active', 'invited', 'blocked'][$i % 3], 'joined' => "2026-0{$i}-15"], range(1, 5));
+$rows[2] = ['name' => 'Cedar Sample-Featherstonehaugh', 'email' => 'cedar.sample-featherstonehaugh.of.the.northern.valleys@example.test'] + $rows[2];
+$edit = fn (array $row) => '/people/'.$row['id'];
+$page('responsive-table', '<x-scroll-table :rows="$rows" :edit="$edit" />', ['rows' => $rows, 'edit' => $edit]);
+$page('responsive-table-cards', '<x-table-or-cards :rows="$rows" :edit="$edit" />', ['rows' => $rows, 'edit' => $edit]);
+$page('responsive-table-cards-none', '<x-table-or-cards :rows="$rows" :edit="$edit" />', ['rows' => [], 'edit' => $edit]);
 
 echo "rendered\n";

@@ -12,6 +12,11 @@ export interface ConfirmConfig {
   onOk?: () => unknown
   /** Cancel or Escape. */
   onCancel?: () => void
+  /**
+   * Called once after the dialog has closed, whatever closed it: OK, Cancel, Escape or `destroy()`. The page can take the focus then, so this is where
+   * to move it when the control that opened the dialog is gone. With another dialog still open it waits for that one.
+   */
+  afterClose?: () => void
   /** `false` leaves Cancel out, for a message that is only to be acknowledged. */
   okCancel?: boolean
   /** The icon: `confirm`, `info`, `success`, `warning` or `error`. */
@@ -37,13 +42,15 @@ export interface ConfirmEntry {
 interface Store {
   /** The open dialogs, the one on top last. A new array with each change. */
   list: ConfirmEntry[]
+  /** Those that left the list and whose `afterClose` has not run yet. */
+  closed?: ConfirmEntry[]
   serial: number
   listeners: Set<() => void>
 }
 
 // One store for each page, on `globalThis`, as the queue of the messages.
 const STORE = Symbol.for('ispa-element.react.confirm-store')
-const store = (): Store => ((globalThis as { [STORE]?: Store })[STORE] ??= { list: [], serial: 0, listeners: new Set() })
+const store = (): Store => ((globalThis as { [STORE]?: Store })[STORE] ??= { list: [], closed: [], serial: 0, listeners: new Set() })
 const NONE: ConfirmEntry[] = []
 
 function set(list: ConfirmEntry[]) {
@@ -51,7 +58,28 @@ function set(list: ConfirmEntry[]) {
   for (const listener of store().listeners) listener()
 }
 const change = (id: number, next: (entry: ConfirmEntry) => ConfirmEntry) => set(store().list.map((entry) => (entry.id === id ? next(entry) : entry)))
-const remove = (id: number) => set(store().list.filter((entry) => entry.id !== id))
+function remove(id: number) {
+  const gone = now(id)
+  if (!gone) return
+  // An older copy of the package that made the store knows no `closed`.
+  ;(store().closed ??= []).push(gone)
+  set(store().list.filter((entry) => entry !== gone))
+  // After React has drawn the change: the dialog is closed then, and the focus given back.
+  setTimeout(runAfterClose)
+}
+
+/** Here and not in the host, because a dialog can end while no host is on the page, and a page can have two. */
+function runAfterClose() {
+  const state = store()
+  // While a dialog is open the page behind it cannot take the focus. A call can also open the next one.
+  while (state.closed?.length && !state.list.length) {
+    try {
+      state.closed.shift()!.config.afterClose?.()
+    } catch (error) {
+      reportError(error)
+    }
+  }
+}
 
 export const subscribe = (listener: () => void): (() => void) => {
   store().listeners.add(listener)
