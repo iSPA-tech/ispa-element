@@ -211,7 +211,7 @@ export function createPickerDraft(options: PickerDraftOptions, box: { current: P
     readAll()
     if (anyUnread()) return null
     const pair = range || now().pending[0] ? now().pending : value()
-    if (range ? !pair.every((date, i) => date || options.closed?.(i as End)) : !pair[0]) return null
+    if (range && !options.openEnded ? !pair.every((date, i) => date || options.closed?.(i as End)) : !pair.some(Boolean)) return null
     // Text that was read a moment ago is the value already.
     if (now().given === keyOf(pair)) return pair
     return commit(pair) ? now().pending : null
@@ -278,9 +278,16 @@ export function afterPress(show: () => void): () => void {
   return stop
 }
 
+const marked = new WeakMap<HTMLInputElement, string>()
 /** Gives the inputs the reasons as their custom validity, which stops the submit of a form that the browser checks. */
 export function markRefused(inputs: ReadonlyArray<HTMLInputElement | null | undefined>, problems: readonly string[]): void {
-  inputs.forEach((input, i) => input?.setCustomValidity(problems[i] ?? ''))
+  inputs.forEach((input, i) => {
+    const reason = problems[i] ?? ''
+    // A validity that the page gave the input itself stays.
+    if (!input || (marked.get(input) ?? '') === reason) return
+    marked.set(input, reason)
+    input.setCustomValidity(reason)
+  })
 }
 /** Focuses the first input that has a reason, or the other one when that is disabled. False when none took the focus, as in a hidden tab. */
 export function focusRefused(inputs: ReadonlyArray<HTMLInputElement | null | undefined>, problems: readonly string[]): boolean {

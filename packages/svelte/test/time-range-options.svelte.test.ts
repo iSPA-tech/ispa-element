@@ -96,7 +96,13 @@ describe.each(Object.keys(OPTIONS) as Mode[])('ITimeRangePicker, %s, the rest of
       const [sent, shown] = mode === 'refuse' ? [NONE, ['22:00', '06:00']] : [PAST_MIDNIGHT[mode].sent, PAST_MIDNIGHT[mode].sent]
       return run((made) => made.both(['22:00', '06:00'], key), sent as Pair, shown as Pair, null)
     })
-    it('text that is no time goes back', () => run((made) => made.put(made.start, '25:99', key, null), OLD))
+    it('text that is no time stays, and the form sends neither end', async () => {
+      const made = await make(OPTIONS[mode])
+      made.put(made.start, '25:99', key, null)
+      expect([made.sent(), made.shown(), made.line('error')]).toEqual([NONE, ['25:99', '17:30'], 'Use the format HH:mm'])
+      expect(made.onchange).not.toHaveBeenCalled()
+      await made.done()
+    })
   })
 
   const enter = (made: Awaited<ReturnType<typeof make>>, then?: string) => {

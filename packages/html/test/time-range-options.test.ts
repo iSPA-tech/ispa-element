@@ -114,10 +114,11 @@ describe.each(Object.keys(MODES) as Mode[])('time range, %s', (mode) => {
       check(made, mode === 'refuse' ? { sent: NONE, shown: ['22:00', '06:00'], error: REFUSED } : PAST_MIDNIGHT[mode])
     })
 
-    it('text that is no time goes back, and the form sends the old pair', () => {
+    it('text that is no time stays with the reason, and the form sends neither end', () => {
       const made = make(tag)
       put(made.start, '25:99', name, null)
-      check(made, { sent: OLD })
+      expect([made.sent(), made.shown(), made.error()]).toEqual([NONE, ['25:99', '17:30'], 'Use the format HH:mm'])
+      expect([made.start, made.end].map((input) => input.getAttribute('aria-invalid'))).toEqual(['true', null])
     })
 
     it('both ends the same time', () => {

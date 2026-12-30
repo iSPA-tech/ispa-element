@@ -38,7 +38,7 @@
   const id = $props.id()
   let {
     value = $bindable(), picker: kind = 'date', showTime, weekStart, presets, disabledDate, disabled, placeholder, 'aria-label': ariaLabel, list: given, size, status,
-    allowClear, format, locale, onchange, class: className, style, rootId, ...rest
+    allowClear, format, locale, onchange, ontexterror, class: className, style, rootId, ...rest
   }: Props = $props()
   const sizeName = $derived(recipeValue(pickerRecipe, 'size', size))
   const frame = $derived(
@@ -52,7 +52,7 @@
   const sized = $derived(!(className || style))
   const list = $derived(given ?? (presets ? `${id}-presets` : undefined))
   behave()
-  const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, weekStart, allowClear, type], () => disabledDate)
+  const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, weekStart, allowClear, type], () => ontexterror, () => disabledDate)
 
   function take(text = '') {
     value = dates.read(text, value)
