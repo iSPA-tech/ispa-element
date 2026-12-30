@@ -262,8 +262,12 @@ describe('the states of an entry', () => {
     // A type with a parameter means something only where it is declared.
     expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'options', 'value'] })
     expect(json('vue/pagination').checks.defaults).toEqual({ by: 'runtime' })
-    // No independent method exists for these: they stay as they were read.
-    for (const [name, one] of present) if (name.startsWith('astro/')) expect(one.checks, name).toBeUndefined()
+    // The packed code of an Astro component is compiled, and its defaults are read there; nothing renders it.
+    expect(json('astro/popover').checks).toMatchObject({ props: { by: 'types' }, prop_types: { by: 'types' }, defaults: { by: 'code' } })
+    // What an event carries was caught as it was sent. The name of an event can have a colon of its own.
+    expect(json('html/toggle-button').states.events.state).toBe('verified')
+    expect(json('html/table').checks.event_signatures).toEqual({ by: 'sent' })
+    expect(json('html/editable-text').checks.event_signatures).toEqual({ by: 'sent', left: ['ispa:save'] })
   })
 
   it('lose a check when one of its facts changes', () => {

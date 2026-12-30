@@ -57,11 +57,12 @@ try {
   const registry = path.join(scope, 'element-contracts/registry')
   const details = Object.fromEntries(globSync('*/*.json', { cwd: registry }).sort().map((file) => [file.replace('.json', ''), JSON.parse(readFileSync(path.join(registry, file), 'utf8'))]))
   const evidence = collect(folder, recorded, details)
-  const { failures, verified } = verify(details, evidence)
+  const { failures, verified, checks: sent } = verify(details, evidence)
   // Types, defaults, bindings and so on: the packed components are loaded, rendered and compiled against.
   const loaded = await collectSignatures(folder, details)
   const { failures: wrong, checks } = verifySignatures(details, loaded)
   failures.push(...wrong)
+  for (const [where, one] of Object.entries(sent)) checks[where] = { ...checks[where], ...one }
   for (const one of failures) console.error(one)
   const missed = [...selfTest(details, evidence), ...selfTestSignatures(details, loaded)]
   await loaded.close()

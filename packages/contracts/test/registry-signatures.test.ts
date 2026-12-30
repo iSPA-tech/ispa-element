@@ -36,6 +36,10 @@ describe('the signatures of a registry entry', () => {
     expect(signature('svelte/table').types['RowKey<T>']).toContain('record: T')
   })
 
+  it('writes a type as the source does where the checker could not resolve it', () => {
+    expect(signature('astro/stat-strip').types.IStatStripItem).toBe('ComponentProps<typeof IStatTile> & { key?: string; }')
+  })
+
   it('prints a computed union in one order, whatever file the checker reads first', () => {
     expect(signature('vue/table').types.Screen).toBe('"lg" | "md" | "sm" | "xl" | "xs" | "xxl"')
   })
