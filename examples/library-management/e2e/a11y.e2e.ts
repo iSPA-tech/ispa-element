@@ -13,9 +13,9 @@ for (const width of [390, 1440]) {
       test.use({ viewport: { width, height: width === 390 ? 844 : 900 }, contextOptions: { reducedMotion: 'reduce' } })
       for (const screen of [...SCREENS, ...OVERLAYS]) {
         test(screen.name, async ({ page }) => {
-          await page.addInitScript((t) => localStorage.setItem('ispa-theme', t), theme)
+          await page.addInitScript((t) => localStorage.setItem('ispa.theme', t), theme)
           await page.goto(screen.path)
-          await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
           await screen.ready(page)
           // The loaders of the page have answered.
           await expect(page.getByText(/^Loading( (books|readers|loans))?$/)).toHaveCount(0)
@@ -33,6 +33,8 @@ for (const width of [390, 1440]) {
           // The open list of `ISelect` itself: an option with a description is named "label, description", and the
           // list is put outside the landmarks. Both are the library's markup; see the report.
           if (screen.name === 'reader-search') axe.disableRules(['label-content-name-mismatch', 'region'])
+          // The host of the toasts is outside the landmarks as well, and the library gives it no role.
+          if (screen.name === 'returned-toast') axe.disableRules(['region'])
           const { violations } = await axe.analyze()
           expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
         })
