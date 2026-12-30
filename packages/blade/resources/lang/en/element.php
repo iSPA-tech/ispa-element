@@ -4,7 +4,7 @@
 return [
     'alert' => ['dismiss' => 'Dismiss'],
     'badge' => ['remove' => 'Remove'],
-    'toast' => ['dismiss' => 'Dismiss'],
+    'toast' => ['label' => 'Messages', 'dismiss' => 'Dismiss'],
     'breadcrumb' => ['label' => 'Breadcrumb'],
     'image' => ['error' => 'Image unavailable'],
     'text_effect' => ['pause' => 'Pause the rotating word'],

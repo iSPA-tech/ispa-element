@@ -4,7 +4,7 @@
 return [
     'alert' => ['dismiss' => 'Đóng'],
     'badge' => ['remove' => 'Gỡ thẻ'],
-    'toast' => ['dismiss' => 'Đóng thông báo'],
+    'toast' => ['label' => 'Thông báo', 'dismiss' => 'Đóng thông báo'],
     'breadcrumb' => ['label' => 'Đường dẫn'],
     'image' => ['error' => 'Không tải được ảnh'],
     'text_effect' => ['pause' => 'Tạm dừng từ đang đổi'],
