@@ -14,7 +14,7 @@
   import { bemClasses, pickerRecipe, timeRangePickerRecipe, recipeValue } from '@ispa-tech/element-core'
   import type { HTMLInputAttributes } from 'svelte/elements'
   import { getTexts } from '../texts.ts'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
   import { nativeDate, pickerTag, type PickerOptions } from '../picker.svelte.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to both inputs, `id` and `list` to the first. `step` is in seconds. */
@@ -49,12 +49,17 @@
   behave()
   const picker = pickerTag(() => `${dates.write(value?.[0])}/${dates.write(value?.[1])}`, () => [size, status, format, locale, allowClear], () => ontexterror)
 
-  function take(end: 0 | 1, written = '') {
+  function put(end: 0 | 1, written: string) {
     const next: [Date | null, Date | null] = [value?.[0] ?? null, value?.[1] ?? null]
     next[end] = dates.read(written, next[end])
     value = next[0] || next[1] ? next : null
+  }
+  restored(() => picker.el, () => picker.el!.querySelectorAll<HTMLInputElement>('input:not([role="combobox"])').forEach((input, i) => input.value !== dates.write(value?.[i]) && put(i as 0 | 1, input.value)))
+
+  function take(end: 0 | 1, written = '') {
+    put(end, written)
     picker.seen()
-    onchange?.(value)
+    onchange?.(value ?? null)
   }
 </script>
 

@@ -11,6 +11,7 @@ import { computed, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
+import { useRestored } from '../form-restored'
 import { useHeldText } from '../pickers/use-held-text'
 
 // Page attributes go to the root, bound by hand: `aria-describedby` belongs to the hex box.
@@ -54,6 +55,7 @@ const dims = computed(() => SIZES[sizeName.value])
 const value = ref(parseHex(props.modelValue) ?? '')
 const draft = ref(value.value)
 const invalid = ref(false)
+useRestored()
 watch(
   () => props.modelValue,
   (next) => {

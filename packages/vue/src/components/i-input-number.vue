@@ -11,6 +11,7 @@ import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { controlSize, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
+import { useRestored } from '../form-restored'
 import { useHeldText } from '../pickers/use-held-text'
 
 // class and style go to the root; every other attribute, listeners included, goes to the input.
@@ -66,6 +67,7 @@ const parse = (textValue: string) => parseNumberText(textValue, props.parser)
 
 const current = ref<number | null>(toNumberValue(props.modelValue))
 const text = ref(display(current.value))
+useRestored()
 
 watch(
   () => props.modelValue,

@@ -8,6 +8,7 @@
   import { bemClasses, switchRecipe } from '@ispa-tech/element-core'
   import type { Snippet } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import { restored } from '../behaviour.svelte.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the native checkbox. */
   interface Props extends Omit<HTMLInputAttributes, 'type' | 'size' | 'title'> {
@@ -37,6 +38,8 @@
   const label = $derived(bemClasses(switchRecipe, { ...picked, off: true, clickable: !rest.disabled, blocked: Boolean(rest.disabled) }).parts.label)
   // The colour when on is a modifier of the control, which the style sheet reads.
   const on = $derived(colorOn && `${parts.control!.split(' ')[0]}--${colorOn}`)
+  let input = $state<HTMLInputElement>()
+  restored(() => input, () => input!.checked !== Boolean(checked) && (checked = input!.checked))
 </script>
 
 {#snippet words(text: string | Snippet)}{#if typeof text === 'string'}{text}{:else}{@render text()}{/if}{/snippet}
@@ -56,7 +59,7 @@
         <span class={parts['icon-on']}><svg class={parts.glyph} fill="currentColor" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.707 5.293a1 1 0 00-1.414 1.414l1.414-1.414zM5 8l-.707.707a1 1 0 001.414 0L5 8zm4.707-3.293a1 1 0 00-1.414-1.414l1.414 1.414zm-7.414 2l2 2 1.414-1.414-2-2-1.414 1.414zm3.414 2l4-4-1.414-1.414-4 4 1.414 1.414z" /></svg></span>
       {/if}
     </span>
-    <input aria-labelledby={title ? `${id}-title` : undefined} aria-describedby={desc ? `${id}-desc` : undefined} {...rest} type="checkbox" role="switch" class={parts.input} bind:checked />
+    <input aria-labelledby={title ? `${id}-title` : undefined} aria-describedby={desc ? `${id}-desc` : undefined} {...rest} type="checkbox" role="switch" class={parts.input} bind:this={input} bind:checked />
   </span>
   <!-- Both texts are written: the style sheet shows the one of the state. -->
   {#if textOff}

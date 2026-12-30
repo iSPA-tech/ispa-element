@@ -213,6 +213,12 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
       if (clearButton) clearButton.hidden = next === ''
     },
 
+    /** Take the text over that is in the field. */
+    read(this: { text: string; repaint(): void }) {
+      if (input) this.text = input.value
+      this.repaint()
+    },
+
     destroy() {
       document.removeEventListener('pointerdown', onOutside, true)
       stopAnchor?.()

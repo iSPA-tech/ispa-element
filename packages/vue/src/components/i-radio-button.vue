@@ -9,6 +9,7 @@
 import { computed, inject, ref, useAttrs, type PropType } from 'vue'
 import { RADIO_GROUP, type ChoiceValue } from '../choice-group'
 import { CONTROL_HEIGHT, controlSize, FIELD_TEXT } from '../control-size'
+import { useRestored } from '../form-restored'
 
 // class and style go to the label; every other attribute goes to the native radio.
 defineOptions({ name: 'IRadioButton', inheritAttrs: false })
@@ -26,6 +27,7 @@ const group = inject(RADIO_GROUP, null)
 const input = ref<HTMLInputElement | null>(null)
 
 const isChecked = computed(() => group !== null && group.value() === props.value)
+useRestored(() => isChecked.value, () => input.value)
 const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false))
 const size = computed(() => controlSize(group?.size() ?? 'base'))
 

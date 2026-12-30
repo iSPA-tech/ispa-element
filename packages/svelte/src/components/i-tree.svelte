@@ -22,7 +22,7 @@
   import '@ispa-tech/element-css/tree-node.css'
   import { bemClasses, treeRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
-  import { behave, keepInStep, type Tag } from '../behaviour.svelte.ts'
+  import { behave, keepInStep, restored, type Tag } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onselect' | 'children'> {
@@ -79,14 +79,19 @@
     seen()
     onselect?.(selected)
   }
-  function onChange() {
-    if (!checkable) return
+  /** Take the boxes of the list over. False when they say what the page has. */
+  function readBoxes() {
+    if (!checkable) return false
     const next = [...later, ...Array.from(tag!.querySelectorAll<HTMLInputElement>('li input[type="checkbox"]:checked'), (box) => box.value)]
-    if (next.join('\n') === checked.join('\n')) return
+    if (next.join('\n') === checked.join('\n')) return false
     checked = next
     seen()
-    oncheck?.(next)
+    return true
   }
+  function onChange() {
+    if (readBoxes()) oncheck?.(checked)
+  }
+  restored(() => tag, readBoxes)
   async function onLoad(event: Told) {
     if (event.target !== tag) return
     const node = find(items, event.detail.key)

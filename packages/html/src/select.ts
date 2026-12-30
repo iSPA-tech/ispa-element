@@ -1,4 +1,4 @@
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, recipeValue, selectRecipe, type ListboxController } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, onRestored, recipeValue, selectRecipe, type ListboxController } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 
 const CLOSE = `<svg class="ispa-select__clear-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${CLOSE_ICON}"/></svg>`
@@ -226,11 +226,13 @@ export class IspaSelect extends IspaElement {
     const self = this
     this.#redraw = drawField
     drawField()
+    const stopRestored = onRestored(this, drawField)
 
     return () => {
       close()
       observer.disconnect()
       events.abort()
+      stopRestored()
       for (const el of [control, clear, list, ...field.querySelectorAll(':scope > .ispa-select__tag')]) el.remove()
       field.classList.remove('ispa-select__field--many')
       this.removeAttribute('data-clearable')

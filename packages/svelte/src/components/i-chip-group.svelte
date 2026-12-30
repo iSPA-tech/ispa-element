@@ -17,6 +17,7 @@
   import '@ispa-tech/element-css/chip-group-item.css'
   import { bemClasses, chipGroupItemRecipe, chipGroupRecipe } from '@ispa-tech/element-core'
   import type { HTMLFieldsetAttributes } from 'svelte/elements'
+  import { restored } from '../behaviour.svelte.ts'
 
   type Value = string | number
   /** Every other attribute goes to the fieldset. */
@@ -48,11 +49,20 @@
   // Read from `value`: `bind:group` leaves only the values of its boxes in `chosen`.
   const others = $derived(multiple && Array.isArray(value) ? value.filter((own) => !options.some((option) => String(option.value) === String(own))) : [])
 
+  // The order of the options, whatever order the chips were chosen in, after the values without a chip.
+  const list = (own: Value[]) => [...others, ...options.map((option) => option.value).filter((one) => own.includes(one))]
   function many() {
-    // The order of the options, whatever order the chips were chosen in, after the values without a chip.
-    value = [...others, ...options.map((option) => option.value).filter((own) => chosen.includes(own))]
+    value = list(chosen)
     onchange?.(value)
   }
+  let root = $state<HTMLFieldSetElement>()
+  restored(() => root, () => {
+    const boxes = root!.querySelectorAll<HTMLInputElement>('input:not([type="hidden"])')
+    const on = options.map((option) => option.value).filter((_, i) => boxes[i]?.checked)
+    const now = Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]
+    if (on.length + others.length === now.length && on.every((own) => now.some((one) => String(one) === String(own)))) return
+    value = multiple ? list(on) : on[0]
+  })
 </script>
 
 {#snippet face(option: IChipOption)}
@@ -63,7 +73,7 @@
   </span>
 {/snippet}
 
-<fieldset {...rest} class={[look.root, className]}>
+<fieldset {...rest} class={[look.root, className]} bind:this={root}>
   <legend class={look.parts.legend}>{label}</legend>
   {#if name}{#each others as own}<input type="hidden" name={inputName} value={own} />{/each}{/if}
   <div class={look.parts.list}>

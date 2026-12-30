@@ -1,4 +1,4 @@
-import { bemClasses, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
+import { bemClasses, buildTree, checkInfo, flattenTree, onRestored, toggleCheck, treeNavigate, treeNodeFlags, treeNodeRecipe, type TreeKey, type TreeNode } from '@ispa-tech/element-core'
 import { announce, draw, escapeText, IspaElement, textOf } from './base.ts'
 
 type Raw = { key: string; item: HTMLLIElement; box: HTMLInputElement | null }
@@ -183,7 +183,13 @@ export class IspaTree extends IspaElement {
       paint()
     }
     paint()
+    // The form puts its boxes back after the event.
+    const onReset = (event: Event) => event.target === this.closest('form') && setTimeout(() => this.#paint && paint())
+    document.addEventListener('reset', onReset)
+    const stopRestored = onRestored(this, paint)
     return () => {
+      stopRestored()
+      document.removeEventListener('reset', onReset)
       this.removeEventListener('click', onClick)
       this.removeEventListener('keydown', onKey)
       this.removeEventListener('focusin', onFocus)

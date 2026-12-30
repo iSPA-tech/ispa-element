@@ -126,3 +126,14 @@ describe('ispa-tree', () => {
     expect((document.activeElement as HTMLElement).dataset.key).toBe('b')
   })
 })
+
+it('draws the rows again after a reset of the form around it', async () => {
+  const { form } = make(CHECKS)
+  row('a').focus()
+  press(' ')
+  expect(row('a').getAttribute('aria-checked')).toBe('true')
+  form.reset()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(form.querySelectorAll('input:checked').length).toBe(0)
+  expect([row('a'), row('docs')].map((el) => el.getAttribute('aria-checked'))).toEqual(['false', 'false'])
+})

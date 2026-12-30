@@ -8,7 +8,7 @@
 import { bemClasses, checkboxGroupRecipe, checkboxRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useRef, type CSSProperties, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
-import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useGroupField } from '../field'
+import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useGroupField, useRestoredBoxes } from '../field'
 
 /** `className` and `style` go to the label; `ref` and every other attribute to the native checkbox. */
 export interface ICheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'className' | 'style'> {
@@ -26,6 +26,7 @@ export const ICheckbox = forwardRef(function ICheckbox({ indeterminate = false, 
   const { root, parts } = bemClasses(checkboxRecipe)
   // A property of the element, not an attribute; a press on the box takes it away.
   useBrowserLayoutEffect(() => void (input.current!.indeterminate = indeterminate))
+  useRestoredBoxes(input, () => rest.checked)
   return (
     <label className={cx(root, className)} style={style}>
       <span className={parts.box}>

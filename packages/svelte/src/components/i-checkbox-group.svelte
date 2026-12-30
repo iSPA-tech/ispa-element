@@ -16,6 +16,7 @@
   import '@ispa-tech/element-css/checkbox-group.css'
   import { bemClasses, checkboxGroupRecipe, checkboxRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
+  import { restored } from '../behaviour.svelte.ts'
 
   /** Every other attribute goes to the group. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange'> {
@@ -36,9 +37,14 @@
     value = chosen
     onchange?.(chosen)
   }
+  let root = $state<HTMLDivElement>()
+  restored(() => root, () => {
+    const on = options.map((option) => option.value).filter((_, i) => root!.querySelectorAll<HTMLInputElement>('input')[i]?.checked)
+    if (on.length !== chosen.length || on.some((own) => !chosen.includes(own))) value = on
+  })
 </script>
 
-<div role="group" {...rest} class={[look.root, className]}>
+<div role="group" {...rest} class={[look.root, className]} bind:this={root}>
   {#each options as option (option.value)}
     <label class={box.root}>
       <span class={parts.box}>

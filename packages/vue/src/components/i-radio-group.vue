@@ -11,6 +11,7 @@ import { radioCardRecipe, recipeClasses, rovingKeys } from '@ispa-tech/element-c
 import { computed, provide, ref, useId, type PropType } from 'vue'
 import { normalizeOption, RADIO_GROUP, type ChoiceOption, type ChoiceValue } from '../choice-group'
 import { useFormField } from '../form-field'
+import { useRestored } from '../form-restored'
 import IRadioButton from './i-radio-button.vue'
 import IRadio from './i-radio.vue'
 
@@ -45,6 +46,7 @@ const items = computed(() => props.options.map(normalizeOption))
 const asButtons = computed(() => props.optionType === 'button')
 const asCards = computed(() => props.optionType === 'card')
 const columns = computed(() => Math.max(1, Math.floor(props.cols) || 1))
+useRestored((input) => props.modelValue !== null && input.value === String(props.modelValue))
 const radioName = computed(() => props.name || `i-radio-${generated}`)
 
 function select(value: ChoiceValue, event: Event) {

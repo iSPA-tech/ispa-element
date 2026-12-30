@@ -67,7 +67,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
     return Number.isFinite(n) ? n : null
   }
 
-  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; repaint(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
+  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; repaint(): void; read(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
 
   return {
     value: toNumber(options.value),
@@ -143,6 +143,17 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       const text = plain(toNumber(this.value))
       if (input && input.value !== text) input.value = text
       this.refresh()
+    },
+
+    /** Take the number over that is in the field. The text is settled when the person leaves it, as after typing. */
+    read(this: Ctx) {
+      if (!input) return
+      const typed = parse(input.value)
+      if (input.value.trim() === '') this.value = null
+      else if (typed === null) return focused ? undefined : this.repaint()
+      else if (typed >= min && typed <= max) this.value = fix(typed)
+      if (focused) this.refresh()
+      else this.repaint()
     },
 
     /** Write the state to the markup: the announced value, and the buttons at the limits. */

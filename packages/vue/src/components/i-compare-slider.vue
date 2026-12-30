@@ -9,6 +9,7 @@
 import { computed, ref, watch, type PropType } from 'vue'
 import { clampPercent } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
+import { useRestored } from '../form-restored'
 
 defineOptions({ name: 'ICompareSlider' })
 
@@ -34,6 +35,7 @@ const emit = defineEmits<{ (e: 'update:modelValue', value: number): void; (e: 'c
 
 const config = useIspaConfig()
 const pos = ref(clampPercent(props.modelValue))
+useRestored()
 watch(() => props.modelValue, (next) => (pos.value = clampPercent(next)))
 
 if (process.env.NODE_ENV !== 'production' && !props.ratio) {

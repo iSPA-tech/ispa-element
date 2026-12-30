@@ -1,4 +1,5 @@
-import { checkPassword, defaultPasswordRules, passwordLevel } from '@ispa-tech/element-core'
+import { checkPassword, defaultPasswordRules, onRestored, passwordLevel } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 
 export type PasswordStrengthOptions = {
   /** The id of the input to follow. */
@@ -21,7 +22,7 @@ const TONES = ['off', 'danger', 'warning', 'warning', 'success'] as const
 export function ispaPasswordStrength(options: PasswordStrengthOptions = {}) {
   const rules = defaultPasswordRules(options.minLength ?? 8)
   let input: HTMLInputElement | null = null
-  let listener: ((event: Event) => void) | null = null
+  let stops: Array<() => void> = []
   return {
     level: 0,
     word: '',
@@ -36,8 +37,9 @@ export function ispaPasswordStrength(options: PasswordStrengthOptions = {}) {
         self.level = passwordLevel(value, result.score)
         self.word = self.level === 0 ? '' : (options.levels?.[self.level - 1] ?? '')
       }
-      listener = read
-      input?.addEventListener('input', read)
+      const field = input
+      field?.addEventListener('input', read)
+      if (field) stops = [() => field.removeEventListener('input', read), onFormReset(field, read), onRestored(field, read)]
       read()
     },
     tone(this: { level: number }, n: number) {
@@ -47,7 +49,7 @@ export function ispaPasswordStrength(options: PasswordStrengthOptions = {}) {
       return this.passed.includes(id)
     },
     destroy() {
-      if (input && listener) input.removeEventListener('input', listener)
+      for (const stop of stops) stop()
     },
   }
 }

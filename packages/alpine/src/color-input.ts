@@ -1,4 +1,4 @@
-import { contrastRatio, parseHex, passesAA } from '@ispa-tech/element-core'
+import { contrastRatio, onRestored, parseHex, passesAA } from '@ispa-tech/element-core'
 import { onFormReset } from './form-reset.ts'
 
 export type ColorInputOptions = {
@@ -84,11 +84,23 @@ export function ispaColorInput(options: ColorInputOptions = {}) {
       contrast = root.querySelector<HTMLElement>('[data-part="contrast"]')
       presets = [...root.querySelectorAll<HTMLElement>('[data-part="preset"]')]
       value = parseHex(box?.value ?? '') ?? ''
-      stop = onFormReset(root, () => {
+      const stopReset = onFormReset(root, () => {
         value = parseHex(box?.value ?? '') ?? ''
         setInvalid(false)
         render(false)
       })
+      // A browser that opens the page again puts the swatch back and not the box, which is what the form sends.
+      const read = () => {
+        if (!swatch || swatch.value === (value || '#000000')) return
+        value = parseHex(box?.value ?? '') ?? ''
+        render(false)
+      }
+      read()
+      const stopRestored = onRestored(root, read)
+      stop = () => {
+        stopReset()
+        stopRestored()
+      }
     },
     destroy: () => stop(),
     onHexInput() {

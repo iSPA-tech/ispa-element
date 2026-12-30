@@ -1,3 +1,4 @@
+import { onRestored } from '@ispa-tech/element-core'
 import { onMount, untrack } from 'svelte'
 
 /** A tag of `@ispa-tech/element-html`, as soon as its script is there. */
@@ -8,6 +9,16 @@ export type Tag = HTMLElement & { refresh?: () => void }
  * a tag changes the markup inside it, which must not happen while Svelte still takes over the HTML of the server.
  */
 export const behave = (): void => onMount(() => void import('@ispa-tech/element-html'))
+
+/**
+ * Take over what a browser puts into the native controls in `root` when it opens the page again: it does so without an event, so `bind:` does not hear
+ * of it. `read` writes the value of the control to the value of the component. What is there before Svelte starts, `bind:` reads by itself.
+ */
+export const restored = (root: () => Element | undefined, read: () => void): void =>
+  onMount(() => {
+    const el = root()
+    return el && onRestored(el, read)
+  })
 
 /**
  * Keep a tag in step with the page. The value stands in the native control, and the tag shows what it finds there: it looks again when the page gives

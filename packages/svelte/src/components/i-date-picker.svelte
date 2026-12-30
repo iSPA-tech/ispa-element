@@ -14,7 +14,7 @@
   import '@ispa-tech/element-css/date-picker.css'
   import { bemClasses, pickerRecipe, datePickerRecipe, recipeValue } from '@ispa-tech/element-core'
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
   import { nativeDate, pickerTag, type PickerOptions } from '../picker.svelte.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the input. */
@@ -53,6 +53,11 @@
   const list = $derived(given ?? (presets ? `${id}-presets` : undefined))
   behave()
   const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, weekStart, allowClear, type], () => ontexterror, () => disabledDate)
+
+  restored(() => picker.el, () => {
+    const text = picker.el!.querySelector<HTMLInputElement>('input:not([role="combobox"])')!.value
+    if (text !== dates.write(value)) value = dates.read(text, value)
+  })
 
   function take(text = '') {
     value = dates.read(text, value)

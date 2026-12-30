@@ -1,3 +1,5 @@
+import { onRestored } from '@ispa-tech/element-core'
+
 export type PlanCompareOptions = {
   /** Start with the rows that are equal for every plan hidden. */
   differencesOnly?: boolean
@@ -16,6 +18,7 @@ export type PlanCompareOptions = {
  */
 export function ispaPlanCompare(options: PlanCompareOptions = {}) {
   let root: HTMLElement | null = null
+  let stop = () => {}
   const state = { differencesOnly: options.differencesOnly === true, seats: options.seats ?? (null as number | null) }
 
   function money(value: number): string {
@@ -69,9 +72,21 @@ export function ispaPlanCompare(options: PlanCompareOptions = {}) {
 
   return {
     init(this: { $el: HTMLElement }) {
-      root = this.$el
-      applyRows()
+      const el = (root = this.$el)
+      // What is in the fields counts: a browser that opens the page again puts it back and sends no event.
+      const read = () => {
+        const box = el.querySelector<HTMLInputElement>('input[type="checkbox"]')
+        const seats = Number.parseInt(el.querySelector<HTMLInputElement>('input[type="number"]')?.value ?? '', 10)
+        const moved = Number.isFinite(seats) && Math.max(1, seats) !== state.seats
+        if (box && box.checked !== box.defaultChecked) state.differencesOnly = box.checked
+        if (moved) state.seats = Math.max(1, seats)
+        applyRows()
+        if (moved) applyTotals()
+      }
+      read()
+      stop = onRestored(el, read)
     },
+    destroy: () => stop(),
     setDifferences(checked: boolean) {
       state.differencesOnly = checked === true
       applyRows()

@@ -10,6 +10,7 @@ import { recipeClasses, textareaRecipe } from '@ispa-tech/element-core'
 import { computed, nextTick, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
 import { FIELD_DISABLED, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
+import { useRestored } from '../form-restored'
 import { countGraphemes } from '../text'
 
 // class and style go to the root; every other attribute, listeners included, goes to the textarea.
@@ -39,6 +40,7 @@ const field = useFormField()
 
 const textarea = ref<HTMLTextAreaElement | null>(null)
 const text = ref(String(props.modelValue ?? props.defaultValue ?? ''))
+useRestored()
 // The height is written to the element, not bound: a measure clears it, and a binding with an unchanged value would not
 // write it back.
 let sized = false

@@ -1,4 +1,5 @@
-import { activeCell, sanitizeOtp } from '@ispa-tech/element-core'
+import { activeCell, onRestored, sanitizeOtp } from '@ispa-tech/element-core'
+import { onFormReset } from './form-reset.ts'
 
 export type OtpOptions = {
   length?: number
@@ -26,6 +27,7 @@ export function ispaOtp(options: OtpOptions = {}) {
   let value = ''
   let completed: string | null = null
   let focused = false
+  let stops: Array<() => void> = []
 
   const clean = (raw: string) => sanitizeOtp(raw, length, kind)
   function draw() {
@@ -55,10 +57,17 @@ export function ispaOtp(options: OtpOptions = {}) {
       root = this.$el
       input = root.querySelector('input')
       cells = [...root.querySelectorAll<HTMLElement>('[data-part="cell"]')]
-      value = clean(input?.value ?? '')
-      if (input && input.value !== value) input.value = value
-      completed = length > 0 && value.length === length ? value : null
-      draw()
+      const read = () => {
+        value = clean(input?.value ?? '')
+        if (input && input.value !== value) input.value = value
+        completed = length > 0 && value.length === length ? value : null
+        draw()
+      }
+      read()
+      stops = [onFormReset(root, read), onRestored(root, read)]
+    },
+    destroy() {
+      for (const stop of stops) stop()
     },
     onInput(event: Event) {
       commit((event.target as HTMLInputElement).value)

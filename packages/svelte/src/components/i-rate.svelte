@@ -7,6 +7,7 @@
   import '@ispa-tech/element-css/rate.css'
   import { bemClasses, rateRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
+  import { restored } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
 
   /** Every other attribute goes to the row of stars. */
@@ -39,13 +40,18 @@
     value = 0
     onchange?.(0)
   }
+  let root = $state<HTMLElement>()
+  restored(() => root, () => {
+    const chosen = root!.querySelector<HTMLInputElement>('input:checked')
+    if (chosen && Number(chosen.value) !== value) value = Number(chosen.value)
+  })
 </script>
 
 {#snippet radio(own: number)}
   <input type="radio" class={look.parts.input} {name} value={own} {required} aria-label={label(own)} bind:group={value} onclick={() => clear(own)} onchange={() => onchange?.(own)} />
 {/snippet}
 
-<span {...disabled ? { role: 'img', 'aria-label': label(score) } : { role: 'radiogroup' }} {...rest} class={[look.root, className]}>
+<span {...disabled ? { role: 'img', 'aria-label': label(score) } : { role: 'radiogroup' }} {...rest} class={[look.root, className]} bind:this={root}>
   {#each stars as { n, parts } (n)}
     <svelte:element this={disabled || allowHalf ? 'span' : 'label'} class={parts.star}>
       {#if !disabled && !allowHalf}{@render radio(n)}{/if}

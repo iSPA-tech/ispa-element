@@ -67,7 +67,9 @@
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
 
     // The live parts: the text for the count and the clear button, and the password toggle that keeps the caret.
-    $data = '{ text: '.\Illuminate\Support\Js::from($text).', search: '.($isSearch ? 'true' : 'false').', limit: '.\Illuminate\Support\Js::from($limit).', visible: false,'
+    // `read` takes the text that is in the field: a browser that opens the page again puts it back and sends no event.
+    // It stands in the markup once, as the value of the field: a password is not written into another attribute.
+    $data = '{ init() { this.read(); this.$nextTick(() => this.read()) }, read() { this.text = this.$root.querySelector(\'[x-ref=input]\').value }, text: \'\', search: '.($isSearch ? 'true' : 'false').', limit: '.\Illuminate\Support\Js::from($limit).', visible: false,'
         .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit },'
         .' toggle(input, button) { if (document.activeElement === button) { this.visible = !this.visible; return } const from = input.selectionStart, to = input.selectionEnd; this.visible = !this.visible; this.$nextTick(() => { input.focus(); if (from !== null && to !== null) input.setSelectionRange(from, to) }) },'
         .' send(input, text) { input.dispatchEvent(new CustomEvent(\'search\', { detail: text, bubbles: true })) },'
@@ -80,7 +82,7 @@
         'x-on:keydown.enter' => $isSearch ? '$event.isComposing || send($el, text)' : null,
     ]);
 @endphp
-<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => text = $refs.input.value)'] : []) }} data-size="{{ $s }}">
+<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => read())', 'x-on:pageshow.window' => 'setTimeout(() => read())'] : []) }} data-size="{{ $s }}">
     @if ($hasBefore)
         <span class="-mr-px rounded-l-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-before">{{ $before }}</span>
     @endif

@@ -8,7 +8,7 @@
   import { bemClasses, inputNumberRecipe } from '@ispa-tech/element-core'
   import type { Snippet } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the input. */
@@ -39,6 +39,8 @@
   const parts = $derived(classes.parts)
   const locked = $derived(Boolean(rest.disabled || rest.readonly))
   behave()
+  let input = $state<HTMLInputElement>()
+  restored(() => input, () => input!.value !== String(value ?? '') && (value = input!.value === '' ? null : input!.valueAsNumber))
 </script>
 
 {#snippet part(content: string | Snippet)}{#if typeof content === 'string'}{content}{:else}{@render content()}{/if}{/snippet}
@@ -49,7 +51,7 @@
     {#if stepper && controls}
       <button type="button" class={parts.decrease} aria-label={text('ispa.input-number.decrease', 'Decrease')} disabled={locked}><svg class={parts['step-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12" /></svg></button>
     {/if}
-    <input aria-invalid={status === 'error' ? 'true' : undefined} {...rest} type="number" class={[parts.input, stepper && `${parts.input!.split(' ')[0]}--stepper`]} bind:value />
+    <input aria-invalid={status === 'error' ? 'true' : undefined} {...rest} type="number" class={[parts.input, stepper && `${parts.input!.split(' ')[0]}--stepper`]} bind:value bind:this={input} />
     {#if stepper && controls}
       <button type="button" class={parts.increase} aria-label={text('ispa.input-number.increase', 'Increase')} disabled={locked}><svg class={parts['step-icon']} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg></button>
     {/if}

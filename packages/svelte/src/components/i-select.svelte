@@ -19,7 +19,7 @@
   import '@ispa-tech/element-css/select.css'
   import { bemClasses, selectRecipe } from '@ispa-tech/element-core'
   import type { HTMLSelectAttributes } from 'svelte/elements'
-  import { behave, keepInStep, type Tag } from '../behaviour.svelte.ts'
+  import { behave, keepInStep, restored, type Tag } from '../behaviour.svelte.ts'
 
   type Value = string | number | null | undefined
   /** `class` and `style` go to the root; every other attribute goes to the native select. */
@@ -53,6 +53,13 @@
   let tag = $state<Tag>()
   behave()
   keepInStep(() => tag, () => value, () => [options, rest.disabled, size, showSearch, allowClear])
+  restored(() => tag, () => {
+    const all = options.flatMap((one) => ('options' in one ? one.options : [one]))
+    // The options that the page wrote as children have a text for a value.
+    const on = Array.from(tag!.querySelector('select')!.selectedOptions, (option) => all.find((one) => String(one.value) === option.value)?.value ?? option.value)
+    const now = Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]
+    if (on.filter((own) => own !== '').map(String).join('\n') !== now.map(String).join('\n')) value = multiple ? on : on[0]
+  })
 </script>
 
 {#snippet list()}
