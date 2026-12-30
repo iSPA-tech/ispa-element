@@ -14,6 +14,9 @@
   Pagination: `false` for none; left out, ten a page; an array like Vue (`pageSize`, `total`, `showSizeChanger`, `pageSizeOptions`, `showTotal`, `hideOnSinglePage`,
   `simple`, `size`, `position`, `disabled`, `showLessItems`, `current`, `param`, `sizeParam`). The page comes from the request (`?page=N`) and is cut from the data source
   when it holds every row; give `total` above the row count when the rows are already the page.
+  `data-source` may also be a Laravel paginator: its items are the rows. A `LengthAwarePaginator` (`paginate()`) gives the total, the page size, the
+  current page and the page name as well; a key in `pagination` wins over it, and `false` draws none. A `Paginator` or `CursorPaginator`
+  (`simplePaginate()`, `cursorPaginate()`) has no total, so no page numbers are drawn: put `{{ $rows->links() }}` under the table.
   Selection: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`). Each row is a native checkbox
   named `{row-selection-name}[]` (default `selected`; a radio posts `{row-selection-name}`) whose value is the row key, so a plain form posts the checked keys.
   Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag, with any Blade in it. It is drawn for every row with
@@ -44,6 +47,9 @@
     'orderParam' => 'order',
 ])
 @php
+    use Illuminate\Contracts\Pagination\CursorPaginator;
+    use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+    use Illuminate\Contracts\Pagination\Paginator;
     use IspaTech\Element\Blade\Panels;
     use IspaTech\Element\Blade\Support;
     use IspaTech\Element\Blade\Tables;
@@ -81,6 +87,23 @@
         }
     }
     $orderOf = fn (array $column, int $index): ?string => $sortKey !== null && $sortKey === Tables::columnKey($column, $index) ? $sortOrder : null;
+    // A paginator: its items are the rows, and what it knows stands where `pagination` says nothing.
+    $paginator = $dataSource instanceof Paginator || $dataSource instanceof CursorPaginator ? $dataSource : null;
+    if ($paginator) {
+        $dataSource = $paginator->items();
+        $given = (array) ($pagination ?: []);
+        // Without a total there are no page numbers to draw.
+        if ($pagination !== false && ($paginator instanceof LengthAwarePaginator || isset($given['total']))) {
+            $pagination = $given + array_filter([
+                'total' => $paginator instanceof LengthAwarePaginator ? $paginator->total() : null,
+                'pageSize' => $paginator->perPage(),
+                'current' => $paginator instanceof Paginator ? $paginator->currentPage() : null,
+                'param' => method_exists($paginator, 'getPageName') ? $paginator->getPageName() : null,
+            ], fn ($value) => $value !== null);
+        } else {
+            $pagination = false;
+        }
+    }
     $pagination = $pagination === false ? false : (array) ($pagination ?? []);
     $pageParam = $pagination === false ? 'page' : ($pagination['param'] ?? 'page');
     $sortLink = function (array $column, int $index) use ($orderOf, $sortParam, $orderParam, $pageParam) {
@@ -99,7 +122,8 @@
         $asked = request()->integer($pagination['sizeParam'] ?? 'per_page', 0);
         // The size select writes the query: the size it offers wins over `pageSize`, which is then the first size.
         $offered = array_map('intval', (array) ($pagination['pageSizeOptions'] ?? [10, 20, 50, 100]));
-        if ($perPage <= 0 || (! empty($pagination['showSizeChanger']) && in_array($asked, $offered, true))) {
+        // A paginator has cut the rows already: the size in the query counts only when the server read it.
+        if ($perPage <= 0 || (! $paginator && ! empty($pagination['showSizeChanger']) && in_array($asked, $offered, true))) {
             $perPage = $asked;
         }
         $perPage = $perPage > 0 ? $perPage : 10;
