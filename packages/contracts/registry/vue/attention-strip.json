@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IAttentionStrip","file":"packages/vue/src/components/i-attention-strip.vue"},
  "api":{
   "names_of":"vue",
@@ -43,6 +44,7 @@
    "AttentionItem":"{ /** Stable id; also the translation key suffix for the label. */ key: string; /** Route name, or a route location object (its query merges with `query`). */ route: string | RouteObject; query?: Record<string, unknown>; /** `true` marks a yes/no condition, shown as \"!\". */ count: number | boolean; label?: string; description?: string; action?: string; tone?: string; primary?: boolean; }",
    "RouteObject":"{ query?: Record<string, unknown>; [key: string]: unknown; }"
   },
+  "importable":{"AttentionItem":false,"RouteObject":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

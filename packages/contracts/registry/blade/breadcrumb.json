@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::breadcrumb>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::breadcrumb","file":"packages/blade/resources/views/components/breadcrumb.blade.php"},
  "api":{
   "names_of":"blade",
@@ -39,6 +40,61 @@
   "props":{"baseUrl":{"default":"''"},"items":{"default":"[]"},"jsonLd":{"default":"false"},"label":{"default":"''"},"separator":{"default":"'chevron'"}},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The crumbs",
+   "contract":"items",
+   "status":"partial",
+   "name":"items",
+   "note":"A crumb has no `to` for a router link.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"`items` is a list of `['label' => ..., 'href' => ...]`."}]
+  },
+  {
+   "concept":"A crumb that runs code",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"`items` is a list of `['label' => ..., 'href' => ...]`."}]
+  },
+  {
+   "concept":"The separator",
+   "contract":"separator",
+   "status":"equivalent",
+   "name":"separator",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"'separator' => 'chevron'"}]
+  },
+  {
+   "concept":"The name of the navigation",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"props items, separator, jsonLd, baseUrl, label"}]
+  },
+  {
+   "concept":"Structured data for search engines",
+   "contract":"jsonLd",
+   "status":"equivalent",
+   "name":"jsonLd",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"with the optional BreadcrumbList structured data for search engines"}]
+  },
+  {
+   "concept":"The origin in front of the addresses of that data",
+   "contract":"baseUrl",
+   "status":"equivalent",
+   "name":"baseUrl",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/breadcrumb.blade.php","text":"props items, separator, jsonLd, baseUrl, label"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

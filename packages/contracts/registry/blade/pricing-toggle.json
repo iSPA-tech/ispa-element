@@ -9,7 +9,7 @@
  "import":null,
  "use":"<x-ispa::pricing-toggle>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::pricing-toggle","file":"packages/blade/resources/views/components/pricing-toggle.blade.php"},
  "api":{
   "names_of":"blade",
@@ -35,7 +36,7 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056",
+  "doc":"Port: the billing switch is the segmented component, the prices are count in odometer mode, and the element CSS is Tailwind 4 utilities on the element tokens. What it does: Plan picker with a monthly or yearly billing switch, prices that roll like an odometer, and the feature list of the chosen plan. How to use it: props plans, plan, cycle, currency, yearlyNote, name; slots action. `plans` is a list of ['name' => ..., 'hint' => ..., 'monthly' => ..., 'yearly' => ..., 'features' => [...], 'recommended' => true]; both prices are per month. Alpine (`ispaPricingToggle`) dispatches `change` with { plan, cycle }, and `x-model` on the tag binds the plan index. The `action` slot can read `selected`, `plan`, `cycle` and `yearly`. Vue twin: i-pricing-toggle. Made for site pages: use it under data-motion=\"expressive\".",
   "props":{
    "currency":{"default":"'VND'"},
    "cycle":{"default":"'monthly'"},

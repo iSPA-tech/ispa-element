@@ -1,0 +1,75 @@
+{
+  "component": "textarea",
+  "rows": [
+    {
+      "concept": "The text", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value={value === null ? '' : value}"], "note": "The page keeps it and changes it in `onChange`; `defaultValue` is the first text of a field that keeps its own."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: bind:value"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: string | null","readme: A native control holds each value."], "note": "The first text only. Read the current one from the textarea."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: The field posts under `name`, refills from `old()`"], "note": "The text that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "Each keystroke, with the native event", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: setText(event.target.value) onChange?.(event)"]},
+        "svelte": {"status": "different", "kind": "native", "name": "oninput", "evidence": ["source: every other attribute goes to the textarea","readme: A text field, a checkbox and a button keep the events of the browser."], "note": "The contract reports `change` on every keystroke; the browser's own `onchange` does not. Use `oninput`."},
+        "html": {"status": "different", "kind": "browser_event", "name": "input", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`."},
+        "astro": {"status": "different", "kind": "browser_event", "name": "input", "evidence": ["readme: listen to `input` and `change`"], "note": "The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`."},
+        "blade": {"status": "different", "kind": "browser_event", "name": "input", "evidence": ["usage: every other attribute goes to the textarea"], "note": "The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`."}
+      }
+    },
+    {
+      "concept": "Enter was pressed", "kind": "event", "contract": "pressEnter",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onPressEnter", "evidence": ["source: onPressEnter?: (event: KeyboardEvent<HTMLTextAreaElement>) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onpressenter"], "note": "Look at the key in the native `onkeydown`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "The field grows with the text", "kind": "prop", "contract": "autoSize",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "autoSize", "evidence": ["source: Grow with the text: `true`, or bounds in rows."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "autoSize", "evidence": ["source: Grow with the text: `true`, or bounds in rows."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/textarea.html: <textarea class=\"ispa-textarea__input ispa-textarea__input--grow\" rows=\"2\""], "note": "The bounds are `min-height` and `max-height` in `style`."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "autoSize", "evidence": ["source: Grow with the text: `true`, or bounds in rows."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "autoSize", "evidence": ["usage: `autoSize` is true or ['minRows' => 2, 'maxRows' => 5]."]}
+      }
+    },
+    {
+      "concept": "The number of characters", "kind": "prop", "contract": "showCount",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showCount", "evidence": ["source: showCount?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "showCount", "evidence": ["source: {#if showCount}"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/textarea.html: <span class=\"ispa-textarea__count\">0 / 200</span>"], "note": "The page writes the element."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "showCount", "evidence": ["source: showCount?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showCount", "evidence": ["usage: Alpine keeps the live count."]}
+      }
+    },
+    {
+      "concept": "The first text of a field that keeps its own", "kind": "prop", "contract": "defaultValue",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "defaultValue", "evidence": ["source: defaultValue={defaultValue}"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: defaultValue"], "note": "Give `value` without `bind:`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: defaultValue"], "note": "`value` is the first text."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "defaultValue", "evidence": ["source: 'defaultValue' => null"]}
+      }
+    },
+    {
+      "concept": "Error or warning", "kind": "prop", "contract": "status",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: `error` or `warning`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["usage: shows the error state of its name"]}
+      }
+    }
+  ]
+}

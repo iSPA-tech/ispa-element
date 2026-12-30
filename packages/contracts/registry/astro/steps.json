@@ -45,6 +45,7 @@
   "types":{
    "IStep":"{ /** The slot of this name takes a description with markup. */ key?: string; title?: string; subTitle?: string; description?: string; /** `wait`, `process`, `finish` or `error`. Left out, it follows from `current`. */ status?: string; }"
   },
+  "importable":{"IStep":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },

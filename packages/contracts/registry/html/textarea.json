@@ -24,9 +24,10 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-textarea","file":"packages/html/demo/textarea.html"},
  "api":{
   "names_of":"html",
@@ -44,6 +45,42 @@
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
  "signatures":{"not_read":[]},
+ "mapping":[
+  {"concept":"The text","contract":"modelValue","status":"unknown","kind":"prop"},
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"different",
+   "name":"input",
+   "note":"The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/html/README.md","text":"a page listens to the usual `input` and `change` events"}]
+  },
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"The field grows with the text",
+   "contract":"autoSize",
+   "status":"different",
+   "name":"class",
+   "note":"The bounds are `min-height` and `max-height` in `style`.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/textarea.html","text":"<textarea class=\"ispa-textarea__input ispa-textarea__input--grow\" rows=\"2\""}]
+  },
+  {
+   "concept":"The number of characters",
+   "contract":"showCount",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes the element.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/textarea.html","text":"<span class=\"ispa-textarea__count\">0 / 200</span>"}]
+  },
+  {"concept":"The first text of a field that keeps its own","contract":"defaultValue","status":"unknown","kind":"prop"},
+  {"concept":"Error or warning","contract":"status","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

@@ -10,13 +10,35 @@ import { abs, read } from './workspace.ts'
 
 export type State = { state: 'verified' | 'extracted' | 'partial' | 'unknown' | 'unsupported' | 'not_applicable'; by?: string; reason?: string }
 type Group = 'props' | 'events' | 'slots' | 'methods' | 'models' | 'import' | 'comparison' | 'mapping' | 'example'
-type Facts = { api: Extract<AdapterApi, { available: true }>; signature: Signature; import: (string | null)[]; mapping: MappedRow[] | null; tested: boolean; tag: boolean }
+type Facts = { api: Extract<AdapterApi, { available: true }>; signature: Signature; import: (string | null)[]; mapping: MappedRow[] | null; tested: boolean; tag: boolean; checks: Record<string, Check> }
+
+/** What the independent check found the same in the facts behind the names: `by` says how, `left` which names could not be compared. */
+export type Check = { by: string; left?: string[] }
 
 const VERIFIED = 'packages/contracts/registry-verified.json'
-const stored = (): Record<string, Record<string, string>> => (existsSync(abs(VERIFIED)) ? JSON.parse(read(VERIFIED)).entries : {})
+const stored = (part: 'entries' | 'checks' = 'entries'): Record<string, Record<string, string>> => (existsSync(abs(VERIFIED)) ? (JSON.parse(read(VERIFIED))[part] ?? {}) : {})
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 8)
 
-export function statesOf(adapter: Adapter, name: string, { api, signature, import: lines, mapping, tested, tag }: Facts): Record<Group, State> {
+const pick = <T extends object>(record: Record<string, T> | undefined, key: string) =>
+  Object.entries(record ?? {}).flatMap(([name, one]) => ((one as Record<string, unknown>)[key] === undefined ? [] : [[name, (one as Record<string, unknown>)[key]]]))
+
+/** The checks of scripts/verify/signature-checks.mjs that still stand: one whose facts have changed since is left out. */
+export function checksOf(adapter: Adapter, name: string, { api, signature: s, styles }: { api: Facts['api']; signature: Signature; styles: string | null }): Record<string, Check> {
+  const types = s.types ?? {}
+  const facts: Record<string, unknown> = {
+    props: api.props, prop_types: [pick(s.props, 'type'), types], required: pick(s.props, 'required'), defaults: pick(s.props, 'default'), deprecated: pick(s.props, 'deprecated'), models: s.models ?? [],
+    event_signatures: [pick(s.events, 'type'), pick(s.events, 'calls'), types], slot_signatures: [pick(s.slots, 'type'), pick(s.slots, 'props'), pick(s.slots, 'spread'), types],
+    exposed: [s.exposed ?? {}, types], importable: s.importable ?? {}, stylesheet: styles,
+  }
+  return Object.fromEntries(
+    Object.entries(stored('checks')[`${adapter}/${name}`] ?? {}).flatMap(([check, line]) => {
+      const [by, of, left] = line.split(':')
+      return of === hash(facts[check]) ? [[check, { by: by!, ...(left && { left: left.split(',') }) }]] : []
+    }),
+  )
+}
+
+export function statesOf(adapter: Adapter, name: string, { api, signature, import: lines, mapping, tested, tag, checks }: Facts): Record<Group, State> {
   const unread = signature.not_read
   const some = (kind: string) => unread.filter((one) => one === kind || (one.startsWith(`${kind}.`) && one !== 'props.type'))
   const facts: Partial<Record<Group, unknown>> = { props: api.props, events: api.events, slots: api.slots, methods: Object.keys(signature.exposed ?? {}), import: lines }
@@ -25,7 +47,9 @@ export function statesOf(adapter: Adapter, name: string, { api, signature, impor
     const [by, of] = (stored()[`${adapter}/${name}`]?.[group] ?? '').split(':')
     const left = some(kind)
     if (left.length) return { state: 'partial', reason: `not read: ${left.join(', ')}` }
-    return by && of === hash(facts[group]) ? { state: 'verified', by } : { state: 'extracted' }
+    if (by && of === hash(facts[group])) return { state: 'verified', by }
+    const check = checks[group]
+    return check && !check.left ? { state: 'verified', by: check.by } : { state: 'extracted' }
   }
   const page = adapter === 'html' && !tag
   const dom = adapter === 'html' || adapter === 'astro' || adapter === 'blade'
@@ -49,7 +73,7 @@ export function statesOf(adapter: Adapter, name: string, { api, signature, impor
       : page || (adapter === 'astro' && !signature.exposed) ? { state: 'not_applicable', reason: 'there is no custom element with methods of its own' }
       : unread.includes('exposed') ? { state: 'unknown', reason: 'the component hands out an object that was not read' }
       : read('methods', 'exposed'),
-    models: adapter === 'html' || adapter === 'astro' ? { state: 'not_applicable', reason: 'a native control holds the value' } : { state: 'extracted' },
+    models: adapter === 'html' || adapter === 'astro' ? { state: 'not_applicable', reason: 'a native control holds the value' } : read('models'),
     import: read('import'),
     // `api.missing`: only spellings are compared, so an empty list says that every contract name is there, where it was compared.
     comparison:

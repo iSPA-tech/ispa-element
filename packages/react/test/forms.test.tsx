@@ -426,6 +426,22 @@ describe('ITable', () => {
     render(<ITable columns={[{ title: 'Name', dataIndex: 'name' }]} dataSource={[]} emptyText="Nothing here" />)
     expect(document.body.textContent).toContain('Nothing here')
   })
+
+  it('names each row checkbox with the first column that has a field', () => {
+    render(
+      <ITable
+        rowKey="id"
+        dataSource={[{ id: 1, name: ' Pear ' }, { id: 0, name: '' }, { id: 3, name: { first: 'x' } }, { id: 4, name: true }]}
+        columns={[{ key: 'photo', render: () => 'photo' }, { title: 'Name', dataIndex: 'name', render: (_, record) => String(record.id) }]}
+        rowSelection={{}}
+      />,
+    )
+    expect(screen.getAllByRole('checkbox').map((box) => box.getAttribute('aria-label')))
+      .toEqual(['Select all', 'Select row: Pear', 'Select row', 'Select row', 'Select row'])
+    cleanup()
+    render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', render: (_, record) => record.name }]} rowSelection={{}} />)
+    expect(screen.getAllByRole('checkbox')[1]!.getAttribute('aria-label')).toBe('Select row')
+  })
 })
 
 it('renders on a server', () => {

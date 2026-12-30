@@ -74,7 +74,8 @@ export function IStatTile({
   const amount = Number.isFinite(n) ? n : null
   const shown = useCountUp(amount, reducedMotion || loading ? 0 : theme.motion.slow)
   const write = (of: number, short: boolean) => formatFigure(of, { locale, format, fractionDigits, currency }, short)
-  const { main, unit } = splitStatUnit(shown === null ? String(value ?? '-') : write(shown, compact))
+  const { main, unit, before } = splitStatUnit(shown === null ? String(value ?? '-') : write(shown, compact))
+  const sign = (text: string) => <Text style={textStyle(theme, 15, { weight: '500', color: 'inkMuted' })}>{text}</Text>
   const change = statDelta(amount, delta, previous)
   const good = change === null || change === 0 ? null : (reverse ? change < 0 : change > 0)
   const ink = amount !== 0 && valueTone ? colors[`${valueTone}Ink`] : colors.ink
@@ -99,8 +100,9 @@ export function IStatTile({
       ) : (
         <>
           <Text numberOfLines={1} adjustsFontSizeToFit accessibilityLabel={amount === null ? undefined : write(amount, false)} style={textStyle(theme, 26, { weight: '600', color: ink, height: 1.25, tabular: true })}>
+            {unit && before ? sign(unit) : null}
             {main}
-            {unit ? <Text style={textStyle(theme, 15, { weight: '500', color: 'inkMuted' })}>{` ${unit}`}</Text> : null}
+            {unit && !before ? sign(` ${unit}`) : null}
           </Text>
           {(Boolean(suffix) || change !== null) && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>

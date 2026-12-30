@@ -21,7 +21,7 @@ export type AdapterApi =
       sources: string[]
       /** `emit`: Vue events. `callback`: function props. `dom`: events of the element. */
       event_model: 'emit' | 'callback' | 'dom'
-      /** Contract props accepted only because native attributes pass through the props type. */
+      /** Contract props accepted only because native attributes pass through the props type, with the kind of value that the contract has. */
       inherited: string[]
       /** Svelte props that take `bind:`. */
       bindable: string[]
@@ -34,6 +34,8 @@ export type AdapterApi =
       unknown?: { events: string[]; slots?: string[] }
       /** Handlers of the framework that share a name with a contract event. Nothing in the component calls them. */
       native_handlers?: string[]
+      /** Native attributes that share a name with a contract prop and take another kind of value: `title` of a skeleton. */
+      native_props?: string[]
       unverified: boolean
       notes: string[]
     })
@@ -73,6 +75,8 @@ function program(files: string[]) {
     allowImportingTsExtensions: true,
     skipLibCheck: true,
     strict: true,
+    // As the packages are built.
+    noUncheckedIndexedAccess: true,
     noEmit: true,
     types: [],
   }
@@ -159,7 +163,7 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   const ts = loadTs()
   const adapter = source.adapter as 'react' | 'svelte' | 'astro'
   const file = source.file!
-  const { wanted, type, heritage, taken: defaults, bindable, symbols, open } = typedProps(source, built)
+  const { wanted, type, heritage, taken: defaults, bindable, symbols, open, checker, tree } = typedProps(source, built)
   const taken = [...defaults.keys()]
 
   const notes: string[] = []
@@ -197,6 +201,17 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
   const native = adapter === 'astro' ? [] : contract.api.events.flatMap((event) => (events.includes(handler(event) ?? '') ? [] : (handler(event) ?? [])))
   const known = new Set([...slots, ...(adapter === 'astro' ? [] : own)].map(plain))
   const props = Object.keys(contract.api.props)
+  // A native attribute that cannot take any kind of value that the contract gives the prop is another thing with the same name.
+  const KINDS = { string: ts.TypeFlags.StringLike, number: ts.TypeFlags.NumberLike, boolean: ts.TypeFlags.BooleanLike }
+  const otherKind = (name: string) => {
+    const wanted = contract.api.props[name]!.type.split('|').map((one) => one.trim())
+    if (!wanted.every((one) => one in KINDS)) return false
+    const kinds = symbols.filter((symbol) => symbol.name === name).map((symbol) => checker.getTypeOfSymbolAtLocation(symbol, tree)).flatMap((one) => (one.isUnion() ? one.types : [one]))
+    const loose = ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter
+    return kinds.length > 0 && !kinds.some((one) => one.flags & loose || wanted.some((kind) => one.flags & KINDS[kind as keyof typeof KINDS]))
+  }
+  const shared = props.filter((name) => all.has(name) && !own.includes(name))
+  const namesakes = sorted(shared.filter(otherKind))
   const slotless = contract.api.slots.filter((slot) => !known.has(plain(slot === 'default' && adapter !== 'astro' ? 'children' : slot)))
   // The keys of the items name slots at run time: any name can be one of them.
   const keyed = adapter === 'astro' && keyedSlots(text)
@@ -211,15 +226,16 @@ function typed(source: Source, contract: Contract, built: TS.Program): AdapterAp
     props: own.filter((name) => !isEvent(name)),
     events,
     slots,
-    inherited: sorted(props.filter((name) => all.has(name) && !own.includes(name))),
+    inherited: sorted(shared.filter((name) => !namesakes.includes(name))),
     bindable: sorted(bindable),
     missing: {
-      props: unverified || open ? [] : props.filter((name) => !all.has(name)),
+      props: unverified || open ? [] : props.filter((name) => !all.has(name) || namesakes.includes(name)),
       events: absent.missing,
       slots: keyed ? [] : slotless,
     },
     ...unknownOf(absent.unknown, keyed ? slotless : []),
     ...(native.length && { native_handlers: sorted(native) }),
+    ...(namesakes.length && { native_props: namesakes }),
     unverified,
     notes,
   }
@@ -486,7 +502,7 @@ function html(source: Source, contract: Contract, built: TS.Program): AdapterApi
 export function adapterApis(sources: Source[], contracts: Map<string, Contract>): { api: AdapterApi; signature: Signature | null; script?: Omit<Listener, 'node' | 'blocks'>[] }[] {
   const isTyped = (source: Source) => source.file && source.adapter !== 'blade' && source.adapter !== 'html'
   // The scripts of plain HTML and of Alpine too: the events of the DOM adapters are raised there.
-  const built = program([...sources.filter(isTyped).map((source) => source.file!), ...sorted(sources.flatMap((source) => source.functions?.map((one) => one.file) ?? [])), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts'])
+  const built = program([...sources.filter(isTyped).map((source) => source.file!), ...sorted(sources.flatMap((source) => source.functions?.map((one) => one.file) ?? [])), 'packages/html/src/index.ts', 'packages/alpine/src/index.ts', ...['vue', 'react', 'svelte', 'astro'].map((adapter) => `packages/${adapter}/src/index.ts`)])
   return sources.map((source) => {
     if (!source.file) return { api: { available: false, reason: source.absent }, signature: null }
     const contract = contracts.get(source.name)!

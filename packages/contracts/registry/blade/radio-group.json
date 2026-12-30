@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::radio-group>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::radio-group","file":"packages/blade/resources/views/components/radio-group.blade.php"},
  "api":{
   "names_of":"blade",
@@ -51,6 +52,78 @@
   "uses":{"components":["radio","radio-button"]},
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen value",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The choice that the server draws; the form posts the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"the group posts `name` and refills from `old()`"}]
+  },
+  {
+   "concept":"Another radio was chosen",
+   "contract":"change",
+   "status":"partial",
+   "name":"change",
+   "note":"The native event of the radio: `$event.target.value`, as a text.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"Read the choice on the page with `x-on:change` on the group."}]
+  },
+  {
+   "concept":"The choices",
+   "contract":"options",
+   "status":"equivalent",
+   "name":"options",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/radio-group.blade.php",
+     "text":"`options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ..., 'description' => ..., 'extra' => ...]."
+    }
+   ]
+  },
+  {
+   "concept":"Dots, joined buttons or cards",
+   "contract":"optionType",
+   "status":"equivalent",
+   "name":"optionType",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"`option-type=\"card\"` draws each option as a bordered card"}]
+  },
+  {
+   "concept":"The look of the joined buttons",
+   "contract":"buttonStyle",
+   "status":"equivalent",
+   "name":"buttonStyle",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"'buttonStyle' => 'outline'"}]
+  },
+  {
+   "concept":"Columns of cards",
+   "contract":"cols",
+   "status":"equivalent",
+   "name":"cols",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"`cols` is the number of card columns from 640px up"}]
+  },
+  {
+   "concept":"The name the radios share",
+   "contract":"name",
+   "status":"equivalent",
+   "name":"name",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/radio-group.blade.php","text":"With no `name` a shared one is made up for `options`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

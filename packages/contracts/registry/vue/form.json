@@ -13,11 +13,21 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types","left":["rules"]},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"IForm","file":"packages/vue/src/components/i-form.vue"},
  "api":{
@@ -91,6 +101,17 @@
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number",
    "ValidateErrorInfo":"{ values: Record<string, unknown>; errorFields: ErrorField[]; outOfDate: boolean; }"
+  },
+  "importable":{
+   "ErrorField":true,
+   "FormCol":true,
+   "FormLayout":true,
+   "FormRule":true,
+   "LabelSpacing":false,
+   "Model":false,
+   "NamePath":true,
+   "NameSegment":false,
+   "ValidateErrorInfo":true
   },
   "messages":[
    {

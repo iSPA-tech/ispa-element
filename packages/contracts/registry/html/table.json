@@ -17,9 +17,10 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 3 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-table","class":"ispa-table","file":"packages/html/demo/table.html"},
  "api":{
   "names_of":"html",
@@ -76,6 +77,8 @@
    "name_kind":"event",
    "evidence":[{"file":"packages/html/README.md","text":"`ispa:select` | `<ispa-table>`; `<ispa-tree>` | The chosen `rows`"}]
   },
+  {"concept":"One row at a time","contract":null,"status":"unknown","kind":"behaviour"},
+  {"concept":"A row that cannot be chosen","contract":null,"status":"unknown","kind":"behaviour"},
   {"concept":"A cell with markup","contract":"bodyCell","status":"unknown","kind":"slot"},
   {"concept":"A row that opens","contract":"expandedRowRender","status":"unknown","kind":"slot"},
   {"concept":"The empty state","contract":"emptyText","status":"unknown","kind":"slot"},

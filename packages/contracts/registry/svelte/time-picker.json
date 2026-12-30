@@ -13,12 +13,13 @@
   "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"event_signatures":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITimePicker","file":"packages/svelte/src/components/i-time-picker.svelte"},
  "api":{
   "names_of":"svelte",
@@ -62,6 +63,74 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen time",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"A `Date`, not a string or dayjs; only the time of day counts.",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","text":"Only the time of day counts. */ value?: Date | null"}]
+  },
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"different",
+   "name":"onchange",
+   "note":"A `Date`, without the text of the field.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","text":"onchange?: (value: Date | null) => void"}]
+  },
+  {
+   "concept":"Confirmed with OK",
+   "contract":"ok",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","absent":"onok"}]
+  },
+  {
+   "concept":"The panel opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is a `Date`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"different",
+   "name":"step",
+   "note":"Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","text":"`step` is in seconds."}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","absent":"use12Hours"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-time-picker.svelte","absent":"suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

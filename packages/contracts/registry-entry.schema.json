@@ -187,6 +187,34 @@
     }
    }
   },
+  "checks": {
+   "description": "The facts behind the names that an independent check compared with the packed package. A part that is not here was read from the source and compared with nothing: `prop_types`, `required`, `defaults`, `deprecated` (of `signatures.props`), `event_signatures`, `slot_signatures`, `exposed`, `models`, `importable`, `props` (the names, in Blade), `stylesheet`.",
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "by"
+    ],
+    "properties": {
+     "by": {
+      "description": "`types`: the compiler calls the text of the entry the same type as the declared one, and required and deprecated props, bindings and exports are those of the declarations. `runtime`: the options of the loaded component. `render`: without the prop the markup is that of the stated default, and another value changes it. `php`: PHP evaluated the `@props` of the view. `script`: the element has the members once the script ran; their types were not compared. `stylesheet`: the packed stylesheet has the class.",
+      "enum": [
+       "types",
+       "runtime",
+       "render",
+       "php",
+       "script",
+       "stylesheet"
+      ]
+     },
+     "left": {
+      "description": "Names of this part that could not be compared: for them the entry says what the source says, and no more.",
+      "$ref": "#/definitions/names"
+     }
+    }
+   }
+  },
   "reason": {
    "type": "string"
   },
@@ -613,7 +641,7 @@
      }
     },
     "adapter_notes": {
-     "description": "Paragraphs of the contract that name the package, as written.",
+     "description": "Paragraphs of the contract that say something about the package, as written. One that names it only as a comparison (\"as in Vue\") is left out.",
      "$ref": "#/definitions/names"
     }
    }
@@ -732,14 +760,14 @@
      "$ref": "#/definitions/names"
     },
     "inherited": {
-     "description": "Contract props accepted only as native attributes of the props type.",
+     "description": "Contract props accepted only as native attributes of the props type. They reach the element; the component does nothing with them itself.",
      "$ref": "#/definitions/names"
     },
     "bindable": {
      "$ref": "#/definitions/names"
     },
     "missing": {
-     "description": "Contract names that nothing here has under that spelling. It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
+     "description": "Contract names that nothing here has under that spelling, or that only a native attribute of another meaning has (`native_props`). It does not say that the feature is absent: another name may do it. In plain HTML only the events are compared.",
      "type": "object",
      "additionalProperties": false,
      "required": [
@@ -784,6 +812,10 @@
     "native_handlers": {
      "description": "Handlers of the framework that share a name with a contract event. The component neither declares nor calls them: they answer the browser's event of its element. That may be what the contract means (a click on a button) or not (`onSelect` of a React select is about marked text, not about a choice).",
      "$ref": "#/definitions/names"
+    },
+    "native_props": {
+     "description": "Native attributes that share a name with a contract prop and take another kind of value, so they are not that prop: `title` of a React skeleton is the tooltip of the browser, and the contract's `title` is a boolean that shows a bar. The contract prop is in `missing.props`.",
+     "$ref": "#/definitions/names"
     }
    }
   },
@@ -813,7 +845,7 @@
         "const": true
        },
        "default": {
-        "description": "The source text of the default. Absent: the component declares none where it takes the prop.",
+        "description": "The source text of the default; a constant of the file is replaced by its value, and a long text is cut and ends in `…`. Absent: the component declares none where it takes the prop.",
         "type": "string"
        },
        "fallback": {
@@ -942,6 +974,17 @@
       "type": "string"
      }
     },
+    "importable": {
+     "description": "For each name in `types`, whether the package exports it: `import type { Name } from '<package>'`. False: write the type yourself, or take it from a prop of the component. `unknown`: the package exports another thing of that name.",
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       true,
+       false,
+       "unknown"
+      ]
+     }
+    },
     "renamed": {
      "description": "Contract props that this adapter spells another way. Only the spelling is compared: a prop with another word is in `api.missing.props`.",
      "type": "object",
@@ -1015,12 +1058,15 @@
      ]
     },
     "by": {
-     "description": "`declarations`: the names, both ways, with the types of the packed package. `events`: every event was seen while the tests ran, and no other. `package`: looked up in the packed package and its samples. `tests`: a test of the package runs the example.",
+     "description": "`declarations`: the names, both ways, with the types of the packed package. `events`: every event was seen while the tests ran, and no other. `package`: looked up in the packed package and its samples. `tests`: a test of the package runs the example. `types`, `runtime`, `php`: see `checks`.",
      "enum": [
       "declarations",
       "events",
       "package",
-      "tests"
+      "tests",
+      "types",
+      "runtime",
+      "php"
      ]
     },
     "reason": {

@@ -67,7 +67,7 @@ describe('the signatures of a registry entry', () => {
   })
 
   it('names what a slot hands over', () => {
-    expect(signature('vue/calendar').slots.day.props).toEqual(['date', 'events', 'in-month', 'is-today'])
+    expect(signature('vue/calendar').slots.day.props).toEqual(['date', 'events', 'inMonth', 'isToday'])
     expect(signature('svelte/button').slots.children.type).toContain('Snippet')
   })
 

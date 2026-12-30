@@ -44,6 +44,7 @@
   "types":{
    "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Shows the link as a disabled button. */ disabled?: boolean; }"
   },
+  "importable":{"AttentionItem":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

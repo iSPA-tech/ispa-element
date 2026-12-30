@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { IAttentionStrip, IBadgeCount, IBreadcrumb, IspaProvider, IStatStrip, IStatTile } from '../src'
+import { IAttentionStrip, IBadgeCount, IBreadcrumb, IspaProvider, IStatStrip, IStatTile, type IStatTileProps } from '../src'
 
 const errors = vi.spyOn(console, 'error')
 afterEach(() => {
@@ -33,6 +33,27 @@ describe('IStatTile', () => {
     rerender(<IStatTile value={2500000} />)
     expect(find('[data-part="value"]').textContent).toBe('2.5M')
     expect(find('[data-part="value"]').title).toBe('2,500,000')
+  })
+
+  it('draws the currency sign on the side the locale writes it', () => {
+    const { rerender } = render(<IStatTile value={0} />)
+    const text = (props: Partial<IStatTileProps>) => {
+      rerender(<IStatTile format="currency" {...props} />)
+      return find('[data-part="value"]').textContent!.replace(/\s/g, '')
+    }
+    expect(text({ value: 187268, currency: 'USD' })).toBe('$187,268')
+    expect(find('.ispa-stat-tile__unit-before').textContent).toBe('$')
+    expect(find('.ispa-stat-tile__unit')).toBeNull()
+    expect(text({ value: 0, currency: 'USD' })).toBe('$0')
+    expect(text({ value: -187268, currency: 'USD' })).toBe('-$187,268')
+    expect(text({ value: 12345678901, currency: 'USD' })).toBe('$12.3B')
+    expect(find('[data-part="value"]').title).toBe('$12,345,678,901')
+    expect(text({ value: 1234, currency: 'EUR', locale: 'de-DE' })).toBe('1.234€')
+    expect(text({ value: 1234, currency: 'VND', locale: 'vi-VN' })).toBe('1.234₫')
+    expect(find('.ispa-stat-tile__unit').textContent).toBe('₫')
+    expect(find('.ispa-stat-tile__unit-before')).toBeNull()
+    expect(text({ value: 4.56, format: 'percent' })).toBe('4.6%')
+    expect(text({ value: 2.45, format: 'number', fractionDigits: 1, suffix: 's' })).toBe('2.5')
   })
 
   it('draws an unknown tone as the default, and never warns about a zero', () => {

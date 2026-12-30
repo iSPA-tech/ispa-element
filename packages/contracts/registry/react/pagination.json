@@ -13,11 +13,19 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"render","left":["pageSizeOptions"]},
+  "event_signatures":{"by":"types"},
+  "models":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"IPagination","file":"packages/react/src/components/i-pagination.tsx"},
  "api":{
@@ -200,7 +208,9 @@
    {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**React, Svelte, React Native and Flutter** keep the number of the page, and a number past the new end becomes the last page. The example gives page 5, which starts at item 81. React, Svelte and React Native report both in one `onChange(page, pageSize)`; Flutter calls `onPageSizeChanged`, then `onChanged` if the page changed."
+  ]
  },
  "deprecated":[],
  "dependencies":[

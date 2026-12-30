@@ -1133,3 +1133,30 @@ for (const adapter of ['html', 'html-build', 'alpine', 'svelte', 'blade', 'astro
     expect(posted[1]!.map(([, value]) => value)).toEqual(['Shift', '08:00', '18:00'])
   })
 }
+
+// The examples have a short text at the end of the header; a page puts buttons or a long title there.
+test.describe('drawer header', () => {
+  const pages = { vue: '/?example=drawer/basic', react: '/react.html?example=drawer/open', html: '/html.html?example=drawer/open', svelte: '/svelte.html?example=drawer/open', blade: '/blade/drawer/basic.html?' }
+  for (const [adapter, url] of Object.entries(pages))
+    for (const dir of ['ltr', 'rtl'])
+      test(`${adapter} ${dir}: what stands at the end of the header is not under the close button`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        await page.goto(`${url}&dir=${dir}`)
+        if (adapter === 'vue' || adapter === 'blade') await button(page, 'Edit post').click()
+        const drawer = page.locator('dialog[open]')
+        await expect(drawer).toBeVisible()
+        for (const title of ['Edit post', 'A long title that needs more than one line in the header of a drawer, whatever its width is on the page'])
+          expect(
+            await drawer.evaluate((el, title) => {
+              const part = (name: string) => el.querySelector<HTMLElement>(`[data-part="${name}"], .ispa-drawer__${name}`)!
+              part('title').textContent = title
+              const text = document.createRange()
+              text.selectNodeContents(part('title'))
+              const close = part('close').getBoundingClientRect()
+              const under = (box: DOMRect) => box.left < close.right && box.right > close.left && box.top < close.bottom && box.bottom > close.top
+              return { extra: under(part('extra').getBoundingClientRect()), title: [...text.getClientRects()].some(under) }
+            }, title),
+            title,
+          ).toEqual({ extra: false, title: false })
+      })
+})

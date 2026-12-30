@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IDescriptions","file":"packages/vue/src/components/i-descriptions.vue"},
  "api":{
   "names_of":"vue",
@@ -37,11 +38,12 @@
  "signatures":{
   "props":{
    "bordered":{"type":"boolean","default":"false"},
-   "column":{"type":"Column","default":"{ ...DEFAULT_COLUMN }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
+   "column":{"type":"Column","default":"{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }","doc":"A number, or a number for each screen width: `{ xs: 1, sm: 2, md: 3 }`."},
    "size":{"type":"string","default":"'default'","doc":"The 0.x names."}
   },
   "slots":{"default":{}},
   "types":{"Column":"number | Partial<Record<Screen, number>>","Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\""},
+  "importable":{"Column":false,"Screen":false},
   "uses":{"components":["descriptions-item"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

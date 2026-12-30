@@ -13,6 +13,7 @@ import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, realpathSyn
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { collect, METHODS, MUTATIONS, selfTest, verify } from './lib/registry-verifier.mjs'
+import { collectSignatures, factHash, selfTestSignatures, SIGNATURE_FACTS, SIGNATURE_METHODS, SIGNATURE_MUTATIONS, verifySignatures } from './verify/signature-checks.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const write = process.argv.includes('--write')
@@ -36,7 +37,11 @@ try {
     rmSync(path.resolve(folder, filename))
   }
   // What the packages ask for, as this repository has it: nothing is downloaded.
-  for (const [name, from] of Object.entries({ vue: 'vue', dayjs: 'vue', react: 'react', 'react-dom': 'react', '@types/react': 'react', '@types/react-dom': 'react', svelte: 'svelte', astro: 'astro' })) {
+  const needs = Object.fromEntries(['core', 'html', 'vue', 'react', 'svelte', 'astro'].flatMap((from) => {
+    const { dependencies = {}, peerDependencies = {} } = JSON.parse(readFileSync(path.join(scope, `element-${from}/package.json`), 'utf8'))
+    return Object.keys({ ...dependencies, ...peerDependencies }).filter((name) => !name.startsWith('@ispa-tech/') && existsSync(path.join(root, 'packages', from, 'node_modules', name))).map((name) => [name, from])
+  }))
+  for (const [name, from] of Object.entries({ ...needs, '@types/react': 'react', '@types/react-dom': 'react' })) {
     const link = path.join(folder, 'node_modules', name)
     mkdirSync(path.dirname(link), { recursive: true })
     if (!existsSync(link)) symlinkSync(realpathSync(path.join(root, 'packages', from, 'node_modules', name)), link)
@@ -53,18 +58,29 @@ try {
   const details = Object.fromEntries(globSync('*/*.json', { cwd: registry }).sort().map((file) => [file.replace('.json', ''), JSON.parse(readFileSync(path.join(registry, file), 'utf8'))]))
   const evidence = collect(folder, recorded, details)
   const { failures, verified } = verify(details, evidence)
+  // Types, defaults, bindings and so on: the packed components are loaded, rendered and compiled against.
+  const loaded = await collectSignatures(folder, details)
+  const { failures: wrong, checks } = verifySignatures(details, loaded)
+  failures.push(...wrong)
   for (const one of failures) console.error(one)
-  const missed = selfTest(details, evidence)
+  const missed = [...selfTest(details, evidence), ...selfTestSignatures(details, loaded)]
+  await loaded.close()
+  const faults = Object.keys(MUTATIONS).length + Object.keys(SIGNATURE_MUTATIONS).length
   for (const one of missed) console.error(`not caught: ${one}`)
-  step(`${failures.length} failure(s); ${Object.keys(MUTATIONS).length - missed.length} of ${Object.keys(MUTATIONS).length} planted faults caught`)
+  step(`${failures.length} failure(s); ${faults - missed.length} of ${faults} planted faults caught`)
 
   // The facts that a state stands for, so that it ends when one of them changes. The generator makes the same hash of its own facts.
   const facts = { props: (one) => one.api.props, events: (one) => one.api.events, slots: (one) => one.api.slots, methods: (one) => Object.keys(one.signatures.exposed ?? {}), import: (one) => [one.import, one.use, one.styles ?? null] }
   const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 8)
   const entries = Object.fromEntries(Object.keys(verified).sort().map((where) => [where, Object.fromEntries(Object.keys(facts).filter((group) => verified[where][group]).map((group) => [group, `${verified[where][group]}:${hash(facts[group](details[where]))}`]))]))
-  const text = `{\n "schema": 1,\n "methods": ${JSON.stringify(METHODS, null, 1).replaceAll('\n', '\n ')},\n "entries": {\n${Object.entries(entries).map(([where, groups]) => `  ${JSON.stringify(where)}: ${JSON.stringify(groups)}`).join(',\n')}\n }\n}\n`
+  // "<how>:<hash of the facts>", and after a second colon the names that could not be compared.
+  const compared = Object.fromEntries(Object.keys(checks).sort().map((where) => [where, Object.fromEntries(Object.entries(checks[where]).sort().map(([check, { by, left }]) => [check, [by, factHash(SIGNATURE_FACTS[check](details[where])), ...(left ? [left.join(',')] : [])].join(':')]))]))
+  const rows = (all) => Object.entries(all).map(([where, groups]) => `  ${JSON.stringify(where)}: ${JSON.stringify(groups)}`).join(',\n')
+  const text = `{\n "schema": 1,\n "methods": ${JSON.stringify({ ...METHODS, ...SIGNATURE_METHODS }, null, 1).replaceAll('\n', '\n ')},\n "entries": {\n${rows(entries)}\n },\n "checks": {\n${rows(compared)}\n }\n}\n`
   const groups = Object.values(entries).flatMap(Object.keys)
   step(`verified: ${['props', 'events', 'slots', 'methods', 'import'].map((group) => `${group} ${groups.filter((one) => one === group).length}`).join(', ')}`)
+  const kinds = Object.values(checks).flatMap(Object.entries)
+  step(`compared: ${[...new Set(kinds.map(([check]) => check))].map((check) => `${check} ${kinds.filter(([one]) => one === check).length}`).join(', ')}`)
   if (failures.length || missed.length) process.exitCode = 1
   else if (write) writeFileSync(stored, text)
   else if (!existsSync(stored) || readFileSync(stored, 'utf8') !== text) {

@@ -66,7 +66,7 @@ const numeric = Number.isNaN(n) ? null : n
 const text = (short: boolean) => (numeric === null ? String(value ?? '-') : formatStat(numeric, { locale, format, fractionDigits, currency }, short))
 const finalText = text(compact)
 const fullText = text(false)
-const { main, unit } = splitStatUnit(finalText)
+const { main, unit, before } = splitStatUnit(finalText)
 const change = statDelta(numeric, delta, previous)
 const kind = !change ? 'delta-flat' : (reverse ? change < 0 : change > 0) ? 'delta-up' : 'delta-down'
 const percent = typeof meter === 'number' && Number.isFinite(meter) ? Math.min(100, Math.max(0, meter)) : null
@@ -101,7 +101,7 @@ const { root, parts } = bemClasses(statTileRecipe, {
       <div class={parts.row}>
         <span class={parts.value} title={finalText === fullText ? undefined : fullText}>
           {/* A new line between the two would show as a space. */}
-          <span class={parts.figure}>{main}</span>{unit && <span class={parts.unit}>{unit}</span>}
+          {unit && before && <span class={parts['unit-before']}>{unit}</span>}<span class={parts.figure}>{main}</span>{unit && !before && <span class={parts.unit}>{unit}</span>}
         </span>
         {suffix && <span class={parts.suffix}>{suffix}</span>}
         {change !== null && (

@@ -22,6 +22,8 @@ export type Signature = {
   models?: Model[]
   /** The types of the library that the signatures name, written out. */
   types?: Record<string, string>
+  /** For each name in `types`: whether the package exports it. `unknown` where the package has another thing of that name. */
+  importable?: Record<string, boolean | 'unknown'>
   /** Contract props that this adapter spells another way, such as `readonly` and `readOnly`. Only the spelling is compared. */
   renamed?: Record<string, string>
   messages?: Message[]
@@ -45,6 +47,8 @@ function reader(built: TS.Program) {
   const printer = ts.createPrinter({ removeComments: false })
   const types = new Map<string, string>()
   const named = new Set<string>()
+  /** The declaration of each type in `types`, by its name alone. */
+  const declared = new Map<string, TS.Node>()
   const unread = new Set<string>()
   const print = (node: TS.Node) => oneLine(uncommented(printer.printNode(ts.EmitHint.Unspecified, node, node.getSourceFile())))
   // The checker keeps the members of a union in the order in which it met them, so another file could change the text: they are sorted here.
@@ -86,6 +90,7 @@ function reader(built: TS.Program) {
       if (!declaration) return void unread.add(`types.${name.text}`)
       if (!isLocal(declaration) || !(ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))) return
       named.add(name.text)
+      declared.set(name.text, declaration)
       const title = `${name.text}${declaration.typeParameters ? `<${declaration.typeParameters.map((one) => one.name.text).join(', ')}>` : ''}`
       if (ts.isInterfaceDeclaration(declaration)) {
         const parents = declaration.heritageClauses?.map((clause) => print(clause).replace(/^extends /, '')).join(', ')
@@ -100,10 +105,27 @@ function reader(built: TS.Program) {
     })
   }
 
+  /** A default as the source writes it; the name of a constant is replaced by its value, and a long text is cut. */
+  const value = (node: TS.Expression): string => {
+    // `{ ...DEFAULT_COLUMN }` is a copy of the constant.
+    const [only, ...more] = ts.isObjectLiteralExpression(node) ? node.properties : []
+    if (only && !more.length && ts.isSpreadAssignment(only) && ts.isIdentifier(only.expression)) return value(only.expression)
+    if (ts.isIdentifier(node) && node.text !== 'undefined') {
+      const declaration = resolved(node)?.declarations?.[0]
+      if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer && isLocal(declaration)) {
+        const text = print(declaration.initializer).replace(/ as const$/, '')
+        if (text.length <= LONG) return text
+        if (ts.isStringLiteral(declaration.initializer)) return `'${declaration.initializer.text.slice(0, 40)}…'`
+      }
+    }
+    return print(node)
+  }
+
   return {
     ts,
     checker,
     types,
+    declared,
     unread,
     print,
     /** Whether a type names a parameter of the interface around it, so it means something only with its value. */
@@ -127,17 +149,7 @@ function reader(built: TS.Program) {
       if (node) collect(node, (name) => (name as TS.Identifier & { symbol?: TS.Symbol }).symbol)
       return printed(type)
     },
-    /** A default as the source writes it; the name of a constant is replaced by its value when that is short. */
-    value(node: TS.Expression): string {
-      if (ts.isIdentifier(node) && node.text !== 'undefined') {
-        const declaration = resolved(node)?.declarations?.[0]
-        if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer && isLocal(declaration)) {
-          const text = print(declaration.initializer).replace(/ as const$/, '')
-          if (text.length <= LONG) return text
-        }
-      }
-      return print(node)
-    },
+    value,
     /** The text of `@deprecated`; an empty text when the tag stands alone. */
     deprecated(node: TS.Node | undefined): { deprecated?: string } {
       const tag = node && ts.getJSDocDeprecatedTag(node)
@@ -282,7 +294,8 @@ function vueSignature(source: Source, api: Available, tools: Reader, built: TS.P
       continue
     }
     const name = attributes!.match(/(?:^|\s)name="([^"]+)"/)?.[1] ?? 'default'
-    const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!).filter((one) => one !== 'name' && one !== 'key')
+    // Vue hands `:in-month` over as `inMonth`.
+    const names = [...attributes!.matchAll(/(?:^|\s):([\w-]+)=/g)].map((one) => one[1]!.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())).filter((one) => one !== 'name' && one !== 'key')
     const spread = attributes!.match(/v-bind="([^"]*)"/)?.[1]
     const literal = spread ? ts.createSourceFile('spread.ts', `(${spread})`, ts.ScriptTarget.ESNext, true).statements[0] : undefined
     const more = literal && ts.isExpressionStatement(literal) ? handed(literal.expression) : null
@@ -393,7 +406,7 @@ function typedSignature(source: Source, api: Available, tools: Reader, built: TS
   const spelled = (name: string) => name.replace(/-/g, '').toLowerCase()
   const renamed = Object.fromEntries(
     api.missing.props.flatMap((prop) => {
-      const own = [...symbols.map((symbol) => symbol.name), ...taken.keys()].find((name) => spelled(name) === spelled(prop))
+      const own = [...symbols.map((symbol) => symbol.name), ...taken.keys()].find((name) => name !== prop && spelled(name) === spelled(prop))
       return own ? [[prop, own]] : []
     }),
   )
@@ -478,8 +491,11 @@ function elementMembers(files: string[], tools: Reader, built: TS.Program): { ex
   return { exposed, ...(docs.length && { doc: docs.join(' ') }) }
 }
 
-/** The first comment of a view after its summary: how it is used, what it raises and what it leaves out. */
-const usageOf = (view: string) => view.match(/^\{\{--([\s\S]*?)--\}\}/)?.[1]?.replace(/\s+/g, ' ').trim()
+/** The comment at the top of a view that says how it is used, what it raises and what it leaves out. A licence line can stand before it. */
+const usageOf = (view: string) => {
+  const comments = [...(view.match(/^(?:\s*\{\{--[\s\S]*?--\}\})+/)?.[0] ?? '').matchAll(/\{\{--([\s\S]*?)--\}\}/g)].map((one) => one[1]!.replace(/\s+/g, ' ').trim())
+  return comments.find((one) => one.includes('How to use it:')) ?? comments[0]
+}
 
 function bladeSignature(source: Source, api: Available, tools: Reader, built: TS.Program): Partial<Signature> {
   const view = read(source.file!).replace(/\{\{--[\s\S]*?--\}\}/g, '')
@@ -533,6 +549,13 @@ function usesOf(source: Source): Signature['uses'] {
   return components.length || packages.length ? { ...(components.length && { components }), ...(packages.length && { imports: packages }) } : undefined
 }
 
+/** Whether the entry of the package gives each type that the signatures name. Plain HTML and Blade ship no declarations. */
+function importableOf(source: Source, { ts, checker, declared }: Reader, built: TS.Program): Signature['importable'] {
+  const entry = source.adapter === 'html' || source.adapter === 'blade' ? undefined : built.getSourceFile(virtualName(`packages/${source.adapter}/src/index.ts`))
+  const given = new Map((entry ? checker.getExportsOfModule(checker.getSymbolAtLocation(entry)!) : []).map((one) => [one.name, one.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(one) : one]))
+  return Object.fromEntries([...declared].map(([name, node]) => [name, !given.has(name) ? false : given.get(name)!.declarations?.includes(node as TS.Declaration) || 'unknown']))
+}
+
 const filled = (value: unknown) => value !== undefined && !(typeof value === 'object' && value !== null && Object.keys(value).length === 0)
 
 /** Everything that could be read about the names of one component in one adapter; an empty part is left out. */
@@ -553,6 +576,7 @@ export function signatureOf(source: Source, api: Available, built: TS.Program): 
     functions: byName(functionsOf(source, tools, built)),
     models: parts.models,
     types: byName(Object.fromEntries(tools.types)),
+    importable: byName(importableOf(source, tools, built)),
     renamed: byName(parts.renamed),
     messages: messagesOf(api.sources.filter((file) => !file.endsWith('.html'))),
     uses: usesOf(source),

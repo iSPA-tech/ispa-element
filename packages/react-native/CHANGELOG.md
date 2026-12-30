@@ -1,5 +1,14 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.23
+
+### Patch Changes
+
+- 265d1a4: A stat tile draws the currency sign on the side the locale writes it, as in Vue: `$187,268` and no longer `187,268 $`. A negative amount reads `-$187,268` in every adapter; Vue wrote `$-187,268`.
+- Updated dependencies [9c70532]
+- Updated dependencies [265d1a4]
+  - @ispa-tech/element-core@2026.12.23
+
 ## 2026.12.22
 
 First stable release under the shared CalVer number; no change since 2026.12.21.

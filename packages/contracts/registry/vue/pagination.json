@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"runtime"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IPagination","file":"packages/vue/src/components/i-pagination.vue"},
  "api":{
   "names_of":"vue",
@@ -183,6 +184,7 @@
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
   "adapter_notes":[
+   "**Vue.** A new page size keeps the first item on screen: the page is the one that holds it. The example gives page 3, which holds item 41. It emits `update:pageSize`, then `update:modelValue` if the page changed, then `showSizeChange`, then `change`.",
    "Previous, the pages and next stay on one line. When the total does not fit beside them it takes a line of its own, and the size select wraps as a whole. This measure and the simple form for a narrow place are in Vue; the other web adapters wrap item by item."
   ]
  },

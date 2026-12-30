@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"ICalendar","file":"packages/vue/src/components/i-calendar.vue"},
  "api":{
@@ -55,9 +64,10 @@
    "update:month":{"type":"(value: string) => void"},
    "update:selected":{"type":"(value: string) => void"}
   },
-  "slots":{"day":{"props":["date","events","in-month","is-today"]},"header-extra":{}},
+  "slots":{"day":{"props":["date","events","inMonth","isToday"]},"header-extra":{}},
   "models":[{"prop":"month","bind":"v-model:month","event":"update:month"},{"prop":"selected","bind":"v-model:selected","event":"update:selected"}],
   "types":{"MonthEvent":"{ title: string; start: string; end?: string; href?: string; color?: string; }"},
+  "importable":{"MonthEvent":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -112,8 +122,7 @@
    "`selectable` turns the dates into buttons. `selected` is the picked day (`YYYY-MM-DD`); Vue: `v-model:selected`.",
    "`monthParam` is Blade only: the query parameter that previous, next and today set. The Vue adapter has no URL.",
    "The title is the month and year in the page language (`Intl.DateTimeFormat` in Vue; the Blade view uses Carbon's translated format). The `<caption>` repeats it, visually hidden.",
-   "Vue slots: `day` (scoped `{ date, events, inMonth, isToday }`) replaces the events inside a cell; `header-extra` sits in the header, for a \"New event\" button. Blade has no `day` slot; its `header-extra` slot works the same.",
-   "The month helpers are shared with Vue: the PHP class `IspaTech\\Element\\Blade\\CalendarMonth` and the core module read the same cases (`packages/contracts/fixtures/calendar.json`) and give the same grid and the same events for each day."
+   "Vue slots: `day` (scoped `{ date, events, inMonth, isToday }`) replaces the events inside a cell; `header-extra` sits in the header, for a \"New event\" button. Blade has no `day` slot; its `header-extra` slot works the same."
   ]
  },
  "deprecated":[],

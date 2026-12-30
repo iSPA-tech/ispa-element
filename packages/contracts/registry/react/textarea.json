@@ -13,11 +13,19 @@
   "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"render"},
+  "event_signatures":{"by":"types"},
+  "exposed":{"by":"types"},
+  "models":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ITextarea","file":"packages/react/src/components/i-textarea.tsx"},
  "api":{
@@ -61,6 +69,72 @@
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The text",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The page keeps it and changes it in `onChange`; `defaultValue` is the first text of a field that keeps its own.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"value={value === null ? '' : value}"}]
+  },
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onChange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"setText(event.target.value) onChange?.(event)"}]
+  },
+  {
+   "concept":"Enter was pressed",
+   "contract":"pressEnter",
+   "status":"renamed",
+   "name":"onPressEnter",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"onPressEnter?: (event: KeyboardEvent<HTMLTextAreaElement>) => void"}]
+  },
+  {
+   "concept":"The field grows with the text",
+   "contract":"autoSize",
+   "status":"equivalent",
+   "name":"autoSize",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"Grow with the text: `true`, or bounds in rows."}]
+  },
+  {
+   "concept":"The number of characters",
+   "contract":"showCount",
+   "status":"equivalent",
+   "name":"showCount",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"showCount?: boolean"}]
+  },
+  {
+   "concept":"The first text of a field that keeps its own",
+   "contract":"defaultValue",
+   "status":"equivalent",
+   "name":"defaultValue",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"defaultValue={defaultValue}"}]
+  },
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-textarea.tsx","text":"`error` or `warning`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

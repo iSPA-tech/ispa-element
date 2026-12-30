@@ -20,6 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-select","class":"ispa-select","file":"packages/html/demo/select-drawn.html"},
  "api":{
   "names_of":"html",

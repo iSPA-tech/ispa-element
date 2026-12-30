@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::input-number>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 8 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::input-number","file":"packages/blade/resources/views/components/input-number.blade.php"},
  "api":{
   "names_of":"blade",
@@ -82,6 +83,95 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The number",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The value that the server draws; `x-model` on the tag binds the current one, and the form posts it.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/blade/resources/views/components/input-number.blade.php","text":"It posts its text under `name` with no JavaScript, refills from `old()`"}
+   ]
+  },
+  {
+   "concept":"The number changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The number is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/input-number.ts","text":"this.$dispatch('change', next)"}]
+  },
+  {
+   "concept":"A step up or down",
+   "contract":"step",
+   "status":"different",
+   "name":"step",
+   "note":"`{ value, offset, type }` is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[
+    {
+     "file":"packages/alpine/src/input-number.ts",
+     "text":"this.$dispatch('step', { value: next, offset: stepSize * factor, type: direction === 1 ? 'up' : 'down' })"
+    }
+   ]
+  },
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"A fixed number of decimals",
+   "contract":"precision",
+   "status":"equivalent",
+   "name":"precision",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/input-number.blade.php","text":"'precision' => null"}]
+  },
+  {
+   "concept":"A unit or grouping in the field",
+   "contract":"formatter",
+   "status":"unsupported",
+   "note":"Put a unit in `addonAfter`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/input-number.blade.php","text":"Not supported: `formatter` and `parser`, which are functions"}]
+  },
+  {
+   "concept":"The buttons",
+   "contract":"controls",
+   "status":"equivalent",
+   "name":"controls",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/input-number.blade.php","text":"'controls' => true"}]
+  },
+  {
+   "concept":"A row of a minus button, the field and a plus button",
+   "contract":"look",
+   "status":"equivalent",
+   "name":"look",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/input-number.blade.php",
+     "text":"`look=\"stepper\"` shows a minus button, the field and a plus button in one row"
+    }
+   ]
+  },
+  {
+   "concept":"Content after the field",
+   "contract":"addonAfter",
+   "status":"equivalent",
+   "name":"addonAfter",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/input-number.blade.php","text":"slots addonBefore, addonAfter"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

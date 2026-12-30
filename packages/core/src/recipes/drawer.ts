@@ -38,4 +38,7 @@ export const drawerRecipe: Recipe = {
     },
   },
   defaults: { placement: 'right' },
+  // The close button lies over the end of the header, so a header that holds it leaves that place free. In Vue the button is not in the
+  // header, and the component adds this padding itself.
+  states: [{ selector: ':has(> .ispa-drawer__close)', part: 'header', styles: { '': 'pe-16' } }],
 }

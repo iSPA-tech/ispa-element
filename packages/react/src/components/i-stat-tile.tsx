@@ -97,7 +97,7 @@ export function IStatTile({
   const text = (of: number | null, short: boolean) => (of === null ? String(value ?? '-') : formatStat(of, { locale, format, fractionDigits, currency }, short))
   const finalText = text(numeric, compact)
   const fullText = text(numeric, false)
-  const { main, unit } = splitStatUnit(state.animating && state.shown !== null ? text(state.shown, compact) : finalText)
+  const { main, unit, before: unitFirst } = splitStatUnit(state.animating && state.shown !== null ? text(state.shown, compact) : finalText)
   const hidden = state.animating || undefined
 
   const change = statDelta(numeric, delta, previous)
@@ -144,10 +144,15 @@ export function IStatTile({
           <div className={parts.row}>
             {/* While a count runs, the visible parts are hidden from assistive technology and the last span holds the final text. */}
             <span ref={valueEl} className={parts.value} title={finalText === fullText ? undefined : fullText} data-part="value">
+              {unit && unitFirst && (
+                <span className={parts['unit-before']} aria-hidden={hidden}>
+                  {unit}
+                </span>
+              )}
               <span className={parts.figure} aria-hidden={hidden}>
                 {main}
               </span>
-              {unit && (
+              {unit && !unitFirst && (
                 <span className={parts.unit} aria-hidden={hidden}>
                   {unit}
                 </span>

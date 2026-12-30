@@ -388,7 +388,7 @@ final class Support
      * `i-stat-tile.vue`.
      *
      * @param  array<string, mixed>  $props
-     * @return array{main: string, unit: string, full: string|null, zero: bool, delta: float|int|null, deltaText: string, deltaIcon: string, deltaClass: string, meter: float|int|null}
+     * @return array{main: string, unit: string, before: bool, full: string|null, zero: bool, delta: float|int|null, deltaText: string, deltaIcon: string, deltaClass: string, meter: float|int|null}
      */
     public static function stat(array $props): array
     {
@@ -419,10 +419,11 @@ final class Support
         // The figure and a muted unit (currency symbol or %).
         $main = $final;
         $unit = '';
+        $before = false;
         if (preg_match('/^(.*?)\s*(₫|%|VND|đ)$/u', $final, $match)) {
             [$main, $unit] = [$match[1], $match[2]];
         } elseif (preg_match('/^(₫|\$|€)\s*(.*)$/u', $final, $match)) {
-            [$main, $unit] = [$match[2], $match[1]];
+            [$main, $unit, $before] = [$match[2], $match[1], true];
         }
 
         // The change in percent: the `delta` prop, else derived from `previous`, else none.
@@ -440,6 +441,7 @@ final class Support
         return [
             'main' => $main,
             'unit' => $unit,
+            'before' => $before,
             'full' => $final === $full ? null : $full,
             'zero' => $numeric !== null && (float) $numeric === 0.0,
             'delta' => $delta,

@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IShareButton","file":"packages/vue/src/components/i-share-button.vue"},
  "api":{
   "names_of":"vue",
@@ -44,6 +45,7 @@
    "url":{"type":"string","default":"''","doc":"The page to share. Left empty it is the current page."}
   },
   "types":{"ShareTarget":"'facebook' | 'x' | 'linkedin' | 'email'"},
+  "importable":{"ShareTarget":false},
   "uses":{"components":["copy-button"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

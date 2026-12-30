@@ -1,0 +1,66 @@
+{
+  "component": "upload",
+  "rows": [
+    {
+      "concept": "The files", "kind": "prop", "contract": "fileList",
+      "adapters": {
+        "blade": {"status": "different", "kind": "prop", "name": "fileList", "evidence": ["usage: `fileList` as a two-way binding (Alpine dispatches `change` with `{ file, fileList }`","usage: `fileList` is a list of files that exist already: ['name' => ..., 'url' => ..., 'value' => what posts"], "note": "The files that exist at first. Follow `change` for the current ones."}
+      }
+    },
+    {
+      "concept": "A file was added, moved on or left", "kind": "event", "contract": "change",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/upload.ts: dispatch('change', { file: snapshot(item), fileList: items.map(snapshot) })"], "note": "`{ file, fileList }` is in `$event.detail`, without `originFileObj`."}
+      }
+    },
+    {
+      "concept": "A file is about to leave", "kind": "event", "contract": "remove",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "remove", "evidence": ["packages/alpine/src/upload.ts: dispatch('remove', snapshot(item))"], "note": "The file is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Files were refused", "kind": "event", "contract": "reject",
+      "adapters": {
+        "blade": {"status": "partial", "kind": "event", "name": "reject", "evidence": ["usage: `reject` with `{ files }` for what `accept` turned away"], "note": "Only for `accept`, without the reasons; a file over `maxCount` is dropped without the event."}
+      }
+    },
+    {
+      "concept": "A check before a file is sent", "kind": "prop", "contract": "beforeUpload",
+      "adapters": {
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported from Blade: `beforeUpload` (a function cannot cross)"]}
+      }
+    },
+    {
+      "concept": "Data sent with the file", "kind": "prop", "contract": "data",
+      "adapters": {
+        "blade": {"status": "partial", "kind": "prop", "name": "data", "evidence": ["usage: `data` as a function"], "note": "A list of values, not a function of the file."}
+      }
+    },
+    {
+      "concept": "The CSRF token", "kind": "prop", "contract": null,
+      "adapters": {
+        "vue": {"status": "unsupported", "evidence": ["absent: csrf"], "note": "The page puts the token in `headers`."},
+        "blade": {"status": "different", "kind": "prop", "name": "csrf", "evidence": ["usage: the CSRF token of `<meta name=\"csrf-token\">` as `X-CSRF-TOKEN` unless the `csrf` prop gives one or `headers` has one"], "note": "Only this adapter has it, and it is sent without asking."}
+      }
+    },
+    {
+      "concept": "A zone to drop files on", "kind": "prop", "contract": "dragger",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "dragger", "evidence": ["usage: the a-upload-dragger as `dragger`"]}
+      }
+    },
+    {
+      "concept": "Which files are taken", "kind": "prop", "contract": "accept",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "accept", "evidence": ["usage: a file that `accept` or `maxCount` leaves out is not posted"]}
+      }
+    },
+    {
+      "concept": "What opens the dialog", "kind": "slot", "contract": "default",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["usage: slots default (a button, or the content of the drop zone)"]}
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"ITimePicker","file":"packages/astro/src/components/i-time-picker.astro"},
@@ -53,6 +53,53 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {"concept":"The chosen time","contract":"modelValue","status":"unknown","kind":"prop"},
+  {
+   "concept":"The time changed",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: read the input.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {"concept":"Confirmed with OK","contract":"ok","status":"unknown","kind":"event"},
+  {"concept":"The panel opened or closed","contract":"openChange","status":"unknown","kind":"event"},
+  {
+   "concept":"The format of the value",
+   "contract":"valueFormat",
+   "status":"unsupported",
+   "note":"The value is the string of the native input.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-time-picker.astro","absent":"valueFormat"}]
+  },
+  {
+   "concept":"The minutes between two choices",
+   "contract":"minuteStep",
+   "status":"different",
+   "name":"step",
+   "note":"Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/astro/src/components/i-time-picker.astro","text":"`step` is in seconds."}]
+  },
+  {
+   "concept":"A clock of 12 hours",
+   "contract":"use12Hours",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-time-picker.astro","absent":"use12Hours"}]
+  },
+  {
+   "concept":"An icon of the page",
+   "contract":"suffixIcon",
+   "status":"unsupported",
+   "kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-time-picker.astro","absent":"suffixIcon"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

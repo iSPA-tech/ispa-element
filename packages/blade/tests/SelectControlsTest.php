@@ -35,6 +35,20 @@ class SelectControlsTest extends TestCase
         return $out;
     }
 
+    public function test_a_plain_select_in_a_form_item_is_named_by_its_label(): void
+    {
+        $options = " :options=\"".self::STATUSES.'"';
+        $dom = $this->dom($this->render("<x-ispa::form-item label=\"Status\"><x-ispa::select name=\"status\"{$options} /></x-ispa::form-item>"));
+        $id = $dom->query('//select')->item(0)->getAttribute('id');
+        $this->assertNotSame('', $id);
+        $this->assertSame(1, $dom->query("//label[@for=\"{$id}\"]")->length);
+
+        // The page's own id wins.
+        $dom = $this->dom($this->render("<x-ispa::form-item label=\"Status\"><x-ispa::select id=\"mine\" name=\"status\"{$options} /></x-ispa::form-item>"));
+        $this->assertSame(1, $dom->query('//label[@for="mine"]')->length);
+        $this->assertSame(1, $dom->query('//select[@id="mine"]')->length);
+    }
+
     public function test_posts_its_value_without_javascript(): void
     {
         // One value: a native select, the chosen option is selected.

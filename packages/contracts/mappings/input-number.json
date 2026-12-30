@@ -1,0 +1,95 @@
+{
+  "component": "input-number",
+  "rows": [
+    {
+      "concept": "The number", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: number | null"], "note": "The page keeps it and changes it in `onChange`. A number or `null`, no text."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: value?: number | null","source: bind:value"], "note": "A number or `null`, no text."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/input-number.html: value=\"12\"","readme: The value of a field is always that of its native control."], "note": "The first value only. Read the current one from the input."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: number | null","readme: A native control holds each value."], "note": "The first value only. Read the current one from the input."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: It posts its text under `name` with no JavaScript, refills from `old()`"], "note": "The value that the server draws; `x-model` on the tag binds the current one, and the form posts it."}
+      }
+    },
+    {
+      "concept": "The number changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: Every text that is a number in range is reported at once; the rest is settled when the field is left."]},
+        "svelte": {"status": "different", "kind": "native", "name": "onchange", "evidence": ["source: every other attribute goes to the input","readme: A text field, a checkbox and a button keep the events of the browser."], "note": "The native event, when the field is left. Follow `bind:value` for the number."},
+        "html": {"status": "different", "kind": "event", "name": "input", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event: read the input. The contract reports each number while it is typed, which is `input`."},
+        "astro": {"status": "different", "kind": "event", "name": "input", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event: read the input. The contract reports each number while it is typed, which is `input`."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/input-number.ts: this.$dispatch('change', next)"], "note": "The number is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A step up or down", "kind": "event", "contract": "step",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onStep", "evidence": ["source: onStep?: (value: number, info: { offset: number; type: 'up' | 'down' }) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onstep"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "step", "evidence": ["packages/alpine/src/input-number.ts: this.$dispatch('step', { value: next, offset: stepSize * factor, type: direction === 1 ? 'up' : 'down' })"], "note": "`{ value, offset, type }` is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Enter was pressed", "kind": "event", "contract": "pressEnter",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onPressEnter", "evidence": ["source: onPressEnter?: (event: KeyboardEvent<HTMLInputElement>) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onpressenter"], "note": "Look at the key in the native `onkeydown`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "A fixed number of decimals", "kind": "prop", "contract": "precision",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "precision", "evidence": ["source: Number of decimals kept."]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: precision"], "note": "The input takes the native `step`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: precision"], "note": "The input takes the native `step`."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "precision", "evidence": ["source: 'precision' => null"]}
+      }
+    },
+    {
+      "concept": "A unit or grouping in the field", "kind": "prop", "contract": "formatter",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "formatter", "evidence": ["source: Text shown for a value while the field does not have the focus, for example with a unit or grouping."], "note": "With `parser` when it adds characters."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: formatter"], "note": "Put a unit in `addonAfter`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: formatter"], "note": "Put a unit in `addonAfter`."},
+        "blade": {"status": "unsupported", "evidence": ["usage: Not supported: `formatter` and `parser`, which are functions"], "note": "Put a unit in `addonAfter`."}
+      }
+    },
+    {
+      "concept": "The buttons", "kind": "prop", "contract": "controls",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "controls", "evidence": ["source: The up and down buttons."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "controls", "evidence": ["source: The up and down buttons."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "controls", "evidence": ["source: The up and down buttons."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "controls", "evidence": ["source: 'controls' => true"]}
+      }
+    },
+    {
+      "concept": "A row of a minus button, the field and a plus button", "kind": "prop", "contract": "look",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "look", "evidence": ["source: `stepper` is a row of a minus button, the field and a plus button."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "look", "evidence": ["source: `stepper` is a row of a minus button, the field and a plus button."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/input-number.html: <span class=\"ispa-input-number ispa-input-number--base ispa-input-number--default ispa-input-number--stepper"], "note": "The page writes the row."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "look", "evidence": ["source: `stepper` is a row of a minus button, the field and a plus button."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "look", "evidence": ["usage: `look=\"stepper\"` shows a minus button, the field and a plus button in one row"]}
+      }
+    },
+    {
+      "concept": "Content after the field", "kind": "slot", "contract": "addonAfter",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "addonAfter", "evidence": ["source: addonAfter?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "addonAfter", "evidence": ["source: addonAfter?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/input-number.html: <span class=\"ispa-input-number__addon-after ispa-input-number__addon-after--base\">kg</span>"], "note": "The page writes the element."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "addon-after", "evidence": ["source: The slots `addon-before` and `addon-after` take markup."], "note": "The slot is in kebab case; the prop `addonAfter` takes a text."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "addonAfter", "evidence": ["usage: slots addonBefore, addonAfter"]}
+      }
+    }
+  ]
+}

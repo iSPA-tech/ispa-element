@@ -492,6 +492,17 @@ class ComponentsTest extends TestCase
         $this->assertSame('', trim($overlay->textContent));
     }
 
+    public function test_stat_tile_draws_the_currency_sign_on_the_side_the_locale_writes_it(): void
+    {
+        $value = fn (int $n, string $currency) => trim(str_replace("\u{A0}", ' ', $this->dom($this->render('<x-ispa::stat-tile :value="$n" format="currency" :currency="$currency" />', compact('n', 'currency')))->query('//*[@data-testid="stat-tile-value"]')->item(0)->textContent));
+        app()->setLocale('en-US');
+        $this->assertSame('$187,268', $value(187268, 'USD'));
+        $this->assertSame('-$187,268', $value(-187268, 'USD'));
+        $this->assertSame('$0', $value(0, 'USD'));
+        app()->setLocale('vi');
+        $this->assertSame('1.234₫', $value(1234, 'VND'));
+    }
+
     public function test_button_without_done_renders_as_before(): void
     {
         $html = $this->render('<x-ispa::button variant="primary" loading>Save</x-ispa::button>');

@@ -13,11 +13,19 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"IPlanCompare","file":"packages/vue/src/components/i-plan-compare.vue"},
  "api":{
@@ -52,6 +60,7 @@
    "Feature":"{ id: string | number; label: string; group?: string; }",
    "Plan":"{ id: string | number; name: string; price: number | string | null; priceLabel?: string; period?: string; description?: string; highlight?: boolean; seatPrice?: number | string; ctaLabel?: string; ctaHref?: string; }"
   },
+  "importable":{"Cell":false,"Feature":false,"Plan":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

@@ -1,0 +1,145 @@
+{
+  "component": "tree",
+  "rows": [
+    {
+      "concept": "The nodes", "kind": "prop", "contract": "treeData",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "treeData", "evidence": ["source: `{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface ITreeItem { key: string","source: A change shows only with a new array: the tree is then drawn again.","absent: fieldNames"], "note": "The names of the fields are fixed, and `lazy` marks a node whose children load, where the contract marks a leaf with `isLeaf`."},
+        "html": {"status": "different", "kind": "attribute", "name": "data-key", "evidence": ["readme: A nested `<ul>`, with a checkbox in each item for a tree with boxes | `block`, `lines`. On an item: `data-key`"], "note": "The page writes the list."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: items: ITreeItem[]","absent: fieldNames"], "note": "The names of the fields are fixed, and `lazy` marks a node whose children load."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "treeData", "evidence": ["usage: `treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them)."]}
+      }
+    },
+    {
+      "concept": "The open nodes", "kind": "prop", "contract": "expandedKeys",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "expandedKeys", "evidence": ["source: Each of the three key lists is the page's or, when it is left out, kept here."], "note": "The page changes it in `onExpand`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["source: The keys of the nodes that are open, chosen and ticked."]},
+        "html": {"status": "different", "kind": "attribute", "name": "data-open", "evidence": ["readme: On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`."], "note": "On each item; the tag keeps it up to date."},
+        "astro": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: The keys of the nodes that are open, chosen and ticked at first."], "note": "The first state only."},
+        "blade": {"status": "different", "kind": "prop", "name": "expandedKeys", "evidence": ["usage: The server writes the final state","absent: modelable"], "note": "The first state only; read the current one from the event `expand`."}
+      }
+    },
+    {
+      "concept": "The chosen nodes", "kind": "prop", "contract": "selectedKeys",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "selectedKeys", "evidence": ["source: Each of the three key lists is the page's or, when it is left out, kept here."], "note": "The page changes it in `onSelect`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "selected", "evidence": ["source: The keys of the nodes that are open, chosen and ticked."]},
+        "html": {"status": "different", "kind": "attribute", "name": "data-selected", "evidence": ["readme: On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`."], "note": "On each item; the tag keeps it up to date."},
+        "astro": {"status": "different", "kind": "prop", "name": "selected", "evidence": ["source: The keys of the nodes that are open, chosen and ticked at first."], "note": "The first state only."},
+        "blade": {"status": "different", "kind": "prop", "name": "selectedKeys", "evidence": ["usage: The server writes the final state","absent: modelable"], "note": "The first state only; read the current one from the event `select`."}
+      }
+    },
+    {
+      "concept": "The ticked nodes", "kind": "prop", "contract": "checkedKeys",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "checkedKeys", "evidence": ["source: Each of the three key lists is the page's or, when it is left out, kept here."], "note": "The page changes it in `onCheck`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "checked", "evidence": ["source: The keys of the nodes that are open, chosen and ticked."]},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["packages/html/demo/tree-check.html: <li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"], "note": "The page writes an `<input type=\"checkbox\">` in each item; its native `checked` holds the state."},
+        "astro": {"status": "different", "kind": "prop", "name": "checked", "evidence": ["source: The keys of the nodes that are open, chosen and ticked at first."], "note": "The first state only."},
+        "blade": {"status": "different", "kind": "prop", "name": "checkedKeys", "evidence": ["usage: with `name`, one hidden `name[]` input per node that posts when the node is checked","absent: modelable"], "note": "The first state only; read the current one from the event `check`."}
+      }
+    },
+    {
+      "concept": "A node was chosen", "kind": "event", "contract": "select",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onSelect", "evidence": ["source: onSelect?: (keys: TreeKey[], info: ITreeSelectInfo) => void"], "note": "Not the native `onSelect`, which is about selected text."},
+        "svelte": {"status": "partial", "kind": "event", "name": "onselect", "evidence": ["source: onselect?: (keys: string[]) => void"], "note": "The keys only, without the node."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:select", "evidence": ["packages/html/src/tree.ts: Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."], "note": "`event.detail` has the one node, not the list of keys."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:select", "evidence": ["packages/html/src/tree.ts: Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."], "note": "`event.detail` has the one node, not the list of keys."},
+        "blade": {"status": "partial", "kind": "event", "name": "select", "evidence": ["packages/alpine/src/tree.ts: emit('select', selected)"], "note": "The keys are in `$event.detail`, without the node."}
+      }
+    },
+    {
+      "concept": "A node was opened or closed", "kind": "event", "contract": "expand",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onExpand", "evidence": ["source: onExpand?: (keys: TreeKey[], info: ITreeExpandInfo) => void"]},
+        "svelte": {"status": "partial", "kind": "event", "name": "onexpand", "evidence": ["source: onexpand?: (keys: string[]) => void"], "note": "The keys only, without the node."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:toggle", "evidence": ["packages/html/src/tree.ts: Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."], "note": "`event.detail` has the one node, not the list of keys."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:toggle", "evidence": ["packages/html/src/tree.ts: Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."], "note": "`event.detail` has the one node, not the list of keys."},
+        "blade": {"status": "partial", "kind": "event", "name": "expand", "evidence": ["packages/alpine/src/tree.ts: emit('expand', [...next])"], "note": "The keys are in `$event.detail`, without the node."}
+      }
+    },
+    {
+      "concept": "A box was ticked or cleared", "kind": "event", "contract": "check",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onCheck", "evidence": ["source: onCheck?: (keys: TreeKey[], info: ITreeCheckInfo) => void"]},
+        "svelte": {"status": "partial", "kind": "event", "name": "oncheck", "evidence": ["source: oncheck?: (keys: string[]) => void"], "note": "The keys only, without the node."},
+        "html": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/html/src/tree.ts: the native boxes are written and * one of them sends its `input` and `change` events"], "note": "The native event: read the boxes."},
+        "astro": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/html/src/tree.ts: the native boxes are written and * one of them sends its `input` and `change` events"], "note": "The native event: read the boxes."},
+        "blade": {"status": "partial", "kind": "event", "name": "check", "evidence": ["packages/alpine/src/tree.ts: emit('check', checked)"], "note": "The keys are in `$event.detail`, without the node."}
+      }
+    },
+    {
+      "concept": "Children that load when a node opens", "kind": "prop", "contract": "loadData",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "loadData", "evidence": ["source: Called once when a node without children opens. The node closes again when the promise is rejected."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "loadData", "evidence": ["source: A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected."], "note": "Only for a node with `lazy: true`."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:load", "evidence": ["readme: On `ispa:load` the page adds the `<ul>` to `item` and calls `refresh()`."], "note": "Only for an item with `data-lazy`."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:load", "evidence": ["packages/html/README.md: On `ispa:load` the page adds the `<ul>` to `item` and calls `refresh()`."], "note": "Only for a node with `lazy: true`."},
+        "blade": {"status": "different", "kind": "prop", "name": "loadUrl", "evidence": ["usage: (GET `?key=<node key>`, a JSON list of child nodes)"], "note": "An address, not a function."}
+      }
+    },
+    {
+      "concept": "Boxes", "kind": "prop", "contract": "checkable",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: checkable?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: A box in each node. The boxes are sent with a form under `name`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "type", "evidence": ["packages/html/demo/tree-check.html: <li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"], "note": "The page writes an `<input type=\"checkbox\">` in each item."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: A box in each node. The boxes are sent with a form under `name`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "checkable", "evidence": ["source: 'checkable' => false"]}
+      }
+    },
+    {
+      "concept": "No choice of a node", "kind": "prop", "contract": "selectable",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: selectable"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: selectable"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: selectable"]},
+        "blade": {"status": "unsupported", "evidence": ["absent: selectable"]}
+      }
+    },
+    {
+      "concept": "Lines between the levels", "kind": "prop", "contract": "showLine",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "showLine", "evidence": ["source: showLine?: boolean"]},
+        "svelte": {"status": "renamed", "kind": "prop", "name": "lines", "evidence": ["source: Lines that connect the levels."]},
+        "html": {"status": "renamed", "kind": "prop", "name": "lines", "evidence": ["readme: `block`, `lines`."]},
+        "astro": {"status": "renamed", "kind": "prop", "name": "lines", "evidence": ["source: Lines that connect the levels."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "showLine", "evidence": ["source: 'showLine' => false"]}
+      }
+    },
+    {
+      "concept": "A node takes the whole row", "kind": "prop", "contract": "blockNode",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "blockNode", "evidence": ["source: blockNode?: boolean"]},
+        "svelte": {"status": "renamed", "kind": "prop", "name": "block", "evidence": ["source: A node takes the whole row."]},
+        "html": {"status": "renamed", "kind": "prop", "name": "block", "evidence": ["packages/html/src/tree.ts: `block` (rows as wide as the tree)"]},
+        "astro": {"status": "renamed", "kind": "prop", "name": "block", "evidence": ["source: A node takes the whole row."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "blockNode", "evidence": ["source: 'blockNode' => false"]}
+      }
+    },
+    {
+      "concept": "A title with markup", "kind": "slot", "contract": "title",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "renderTitle", "evidence": ["source: renderTitle?: (node: ITreeNodeInfo) => ReactNode"]},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: title?: string | Snippet"], "note": "The `title` of an item takes a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "data-key", "evidence": ["packages/html/src/tree.ts: <li data-key=\"docs\" data-open>Documents <ul>…</ul></li>"], "note": "What the item holds is its title."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: The slot of a node's key takes a title with markup"], "note": "A slot for each node, named after its key."},
+        "blade": {"status": "unsupported", "evidence": ["usage: The Vue `loadData` function and `title` slot cannot cross from Blade"]}
+      }
+    },
+    {
+      "concept": "Shown while there are no nodes", "kind": "slot", "contract": "empty",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "empty", "evidence": ["source: Shown while there are no nodes; \"No data\" when left out."], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "empty", "evidence": ["source: Shown while there are no nodes; \"No data\" when left out."], "note": "A prop: a text or a snippet."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "empty", "evidence": ["source: the slot `empty` what shows while there are no nodes"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "empty", "evidence": ["usage: slot empty (shown while there are no nodes; the text \"No data\" without it)"]}
+      }
+    }
+  ]
+}

@@ -1,5 +1,18 @@
 # @ispa-tech/element-react
 
+## 2026.12.23
+
+### Patch Changes
+
+- 9c70532: The drawer keeps the end of its header free for the close button. What `extra` holds, and a long title, lay under the button before: the last action of `extra` could not be pressed. A drawer with a short title and no `extra` looks the same. Markup copied into an HTML page needs no change.
+- 3b0249b: The checkboxes of a selectable `ITable` are centred on the text of their row, as in Vue.
+- ae4c5b9: Table: each row checkbox is named with its row, as `Select row: Pear`. Before, every row checkbox was named "Select row", so a screen reader could not tell them apart. The name is the text of the first column that has a `dataIndex`, the rule the contract states and Vue follows. A test that finds a row checkbox by the exact name "Select row" needs the new name.
+- 265d1a4: A stat tile draws the currency sign on the side the locale writes it, as in Vue: `$187,268` and no longer `187,268 $`. A negative amount reads `-$187,268` in every adapter; Vue wrote `$-187,268`.
+- Updated dependencies [9c70532]
+- Updated dependencies [265d1a4]
+  - @ispa-tech/element-css@2026.12.23
+  - @ispa-tech/element-core@2026.12.23
+
 ## 2026.12.22
 
 First stable release under the shared CalVer number; no change since 2026.12.21.

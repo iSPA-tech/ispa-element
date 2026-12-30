@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 5 concepts, 5 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITag","file":"packages/astro/src/components/i-tag.astro"},
@@ -49,6 +49,58 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"A close button",
+   "contract":"closable",
+   "status":"equivalent",
+   "name":"closable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tag.astro","text":"End with a close button. It sends `ispa:dismiss`"}]
+  },
+  {
+   "concept":"The close button was pressed; preventing it keeps the tag",
+   "contract":"close",
+   "status":"different",
+   "name":"ispa:dismiss",
+   "note":"The tag leaves the page and does not come back by itself.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/astro/README.md","text":"The close button takes the element away and sends `ispa:dismiss`, which a script can prevent."}]
+  },
+  {
+   "concept":"Shown or not, from the page",
+   "contract":null,
+   "status":"unsupported",
+   "note":"The page leaves the tag out.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tag.astro","absent":"open"}]
+  },
+  {
+   "concept":"The colour",
+   "contract":"color",
+   "status":"equivalent",
+   "name":"color",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/astro/src/components/i-tag.astro",
+     "text":"A state name, a palette name, an opaque hex or rgb colour (`#1e3a8a`), or `none` for a class of your own."
+    }
+   ]
+  },
+  {
+   "concept":"An icon before the text",
+   "contract":"icon",
+   "status":"equivalent",
+   "name":"icon",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-tag.astro","text":"The slot `icon` stands before the text."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

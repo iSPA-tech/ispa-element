@@ -10,7 +10,7 @@ import { loadMapping, mappedRows } from './mapping.ts'
 import { COMPONENT_GROUPS, GROUP_ORDER } from './registry-groups.ts'
 import { lookupOf } from './registry-lookup.ts'
 import { setupOf } from './registry-setup.ts'
-import { statesOf } from './registry-states.ts'
+import { checksOf, statesOf } from './registry-states.ts'
 import { buildRegistry, type RegistryEntry } from './registry.ts'
 import { find, read, ROOT } from './workspace.ts'
 
@@ -76,6 +76,7 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
       const examples = examplesOf(component.name, adapter, packs[adapter], example, mark)
       const signatures = component.signatures[adapter] ?? null
       const mapping = mappedRows(loadMapping(component.name), adapter, { api, signature: signatures, source: place?.file ?? null, example, contract: component })
+      const checks = api.available ? checksOf(adapter, component.name, { api, signature: signatures!, styles: shown.styles ?? null }) : {}
       files[`${adapter}/${component.name}.json`] = text({
         schema: 1,
         name: component.name,
@@ -87,8 +88,9 @@ export function registryFiles(registry: { components: RegistryEntry[] } = buildR
         ...shown,
         ...(adapter === 'html' && component.html_script.length && { script: component.html_script }),
         states: api.available
-          ? statesOf(adapter, component.name, { api, signature: signatures!, import: [shown.import, shown.use, shown.styles ?? null], mapping, tested: example !== null, tag: Boolean(place && 'tag' in place && place.tag) })
+          ? statesOf(adapter, component.name, { api, signature: signatures!, import: [shown.import, shown.use, shown.styles ?? null], mapping, tested: example !== null, tag: Boolean(place && 'tag' in place && place.tag), checks })
           : { component: { state: 'unsupported', reason: api.reason } },
+        ...(Object.keys(checks).length && { checks }),
         // The names of `api` and `signatures` are those of this adapter; those of `contract` below are the names of the contract, which are the Vue names.
         ...(api.available ? { source: place, api: { names_of: adapter, ...api }, signatures } : { reason: api.reason }),
         ...(mapping && { mapping }),

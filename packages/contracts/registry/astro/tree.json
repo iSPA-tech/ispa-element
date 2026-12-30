@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "source":{"export":"ITree","file":"packages/astro/src/components/i-tree.astro"},
@@ -70,9 +70,148 @@
   "slots":{"empty":{}},
   "exposed":{"refresh":"() => void"},
   "types":{"ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"},
+  "importable":{"ITreeItem":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"different",
+   "name":"items",
+   "note":"The names of the fields are fixed, and `lazy` marks a node whose children load.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-tree.astro","text":"items: ITreeItem[]"},
+    {"file":"packages/astro/src/components/i-tree.astro","absent":"fieldNames"}
+   ]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"different",
+   "name":"open",
+   "note":"The first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"The keys of the nodes that are open, chosen and ticked at first."}]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"different",
+   "name":"selected",
+   "note":"The first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"The keys of the nodes that are open, chosen and ticked at first."}]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"different",
+   "name":"checked",
+   "note":"The first state only.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"The keys of the nodes that are open, chosen and ticked at first."}]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"different",
+   "name":"ispa:select",
+   "note":"`event.detail` has the one node, not the list of keys.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"different",
+   "name":"ispa:toggle",
+   "note":"`event.detail` has the one node, not the list of keys.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: read the boxes.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"the native boxes are written and * one of them sends its `input` and `change` events"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"different",
+   "name":"ispa:load",
+   "note":"Only for a node with `lazy: true`.",
+   "kind":"prop",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"On `ispa:load` the page adds the `<ul>` to `item` and calls `refresh()`."}]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"equivalent",
+   "name":"checkable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"A box in each node. The boxes are sent with a form under `name`."}]
+  },
+  {
+   "concept":"No choice of a node",
+   "contract":"selectable",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","absent":"selectable"}]
+  },
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"renamed",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"Lines that connect the levels."}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"renamed",
+   "name":"block",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"A node takes the whole row."}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"different",
+   "name":"items",
+   "note":"A slot for each node, named after its key.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"The slot of a node's key takes a title with markup"}]
+  },
+  {
+   "concept":"Shown while there are no nodes",
+   "contract":"empty",
+   "status":"equivalent",
+   "name":"empty",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"the slot `empty` what shows while there are no nodes"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

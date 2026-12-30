@@ -1,0 +1,48 @@
+{
+  "component": "dropdown",
+  "rows": [
+    {
+      "concept": "Open or closed", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: open from the server with `:model-value=\"true\"`","usage: `x-model` on the tag binds the state"], "note": "The first state; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "It opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["usage: dispatches `open-change` (detail: the state)"], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "What opens it", "kind": "prop", "contract": "trigger",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "trigger", "evidence": ["usage: Alpine (`ispaDropdown`) opens it on hover, click, right click"]}
+      }
+    },
+    {
+      "concept": "The side", "kind": "prop", "contract": "placement",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: 'placement' => 'bottomLeft'"]}
+      }
+    },
+    {
+      "concept": "The element that opens it", "kind": "slot", "contract": "default",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["usage: slots default (the trigger)"]}
+      }
+    },
+    {
+      "concept": "The panel", "kind": "slot", "contract": "overlay",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "slot", "name": "overlay", "evidence": ["usage: overlay (`<x-slot:overlay>`, a `<x-ispa::menu>`)"]}
+      }
+    },
+    {
+      "concept": "Where the class and the other attributes land", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "evidence": ["source: The component renders no element around the trigger, so attributes go to the panel."], "note": "On the panel."},
+        "blade": {"status": "different", "evidence": ["usage: the root is an `inline-flex` element around the trigger and the panel (attributes land on it, not on the panel)"], "note": "On an element around the trigger."}
+      }
+    }
+  ]
+}

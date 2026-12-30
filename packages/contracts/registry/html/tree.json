@@ -17,9 +17,10 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 12 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"exposed":{"by":"script"},"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":"ispa-tree","class":"ispa-tree","file":"packages/html/demo/tree.html"},
  "api":{
   "names_of":"html",
@@ -56,6 +57,128 @@
   "exposed":{"refresh":"() => void"},
   "not_read":["props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"different",
+   "name":"data-key",
+   "note":"The page writes the list.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"A nested `<ul>`, with a checkbox in each item for a tree with boxes | `block`, `lines`. On an item: `data-key`"}]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"different",
+   "name":"data-open",
+   "note":"On each item; the tag keeps it up to date.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`."}]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"different",
+   "name":"data-selected",
+   "note":"On each item; the tag keeps it up to date.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/README.md","text":"On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`."}]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"different",
+   "name":"type",
+   "note":"The page writes an `<input type=\"checkbox\">` in each item; its native `checked` holds the state.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/tree-check.html","text":"<li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"}]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"different",
+   "name":"ispa:select",
+   "note":"`event.detail` has the one node, not the list of keys.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"different",
+   "name":"ispa:toggle",
+   "note":"`event.detail` has the one node, not the list of keys.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"Events: `ispa:select`, `ispa:toggle`, `ispa:load`, all with `{ key, item }`."}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"different",
+   "name":"change",
+   "note":"The native event: read the boxes.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"the native boxes are written and * one of them sends its `input` and `change` events"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"different",
+   "name":"ispa:load",
+   "note":"Only for an item with `data-lazy`.",
+   "kind":"prop",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"On `ispa:load` the page adds the `<ul>` to `item` and calls `refresh()`."}]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"different",
+   "name":"type",
+   "note":"The page writes an `<input type=\"checkbox\">` in each item.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/tree-check.html","text":"<li data-open><label><input type=\"checkbox\" name=\"rights\" value=\"posts\">"}]
+  },
+  {"concept":"No choice of a node","contract":"selectable","status":"unknown","kind":"prop"},
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"renamed",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/README.md","text":"`block`, `lines`."}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"renamed",
+   "name":"block",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"`block` (rows as wide as the tree)"}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"different",
+   "name":"data-key",
+   "note":"What the item holds is its title.",
+   "kind":"slot",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/src/tree.ts","text":"<li data-key=\"docs\" data-open>Documents <ul>…</ul></li>"}]
+  },
+  {"concept":"Shown while there are no nodes","contract":"empty","status":"unknown","kind":"slot"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

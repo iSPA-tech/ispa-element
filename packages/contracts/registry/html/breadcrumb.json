@@ -17,9 +17,10 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"partial","reason":"only the events were compared; the contract props and slots are parts of the markup"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-breadcrumb","file":"packages/html/demo/breadcrumb.html"},
  "api":{
   "names_of":"html",
@@ -36,6 +37,31 @@
   "notes":["styled markup without an element of its own: no prop API to read, contract names are not matched"]
  },
  "signatures":{"not_read":[]},
+ "mapping":[
+  {
+   "concept":"The crumbs",
+   "contract":"items",
+   "status":"different",
+   "name":"class",
+   "note":"The page writes the list.",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/breadcrumb.html","text":"<a class=\"ispa-breadcrumb__link\" title=\"Home\" href=\"#\">Home</a>"}]
+  },
+  {"concept":"A crumb that runs code","contract":null,"status":"unknown","kind":"behaviour"},
+  {"concept":"The separator","contract":"separator","status":"unknown","kind":"prop"},
+  {
+   "concept":"The name of the navigation",
+   "contract":"label",
+   "status":"different",
+   "name":"aria-label",
+   "kind":"prop",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/html/demo/breadcrumb.html","text":"<nav aria-label=\"Breadcrumb\" class=\"ispa-breadcrumb\">"}]
+  },
+  {"concept":"Structured data for search engines","contract":"jsonLd","status":"unknown","kind":"prop"},
+  {"concept":"The origin in front of the addresses of that data","contract":"baseUrl","status":"unknown","kind":"prop"}
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

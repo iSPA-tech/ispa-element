@@ -1,0 +1,75 @@
+{
+  "component": "radio-group",
+  "rows": [
+    {
+      "concept": "The chosen value", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: V | null","source: defaultValue?: V"], "note": "The page changes it in `onChange`; `defaultValue` is the first choice of a group that keeps its own."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: value = $bindable()","source: bind:group={value}"]},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["packages/html/demo/radio.html: name=\"status\" value=\"draft\" checked>"], "note": "On one radio, the first choice only."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: string | number | null","readme: A native control holds each value."], "note": "The first choice only. Read the current one from the radios."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: the group posts `name` and refills from `old()`"], "note": "The choice that the server draws; the form posts the current one."}
+      }
+    },
+    {
+      "concept": "Another radio was chosen", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "different", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: V) => void"], "note": "The value itself, not an event: no `target.value`."},
+        "svelte": {"status": "different", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: string | number) => void"], "note": "The value itself, not an event: no `target.value`."},
+        "html": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of the radio: `event.target.value`, as a text."},
+        "astro": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of the radio: `event.target.value`, as a text."},
+        "blade": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["usage: Read the choice on the page with `x-on:change` on the group."], "note": "The native event of the radio: `$event.target.value`, as a text."}
+      }
+    },
+    {
+      "concept": "The choices", "kind": "prop", "contract": "options",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface IRadioOption<V extends string | number = string | number> { value: V"], "note": "Each option is an object, and the value is a text or a number."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface IRadioOption { value: string | number"], "note": "Each option is an object, and the value is a text or a number."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "partial", "kind": "prop", "name": "options", "evidence": ["source: export interface IRadioOption { value: string | number"], "note": "Each option is an object, and the value is a text or a number."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["usage: `options` is a list of values, or of ['label' => ..., 'value' => ..., 'disabled' => ..., 'description' => ..., 'extra' => ...]."]}
+      }
+    },
+    {
+      "concept": "Dots, joined buttons or cards", "kind": "prop", "contract": "optionType",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "look", "evidence": ["source: look?: 'default' | 'card'"], "note": "Dots or cards, no joined buttons."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "look", "evidence": ["source: `default` or `card`."], "note": "Dots or cards, no joined buttons."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "partial", "kind": "prop", "name": "look", "evidence": ["source: `default` or `card`."], "note": "Dots or cards, no joined buttons."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "optionType", "evidence": ["usage: `option-type=\"card\"` draws each option as a bordered card"]}
+      }
+    },
+    {
+      "concept": "The look of the joined buttons", "kind": "prop", "contract": "buttonStyle",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: buttonStyle"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: buttonStyle"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: buttonStyle"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "buttonStyle", "evidence": ["source: 'buttonStyle' => 'outline'"]}
+      }
+    },
+    {
+      "concept": "Columns of cards", "kind": "prop", "contract": "cols",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "cols", "evidence": ["source: Cards: columns from 640px up."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "cols", "evidence": ["source: Cards: columns from 640px up."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "cols", "evidence": ["source: Cards: columns from 640px up."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "cols", "evidence": ["usage: `cols` is the number of card columns from 640px up"]}
+      }
+    },
+    {
+      "concept": "The name the radios share", "kind": "prop", "contract": "name",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The name the radios share. One is made up when the page gives none."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The name the radios share. One is made up when the page gives none."]},
+        "html": {"status": "equivalent", "kind": "attribute", "name": "name", "evidence": ["packages/html/demo/radio.html: name=\"status\" value=\"draft\""], "note": "On each radio."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["source: The name the radios share. One is made up when the page gives none."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "name", "evidence": ["usage: With no `name` a shared one is made up for `options`."]}
+      }
+    }
+  ]
+}

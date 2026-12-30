@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 9 concepts, 9 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types","left":["bodyCell","expandedRowRender","headerCell"]}
  },
  "source":{"export":"ITable","file":"packages/vue/src/components/i-table.vue"},
  "api":{
@@ -118,6 +127,7 @@
    "SortOrder":"'ascend' | 'descend' | null",
    "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; responsive?: Screen[]; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }"
   },
+  "importable":{"Expandable":false,"Key":false,"Pagination":false,"Row":false,"RowSelection":false,"Screen":false,"SortOrder":false,"TableColumn":true},
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -167,6 +177,26 @@
    "kind":"behaviour",
    "name_kind":"prop",
    "evidence":[{"file":"packages/contracts/components/table.md","text":"`onChange(keys, rows)` reports rows from every page seen"}]
+  },
+  {
+   "concept":"One row at a time",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`type: 'radio'` in `rowSelection`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/vue/src/components/i-table.vue","text":"selection.value?.type === 'radio'"}]
+  },
+  {
+   "concept":"A row that cannot be chosen",
+   "contract":null,
+   "status":"different",
+   "name":"rowSelection",
+   "note":"`getCheckboxProps` in `rowSelection`.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/vue/src/components/i-table.vue","text":"getCheckboxProps?: (record: Row) => { disabled?: boolean"}]
   },
   {
    "concept":"A cell with markup",

@@ -253,7 +253,7 @@ const CALLS = {
   valueAtRatio: [[0.5, 0, 100, 1], [0.333, 0, 1, 0.05], [2, 0, 10, 1]],
   sliderKey: [['ArrowRight', 5, 0, 10, 1], ['ArrowLeft', 10, 0, 10, 3], ['PageUp', 5, 0, 100, 1], ['Home', 5, 2, 10, 1], ['End', 5, 2, 10, 1], ['x', 5, 0, 10, 1]],
   statDelta: [[110, null, 100], [90, null, 100], [100, 0.04, null], [100, -12.345, null], [100, null, 0], [null, null, 50]],
-  splitStatUnit: [['1.234 ₫'], ['12%'], ['$1,200'], ['€5'], ['42']],
+  splitStatUnit: [['1.234 ₫'], ['12%'], ['$1,200'], ['€5'], ['-$1,200'], ['€ -5'], ['42']],
   parseHex: [['#abc'], ['ABCDEF'], [' #AbCdEf '], ['red'], ['#12345']],
   contrastRatio: [['#000', '#fff'], ['#17a2b8', '#ffffff'], ['#777777', '#ffffff'], ['x', '#fff']],
   tagFill: [['#17a2b8'], ['#fff'], ['#000080'], ['#facc15'], ['nope']],

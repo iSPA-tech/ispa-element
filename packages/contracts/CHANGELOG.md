@@ -1,5 +1,16 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.23
+
+### Patch Changes
+
+- 85be846: `IFormItem` outside an `IForm` ties its label to its control: the control gets a generated id, the same on the server and after hydration, or keeps its own. Several controls in one item are a group named by the label, so the label never names the wrong one; with a `name`, the label still points at the first control. Items inside a form are as before.
+- 0053643: Pagination: the contract says what a new page size does to the page in each adapter. It said that every adapter keeps the first item on screen, which only Vue does. It also says what a server has to do with a page past the end.
+- 27cf652: Component registry: `checks` (new) says for each entry which facts behind the names an independent check compared with the packed package, how, and which names it had to leave out: types, required props, defaults, two-way bindings, event and slot signatures, exposed members, importable types, deprecated props and the stylesheet. `states.props` of Blade and `states.models` of Vue, React and Svelte can now be `verified`. Corrected: the `day` slot of the Vue calendar hands over `inMonth` and `isToday`, and types are read with the compiler options of the packages, so `focus` of the two range pickers and an event of the collapse have their exact type.
+- 7e11c2d: Component registry: four corrections. `contract.adapter_notes` leaves out a paragraph that names the package only to compare another one with it. `api.native_props` (new) lists a native attribute that shares a name with a contract prop and takes another kind of value, such as `title` of the React, Svelte and Astro skeleton; the contract prop is now in `api.missing.props` instead of `api.inherited`. A default no longer names a private constant. The Blade pricing toggle has its usage comment instead of the licence line.
+- f609587: Component registry: `signatures.importable` says for each type in `signatures.types` whether the package of the adapter exports it (`true`, `false`, or `unknown` where the package has another thing of that name). No other field changed for it.
+- 098e28d: Component registry: the mapping between the adapters now covers 30 components instead of 14. New are alert, breadcrumb, dropdown, input number, menu, menu item, radio, radio group, tabs, tag, textarea, time picker, time range picker, tooltip, tree and upload; the table says which adapters can choose one row at a time and lock a row. `autoSwap` of the time range picker is `partial`: left out, only Vue refuses an end before the start; the other packages swap the two.
+
 ## 2026.12.22
 
 ### Patch Changes
