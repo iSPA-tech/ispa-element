@@ -126,7 +126,7 @@ Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinej
 | `element-react-native` | React 19, React Native 0.81, `react-native-svg` 15, `react-native-safe-area-context` 5, or later |
 | `ispa_element` (Flutter) | Flutter 3.44, Dart 3.12, or later |
 
-**Browsers.** The web styles are built with Tailwind CSS 4, which is designed for [Chrome 111, Safari 16.4 and Firefox 128](https://tailwindcss.com/docs/compatibility) or later; older browsers are not tested. The browser checks of every pull request run in Chromium. Firefox and WebKit are not part of those checks, and the components are not tested on an installed Safari, on iOS or with screen readers such as VoiceOver.
+**Browsers.** The packages with compiled CSS work in Chrome 114, Firefox 128 and Safari 17, or later. The Vue and Blade packages need at least the [browsers of Tailwind CSS 4](https://tailwindcss.com/docs/compatibility). The browser checks of every pull request run in Chromium. Firefox and WebKit are not part of those checks, and the components are not tested on an installed Safari, on iOS or with screen readers such as VoiceOver.
 
 ## For coding agents
 

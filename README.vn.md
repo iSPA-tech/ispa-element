@@ -106,7 +106,7 @@ Trong ứng dụng, hãy ghim đúng một phiên bản (`npm install --save-exa
 | `element-react-native` | React 19, React Native 0.81, `react-native-svg` 15, `react-native-safe-area-context` 5 trở lên |
 | `ispa_element` (Flutter) | Flutter 3.44 và Dart 3.12 trở lên |
 
-**Trình duyệt.** CSS cho web được dựng bằng Tailwind CSS 4, vốn được thiết kế cho [Chrome 111, Safari 16.4 và Firefox 128](https://tailwindcss.com/docs/compatibility) trở lên; trình duyệt cũ hơn chưa được kiểm thử. Kiểm thử trên trình duyệt của mỗi pull request chạy bằng Chromium. Firefox và WebKit không nằm trong bộ kiểm thử đó, và các component chưa được thử trên Safari cài trên máy, trên iOS hay với trình đọc màn hình như VoiceOver.
+**Trình duyệt.** Các package có CSS dựng sẵn chạy trên Chrome 114, Firefox 128 và Safari 17 trở lên. Package Vue và Blade cần tối thiểu [các trình duyệt mà Tailwind CSS 4 hỗ trợ](https://tailwindcss.com/docs/compatibility). Kiểm thử trên trình duyệt của mỗi pull request chạy bằng Chromium. Firefox và WebKit không nằm trong bộ kiểm thử đó, và các component chưa được thử trên Safari cài trên máy, trên iOS hay với trình đọc màn hình như VoiceOver.
 
 ## Dành cho coding agent
 
