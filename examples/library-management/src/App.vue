@@ -5,6 +5,7 @@ import { ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import { api } from './api'
 import SidebarContent from './components/SidebarContent.vue'
+import { useDemoReset } from './use-demo-reset'
 import { MenuIcon } from './icons'
 
 const route = useRoute()
@@ -14,6 +15,7 @@ watch(() => route.path, () => (menuOpen.value = false))
 /** Changes when the demo data or the simulated server changes, so the screen loads again. */
 const generation = ref(0)
 const recovered = ref(api.takeRecovered())
+const reset = useDemoReset(() => generation.value++)
 </script>
 
 <template>
@@ -49,6 +51,11 @@ const recovered = ref(api.takeRecovered())
         <RouterView :key="`${route.path}:${generation}`" />
       </div>
     </main>
+        <footer class="mx-auto mb-6 max-w-6xl px-4 sm:px-6 lg:px-8"><div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-sm text-ink-muted">
+          <p>Demonstration with invented data. Nothing leaves this browser.</p>
+          <!-- A wide screen has the button in the sidebar; on a phone it would be behind the menu. -->
+          <i-button class="lg:hidden" size="sm" @click="reset">Reset demo data</i-button>
+        </div></footer>
   </div>
 
   <i-toast />
