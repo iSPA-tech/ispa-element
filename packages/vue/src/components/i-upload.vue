@@ -58,9 +58,8 @@ const several = computed(() => props.multiple || (props.maxCount !== null && pro
 
 // The files are the page's (`v-model:fileList`), or kept here when it does not bind them.
 const files = ref<UploadFile[]>([...(props.fileList ?? [])])
-watch(() => props.fileList, (next) => {
-  if (next) files.value = next
-})
+// A page that empties its list with `null` or `undefined`, as a form reset does, has no files either.
+watch(() => props.fileList, (next) => (files.value = next ?? []))
 const aborts = new Map<string, () => void>()
 const buckets = new Map<string, number>()
 
@@ -87,6 +86,16 @@ function patch(uid: string, changes: Partial<UploadFile>): UploadFile | undefine
   setFiles(next)
   emit('change', { file, fileList: next })
   return file
+}
+
+/** Says which files were left out and why, or takes the line away when there are none. */
+function refuse(rejected: File[], reasons: string[]) {
+  rejectText.value = rejected
+    .map((f, i) => (reasons[i] === 'type'
+      ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
+      : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
+    .join('. ')
+  if (rejected.length) emit('reject', rejected, reasons)
 }
 
 let counter = 0
@@ -131,20 +140,19 @@ function start(uid: string, name: string, blob: File) {
     })
 }
 
+// A check of `beforeUpload` can answer after a newer choice took the place, or after the control left the page.
+let choices = 0
+let placed = 0
+let gone = false
 async function addFiles(picked: File[]) {
   if (isDisabled.value) return
+  const choice = ++choices
   const accepted = picked.filter((f) => acceptsFile(f, props.accept))
   const room = props.maxCount === 1 ? 1 : props.maxCount ? Math.max(0, props.maxCount - files.value.length) : accepted.length
   const incoming = accepted.slice(0, room)
   // Refused files are never listed: the person reads why here, and the page hears of them with a reason for each.
   const rejected = picked.filter((f) => !incoming.includes(f))
-  const reasons = rejected.map((f) => (accepted.includes(f) ? 'count' : 'type'))
-  rejectText.value = rejected
-    .map((f, i) => (reasons[i] === 'type'
-      ? fmt('ispa.upload.rejected_type', '{name}: this file type is not accepted', { name: f.name })
-      : fmt('ispa.upload.rejected_count', '{name}: not added, the file limit is {max}', { name: f.name, max: props.maxCount! })))
-    .join('. ')
-  if (rejected.length) emit('reject', rejected, reasons)
+  refuse(rejected, rejected.map((f) => (accepted.includes(f) ? 'count' : 'type')))
   for (const file of incoming) {
     let blob = file
     let send = props.action !== ''
@@ -156,7 +164,13 @@ async function addFiles(picked: File[]) {
       } catch {
         continue // a rejected promise drops the file
       }
+      if (gone || (props.maxCount === 1 && choice < placed)) return
+      if (props.maxCount && props.maxCount > 1 && files.value.length >= props.maxCount) {
+        refuse([file], ['count'])
+        continue
+      }
     }
+    placed = choice
     // The current file of a one-file upload goes only now, when the new one has passed its check.
     if (props.maxCount === 1) {
       for (const f of files.value) aborts.get(f.uid)?.()
@@ -215,6 +229,7 @@ function thumbOf(file: UploadFile): string | undefined {
   return file.url && /\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i.test(file.url) ? file.url : undefined
 }
 onBeforeUnmount(() => {
+  gone = true
   for (const url of thumbs.values()) URL.revokeObjectURL(url)
   for (const abort of aborts.values()) abort()
 })

@@ -71,6 +71,9 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 - `maxCount` of 1 replaces the file in the list, only after the new file is accepted and has passed `beforeUpload`; a
   larger number takes files until it is full.
 - A drop follows the dialog: without `multiple` (or a `maxCount` above 1) it takes the first file only.
+- Checks that run at the same time keep to the rules: with a `maxCount` of 1 an older choice never replaces a newer one, a larger
+  `maxCount` is counted again when the check answers (`reject` with `count`), and nothing is sent once the control has left the page.
+- A `fileList` that the page sets to `null` or `undefined` is an empty list.
 - `beforeUpload` may resolve with a Blob to send in place of the file; it is sent under the name of the chosen file.
 - `accept` filters dropped files as well as the ones the dialog chooses. `*` takes every file. Refused files are never listed: a line under
   the control says why, and `reject(files, reasons)` hands them to the page, with `type` or `count` for each.

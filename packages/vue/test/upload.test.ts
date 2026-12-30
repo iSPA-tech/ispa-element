@@ -352,3 +352,62 @@ describe('IUpload refused files', () => {
     expect(w.get('[data-part="rejected"]').text()).toContain('d.pdf: this file type is not accepted')
   })
 })
+
+describe('checks of beforeUpload that answer late', () => {
+  const pick = (name: string) => new File(['x'], name, { type: 'text/plain' })
+  const names = (w: W) => w.findAll('[data-part="name"]').map((el) => el.text())
+  /** `beforeUpload` waits for the test, by the name of the file. */
+  const held = () => {
+    const answer: Record<string, (ok?: boolean) => void> = {}
+    return { answer, before: (file: File) => new Promise<boolean>((resolve) => (answer[file.name] = (ok = true) => resolve(ok))) }
+  }
+
+  it('a file that was replaced while it was checked does not take the place of the newer one', async () => {
+    stub()
+    const { answer, before } = held()
+    const w = mountWith('<IUpload action="/up" :max-count="1" :before-upload="before"><button>Choose</button></IUpload>', { before })
+    await choose(w, pick('old.txt'))
+    await choose(w, pick('new.txt'))
+    answer['new.txt']!()
+    await flushPromises()
+    answer['old.txt']!()
+    await flushPromises()
+    expect(names(w)).toEqual(['new.txt'])
+    expect(FakeXhr.all.map((x) => (x.body!.get('file') as File).name)).toEqual(['new.txt'])
+  })
+
+  it('two choices that are checked at once stay inside maxCount, and the page hears of the file left out', async () => {
+    const { answer, before } = held()
+    const reject = vi.fn()
+    const w = mountWith('<IUpload multiple :max-count="2" :before-upload="before" @reject="reject"><button>Choose</button></IUpload>', { before, reject })
+    await choose(w, pick('a.txt'))
+    await choose(w, pick('b.txt'))
+    await choose(w, pick('c.txt'))
+    for (const name of ['a.txt', 'b.txt', 'c.txt']) answer[name]!()
+    await flushPromises()
+    expect(names(w)).toEqual(['a.txt', 'b.txt'])
+    expect(reject.mock.calls.map(([files, reasons]) => [files.map((f: File) => f.name), reasons])).toEqual([[['c.txt'], ['count']]])
+    expect(w.text()).toContain('c.txt: not added, the file limit is 2')
+  })
+
+  it('nothing goes up once the control has left the page', async () => {
+    stub()
+    const { answer, before } = held()
+    const w = mountWith('<IUpload action="/up" :before-upload="before"><button>Choose</button></IUpload>', { before })
+    await choose(w, pick('a.txt'))
+    w.unmount()
+    answer['a.txt']!()
+    await flushPromises()
+    expect(FakeXhr.all).toHaveLength(0)
+  })
+})
+
+it('a list that the page empties with undefined or null, as a form reset does, is shown empty', async () => {
+  for (const empty of [undefined, null]) {
+    const list = ref<unknown>([{ uid: '1', name: 'a.txt', status: 'done' }])
+    const w = mountWith('<IUpload v-model:file-list="list"><button>Choose</button></IUpload>', { list })
+    list.value = empty
+    await flushPromises()
+    expect(w.findAll('[data-part="file"]')).toHaveLength(0)
+  }
+})
