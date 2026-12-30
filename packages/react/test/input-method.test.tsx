@@ -6,9 +6,11 @@ import { confirm, IConfirm, IDatePicker, IEditableText, IInput, IInputNumber, IP
 
 // Synthetic events. That a browser sends them so is in packages/gate/src/input-method.spec.ts.
 
-// A list that opens reads the styles of the whole page in jsdom, which takes seconds on a slow machine.
-vi.setConfig({ testTimeout: 30_000 })
-beforeAll(() => void (Element.prototype.scrollIntoView = () => {}))
+beforeAll(() => {
+  Element.prototype.scrollIntoView = () => {}
+  // The place of a list is not tested here, and to work out the styles for it took jsdom almost a minute in CI.
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => (el as HTMLElement).style)
+})
 afterEach(cleanup)
 const IME = [['composing', { isComposing: true, keyCode: 229 }], ['Safari, after compositionend', { isComposing: false, keyCode: 229 }]] as const
 const put = (el: Element, value: string) => fireEvent.change(el, { target: { value } })
