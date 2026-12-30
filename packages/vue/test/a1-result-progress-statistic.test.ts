@@ -23,6 +23,18 @@ describe('IResult', () => {
       'text-danger-mark', 'text-danger-mark', 'text-warning-mark', 'text-warning-mark', 'text-warning-mark', 'text-info-mark', 'text-info-mark',
     ])
   })
+
+  it('draws the title as a heading of the level that the page needs, 2 by default', () => {
+    const tag = (props: object, slots = {}) => mount(IResult, { props: { title: 'Paid', ...props }, slots }).get('[data-part="title"]').element.tagName
+    expect(tag({})).toBe('H2')
+    expect([1, 2, 3, 4, 5, 6].map((headingLevel) => tag({ headingLevel }))).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6'])
+    expect(tag({ headingLevel: 1 }, { title: '<b>Paid</b>' })).toBe('H1')
+    // Not a heading level: the default.
+    expect([0, 7, 2.5, Number.NaN].map((headingLevel) => tag({ headingLevel }))).toEqual(['H2', 'H2', 'H2', 'H2'])
+    // The level does not change the look.
+    const classes = (headingLevel: number) => mount(IResult, { props: { title: 'Paid', headingLevel } }).get('[data-part="title"]').classes()
+    expect(classes(1)).toEqual(classes(2))
+  })
 })
 
 describe('IProgress', () => {

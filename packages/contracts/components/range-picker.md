@@ -19,12 +19,12 @@ api:
     size: { type: string, default: base, values: [xs, sm, base, md, lg] }
     status: { type: string, default: '', values: ['', error, warning] }
   slots: [suffixIcon]
-  events: [update:modelValue, change, openChange, ok, focus, blur]
+  events: [update:modelValue, change, openChange, ok, focus, blur, textError]
 states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
   - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
-  - { keys: [Escape], action: 'close the panel, drop the draft and return to the field' }
+  - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In Vue, in the field with the panel closed: drop typed text that is not the value' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (the presets, the header buttons, the grid, each time column, the footer buttons); past the last or the first one the panel closes and the focus goes on from the field' }
   - { keys: [ArrowLeft, ArrowRight], action: 'move one day' }
   - { keys: [ArrowUp, ArrowDown], action: 'move one week' }
@@ -50,6 +50,7 @@ footprint: { width: fluid, min_width: '288px by default; a width class on the ro
 strings:
   ispa.rangepicker.start: Start date
   ispa.rangepicker.end: End date
+  ispa.rangepicker.incomplete: Enter both dates
   ispa.datepicker.clear: Clear
   ispa.datepicker.ok: OK
   ispa.datepicker.today: Today
@@ -69,6 +70,7 @@ strings:
   ispa.timepicker.period: AM or PM
   ispa.datepicker.blocked: This date is not available
   ispa.datepicker.invalid: 'Use the format {format}'
+  ispa.datepicker.choose: Choose it in the calendar
 depends_on: [date-picker]
 gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 ---
@@ -84,7 +86,7 @@ It shares the calendar of the date picker, with these differences.
 - One calendar is shown, not two side by side: it fits a phone, and the month and year buttons reach any month.
   Quick ranges are set with `presets`.
 - Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
-  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known.
+  other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. When the focus leaves the control, Vue marks the missing end with `ispa.rangepicker.incomplete`.
   A typed end that is out of order with an end that was not changed waits in its field until the other end is typed or the focus leaves the control.
 - Text that does not fit the format or is a disabled day stays in its field, marked invalid, with the reason under it.
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
@@ -94,9 +96,15 @@ It shares the calendar of the date picker, with these differences.
 The panel works on a draft: nothing is emitted while the choice is being made.
 
 - **Commit.** Without an **OK** button, the click that completes the choice (a day, or the second day of a range) commits and closes. With an **OK** button, **OK** commits, and so does Enter in the field with a valid typed value. A preset is a complete choice and commits at once. A range commits once, with both ends.
-- **Cancel.** Escape and a press outside close the panel and drop the draft and the typed text; the field shows the committed value again, and Escape returns the focus to the field.
+- **Cancel.** Escape closes the panel and drops the draft and the typed text; the field shows the committed value again and has the focus. With the panel closed, Escape in the field drops typed text in the same way. A press outside closes the panel and drops what was only chosen in it. In React, HTML, Astro, Svelte and Blade, Escape with the panel closed does nothing.
+- **Typed text.** A press outside does not cancel typed text: it is read, as when the field is left. A person who types a date and presses a submit button has not cancelled it.
 - **Leaving.** Tab out of the control, or leaving its field, commits a complete and valid draft. Moving between the two fields of a range keeps the draft.
 - **Clear** commits an empty value at once. `change` fires once for each commit and never for a cancelled draft.
+
+## Text that is not accepted
+
+As in the [date picker](date-picker.md#text-that-is-not-accepted), for each end. An end whose text was refused, or one that is missing beside a typed one, stops the submit and gets the focus.
+The old value of a refused end is not used: a new start does not commit with it.
 
 ## Expressive
 

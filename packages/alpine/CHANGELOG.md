@@ -1,5 +1,13 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.23
+
+### Patch Changes
+
+- Updated dependencies [9c70532]
+- Updated dependencies [265d1a4]
+  - @ispa-tech/element-core@2026.12.23
+
 ## 2026.12.22
 
 First stable release under the shared CalVer number; no change since 2026.12.21.

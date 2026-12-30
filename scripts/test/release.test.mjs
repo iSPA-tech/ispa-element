@@ -443,6 +443,31 @@ describe('the commands', () => {
     for (const file of ['.claude-plugin/marketplace.json', '.agents/plugins/marketplace.json']) expect(read(file).plugins[0]).not.toHaveProperty('version')
   })
 
+  // `$` followed by a backtick or a quote is a pattern of String.replace: a price in a changeset once pulled the whole file into its line.
+  it('version: a changelog keeps a dollar sign before a backtick', async () => {
+    const next = '2027.1.1'
+    const line = "- abc: The unit stands before the figure: `$5`, no longer `5 $`. It said $' and $& before.\n"
+    const { root } = tree((files) => {
+      files['packages/contracts/package.json'] = { name: '@ispa-tech/element-contracts', version: V }
+      files['packages/contracts/CHANGELOG.md'] = `# contracts\n\n## ${V}\n\nOlder.\n`
+      files['packages/flutter/CHANGELOG.md'] = '# Changelog\n'
+    })
+    const repo = path.resolve(import.meta.dirname, '../..')
+    for (const file of ['scripts/lib', 'scripts/release-calver.mjs', 'agent-skills/build.mjs', 'agent-skills/shared'])
+      cpSync(path.join(repo, file), path.join(root, file), { recursive: true })
+    // In the place of `changeset version`: one package gets a semver number and its entry.
+    const bumped = { 'package.json': JSON.stringify({ name: '@ispa-tech/element-contracts', version: '2026.12.99' }), 'CHANGELOG.md': `# contracts\n\n## 2026.12.99\n\n${line}\n## ${V}\n\nOlder.\n` }
+    mkdirSync(path.join(root, 'bin/new'), { recursive: true })
+    for (const [name, text] of Object.entries(bumped)) writeFileSync(path.join(root, 'bin/new', name), text)
+    writeFileSync(path.join(root, 'bin/pnpm'), '#!/bin/sh\ncp bin/new/* packages/contracts/\n', { mode: 0o755 })
+    for (const name of [...NAMES, '@ispa-tech/element-contracts']) onNpm([name], OTHER, '2026.12.19')
+
+    await new Promise((done) =>
+      execFile('node', [path.join(root, 'scripts/release-calver.mjs'), next], { env: { ...process.env, PATH: `${path.join(root, 'bin')}${path.delimiter}${process.env.PATH}` } }, done),
+    )
+    expect(readFileSync(path.join(root, 'packages/contracts/CHANGELOG.md'), 'utf8')).toBe(`# contracts\n\n## ${next}\n\n${line}\n## ${V}\n\nOlder.\n`)
+  })
+
   it('publish: looks into the packed files again', async () => {
     const { root, command, head } = repository()
     const dir = path.join(root, 'out')

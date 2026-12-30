@@ -375,6 +375,7 @@
             :size-param="$pagination['sizeParam'] ?? 'per_page'"
             :show-size-changer="$pagination['showSizeChanger'] ?? null"
             :page-size-options="$pagination['pageSizeOptions'] ?? ['10', '20', '50', '100']"
+            :keep-on-resize="$pagination['keepOnResize'] ?? null"
             :show-total="$pagination['showTotal'] ?? null"
             :show-less-items="(bool) ($pagination['showLessItems'] ?? false)"
             :simple="(bool) ($pagination['simple'] ?? false)"

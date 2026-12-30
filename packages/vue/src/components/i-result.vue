@@ -1,6 +1,6 @@
 <!--
   What it does: Outcome of an action or a page state, with an icon, a title, a line of explanation and actions.
-  How to use it: props status, title, subTitle; slots default, icon, title, subTitle, extra; events none.
+  How to use it: props status, title, subTitle, headingLevel; slots default, icon, title, subTitle, extra; events none.
   Footprint: fluid.
   Needs: none.
   Docs: https://element.ispa.tech/components/result
@@ -18,6 +18,8 @@ const props = defineProps({
   title: { type: String, default: '' },
   /** One line of explanation. The `subTitle` slot overrides it. */
   subTitle: { type: String, default: '' },
+  /** The level of the title's heading, 1 to 6. It does not change the look. Any other number is 2. */
+  headingLevel: { type: Number, default: 2 },
 })
 
 // Status to the look it takes and to its icon. The HTTP codes have no illustration: 404 and 403 read as a
@@ -25,6 +27,7 @@ const props = defineProps({
 const CODES: Record<string, string> = { '500': 'error', '404': 'warning', '403': 'warning' }
 const status = computed(() => recipeValue(resultRecipe, 'status', Object.hasOwn(CODES, props.status) ? CODES[props.status] : props.status))
 const icon = computed(() => (status.value === 'error' ? 'danger' : status.value))
+const heading = computed(() => `h${[1, 2, 3, 4, 5, 6].includes(props.headingLevel) ? props.headingLevel : 2}`)
 const classes = computed(() => recipeClasses(resultRecipe, { status: status.value }))
 </script>
 
@@ -37,7 +40,7 @@ const classes = computed(() => recipeClasses(resultRecipe, { status: status.valu
         </svg>
       </slot>
     </div>
-    <h2 v-if="title || $slots.title" :class="classes.parts.title" data-part="title"><slot name="title">{{ title }}</slot></h2>
+    <component :is="heading" v-if="title || $slots.title" :class="classes.parts.title" data-part="title"><slot name="title">{{ title }}</slot></component>
     <p v-if="subTitle || $slots.subTitle" :class="classes.parts.subtitle" data-part="subtitle"><slot name="subTitle">{{ subTitle }}</slot></p>
     <div v-if="$slots.extra" :class="classes.parts.extra" data-part="extra"><slot name="extra" /></div>
     <div v-if="$slots.default" :class="classes.parts.content" data-part="content"><slot /></div>

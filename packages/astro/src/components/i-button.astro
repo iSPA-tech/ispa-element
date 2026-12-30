@@ -12,7 +12,7 @@ import Script from '../script.astro'
 interface Props extends Omit<HTMLAttributes<'button'>, 'type'>, Pick<HTMLAttributes<'a'>, 'href' | 'target' | 'rel' | 'download'> {
   /** `default`, `primary`, `ghost`, `success`, `warning`, `danger`, `info`, `link`, `text` or `dashed`. */
   variant?: string
-  /** `default`, `flat` or `circle`. */
+  /** `default`, `flat` or `circle`. A `circle` with an icon and an empty default slot is a real circle; with a label it is a pill. */
   shape?: string
   /** `xs`, `sm`, `base`, `md` or `lg`. */
   size?: string
@@ -29,7 +29,10 @@ interface Props extends Omit<HTMLAttributes<'button'>, 'type'>, Pick<HTMLAttribu
 }
 const { variant = 'default', shape, size, loading = false, spinner = false, block, danger, icon, type = 'button', href, disabled, class: className, ...rest } = Astro.props
 const look = danger && Object.hasOwn(buttonRecipe.variants.look!, `${variant}-danger`) ? `${variant}-danger` : variant
-const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round: shape === 'circle', block })
+const round = shape === 'circle'
+// A slot that is there can still be empty: a label behind a condition.
+const iconOnly = round && !block && !(Astro.slots.has('default') && (await Astro.slots.render('default')).trim())
+const { root, parts } = bemClasses(buttonRecipe, { look, size, square: shape === 'flat', round, block, 'icon-only': iconOnly })
 const link = href !== undefined
 // One name for the types: the attributes of a link are a part of `Props`.
 const Tag = (link ? 'a' : 'button') as 'button'

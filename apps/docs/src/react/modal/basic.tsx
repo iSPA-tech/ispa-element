@@ -13,6 +13,7 @@ export default function ModalBasic() {
   const [rename, setRename] = useState(false)
   const [name, setName] = useState('Liturgy')
   const [saved, setSaved] = useState('Nothing yet')
+  const [drop, setDrop] = useState(false)
   const [list, setList] = useState(false)
   const [info, setInfo] = useState(false)
   const [outer, setOuter] = useState(false)
@@ -31,14 +32,18 @@ export default function ModalBasic() {
         <h2 id="modal-basic" className="text-sm font-semibold">Rename with OK and Cancel</h2>
         <p className="text-sm text-ink-muted">OK keeps a spinner while the save runs. Escape, Cancel, the close button and the dark area all cancel.</p>
         <div className="flex flex-wrap items-center gap-3">
-          <div style={{ display: 'flex' }} data-gate-target>
+          <div style={{ display: 'flex', gap: 12 }} data-gate-target>
             <IButton style={FLUSH} onClick={() => setRename(true)}>Rename tag</IButton>
+            <IButton style={FLUSH} onClick={() => setDrop(true)}>Delete tag</IButton>
           </div>
           <span className="text-sm text-ink-muted" data-testid="saved">{`Last result: ${saved}`}</span>
         </div>
         <IModal open={rename} title="Rename the tag" okText="Save" onOk={save} onCancel={() => setLog('Rename cancelled')} onClose={() => setRename(false)}>
           <label className="block text-sm" htmlFor="tag-name">Name</label>
           <IInput id="tag-name" value={name} onChange={(event) => setName(event.target.value)} />
+        </IModal>
+        <IModal open={drop} title="Delete the tag" okText="Delete" okType="danger" cancelText="Keep" onOk={() => setDrop(false)} onClose={() => setDrop(false)}>
+          <p>Posts keep their other tags.</p>
         </IModal>
       </section>
 

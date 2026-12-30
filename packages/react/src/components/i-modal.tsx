@@ -28,6 +28,8 @@ export interface IModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'ti
   footer?: ReactNode
   okText?: ReactNode
   cancelText?: ReactNode
+  /** The look of OK: `primary`, `danger` (filled red, for an action that destroys something) or `default` (plain). */
+  okType?: string
   /** A number is pixels; a string is any CSS length. */
   width?: number | string
   centered?: boolean
@@ -38,7 +40,7 @@ export interface IModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'ti
 }
 
 export function IModal({
-  open, onClose, onCancel, onOk, onAfterOpenChange, title, footer, okText, cancelText, width = 520, centered, closable = true, maskClosable = true, keyboard = true,
+  open, onClose, onCancel, onOk, onAfterOpenChange, title, footer, okText, cancelText, okType = 'primary', width = 520, centered, closable = true, maskClosable = true, keyboard = true,
   className, children, ...rest
 }: IModalProps) {
   const { t } = useIspaConfig()
@@ -138,7 +140,7 @@ export function IModal({
                       <IButton size="base" disabled={busy} data-part="cancel" onClick={cancel}>
                         {cancelText ?? t('ispa.modal.cancel', 'Cancel')}
                       </IButton>
-                      <IButton size="base" variant="primary" loading={busy} data-part="ok" onClick={ok}>
+                      <IButton size="base" variant={okType === 'primary' || okType === 'danger' ? 'primary' : 'default'} danger={okType === 'danger'} loading={busy} data-part="ok" onClick={ok}>
                         {okText ?? t('ispa.modal.ok', 'OK')}
                       </IButton>
                     </>

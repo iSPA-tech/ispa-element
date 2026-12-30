@@ -34,6 +34,9 @@ class ComponentsTest extends TestCase
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',
             'loading' => 'Shows skeleton rows while the records load. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
+        'result' => [
+            'headingLevel' => 'Sets the level of the title\'s heading. Vue only for now (contract of result); Blade always draws a level 2.',
+        ],
         'input-number' => [
             'formatter' => 'A function in Vue; Blade cannot take a function prop.',
             'parser' => 'A function in Vue; Blade cannot take a function prop.',
@@ -501,6 +504,28 @@ class ComponentsTest extends TestCase
         $this->assertSame('$0', $value(0, 'USD'));
         app()->setLocale('vi');
         $this->assertSame('1.234₫', $value(1234, 'VND'));
+    }
+
+    public function test_a_circle_button_with_an_icon_alone_is_as_wide_as_it_is_high(): void
+    {
+        $icon = ':icon="new \\Illuminate\\Support\\HtmlString(\'<svg></svg>\')"';
+        $classes = fn (string $blade) => explode(' ', $this->root($this->render($blade))->getAttribute('class'));
+        foreach (['xs' => 'size-6', 'sm' => 'size-7', 'base' => 'size-8', 'md' => 'size-9', 'lg' => 'size-10'] as $size => $side) {
+            foreach (['', 'loading'] as $state) {
+                $drawn = $classes("<x-ispa::button shape=\"circle\" size=\"{$size}\" {$state} {$icon} aria-label=\"Settings\" />");
+                $this->assertContains($side, $drawn);
+                $this->assertSame([], preg_grep('/^p[xy]?-/', $drawn));
+            }
+        }
+        $pills = [
+            "<x-ispa::button shape=\"circle\" {$icon}>Settings</x-ispa::button>",
+            "<x-ispa::button shape=\"circle\" {$icon}><x-slot:right>Settings</x-slot:right></x-ispa::button>",
+            "<x-ispa::button shape=\"circle\" {$icon} block />",
+            "<x-ispa::button {$icon} />",
+        ];
+        foreach ($pills as $blade) {
+            $this->assertContains('px-3', $classes($blade), $blade);
+        }
     }
 
     public function test_button_without_done_renders_as_before(): void

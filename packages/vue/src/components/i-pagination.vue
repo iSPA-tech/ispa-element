@@ -1,12 +1,12 @@
 <!--
   What it does: Page numbers with previous and next buttons, an optional page size select and an optional total text.
-  How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, showLessItems, simple, showTotal, disabled; slots none; events update:modelValue, update:pageSize, change, showSizeChange.
+  How to use it: props modelValue, pageSize, total, size, showSizeChanger, pageSizeOptions, keepOnResize, showLessItems, simple, showTotal, disabled; slots none; events update:modelValue, update:pageSize, change, showSizeChange.
   Footprint: fluid, height 32px base, 24px xs (32px on a touch device).
   Needs: select, select-option.
   Docs: https://element.ispa.tech/components/pagination
 -->
 <script setup lang="ts">
-import { PAGE_BOX as BOX, PAGE_SIZE, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
+import { PAGE_BOX as BOX, PAGE_SIZE, pageAfterResize, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
@@ -26,6 +26,8 @@ const props = defineProps({
   /** The page size select. Left out, it shows when there are more than 50 items. */
   showSizeChanger: { type: Boolean, default: undefined },
   pageSizeOptions: { type: Array as PropType<Array<string | number>>, default: () => ['10', '20', '50', '100'] },
+  /** What stays after a new page size: `item`, the first item on screen, or `page`, the number of the page while it exists. */
+  keepOnResize: { type: String as PropType<'item' | 'page'>, default: 'item' },
   /** One page less on each side of the current page, and jumps of three pages. */
   showLessItems: { type: Boolean, default: false },
   /** Previous, a page input and next, nothing else. */
@@ -73,10 +75,9 @@ function go(page: number) {
   emit('change', next, size.value)
 }
 function changeSize(next: number) {
-  if (props.disabled || !Number.isFinite(next)) return
+  if (props.disabled || !Number.isFinite(next) || next === size.value) return
   const before = current.value
-  // The first item on screen stays on screen.
-  const page = Math.min(Math.floor(((before - 1) * size.value) / next) + 1, Math.max(1, pageCount(props.total, next)))
+  const page = pageAfterResize(before, size.value, next, props.total, props.keepOnResize)
   if (!sizeIsGiven()) innerSize.value = next
   if (props.modelValue === undefined) innerPage.value = page
   emit('update:pageSize', next)

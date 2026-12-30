@@ -84,7 +84,8 @@ body draws the leaves (a leaf inside a group can sort too). A cell shows the `bo
 
 - **Pagination.** Ten records a page unless `pagination` is `false`. With a `total` above the number of records
   (a server page), the records are shown as they are; otherwise the page is cut from the records. The pagination is
-  hidden when there is nothing to page. Its size follows the table (`xs` for small and middle).
+  hidden when there is nothing to page. `pagination.keepOnResize` says what stays after a new page size, as in the
+  [pagination](pagination.md). Its size follows the table (`xs` for small and middle).
 - **Change event.** `change(pagination, filters, sorter, { action, currentDataSource })` on a page, page size or
   sort change, with `sorter = { column, columnKey, field, order }`. `pagination.onChange(page, pageSize)` is called
   too.

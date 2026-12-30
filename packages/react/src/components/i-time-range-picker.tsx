@@ -187,7 +187,7 @@ export const ITimeRangePicker = forwardRef(function ITimeRangePicker({
       commit(null)
       return
     }
-    const date = raw ? parseDate(raw, format) : null
+    const date = raw ? parseDate(raw, format, undefined, locale) : null
     const next: Pair = [...shownNow()]
     setEdit(null)
     if (!date) return

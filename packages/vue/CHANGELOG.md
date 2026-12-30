@@ -1,5 +1,16 @@
 # @ispa-tech/element-vue
 
+## 2026.12.23
+
+### Patch Changes
+
+- 85be846: `IFormItem` outside an `IForm` ties its label to its control: the control gets a generated id, the same on the server and after hydration, or keeps its own. Several controls in one item are a group named by the label, so the label never names the wrong one; with a `name`, the label still points at the first control. Items inside a form are as before.
+- 265d1a4: A stat tile draws the currency sign on the side the locale writes it, as in Vue: `$187,268` and no longer `187,268 $`. A negative amount reads `-$187,268` in every adapter; Vue wrote `$-187,268`.
+- 10c03ea: Exports four types that a page needs to write out by name: `FormRule` (the `rules` of a form and a form item), `NamePath` (the names given to `validate()` and the other methods of a form), `TableColumn` (the `columns` of a table) and `MenuClick` (what a menu gives with `click`). Until now `import { type FormRule } from '@ispa-tech/element-vue'` failed. Types only, so the bundle is the same.
+- Updated dependencies [9c70532]
+- Updated dependencies [265d1a4]
+  - @ispa-tech/element-core@2026.12.23
+
 ## 2026.12.22
 
 ### Patch Changes

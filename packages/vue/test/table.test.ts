@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { IEmpty, ITable } from '../src/index.ts'
+import { IEmpty, IPagination, ITable } from '../src/index.ts'
 import { expectContract } from './contract.ts'
 
 type Rec = { uuid: string; name: string; qty: number; meta?: { city: string } }
@@ -29,6 +29,21 @@ const cellTexts = (col: number) => bodyRows().map((row) => row.querySelectorAll(
 describe('ITable', () => {
   it('table matches its contract', () => {
     expectContract(ITable, 'table')
+  })
+
+  it('hands `keepOnResize` of its pagination on, and reports a new size once', async () => {
+    const resize = async (pagination: Record<string, unknown>) => {
+      const onChange = vi.fn()
+      const w = mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" :pagination="pagination" @change="onChange" />`, () => ({ columns, data: records(1, 95), pagination: { defaultCurrent: 5, ...pagination }, onChange }))
+      w.findComponent(IPagination).findComponent({ name: 'ISelect' }).vm.$emit('update:modelValue', 20)
+      await flushPromises()
+      expect(onChange).toHaveBeenCalledTimes(1)
+      const { current, pageSize } = onChange.mock.calls[0]![0]
+      return [current, pageSize]
+    }
+    expect(await resize({})).toEqual([3, 20])
+    expect(await resize({ keepOnResize: 'item' })).toEqual([3, 20])
+    expect(await resize({ keepOnResize: 'page' })).toEqual([5, 20])
   })
 
   it('selection across pages', async () => {

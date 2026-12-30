@@ -34,9 +34,11 @@ export function lookupOf(components: RegistryEntry[]) {
       for (const one of Object.keys(signature?.functions ?? {})) add(one, name, 'function', adapter)
       if (signature?.models?.length) push(bindings, adapter, name)
     }
-    for (const one of exports.vue) {
-      if (one.kind !== 'component') add(one.name, name, one.kind, 'vue')
-      for (const member of one.members ?? []) add(`${one.name}.${member}`, name, 'function', 'vue')
+    for (const [adapter, list] of Object.entries(exports)) {
+      for (const one of list) {
+        if (one.kind !== 'component') add(one.name, name, one.kind, adapter)
+        for (const member of one.members ?? []) add(`${one.name}.${member}`, name, 'function', adapter)
+      }
     }
     // A component of a script alone, such as `$ispaConfirm`: there is no view, and the reason names what there is.
     if (!adapters.blade.available) for (const one of adapters.blade.reason.match(/the Alpine plugin has (.+)$/)?.[1]?.split(', ') ?? []) add(one, name, 'function', 'blade')

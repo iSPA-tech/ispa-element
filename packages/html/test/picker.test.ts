@@ -92,6 +92,15 @@ describe('<ispa-picker>', () => {
     expect(native.value).toBe('2026-12-10')
   })
 
+  it('reads the month names back that it writes, in its locale', () => {
+    const { input, native } = make('<input type="date" value="2026-12-14">', 'format="D MMMM YYYY" locale="vi"')
+    expect(input.value).toBe('14 Tháng 12 2026')
+    type(input, '16 tháng 1 2026')
+    expect(native.value).toBe('2026-01-16')
+    type(input, '17 January 2026')
+    expect(native.value).toBe('2026-01-16')
+  })
+
   it('reads typed text on Enter and on leaving the field; what is no date goes back', () => {
     const { input, native } = make('<input type="date" value="2026-12-14">', 'format="DD/MM/YYYY"')
     type(input, '01/02/2027')

@@ -129,36 +129,66 @@ const PARSE: Record<string, string> = {
   hh: '(\\d{2})', h: '(\\d{1,2})', mm: '(\\d{2})', m: '(\\d{1,2})', ss: '(\\d{2})', s: '(\\d{1,2})', A: '([AaPp][Mm])', a: '([AaPp][Mm])', Q: '([1-4])',
 }
 
+/** A text in one spelling, to compare month names in any case. A few locales write a no-break space. */
+const fold = (text: string, locale: string) => text.normalize('NFC').replace(/[\u00a0\u202f]/g, ' ').toLocaleLowerCase(locale)
+
 /**
- * Read a text written in `format` (the tokens of `formatDate` without the names and the week). Returns null when the
- * text does not fit or names a day or a time that does not exist (`2026-02-31`, `10:75`). A format with no date part takes the day from
- * `base`; a missing month or day is 1, a missing time part is 0.
+ * Read a text written in `format` (the tokens of `formatDate` without the week). A month name is read as `formatDate` writes it in `locale`, in
+ * upper or lower case. Returns null when the text does not fit, when more than one date fits it, or when it names a day or a time that does not
+ * exist (`2026-02-31`, `10:75`). A format with no date part takes the day from `base`; a missing month or day is 1, a missing time part is 0.
  */
-export function parseDate(text: string, format: string, base: Date = new Date()): Date | null {
+export function parseDate(text: string, format: string, base: Date = new Date(), locale = 'en-US'): Date | null {
+  const tokens = [...format.matchAll(TOKENS)]
+  const named = tokens.some(([token]) => token === 'MMMM' || token === 'MMM')
+  const plain = (part: string) => escapeRe(named ? fold(part, locale) : part)
+  const names: Record<string, string[]> = {}
   const order: string[] = []
-  let source = ''
+  // The same pattern twice: one takes as much as it can for each part, the other as little. Only when both agree is there one way to read the text.
+  let [most, least] = ['', '']
   let last = 0
-  for (const m of format.matchAll(TOKENS)) {
-    source += escapeRe(format.slice(last, m.index))
-    last = m.index + m[0].length
-    if (m[1] !== undefined) source += escapeRe(m[1])
-    else if (PARSE[m[0]]) {
-      order.push(m[0])
-      source += PARSE[m[0]]
-    } else return null // names and week numbers cannot be read back
+  for (const m of tokens) {
+    const [token, literal] = m
+    let long = plain(format.slice(last, m.index))
+    let short = long
+    last = m.index + token.length
+    if (literal !== undefined) {
+      long += plain(literal)
+      short = long
+    } else if (token === 'MMMM' || token === 'MMM') {
+      names[token] = monthNames(locale, token === 'MMMM' ? 'long' : 'short').map((name) => fold(name, locale))
+      const sorted = names[token].map(escapeRe).sort((a, b) => b.length - a.length)
+      long += `(${sorted.join('|')})`
+      short += `(${sorted.reverse().join('|')})`
+      order.push(token)
+    } else if (PARSE[token]) {
+      long += PARSE[token]
+      short += PARSE[token].replace('{1,2}', '{1,2}?')
+      order.push(token)
+    } else return null // a week number cannot be read back
+    most += long
+    least += short
   }
-  source += escapeRe(format.slice(last))
-  const found = new RegExp(`^${source}$`).exec(text.trim())
-  if (!found) return null
+  const end = plain(format.slice(last))
+  const given = named ? fold(text.trim(), locale) : text.trim()
+  const found = new RegExp(`^${most}${end}$`).exec(given)
+  if (!found || new RegExp(`^${least}${end}$`).exec(given)!.some((part, i) => part !== found[i])) return null
   const v: Record<string, number | string> = {}
   order.forEach((token, i) => (v[token] = found[i + 1]!))
   const num = (...names: string[]) => {
     for (const n of names) if (v[n] !== undefined) return Number(v[n])
     return undefined
   }
-  const hasDate = ['YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'Q'].some((t) => t in v)
+  const byName = (token: string) => {
+    const at = names[token]?.indexOf(String(v[token])) ?? -1
+    // Two months of one name: nobody can tell which.
+    return at < 0 ? undefined : names[token]!.lastIndexOf(String(v[token])) === at ? at + 1 : NaN
+  }
+  const hasDate = ['YYYY', 'YY', 'MMMM', 'MMM', 'MM', 'M', 'DD', 'D', 'Q'].some((t) => t in v)
   let year = num('YYYY') ?? (v.YY !== undefined ? 2000 + Number(v.YY) : undefined)
-  let month = num('MM', 'M') ?? (v.Q !== undefined ? (Number(v.Q) - 1) * 3 + 1 : undefined)
+  const months = [num('MM', 'M'), byName('MMMM'), byName('MMM')].filter((n) => n !== undefined)
+  // A format with the number and the name of the month: the two have to be one month.
+  if (months.some((n) => n !== months[0])) return null
+  let month = months[0] ?? (v.Q !== undefined ? (Number(v.Q) - 1) * 3 + 1 : undefined)
   let day = num('DD', 'D')
   if (!hasDate) [year, month, day] = [base.getFullYear(), base.getMonth() + 1, base.getDate()]
   year ??= base.getFullYear()
