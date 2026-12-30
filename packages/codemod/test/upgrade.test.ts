@@ -1,5 +1,6 @@
 // The upgrade commands on projects made in temporary folders. The package manager is a stub on PATH: no network, no real project.
-import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -19,33 +20,20 @@ afterAll(() => rmSync(base, { recursive: true, force: true }))
 const bin = path.join(base, 'bin')
 mkdirSync(bin)
 const stub = `#!/usr/bin/env node
-const fs = require('node:fs'), path = require('node:path')
-const manager = path.basename(process.argv[1])
+const fs = require('node:fs')
 const [command, ...args] = process.argv.slice(2)
-if (process.env.STUB_LOG) fs.appendFileSync(process.env.STUB_LOG, manager + ' ' + process.argv.slice(2).join(' ') + '\\n')
+if (process.env.STUB_LOG_CWD) fs.appendFileSync(process.env.STUB_LOG_CWD, process.cwd() + '\\n')
 if (command === 'view') {
   const version = args[0].slice(args[0].lastIndexOf('@') + 1)
   if (process.env.STUB_MODE === 'offline') { console.error('ENOTFOUND registry'); process.exit(1) }
+  // Someone saves a file while the registry is asked.
+  if (process.env.STUB_EDIT) fs.writeFileSync(process.env.STUB_EDIT, fs.readFileSync(process.env.STUB_EDIT, 'utf8').replace('{', '{ "mine": 1,'))
   if (['${OLD}', '${NEW}', '2027.1.1'].includes(version)) console.log(JSON.stringify(version))
   else { console.error('npm error code E404'); process.exit(1) }
-} else if (command === 'install') {
-  const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'))
-  if (manager === 'npm') {
-    const packages = { '': { dependencies: manifest.dependencies, devDependencies: manifest.devDependencies } }
-    for (const [name, version] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies }))
-      packages['node_modules/' + name] = { version }
-    fs.writeFileSync('package-lock.json', JSON.stringify({ lockfileVersion: 3, packages }, null, 2) + '\\n')
-    // npm writes package.json again, in its own layout.
-    fs.writeFileSync('package.json', JSON.stringify(manifest))
-  } else fs.writeFileSync('pnpm-lock.yaml', 'half written')
-  if (process.env.STUB_MODE === 'fail') process.exit(1)
-  if (process.env.STUB_MODE === 'hang') { fs.writeFileSync(process.env.STUB_MARK, String(process.pid)); setInterval(() => {}, 1000) }
 }
 `
-for (const manager of ['npm', 'pnpm']) {
-  writeFileSync(path.join(bin, manager), stub)
-  chmodSync(path.join(bin, manager), 0o755)
-}
+writeFileSync(path.join(bin, 'npm'), stub)
+chmodSync(path.join(bin, 'npm'), 0o755)
 
 const env: NodeJS.ProcessEnv = {
   ...process.env,
@@ -277,18 +265,30 @@ describe('upgrade', () => {
     expect(JSON.parse(read(dir)).peerDependencies['@ispa-tech/element-vue']).toBe('^2026.12.19')
   })
 
-  it('refuses leading zeros, a version that does not exist, a registry that does not answer and a misspelled flag', () => {
+  it('refuses leading zeros, a version that does not exist and a misspelled flag', () => {
     const dir = project({ 'package.json': app() })
     const before = snapshot(dir)
     expect(report(dir, ['upgrade', '--version', '2027.01.01']).error).toContain('write 2027.1.1')
     expect(report(dir, ['upgrade', '--version', '2026.12.99'])).toMatchObject({ code: 2, status: 'refused' })
-    expect(report(dir, ['upgrade', '--version', NEW], { STUB_MODE: 'offline' }).error).toContain('could not be asked')
     expect(report(dir, ['upgrade', '--version', NEW, '--dryrun']).code).toBe(2)
     expect(snapshot(dir)).toEqual(before)
+  })
+
+  it('--offline asks nobody, and --help prints the usage', () => {
+    const dir = project({ 'package.json': app() })
+    expect(run(dir, ['upgrade', '--help'])).toMatchObject({ code: 0 })
     expect(report(dir, ['upgrade', '--version', '2026.12.99', '--offline', '--dry-run']).code).toBe(0)
   })
 
-  it('refuses uncommitted changes and a folder without git, unless --allow-dirty, which keeps a way back', () => {
+  it('goes on with a clear line when the registry cannot be asked', () => {
+    const dir = project({ 'package.json': app() })
+    const result = report(dir, ['upgrade', '--version', NEW], { STUB_MODE: 'offline' })
+    expect(result.code).toBe(0)
+    expect(result.warnings.join()).toContain(`Nobody confirmed that ${NEW} exists`)
+    expect(result.warnings.join()).toContain('ENOTFOUND')
+  })
+
+  it('refuses uncommitted changes, unless --allow-dirty, which keeps a way back', () => {
     const dir = project({ 'package.json': app() })
     writeFileSync(path.join(dir, 'package.json'), json(app(undefined, { private: true })))
     const local = read(dir)
@@ -297,14 +297,17 @@ describe('upgrade', () => {
     expect(run(dir, ['upgrade', '--version', NEW, '--allow-dirty']).code).toBe(0)
     expect(run(dir, ['undo']).code).toBe(0)
     expect(read(dir)).toBe(local)
+  })
 
+  it('refuses a folder without git, unless --allow-dirty', () => {
     const bare = project({ 'package.json': app() }, { git: false })
     expect(report(bare, ['upgrade', '--version', NEW]).error).toContain('no git repository')
     expect(run(bare, ['upgrade', '--version', NEW, '--allow-dirty']).code).toBe(0)
+  })
 
+  it('refuses a manifest that git ignores and an untracked lock file', () => {
     const ignored = project({ '.gitignore': 'package.json\n', 'package.json': app() })
     expect(report(ignored, ['upgrade', '--version', NEW]).error).toContain('does not track')
-
     const untracked = project({ 'package.json': app() })
     writeFileSync(path.join(untracked, 'package-lock.json'), json(npmLock(app())))
     expect(run(untracked, ['upgrade', '--version', NEW]).code).toBe(2)
@@ -322,8 +325,9 @@ describe('upgrade', () => {
     const skipped = ['apps/old/package.json', 'other/package.json', 'apps/lib/package.json'].map((f) => [f, read(dir, f)])
     expect(report(dir, ['upgrade', 'apps/web', '--version', NEW]).error).toContain('member of the workspace')
     const result = report(dir, ['upgrade', '--version', NEW])
-    expect(result).toMatchObject({ code: 0, written: ['apps/web/package.json'] })
-    expect(result.warnings.join()).toContain('workspace:*')
+    // apps/lib keeps entries that name no version of the target: written, and reported.
+    expect(result).toMatchObject({ code: 1, written: ['apps/web/package.json'] })
+    expect(result.problems.map((p: any) => p.message).join()).toContain('workspace:*')
     for (const [file, text] of skipped) expect(read(dir, file!)).toBe(text)
   })
 
@@ -341,44 +345,23 @@ describe('upgrade', () => {
     expect(read(dir, 'composer.json')).toContain(OLD)
   })
 
-  it('--install writes the lock file without scripts and keeps the layout of package.json', () => {
-    const manifest = app()
-    const dir = project({ 'package.json': manifest, 'package-lock.json': npmLock(manifest) })
-    const before = snapshot(dir)
-    const log = path.join(base, 'install.log')
-    const result = report(dir, ['upgrade', '--version', NEW, '--install'], { STUB_LOG: log })
-    expect(result).toMatchObject({ code: 0, status: 'ok', written: ['package.json', 'package-lock.json'] })
-    expect(read(dir)).toBe(json(manifest).replaceAll(OLD, NEW))
-    expect(readFileSync(log, 'utf8')).toContain('npm install --ignore-scripts --no-audit --no-fund --no-workspaces')
-    expect(report(dir, ['verify']).code).toBe(0)
-    expect(run(dir, ['undo']).code).toBe(0)
-    expect(snapshot(dir)).toEqual(before)
+  it.each<[string, Files, string]>([
+    ['pnpm', { 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" }, 'pnpm install --ignore-scripts --no-frozen-lockfile --ignore-workspace'],
+    ['yarn 1', { 'yarn.lock': '' }, 'yarn install --ignore-scripts'],
+    ['yarn 4', { '.yarnrc.yml': '', 'yarn.lock': '' }, 'yarn install --mode=skip-build'],
+  ])('prints the install command of %s and leaves the lock file', (_, files, command) => {
+    const dir = project({ 'package.json': app(), ...files })
+    expect(report(dir, ['upgrade', '--version', NEW]).commands).toEqual([command])
+    for (const [file, text] of Object.entries(files)) expect(read(dir, file)).toBe(text)
   })
 
-  it('--install keeps a project without a workspace of its own away from a workspace above it', () => {
-    const dir = project({ 'package.json': app(), 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" })
-    const log = path.join(base, 'pnpm.log')
-    run(dir, ['upgrade', '--version', NEW, '--install'], { STUB_LOG: log })
-    expect(readFileSync(log, 'utf8')).toContain('pnpm install --ignore-scripts --ignore-pnpmfile --no-frozen-lockfile --ignore-workspace')
+  it('has no --install', () => {
+    expect(run(project({ 'package.json': app() }), ['upgrade', '--version', NEW, '--install']).code).toBe(2)
   })
 
-  it('--install is refused where pnpm would run code of the project, before anything changes', () => {
-    const dir = project({ 'package.json': app(), 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n", '.pnpmfile.cjs': '' })
-    const before = snapshot(dir)
-    expect(report(dir, ['upgrade', '--version', NEW, '--install']).error).toContain('.pnpmfile.cjs')
-    expect(snapshot(dir)).toEqual(before)
-  })
-
-  it('a failed install puts every file back, byte for byte, and removes a lock file that it made', () => {
-    const manifest = app()
-    for (const files of [{ 'package.json': manifest, 'package-lock.json': npmLock(manifest) }, { 'package.json': app(undefined, { packageManager: 'pnpm@10.0.0' }) }] as Files[]) {
-      const dir = project(files)
-      const before = snapshot(dir)
-      const result = report(dir, ['upgrade', '--version', NEW, '--install'], { STUB_MODE: 'fail' })
-      expect(result).toMatchObject({ code: 2, status: 'failed' })
-      expect(result.error).toContain('as it was before')
-      expect(snapshot(dir)).toEqual(before)
-    }
+  it('tracks a workspace folder whose name is not ASCII', () => {
+    const dir = project({ 'package.json': { workspaces: ['apps/*'] }, 'apps/é/package.json': app() })
+    expect(run(dir, ['upgrade', '--version', NEW]).code).toBe(0)
   })
 
   it.skipIf(process.getuid?.() === 0)('a write that fails puts the files that were written back', () => {
@@ -393,46 +376,60 @@ describe('upgrade', () => {
     expect(snapshot(dir)).toEqual(before)
   })
 
-  async function interrupted(signal: NodeJS.Signals) {
-    const manifest = app()
-    const dir = project({ 'package.json': manifest, 'package-lock.json': npmLock(manifest) })
-    const before = snapshot(dir)
-    const mark = `${dir}.mark`
-    const child = spawn(process.execPath, [CLI, 'upgrade', '--version', NEW, '--install'], {
-      cwd: dir,
-      env: { ...env, STUB_MODE: 'hang', STUB_MARK: mark },
-      stdio: 'ignore',
-    })
-    const ended = new Promise<number | null>((resolve) => child.on('close', resolve))
-    for (let i = 0; i < 400 && !(existsSync(mark) && readFileSync(mark, 'utf8')); i++) await new Promise((r) => setTimeout(r, 25))
-    const installer = Number(readFileSync(mark, 'utf8'))
-    expect(read(dir, 'package-lock.json')).toContain(NEW)
-    child.kill(signal)
-    const code = await ended
-    return { dir, before, code, installer }
-  }
+  // A module loaded before the tool: after the first package.json is in place, it sends a signal or edits the next file.
+  const preload = path.join(base, 'between.cjs')
+  writeFileSync(
+    preload,
+    `const fs = require('node:fs'), { syncBuiltinESMExports } = require('node:module')
+const rename = fs.renameSync
+let done = false
+fs.renameSync = (from, to) => {
+  rename(from, to)
+  if (done || !to.endsWith('package.json')) return
+  done = true
+  if (process.env.BETWEEN_EDIT) fs.writeFileSync(process.env.BETWEEN_EDIT, '{ "mine": 1 }')
+  else process.kill(process.pid, process.env.BETWEEN_SIGNAL)
+}
+syncBuiltinESMExports()
+`,
+  )
+  const two = () => project({ 'package.json': { workspaces: ['sub'], dependencies: pinned(['vue']) }, 'sub/package.json': app() })
+  const between = (dir: string, extra: NodeJS.ProcessEnv) =>
+    spawnSync(process.execPath, ['--require', preload, CLI, 'upgrade', '--version', NEW, '--offline'], { cwd: dir, env: { ...env, ...extra } })
 
-  it('SIGINT in the middle stops the install and puts every file back', async () => {
-    const { dir, before, code, installer } = await interrupted('SIGINT')
-    expect(code).toBe(2)
+  it('SIGINT between two files puts every file back', () => {
+    const dir = two()
+    const before = snapshot(dir)
+    expect(between(dir, { BETWEEN_SIGNAL: 'SIGINT' }).status).toBe(2)
     expect(snapshot(dir)).toEqual(before)
-    expect(() => process.kill(installer, 0)).toThrow()
   })
 
-  it('a kill that cannot be caught leaves a record that undo uses', async () => {
-    const { dir, before, installer } = await interrupted('SIGKILL')
-    // The stub is in its own process group and outlives the tool.
-    process.kill(installer, 'SIGKILL')
+  it('a kill that cannot be caught leaves a record that undo uses', () => {
+    const dir = two()
+    const before = snapshot(dir)
+    expect(between(dir, { BETWEEN_SIGNAL: 'SIGKILL' }).signal).toBe('SIGKILL')
+    expect(read(dir)).toContain(NEW)
     expect(report(dir, ['upgrade', '--version', NEW, '--allow-dirty']).error).toContain('did not finish')
     expect(report(dir, ['check']).warnings.join()).toContain('did not finish')
+    writeFileSync(path.join(dir, 'sub/package.json.999.tmp'), 'half')
     expect(run(dir, ['undo']).code).toBe(0)
     expect(snapshot(dir)).toEqual(before)
   })
 
-  it('undo works when an install was killed while it wrote a manifest', () => {
+  it('U-01: an edit made between two writes is kept, and the written file is put back', () => {
+    const dir = two()
+    const root = read(dir)
+    const done = between(dir, { BETWEEN_EDIT: path.join(dir, 'sub/package.json') })
+    expect(done.status).toBe(2)
+    expect(read(dir, 'sub/package.json')).toBe('{ "mine": 1 }')
+    expect(read(dir)).toBe(root)
+  })
+
+  it('undo works when a manifest cannot be read', () => {
     const dir = project({ 'package.json': '{ "half' }, { git: false })
     const before = json(app())
-    const files = [{ path: 'package.json', before: Buffer.from(before).toString('base64'), mode: 420 }]
+    const after = createHash('sha256').update('{ "half').digest('hex')
+    const files = [{ path: 'package.json', before: Buffer.from(before).toString('base64'), after, mode: 420 }]
     put(dir, { '.element-upgrade/record.json': { schemaVersion: 1, state: 'pending', target: NEW, files } })
     expect(run(dir, ['undo']).code).toBe(0)
     expect(read(dir)).toBe(before)
@@ -463,5 +460,94 @@ describe('upgrade', () => {
     const before = read(dir)
     expect(run(dir, ['check', '--report', 'package.json']).code).toBe(2)
     expect(read(dir)).toBe(before)
+  })
+})
+
+// ---- The findings of the independent review
+
+describe('review findings', () => {
+  it('U-01: an edit made while the registry is asked is not overwritten', () => {
+    for (const flags of [[], ['--allow-dirty']]) {
+      const dir = project({ 'package.json': app() })
+      const result = report(dir, ['upgrade', '--version', NEW, ...flags], { STUB_EDIT: path.join(dir, 'package.json') })
+      expect(result).toMatchObject({ code: 2, status: 'refused' })
+      expect(read(dir)).toContain('"mine"')
+      expect(read(dir)).toContain(OLD)
+    }
+  })
+
+  it('U-05: a version that is no CalVer number is counted, and pinned', () => {
+    const dir = project({ 'package.json': app({ '@ispa-tech/element-vue': '2.0.0-next.4', ...pinned(['tokens']) }) })
+    expect(report(dir, ['check']).code).toBe(1)
+    expect(report(dir, ['upgrade', '--version', NEW, '--dry-run']).changes).toHaveLength(2)
+  })
+
+  it('U-05: an alias on another version is a mismatch', () => {
+    const dir = project({ 'package.json': app({ ui: `npm:@ispa-tech/element-vue@${OLD}`, ...pinned(['tokens'], NEW) }) })
+    expect(report(dir, ['check']).code).toBe(1)
+    expect(report(dir, ['upgrade', '--version', NEW])).toMatchObject({ code: 1, status: 'mismatch' })
+  })
+
+  const named = (files: Files, version: string, name: string) => {
+    const dir = project(files)
+    const result = report(dir, ['upgrade', '--version', version])
+    expect(result.code).toBe(1)
+    expect(result.problems.map((p: any) => p.message).join()).toContain(name)
+    return dir
+  }
+
+  it('U-05: a catalog range is named, and is not a pin', () => {
+    const files = {
+      'package.json': app({ '@ispa-tech/element-vue': 'catalog:' }),
+      'pnpm-workspace.yaml': `catalog:\n  '@ispa-tech/element-vue': ^${OLD}\n`,
+    }
+    const dir = named(files, '2027.1.1', 'element-vue')
+    expect(report(dir, ['verify']).problems.map((p: any) => p.code)).toContain('not-pinned')
+  })
+
+  it('U-05: an override range and a file: entry are named', () => {
+    named({ 'package.json': app(pinned(['vue']), { overrides: { '@ispa-tech/element-core': `^${OLD}` } }) }, '2027.1.1', 'element-core')
+    named({ 'package.json': app({ ...pinned(['vue']), '@ispa-tech/element-css': 'file:../x' }) }, NEW, 'element-css')
+  })
+
+  it('U-06: a switch takes no value', () => {
+    const dir = project({ 'package.json': app() })
+    writeFileSync(path.join(dir, 'package.json'), json(app(undefined, { private: true })))
+    const before = read(dir)
+    expect(run(dir, ['upgrade', '--version', NEW, '--allow-dirty=false']).code).toBe(2)
+    expect(read(dir)).toBe(before)
+  })
+
+  it('U-07: a report goes to a new file or over an earlier report, and nowhere else', () => {
+    const dir = project({ 'package.json': app(), 'src/a.js': 'export {}\n' })
+    symlinkSync('package.json', path.join(dir, 'r.json'))
+    const before = snapshot(dir)
+    for (const file of ['src/a.js', 'r.json', 'Package.JSON', '.element-upgrade/x.json']) {
+      expect([file, run(dir, ['check', '--report', file]).code]).toEqual([file, 2])
+      expect(snapshot(dir)).toEqual(before)
+    }
+    expect(run(dir, ['check', '--report', 'out.json']).code).toBe(0)
+    expect(run(dir, ['check', '--report', 'out.json']).code).toBe(0)
+  })
+
+  it('U-08: one run at a time; the lock of a process that is gone is taken over', () => {
+    const dir = project({ 'package.json': app() })
+    put(dir, { '.element-upgrade/lock': String(process.pid), '.element-upgrade/.gitignore': '*\n' })
+    const before = snapshot(dir)
+    expect(report(dir, ['upgrade', '--version', NEW]).error).toContain(`process ${process.pid}`)
+    expect(report(dir, ['undo']).error).toContain(`process ${process.pid}`)
+    expect(snapshot(dir)).toEqual(before)
+    put(dir, { '.element-upgrade/lock': String(spawnSync('true').pid) })
+    expect(run(dir, ['upgrade', '--version', NEW]).code).toBe(0)
+    expect(existsSync(path.join(dir, '.element-upgrade/lock'))).toBe(false)
+    expect(run(dir, ['undo']).code).toBe(0)
+    expect(existsSync(path.join(dir, '.element-upgrade'))).toBe(false)
+  })
+
+  it('the registry is asked from an empty folder, so nothing of the project is read', () => {
+    const dir = project({ 'package.json': app(), '.npmrc': 'registry=http://127.0.0.1:1/\n' })
+    const log = path.join(base, 'cwd.log')
+    expect(run(dir, ['upgrade', '--version', NEW], { STUB_LOG_CWD: log }).code).toBe(0)
+    expect(readFileSync(log, 'utf8')).not.toContain(path.basename(dir))
   })
 })

@@ -49,7 +49,7 @@ export interface Lock {
   /** Every version of each Element package that the lock file holds. */
   versions: Record<string, string[]>
   /** What the lock file records for each folder: `importers[folder][name]` is the range it was written for. */
-  importers: Record<string, Record<string, string>> | null
+  importers: Record<string, Record<string, string[]>> | null
 }
 
 export interface Project {
@@ -181,15 +181,15 @@ function addVersion(versions: Record<string, string[]>, name: string, version: s
 function readNpmLock(file: string, text: string): Lock {
   const json = parseJson(file, text)
   const versions: Record<string, string[]> = {}
-  const importers: Record<string, Record<string, string>> = {}
+  const importers: Record<string, Record<string, string[]>> = {}
   for (const [key, value] of Object.entries<any>(json.packages ?? {})) {
     const name = /(?:^|\/)node_modules\/(@ispa-tech\/element-[a-z0-9-]+)$/.exec(key)?.[1]
     if (name && value.version && !value.link) addVersion(versions, name, value.version)
     if (!key.includes('node_modules')) {
-      const own = (importers[key || '.'] = {} as Record<string, string>)
+      const own = (importers[key || '.'] = {} as Record<string, string[]>)
       for (const section of SECTIONS)
         for (const [dependency, spec] of Object.entries<string>(value[section] ?? {}))
-          if (isElementName(dependency) && !(section === 'peerDependencies' && own[dependency])) own[dependency] = spec
+          if (isElementName(dependency)) (own[dependency] ??= []).push(spec)
     }
   }
   return { file, manager: 'npm', versions, importers: json.packages ? importers : null }
@@ -197,7 +197,7 @@ function readNpmLock(file: string, text: string): Lock {
 
 function readPnpmLock(file: string, text: string): Lock {
   const versions: Record<string, string[]> = {}
-  const importers: Record<string, Record<string, string>> = {}
+  const importers: Record<string, Record<string, string[]>> = {}
   let top = ''
   let importer = ''
   let name = ''
@@ -207,7 +207,7 @@ function readPnpmLock(file: string, text: string): Lock {
     else if (top === 'importers') {
       if (line.indent === 2 && entry) importers[(importer = entry.key)] = {}
       else if (line.indent === 6 && entry) name = entry.key
-      else if (line.indent === 8 && entry?.key === 'specifier' && isElementName(name) && importer) importers[importer]![name] = entry.value
+      else if (line.indent === 8 && entry?.key === 'specifier' && isElementName(name) && importer) (importers[importer]![name] ??= []).push(entry.value)
     } else if (top === 'packages' && line.indent === 2) {
       const found = /^['"]?\/?(@ispa-tech\/element-[a-z0-9-]+)[@/](\d[^('":_]*)/.exec(line.text)
       if (found) addVersion(versions, found[1]!, found[2]!)
@@ -294,7 +294,8 @@ export interface ReadProject extends Project {
 export function readProject(dir: string): ReadProject {
   let root: string
   try {
-    root = realpathSync(path.resolve(dir))
+    // native: the case as the disk has it, so that apps/web is found as Apps/Web on macOS.
+    root = realpathSync.native(path.resolve(dir))
     if (!lstatSync(root).isDirectory()) throw new Error()
   } catch {
     throw new Refusal(`${dir} is not a folder.`)

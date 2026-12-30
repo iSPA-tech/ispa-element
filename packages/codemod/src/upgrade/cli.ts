@@ -1,7 +1,7 @@
 /* The commands `check`, `upgrade`, `verify` and `undo` of element-codemod. Exit codes: 0 fine, 1 mismatch, 2 refused or failed. */
-import { realpathSync, writeFileSync } from 'node:fs'
+import { lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { apply, dirtyProblem, installArgs, installProblem, memberProblem, missingVersions, plan, readRecord, RECOVER, undo, type Change } from './apply.ts'
+import { apply, askRegistry, dirtyProblem, installCommand, memberProblem, plan, readRecord, RECORD_DIR, RECOVER, undo, type Change } from './apply.ts'
 import { analyse, currentVersion, notesBetween, SCHEMA_VERSION, shortName, type Problem } from './check.ts'
 import { LOCKFILES, readProject, Refusal, type ReadProject } from './project.ts'
 import { compareVersions, versionProblem } from './versions.ts'
@@ -9,14 +9,15 @@ import type { Note } from './notes.ts'
 
 export const UPGRADE_USAGE = `  element-codemod check [dir] [--json] [--report file.json]
       Which iSPA Element packages a project declares and locks, at which versions, and what does not fit together.
-  element-codemod upgrade [dir] --version YYYY.M.N [--dry-run] [--install] [--offline] [--allow-dirty] [--report file.json] [--json]
+  element-codemod upgrade [dir] --version YYYY.M.N [--dry-run] [--offline] [--allow-dirty] [--report file.json] [--json]
       Pin dependencies and devDependencies of the project and its workspaces to one version. Peer ranges, Composer and
-      Flutter are only reported. The lock file is written only with --install (npm or pnpm, without scripts).
+      Flutter are only reported. No install is run and no lock file written: the command to run is printed.
   element-codemod verify [dir] [--json] [--report file.json]
       check, and also: exact pins, a lock file that fits them, and installed packages that fit the lock file.
   element-codemod undo [dir] [--json]
       Put back what the last upgrade changed, when nothing has changed those files since.
-  [dir] is the folder of one project (default: the current one). Nothing above or beside it is read or written.
+  [dir] is the folder of one project (default: the current one). Only it and its declared workspaces are written; the folders
+  above it, up to the top of its repository, are read to see whether it is a workspace member.
   Exit codes: 0 fine, 1 mismatch found, 2 refused or failed.`
 
 const FLAGS: Record<string, Record<string, 'switch' | 'value'>> = {
@@ -28,7 +29,6 @@ const FLAGS: Record<string, Record<string, 'switch' | 'value'>> = {
     '--report': 'value',
     '--version': 'value',
     '--dry-run': 'switch',
-    '--install': 'switch',
     '--offline': 'switch',
     '--allow-dirty': 'switch',
   },
@@ -38,6 +38,7 @@ export const isUpgradeCommand = (command: string | undefined) => command !== und
 
 interface Result {
   schemaVersion: number
+  tool: 'element-codemod'
   command: string
   status: 'ok' | 'mismatch' | 'refused' | 'failed'
   root: string
@@ -72,6 +73,8 @@ function parse(command: string, argv: string[]) {
     // A flag that is misspelled must stop the command: `--dryrun` must never write.
     const type = FLAGS[command]![arg]
     if (!type) throw new Refusal(`${command} has no option ${arg}.`)
+    // `--allow-dirty=false` must not count as `--allow-dirty`.
+    if (type === 'switch' && attached !== undefined) throw new Refusal(`${arg} takes no value.`)
     const value = type === 'value' ? (attached ?? argv[++i]) : true
     if (value === undefined || (type === 'value' && (value === '' || String(value).startsWith('-')))) throw new Refusal(`${arg} needs a value.`)
     flags[arg] = value
@@ -110,7 +113,6 @@ async function upgrade(result: Result, dir: string, flags: Record<string, string
   const wrong = versionProblem(target)
   if (wrong) throw new Refusal(wrong)
   const dryRun = flags['--dry-run'] === true
-  const install = flags['--install'] === true
   result.target = target
   result.dryRun = dryRun
 
@@ -118,22 +120,25 @@ async function upgrade(result: Result, dir: string, flags: Record<string, string
   result.root = project.root
   if (!project.declarations.length) throw new Refusal('No iSPA Element package is declared here or in its workspaces.')
   if (readRecord(project.root)?.state === 'pending') throw new Refusal(`An earlier upgrade did not finish. ${RECOVER}`)
-  const blocked = [memberProblem(project), install ? installProblem(project) : null].filter(Boolean)
-  if (blocked.length) throw new Refusal(blocked.join(' '))
+  const member = memberProblem(project)
+  if (member) throw new Refusal(member)
 
   const before = analyse(project)
   const changes = plan(before, target)
-  const dirty = dirtyProblem(project)
-  if (dirty && (changes.length || install)) {
-    if (dryRun) result.warnings.push(`Without --dry-run this would be refused. ${dirty}`)
-    else if (flags['--allow-dirty'] !== true) throw new Refusal(`${dirty}\nCommit or stash first, or pass --allow-dirty.`)
-    else result.warnings.push(`Running with --allow-dirty; the record for undo holds the files as they were. ${dirty}`)
-  }
   const names = [...new Set(before.dependencies.filter((d) => d.ecosystem === 'npm' && d.kind !== 'protocol').map((d) => d.name))]
   if (flags['--offline'] === true) result.warnings.push(`--offline: nobody was asked whether ${target} exists.`)
   else {
-    const missing = missingVersions(project, names, target)
-    if (missing.length) throw new Refusal(`The registry has no ${target} of ${missing.join(', ')}.`)
+    const { missing, unasked } = askRegistry(project.root, names, target)
+    if (missing.length)
+      throw new Refusal(`The registry has no ${target} of ${missing.join(', ')}. (A registry of the project's .npmrc is not asked: --offline skips this.)`)
+    if (unasked) result.warnings.push(`Nobody confirmed that ${target} exists: the registry could not be asked. ${unasked}`)
+  }
+  // After the registry question, which can take long.
+  const dirty = changes.length ? dirtyProblem(project) : null
+  if (dirty) {
+    if (dryRun) result.warnings.push(`Without --dry-run this would be refused. ${dirty}`)
+    else if (flags['--allow-dirty'] !== true) throw new Refusal(`${dirty}\nCommit or stash first, or pass --allow-dirty.`)
+    else result.warnings.push(`Running with --allow-dirty; the record for undo holds the files as they were. ${dirty}`)
   }
 
   // What the manifests will say, to report what stays behind.
@@ -146,31 +151,16 @@ async function upgrade(result: Result, dir: string, flags: Record<string, string
   describe(result, project, analyse(planned, { target }).problems, before)
   result.changes = changes
   result.notes = notesBetween(project.declarations, result.current, target)
-  if (result.current && compareVersions(target, result.current) < 0) result.warnings.push(`${target} is lower than ${result.current}: this is a downgrade.`)
+  const down = changes.filter((c) => versionProblem(c.from) === null && compareVersions(target, c.from) < 0)
+  for (const c of down) result.warnings.push(`${target} is lower than ${c.from} of ${c.name}: this is a downgrade.`)
 
-  if (!dryRun) {
-    result.written = await apply(project, changes, target, install)
-    if (install) {
-      const after = readProject(dir)
-      const problems = [...analyse(after, { target }).problems, ...analyse(after).problems]
-      result.problems = problems.filter((p, i) => problems.findIndex((q) => q.message === p.message) === i)
-      result.status = result.problems.length ? 'mismatch' : 'ok'
-    }
-  }
+  if (!dryRun) result.written = await apply(project, changes, target)
 
-  if (before.dependencies.some((d) => d.ecosystem === 'npm') && (dryRun || !install))
-    result.commands.push(installCommand(project))
+  if (before.dependencies.some((d) => d.ecosystem === 'npm')) result.commands.push(installCommand(project))
   for (const d of before.dependencies.filter((x) => x.spec !== target)) {
     if (d.ecosystem === 'composer') result.commands.push(`composer require ${d.name}:${target}${d.section === 'require-dev' ? ' --dev' : ''} --no-scripts   # in ${path.posix.dirname(d.file)}`)
     if (d.ecosystem === 'pub') result.commands.push(`Set ispa_element: ${target} in ${d.file}, then flutter pub get.`)
   }
-}
-
-/** The install to run by hand: the same as --install, without the options that only matter there. */
-function installCommand(project: ReadProject) {
-  const manager = project.manager ?? 'npm'
-  const stay = installArgs(project).filter((a) => a === '--ignore-workspace' || a === '--no-workspaces')
-  return [manager, 'install', '--ignore-scripts', ...(manager === 'npm' || manager === 'pnpm' ? stay : [])].join(' ')
 }
 
 function print(result: Result) {
@@ -199,24 +189,52 @@ function print(result: Result) {
 
 const PROTECTED = new Set(['package.json', 'composer.json', 'composer.lock', 'pubspec.yaml', 'pubspec.lock', 'pnpm-workspace.yaml', ...Object.keys(LOCKFILES)])
 
+/** A report goes to a new file, or over one that this tool wrote. */
+function reportProblem(file: string): string | null {
+  if (PROTECTED.has(path.basename(file).toLowerCase())) return 'that is the name of a manifest or a lock file.'
+  if (file.split(path.sep).some((part) => part.toLowerCase() === RECORD_DIR)) return 'that folder holds the record for undo.'
+  const stat = lstatSync(file, { throwIfNoEntry: false })
+  if (!stat) return null
+  if (stat.isFile()) {
+    try {
+      const old = JSON.parse(readFileSync(file, 'utf8'))
+      if (old?.tool === 'element-codemod' && old.schemaVersion) return null
+    } catch {
+      // Not a report.
+    }
+  }
+  return 'it exists and is no report of this tool.'
+}
+
 export async function runUpgradeCommand(command: string, argv: string[]): Promise<number> {
-  const result: Result = { schemaVersion: SCHEMA_VERSION, command, status: 'ok', root: '', problems: [], warnings: [], commands: [] }
+  const result: Result = { schemaVersion: SCHEMA_VERSION, tool: 'element-codemod', command, status: 'ok', root: '', problems: [], warnings: [], commands: [] }
   let json = argv.includes('--json')
   let report: string | undefined
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(`Usage:\n${UPGRADE_USAGE}`)
+    return 0
+  }
   try {
     const { dir, flags } = parse(command, argv)
     result.root = path.resolve(dir)
     if (typeof flags['--report'] === 'string') {
-      if (PROTECTED.has(path.basename(flags['--report']))) throw new Refusal(`--report would overwrite ${flags['--report']}.`)
-      report = path.resolve(flags['--report'])
+      const file = path.resolve(flags['--report'])
+      const why = reportProblem(file)
+      if (why) throw new Refusal(`--report ${flags['--report']}: ${why}`)
+      report = file
     }
     if (command === 'upgrade') await upgrade(result, dir, flags)
     else if (command === 'undo') {
-      // Not through readProject: an install that was killed can leave a manifest that cannot be read, and undo is the way out.
+      // Not through readProject for the files: undo has to work also when a manifest cannot be read.
       result.root = realpathSync(result.root)
-      result.written = undo(result.root).restored
-      const manager = result.written.some((file) => file.endsWith('pnpm-lock.yaml')) ? 'pnpm' : 'npm'
-      result.commands.push(`Install again with your package manager (${manager} install --ignore-scripts) to bring node_modules back to these files.`)
+      result.written = (await undo(result.root)).restored
+      let install = 'your package manager'
+      try {
+        install = installCommand(readProject(result.root))
+      } catch {
+        // The files are back; only the hint is less exact.
+      }
+      result.commands.push(`${install}   # only if you installed after the upgrade: undo does not put the lock file back`)
     } else check(result, dir, command === 'verify')
   } catch (error) {
     result.status = error instanceof Refusal ? 'refused' : 'failed'

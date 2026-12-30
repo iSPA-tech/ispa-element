@@ -20,7 +20,7 @@ export function versionProblem(version: string): string | null {
 type Triple = [number, number, number]
 
 export function compareVersions(a: string, b: string): number {
-  const [x, y] = [a, b].map((version) => version.split('.').map(Number))
+  const [x, y] = [a, b].map((version) => version.split('.').map((part) => parseInt(part, 10)))
   return x![0]! - y![0]! || x![1]! - y![1]! || x![2]! - y![2]!
 }
 

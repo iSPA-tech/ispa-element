@@ -6,18 +6,19 @@ Two tools in one binary, `element-codemod`: moving a Vue 3 application from Ant 
 
 ```bash
 element-codemod check [dir] [--json]
-element-codemod upgrade [dir] --version X [--dry-run] [--install] [--offline] [--allow-dirty] [--report file.json] [--json]
+element-codemod upgrade [dir] --version X [--dry-run] [--offline] [--allow-dirty] [--report file.json] [--json]
 element-codemod verify [dir] [--json]
 element-codemod undo [dir] [--json]
 ```
 
-`dir` is one project, by default the current folder, with the workspaces it declares (`workspaces` in `package.json`, `packages` in `pnpm-workspace.yaml`). The tool follows no symbolic link and runs no script. All iSPA Element packages share one number, written `YYYY.M.N` without leading zeros.
+`dir` is one project, by default the current folder, with the workspaces it declares (`workspaces` in `package.json`, `packages` in `pnpm-workspace.yaml`). The tool changes `package.json` files only. It runs no install, follows no symbolic link inside the project and starts no program in the project except `git`, which it asks about changes. All iSPA Element packages share one number, written `YYYY.M.N` without leading zeros.
 
 ### From 2026.12.19 to 2026.12.25
 
 ```bash
 element-codemod upgrade --version 2026.12.25 --dry-run   # what would change, and what to act on; nothing is written
-element-codemod upgrade --version 2026.12.25 --install   # package.json and the lock file
+element-codemod upgrade --version 2026.12.25             # writes package.json and prints the install command
+npm install --ignore-scripts --no-workspaces             # the printed command, run by you: it writes the lock file
 element-codemod verify
 git diff                                                  # review, test, commit: the tool commits nothing
 ```
@@ -36,13 +37,15 @@ Next:
   npm install --ignore-scripts --no-workspaces
 ```
 
-Without `--install` only the `package.json` files are written, and the install command is printed. `element-codemod undo` puts the files back; run your install again afterwards.
+The upgrade writes the `package.json` files and prints the install command of the project's package manager. It does not run it. Run it yourself, then `verify`; until then `check` reports the lock file as stale. `element-codemod undo` puts the `package.json` files back; the lock file is yours to restore, with git or with another install.
 
 ### To 2027.1.1
 
 ```bash
 element-codemod upgrade --version 2027.1.1 --dry-run
-element-codemod upgrade --version 2027.1.1 --install
+element-codemod upgrade --version 2027.1.1
+# then the printed install command
+element-codemod verify
 ```
 
 - Write `2027.1.1`. `2027.01.01` is refused.
@@ -54,21 +57,22 @@ element-codemod upgrade --version 2027.1.1 --install
 | Changed | Only reported |
 |---|---|
 | `dependencies`, `devDependencies` and `optionalDependencies` in `package.json`: pinned to the exact number | `peerDependencies`; `workspace:`, `file:`, `link:`, git, URL, alias and `catalog:` entries; `overrides` and `resolutions`; Composer `ispa-tech/element-blade`; pub `ispa_element` |
-| The lock file, with `--install` only (npm or pnpm, `--ignore-scripts`) | yarn and bun lock files |
+| | Lock files: they are read, never written |
 
 ### Safety
 
-- Uncommitted changes of a `package.json`, a lock file or `pnpm-workspace.yaml`, an untracked manifest, or a folder without git stop the upgrade. `--allow-dirty` goes on.
-- The target is looked up in the registry of the project with `npm view` or `pnpm view`. `--offline` skips that.
-- A write or install that fails, or `Ctrl+C`, puts every file back as it was. `node_modules` is not put back: install again.
-- The last run is recorded in `.element-upgrade/` of the project, which git ignores by itself. `undo` uses it, also after the process was killed, and refuses when a file has changed since.
-- With pnpm, `--install` is refused when the project has a `.pnpmfile.cjs`, a `pnpmfile` setting or `configDependencies`, because pnpm runs them during an install.
+- Uncommitted changes of a `package.json`, a lock file or `pnpm-workspace.yaml`, a manifest that git does not track, or a folder without git stop the upgrade. `--allow-dirty` goes on.
+- A file that is saved while the tool runs is not overwritten: the upgrade stops and puts back what it had written.
+- The target is looked up with `npm view`, run in an empty folder with your own npm settings. A registry that only the project's `.npmrc` names is not seen; use `--offline` for it. When the registry cannot be asked at all, the upgrade goes on and says that nobody confirmed the version.
+- A write that fails, or `Ctrl+C`, puts the files back.
+- The last run is recorded in `.element-upgrade/` of the project, which git ignores by itself. `undo` uses it, also after the process was killed, and refuses when a file has changed since. One run works on a project at a time.
+- To see whether a folder is a member of a workspace, the folders above it are read, up to the top of its repository.
 
 ### Exit codes and reports
 
-`0` fine, `1` a mismatch was found (for `upgrade`: something stays behind, the rest is done), `2` refused or failed. `--json` prints, and `--report file` writes, an object with `schemaVersion` (1), `status`, `dependencies`, `locked`, `problems` (each with a `code`), `changes`, `written`, `notes`, `warnings` and `commands`.
+`0` fine, `1` a mismatch was found (for `upgrade`: an entry stays behind and is named; the rest is done), `2` refused or failed. `--report` writes to a new file, or over a report of this tool, and nowhere else. `--json` prints, and `--report file` writes, an object with `schemaVersion` (1), `status`, `dependencies`, `locked`, `problems` (each with a `code`), `changes`, `written`, `notes`, `warnings` and `commands`. After a refusal the fields about the project are missing.
 
-`verify` is `check` plus: every npm dependency is one exact number, there is a lock file that fits the manifests, and what stands in `node_modules` fits the lock file.
+`verify` is `check` plus: every npm dependency that names a version, also through a catalog, is one exact number, there is a lock file that fits the manifests, and what stands in `node_modules` fits the lock file.
 
 ## From Ant Design Vue
 

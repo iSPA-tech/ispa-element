@@ -1,21 +1,15 @@
 /*
- * The only part that writes. It changes the version text in package.json files, lets the package manager write the lock file when asked
- * to, and keeps what it needs to put everything back: after a failure or an interrupt at once, later with `undo`.
+ * The only part that writes. It changes the version text in package.json files and keeps what it needs to put them back: after a
+ * failure or an interrupt at once, later with `undo`. It starts no install and writes no lock file.
  */
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { setImmediate as tick } from 'node:timers/promises'
 import type { Analysis } from './check.ts'
-import {
-  isElementName,
-  LOCKFILES,
-  Refusal,
-  workspaceAbove,
-  WORKSPACE_FILE,
-  type ReadProject,
-} from './project.ts'
+import { isElementName, LOCKFILES, Refusal, workspaceAbove, WORKSPACE_FILE, type ReadProject } from './project.ts'
 
 export interface Change {
   file: string
@@ -90,8 +84,8 @@ export function dirtyProblem(project: ReadProject): string | null {
   const files = [...manifests, ...Object.keys(LOCKFILES), WORKSPACE_FILE]
   const changed = git(project.root, 'status', '--porcelain', '--untracked-files=all', '--', ...files).trimEnd()
   if (changed) return `There are changes that are not committed:\n${changed}`
-  // A file that git ignores shows no change, and has no earlier state in git either.
-  const tracked = manifests.length ? git(project.root, 'ls-files', '--', ...manifests).split('\n') : []
+  // A file that git ignores shows no change, and has no earlier state in git either. -z: names as they are, not quoted.
+  const tracked = manifests.length ? git(project.root, 'ls-files', '-z', '--', ...manifests).split('\0') : []
   const unknown = manifests.filter((file) => !tracked.includes(file))
   return unknown.length ? `git does not track ${unknown.join(', ')}.` : null
 }
@@ -103,107 +97,92 @@ export function memberProblem(project: ReadProject): string | null {
   return above && `This folder is a member of the workspace in ${above}. Its lock file is there: run the command on that folder.`
 }
 
-/** Why the package manager may not be started here, or null. */
-export function installProblem(project: ReadProject): string | null {
-  const { manager, root } = project
-  if (manager !== 'npm' && manager !== 'pnpm')
-    return `--install runs npm or pnpm. ${manager ? `This project uses ${manager}` : 'The package manager cannot be told from the lock file'}; leave --install out.`
-  if (manager !== 'pnpm') return null
-  // pnpm runs these files even with --ignore-scripts, and leaving them out would resolve other versions.
-  const hooks = ['.pnpmfile.cjs', '.pnpmfile.mjs'].filter((name) => lstatSync(path.join(root, name), { throwIfNoEntry: false }))
-  const workspace = project.workspaceFile ? readFileSync(path.join(root, WORKSPACE_FILE), 'utf8') : ''
-  if (/^(pnpmfile|configDependencies)\s*:/m.test(workspace)) hooks.push(WORKSPACE_FILE)
-  return hooks.length ? `pnpm would run code of the project during the install (${hooks.join(', ')}). Leave --install out and install yourself.` : null
+/** The install a person or an agent runs afterwards, for the package manager of the project. */
+export function installCommand({ manager, workspaceFile, manifests, root }: ReadProject): string {
+  const rootJson = manifests.find((m) => m.file === 'package.json')?.json
+  // Without a workspace of its own, pnpm and npm would take one of a folder above and write there.
+  if (manager === 'pnpm') return `pnpm install --ignore-scripts --no-frozen-lockfile${workspaceFile ? '' : ' --ignore-workspace'}`
+  if (manager === 'yarn') {
+    const berry = /^yarn@(?!1\.)/.test(String(rootJson?.packageManager ?? '')) || lstatSync(path.join(root, '.yarnrc.yml'), { throwIfNoEntry: false })
+    return berry ? 'yarn install --mode=skip-build' : 'yarn install --ignore-scripts'
+  }
+  if (manager === 'bun') return 'bun install --ignore-scripts'
+  return `npm install --ignore-scripts${rootJson?.workspaces ? '' : ' --no-workspaces'}`
 }
 
-/**
- * The options of the install. Without a workspace of its own, the project has to stay on its own: pnpm and npm would otherwise take a
- * workspace of a folder above and write there.
- */
-export function installArgs({ manager, workspaceFile, manifests }: ReadProject): string[] {
-  if (manager === 'pnpm')
-    return ['install', '--ignore-scripts', '--ignore-pnpmfile', '--no-frozen-lockfile', ...(workspaceFile ? [] : ['--ignore-workspace'])]
-  const own = manifests.some((m) => m.file === 'package.json' && m.json.workspaces)
-  return ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(own ? [] : ['--no-workspaces'])]
-}
-
-const managerEnv = () => ({
-  ...process.env,
-  npm_config_ignore_scripts: 'true',
-  // Do not let pnpm fetch and run another pnpm because package.json names one.
-  npm_config_manage_package_manager_versions: 'false',
-})
+// ---- The registry
 
 const windows = process.platform === 'win32'
 
-/** Asks the registry, through the package manager and its settings, whether each package has the version. */
-export function missingVersions(project: ReadProject, names: string[], version: string): string[] {
-  const manager = project.manager === 'pnpm' ? 'pnpm' : 'npm'
-  return names.filter((name) => {
-    // Only names and versions of a checked form reach the command line.
-    if (!isElementName(name)) throw new Refusal(`${name} is not a package name.`)
-    try {
-      const answer = execFileSync(manager, ['view', `${name}@${version}`, 'version', '--json'], {
-        cwd: project.root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeout: 60_000,
-        env: managerEnv(),
-        shell: windows,
-      })
-      return !answer.includes(`"${version}"`)
-    } catch (error) {
-      const { stderr = '', stdout = '', message } = error as Error & { stderr?: string; stdout?: string }
-      if (/E404|ERR_PNPM_NO_MATCHING_VERSION|ERR_PNPM_FETCH_404|No match(ing version)? found/i.test(`${stderr}${stdout}`)) return true
-      const why = (stderr || stdout || message).trim().split('\n').slice(-3).join(' ')
-      throw new Refusal(`The registry could not be asked about ${name}@${version} with ${manager}: ${why} (--offline skips this question).`)
+/**
+ * Asks the registry whether each package has the version, with npm, from an empty folder: no file of the project is read, so none can
+ * say which program runs or where the answer comes from. A registry set in the project's .npmrc is therefore not asked.
+ * `unasked` says why there is no answer.
+ */
+export function askRegistry(root: string, names: string[], version: string): { missing: string[]; unasked?: string } {
+  const empty = mkdtempSync(path.join(tmpdir(), 'element-ask-'))
+  try {
+    // Its own package.json, so that npm looks for no project further up.
+    writeFileSync(path.join(empty, 'package.json'), '{}')
+    // Not a program that the project has installed under the name of npm.
+    const search = (process.env.PATH ?? '').split(path.delimiter).filter((dir) => path.isAbsolute(dir) && !dir.startsWith(root + path.sep))
+    const missing: string[] = []
+    for (const name of names) {
+      // Only names and versions of a checked form reach the command line.
+      if (!isElementName(name)) throw new Refusal(`${name} is not a package name.`)
+      try {
+        const answer = execFileSync('npm', ['view', `${name}@${version}`, 'version', '--json', '--no-workspaces'], {
+          cwd: empty,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+          timeout: 30_000,
+          env: { ...process.env, PATH: search.join(path.delimiter), npm_config_ignore_scripts: 'true' },
+          shell: windows,
+        })
+        if (!answer.includes(`"${version}"`)) missing.push(name)
+      } catch (error) {
+        const { stderr = '', stdout = '', message } = error as Error & { stderr?: string; stdout?: string }
+        if (/E404|No match(ing version)? found/i.test(`${stderr}${stdout}`)) missing.push(name)
+        else {
+          const lines = (stderr || stdout || message).split('\n').filter((line) => line.trim() && !/^npm warn/i.test(line))
+          return { missing, unasked: lines.slice(0, 3).join(' ') }
+        }
+      }
     }
-  })
+    return { missing }
+  } finally {
+    rmSync(empty, { recursive: true, force: true })
+  }
 }
 
 // ---- Files and the record
 
 interface Snapshot {
   path: string
-  /** base64 of the bytes before the run; null when the file did not exist. */
-  before: string | null
+  /** base64 of the bytes before the run. */
+  before: string
+  /** sha256 of the bytes the run writes. */
+  after: string
   mode: number
-  /** For a manifest that the run changes: sha256 of what it says afterwards, however it is laid out. */
-  planned?: string
-  /** sha256 after a run that finished; null when the run removed the file. */
-  after?: string | null
 }
 
 interface UpgradeRecord {
   schemaVersion: 1
+  /** `pending` from before the first write until the last one is done. */
   state: 'pending' | 'done'
   target: string
   files: Snapshot[]
 }
 
 const hash = (bytes: Buffer | string | null) => (bytes === null ? null : createHash('sha256').update(bytes).digest('hex'))
-
-/** The content of a manifest without its layout: npm may write it again with another order while it installs. */
-function meaning(bytes: Buffer | string | null): string | null {
-  const sorted = (value: unknown): unknown =>
-    Array.isArray(value)
-      ? value.map(sorted)
-      : value && typeof value === 'object'
-        ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, item]) => [key, sorted(item)]))
-        : value
-  if (bytes === null) return null
-  try {
-    return hash(JSON.stringify(sorted(JSON.parse(String(bytes).replace(/^\uFEFF/, '')))))
-  } catch {
-    return hash(bytes)
-  }
-}
+const original = (file: Snapshot) => Buffer.from(file.before, 'base64')
+const LOCK = `${RECORD_DIR}/lock`
 
 /** A path the tool may write: a file it knows, inside the root, with no link on the way. */
 function safePath(root: string, relative: string): string {
   const parts = relative.split('/')
   const name = parts.at(-1)!
-  const known = name === 'package.json' || name === WORKSPACE_FILE || name in LOCKFILES || relative === RECORD || relative === `${RECORD_DIR}/.gitignore`
+  const known = name === 'package.json' || [RECORD, LOCK, `${RECORD_DIR}/.gitignore`].includes(relative)
   if (!known || path.isAbsolute(relative) || parts.some((part) => !part || part === '..' || part.includes('\\')))
     throw new Refusal(`${relative} is not a file of an upgrade.`)
   let at = root
@@ -220,12 +199,8 @@ function read(root: string, relative: string): Buffer | null {
 }
 
 /** Written beside the file and renamed over it, so that it is never half there. */
-function write(root: string, relative: string, bytes: Buffer | string | null, mode = 0o644) {
+function write(root: string, relative: string, bytes: Buffer | string, mode = 0o644) {
   const file = safePath(root, relative)
-  if (bytes === null) {
-    if (lstatSync(file, { throwIfNoEntry: false })) unlinkSync(file)
-    return
-  }
   const temporary = `${file}.${process.pid}.tmp`
   writeFileSync(temporary, bytes, { flag: 'wx', mode })
   try {
@@ -235,6 +210,11 @@ function write(root: string, relative: string, bytes: Buffer | string | null, mo
     unlinkSync(temporary)
     throw error
   }
+}
+
+function remove(root: string, relative: string) {
+  const file = safePath(root, relative)
+  if (lstatSync(file, { throwIfNoEntry: false })) unlinkSync(file)
 }
 
 export function readRecord(root: string): UpgradeRecord | null {
@@ -250,27 +230,67 @@ export function readRecord(root: string): UpgradeRecord | null {
 }
 
 function writeRecord(root: string, record: UpgradeRecord | Buffer | null) {
-  if (record === null) {
-    write(root, RECORD, null)
-    write(root, `${RECORD_DIR}/.gitignore`, null)
-    try {
-      rmdirSync(path.join(root, RECORD_DIR))
-    } catch {
-      // Not there, or something else was put into it.
-    }
-    return
-  }
-  mkdirSync(path.join(root, RECORD_DIR), { recursive: true })
-  // The folder ignores itself, so that it never shows up in git and is never committed by accident.
-  if (!read(root, `${RECORD_DIR}/.gitignore`)) write(root, `${RECORD_DIR}/.gitignore`, '*\n')
-  write(root, RECORD, Buffer.isBuffer(record) ? record : `${JSON.stringify(record, null, 2)}\n`, 0o600)
+  if (record === null) remove(root, RECORD)
+  else write(root, RECORD, Buffer.isBuffer(record) ? record : `${JSON.stringify(record, null, 2)}\n`, 0o600)
 }
 
+// ---- One run at a time
+
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/** Holds `.element-upgrade/lock`, with the PID in it, while `work` reads the record and writes. */
+async function locked<T>(root: string, work: () => T | Promise<T>): Promise<T> {
+  const file = safePath(root, LOCK)
+  for (let attempt = 0; ; attempt++) {
+    mkdirSync(path.join(root, RECORD_DIR), { recursive: true })
+    try {
+      writeFileSync(file, String(process.pid), { flag: 'wx' })
+      break
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code
+      // ENOENT: a run that just ended removed the folder.
+      if ((code !== 'EEXIST' && code !== 'ENOENT') || attempt > 2) throw error
+      if (code === 'ENOENT') continue
+      const holder = Number(read(root, LOCK)?.toString())
+      if (!holder || alive(holder))
+        throw new Refusal(`Another run works on this project (process ${holder || 'unknown'}). If there is none, delete ${LOCK}.`)
+      // Its process is gone. Renaming first lets only one of two runs take it over.
+      renameSync(file, `${file}.${process.pid}.tmp`)
+      unlinkSync(`${file}.${process.pid}.tmp`)
+    }
+  }
+  try {
+    // The folder ignores itself, so that it never shows up in git and is never committed by accident.
+    if (!read(root, `${RECORD_DIR}/.gitignore`)) write(root, `${RECORD_DIR}/.gitignore`, '*\n')
+    return await work()
+  } finally {
+    remove(root, LOCK)
+    if (!read(root, RECORD)) {
+      remove(root, `${RECORD_DIR}/.gitignore`)
+      try {
+        rmdirSync(path.join(root, RECORD_DIR))
+      } catch {
+        // Something else was put into it, or another run is there.
+      }
+    }
+  }
+}
+
+/** Puts back the files that hold what the run wrote. A file that someone else has changed since is left and named. */
 function restore(root: string, files: Snapshot[]): string[] {
   return files.flatMap((file) => {
     try {
-      const before = file.before === null ? null : Buffer.from(file.before, 'base64')
-      if (hash(read(root, file.path)) !== hash(before)) write(root, file.path, before, file.mode)
+      const now = hash(read(root, file.path))
+      if (now === hash(original(file))) return []
+      if (now !== file.after) return [`${file.path}: changed by someone else, left as it is.`]
+      write(root, file.path, original(file), file.mode)
       return []
     } catch (error) {
       return [`${file.path}: ${(error as Error).message}`]
@@ -280,128 +300,91 @@ function restore(root: string, files: Snapshot[]): string[] {
 
 // ---- The run
 
-function runInstall(project: ReadProject, started: (child: ChildProcess) => void) {
-  return new Promise<void>((resolve, reject) => {
-    // Its output goes to stderr, so that --json stays clean. Its own process group, so that all of it can be stopped.
-    const { root, manager } = project
-    const child = spawn(manager!, installArgs(project), { cwd: root, stdio: ['ignore', 2, 2], env: managerEnv(), detached: !windows, shell: windows })
-    started(child)
-    child.on('error', reject)
-    child.on('close', (code, signal) =>
-      code === 0 ? resolve() : reject(new Error(`${manager} install ended with ${signal ?? `exit code ${code}`}.`)),
-    )
-  })
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
+const CHANGED = 'has changed since it was read. Run the command again.'
+
+/** The bytes of a manifest, when they are still what was read at the start. */
+function unchanged(root: string, file: string, text: string): Buffer {
+  const bytes = read(root, file)
+  if (!bytes?.equals(Buffer.from(text))) {
+    // Writing the text back would replace every byte that is not UTF-8.
+    if (bytes && bytes.toString() === text) throw new Refusal(`${file} is not valid UTF-8: it is not rewritten.`)
+    throw new Refusal(`${file} ${CHANGED}`)
+  }
+  return bytes
 }
 
-const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const
-
-/** Writes the changes and, with `install`, lets the package manager write the lock file. All of it or none of it. */
-export async function apply(project: ReadProject, changes: Change[], target: string, install: boolean): Promise<string[]> {
+/** Writes the changes. All of them or none. */
+export async function apply(project: ReadProject, changes: Change[], target: string): Promise<string[]> {
   const { root } = project
   const edited = project.manifests.flatMap((manifest) => {
     const own = changes.filter((change) => change.file === manifest.file)
-    return own.length ? [{ file: manifest.file, text: editManifest(manifest.text, own) }] : []
+    return own.length ? [{ ...manifest, next: editManifest(manifest.text, own) }] : []
   })
-  if (!edited.length && !install) return []
+  if (!edited.length) return []
 
-  // Every file the run or the package manager can touch, as it is now; a lock file that is not there yet is removed again.
-  const folders = project.manifests.map((m) => path.posix.dirname(m.file))
-  const created = project.manager === 'pnpm' ? 'pnpm-lock.yaml' : project.manager === 'npm' ? 'package-lock.json' : null
-  const paths = [
-    ...project.manifests.map((m) => m.file),
-    ...(project.workspaceFile ? [WORKSPACE_FILE] : []),
-    ...folders.flatMap((folder) =>
-      Object.keys(LOCKFILES)
-        .map((name) => path.posix.join(folder, name))
-        .filter((file) => (install && path.posix.basename(file) === created) || lstatSync(path.join(root, file), { throwIfNoEntry: false })),
-    ),
-  ]
-  const files: Snapshot[] = [...new Set(paths)].map((file) => {
-    const bytes = read(root, file)
-    const planned = edited.find((e) => e.file === file)
-    return {
+  return locked(root, async () => {
+    if (readRecord(root)?.state === 'pending') throw new Refusal(`An earlier upgrade did not finish. ${RECOVER}`)
+    const files: Snapshot[] = edited.map(({ file, text, next }) => ({
       path: file,
-      before: bytes?.toString('base64') ?? null,
-      mode: bytes ? statSync(path.join(root, file)).mode & 0o777 : 0o644,
-      ...(path.posix.basename(file) === 'package.json' ? { planned: meaning(planned?.text ?? bytes)! } : {}),
+      before: unchanged(root, file, text).toString('base64'),
+      after: hash(next)!,
+      mode: statSync(path.join(root, file)).mode & 0o777,
+    }))
+    const previous = read(root, RECORD)
+    let interrupted: NodeJS.Signals | null = null
+    const stop = (signal: NodeJS.Signals) => (interrupted = signal)
+    const check = async () => {
+      await tick()
+      if (interrupted) throw new Error(`Interrupted by ${interrupted}.`)
+    }
+    for (const signal of SIGNALS) process.on(signal, stop)
+    try {
+      // Before the first change: if the process is killed outright, `undo` still finds what was there.
+      writeRecord(root, { schemaVersion: 1, state: 'pending', target, files })
+      for (const [index, { file, text, next }] of edited.entries()) {
+        await check()
+        unchanged(root, file, text)
+        write(root, file, next, files[index]!.mode)
+      }
+      await check()
+      writeRecord(root, { schemaVersion: 1, state: 'done', target, files })
+      return files.map((f) => f.path)
+    } catch (error) {
+      const reason = (error as Error).message
+      // A file that was refused was not written; restore() leaves it, and it needs no message of its own.
+      const left = restore(root, files).filter((line) => !reason.startsWith(line.split(':')[0]!))
+      if (left.length) throw new Error(`${reason} Not everything could be put back:\n${left.join('\n')}\n${RECOVER}`)
+      writeRecord(root, previous)
+      throw new Error(`${reason} Nothing of this run is left in the files.`)
+    } finally {
+      for (const signal of SIGNALS) process.off(signal, stop)
     }
   })
-
-  const previous = read(root, RECORD)
-  let interrupted: NodeJS.Signals | null = null
-  let child: ChildProcess | undefined
-  const kill = (signal: NodeJS.Signals) => {
-    if (!child?.pid || child.exitCode !== null) return
-    try {
-      if (windows) child.kill(signal)
-      else process.kill(-child.pid, signal)
-    } catch {
-      // It has ended already.
-    }
-  }
-  const stop = (signal: NodeJS.Signals) => {
-    interrupted = signal
-    kill(signal)
-    setTimeout(() => kill('SIGKILL'), 5000).unref()
-  }
-  const check = async () => {
-    await tick()
-    if (interrupted) throw new Error(`Interrupted by ${interrupted}.`)
-  }
-  for (const signal of SIGNALS) process.on(signal, stop)
-  try {
-    // Before the first change: if the process is killed outright, `undo` still finds what was there.
-    writeRecord(root, { schemaVersion: 1, state: 'pending', target, files })
-    for (const { file, text } of edited) {
-      await check()
-      write(root, file, text, files.find((f) => f.path === file)!.mode)
-    }
-    if (install) {
-      await check()
-      await runInstall(project, (c) => (child = c))
-      // The manifests stay as written here, also when the package manager lays them out anew.
-      for (const manifest of project.manifests) {
-        const text = edited.find((e) => e.file === manifest.file)?.text ?? manifest.text
-        if (hash(read(root, manifest.file)) !== hash(text)) write(root, manifest.file, text, files.find((f) => f.path === manifest.file)!.mode)
-      }
-    }
-    await check()
-    const touched = files.map((f) => ({ ...f, after: hash(read(root, f.path)) })).filter((f) => f.after !== hash(f.before === null ? null : Buffer.from(f.before, 'base64')))
-    if (touched.length) writeRecord(root, { schemaVersion: 1, state: 'done', target, files: touched })
-    else writeRecord(root, previous)
-    return touched.map((f) => f.path)
-  } catch (error) {
-    const reason = interrupted ? `Interrupted by ${interrupted}.` : (error as Error).message
-    const left = restore(root, files)
-    if (left.length) throw new Error(`${reason} Not everything could be put back:\n${left.join('\n')}\n${RECOVER}`)
-    writeRecord(root, previous)
-    throw new Error(
-      `${reason} Every file is as it was before.${install ? ' node_modules may hold other versions: install again.' : ''}`,
-    )
-  } finally {
-    for (const signal of SIGNALS) process.off(signal, stop)
-  }
 }
 
 /** Puts back what the last run changed. Refuses, and changes nothing, when a file has changed since. */
-export function undo(root: string): { restored: string[]; target: string } {
-  const record = readRecord(root)
-  if (!record) throw new Refusal(`There is nothing to undo: ${RECORD} does not exist.`)
-  const changed = record.files.filter((file) => {
-    const now = hash(read(root, file.path))
-    if (now === hash(file.before === null ? null : Buffer.from(file.before, 'base64'))) return false
-    if (record.state === 'done') return now !== file.after
-    // An interrupted run: what the package manager was writing is put back, a manifest only when it says what the run wrote.
-    if (file.planned === undefined) return false
-    const says = meaning(read(root, file.path))
-    return says !== file.planned && says !== meaning(file.before === null ? null : Buffer.from(file.before, 'base64'))
+export async function undo(root: string): Promise<{ restored: string[]; target: string }> {
+  if (!read(root, RECORD) && !read(root, LOCK)) throw new Refusal(`There is nothing to undo: ${RECORD} does not exist.`)
+  return locked(root, () => {
+    const record = readRecord(root)
+    if (!record) throw new Refusal(`There is nothing to undo: ${RECORD} does not exist.`)
+    const changed = record.files.filter((file) => {
+      const now = hash(read(root, file.path))
+      return now !== file.after && now !== hash(original(file))
+    })
+    if (changed.length)
+      throw new Refusal(`Changed since the upgrade: ${changed.map((f) => f.path).join(', ')}. Nothing was put back; use git, or restore these files first.`)
+    const left = restore(root, record.files)
+    if (left.length) throw new Error(`Not everything could be put back:\n${left.join('\n')}`)
+    // What a kill between writing and renaming leaves behind.
+    for (const { path: file } of record.files) {
+      const dir = path.dirname(path.join(root, file))
+      for (const name of readdirSync(dir)) if (/^package\.json\.\d+\.tmp$/.test(name)) unlinkSync(path.join(dir, name))
+    }
+    writeRecord(root, null)
+    return { restored: record.files.map((f) => f.path), target: record.target }
   })
-  if (changed.length)
-    throw new Refusal(`Changed since the upgrade: ${changed.map((f) => f.path).join(', ')}. Nothing was put back; use git, or restore these files first.`)
-  const left = restore(root, record.files)
-  if (left.length) throw new Error(`Not everything could be put back:\n${left.join('\n')}`)
-  writeRecord(root, null)
-  return { restored: record.files.map((f) => f.path), target: record.target }
 }
 
 export { RECOVER }

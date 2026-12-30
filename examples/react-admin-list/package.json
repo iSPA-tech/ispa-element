@@ -14,7 +14,7 @@
   "dependencies": {
     "@ispa-tech/element-css": "2026.12.18",
     "@ispa-tech/element-react": "2026.12.18",
-    "@ispa-tech/element-tokens": "^2026.12.18",
+    "@ispa-tech/element-tokens": "2026.12.18",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

@@ -16,8 +16,15 @@ export interface Problem {
 
 export type Kind = 'exact' | 'range' | 'protocol' | 'other'
 
+/** One full number of any kind, such as 1.4.2 or 2.0.0-next.4. */
+const FULL = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/
+/** The range of an `npm:` alias, or the text itself. */
+/** `v2027.01.01` and `2027.1.1` are one number. */
+const plain = (version: string) => version.replace(/^v/, '').replace(/(^|\.)0+(?=\d)/g, '$1')
+const aliased = (spec: string) => /^npm:@[^@]+@(.+)$/.exec(spec)?.[1] ?? spec
+
 export function kindOf(spec: string): Kind {
-  if (isElementVersion(spec)) return 'exact'
+  if (FULL.test(spec)) return 'exact'
   if (/^(latest|next)$/.test(spec)) return 'range'
   if (/[:/]/.test(spec)) return 'protocol'
   return parseRange(spec) ? 'range' : 'other'
@@ -60,15 +67,25 @@ export function analyse(project: ReadProject, { strict = false, target }: Option
     project.catalogs.find((c) => c.name === d.name && c.catalog === (d.spec.slice('catalog:'.length) || 'default'))?.spec
   for (const d of dependencies) {
     if (d.section === 'peerDependencies') continue
-    const version = d.spec.startsWith('catalog:') ? catalogOf(d) : d.spec
-    if (version && isElementVersion(version)) use(version, `${d.file} ${d.section} ${d.name}`)
+    const version = d.spec.startsWith('catalog:') ? catalogOf(d) : aliased(d.spec)
+    if (version && FULL.test(version)) use(plain(version), `${d.file} ${d.section} ${d.name}`)
   }
-  for (const entry of project.overrides) if (isElementVersion(entry.spec)) use(entry.spec, `${entry.file} override ${entry.name}`)
+  for (const entry of project.overrides) if (FULL.test(entry.spec)) use(entry.spec, `${entry.file} override ${entry.name}`)
   for (const [name, versions] of Object.entries(locked)) for (const version of versions) use(version, `lock file ${name}`)
   if (target) {
     const other = [...seen.keys()].filter((version) => version !== target)
     for (const version of other)
       problems.push({ code: 'version-mismatch', message: `${version} would stay beside ${target}: ${[...new Set(seen.get(version))].join(', ')}.` })
+    // Ranges and entries without a number: `seen` does not name them, and they stay as they are.
+    const stays = (spec: string) => !FULL.test(spec) && !spec.startsWith('$') && satisfies(target, spec) !== true
+    const behind = (file: string, name: string, spec: string) =>
+      problems.push({ code: 'version-mismatch', file, name, message: `${file}: ${name} "${spec}" stays as it is and is not ${target}.` })
+    for (const d of dependencies) {
+      if (d.section === 'peerDependencies') continue
+      const value = d.spec.startsWith('catalog:') ? catalogOf(d) : aliased(d.spec)
+      if (value === undefined || stays(value)) behind(d.file, d.name, value === undefined || d.spec.startsWith('catalog:') ? `${d.spec} ${value ?? ''}`.trim() : d.spec)
+    }
+    for (const o of project.overrides) if (stays(o.spec)) behind(o.file, `override ${o.name}`, o.spec)
   } else if (seen.size > 1) {
     const list = [...seen].sort(([a], [b]) => compareVersions(a, b)).map(([v, where]) => `${v} (${[...new Set(where)].join(', ')})`)
     problems.push({ code: 'version-mismatch', message: `The Element packages are on ${seen.size} versions: ${list.join('; ')}.` })
@@ -84,8 +101,8 @@ export function analyse(project: ReadProject, { strict = false, target }: Option
       const refused = present.filter((version) => satisfies(version, d.spec) === false)
       if (refused.length)
         problems.push({ code: 'peer-unsatisfied', ...at, message: `${d.file}: the peer range "${d.spec}" of ${d.name} does not allow ${refused.join(' or ')}.` })
-    } else if (target && d.kind === 'range' && satisfies(target, d.spec) === false)
-      problems.push({ code: 'version-mismatch', ...at, message: `${d.file}: ${d.name} "${d.spec}" does not allow ${target}.` })
+    } else if (strict && d.spec.startsWith('catalog:') && !FULL.test(catalogOf(d) ?? ''))
+      problems.push({ code: 'not-pinned', ...at, message: `${d.file}: ${d.name} is "${d.spec}", and the catalog does not give one exact version.` })
     else if (strict && d.ecosystem === 'npm' && (d.kind === 'range' || d.kind === 'other'))
       problems.push({ code: 'not-pinned', ...at, message: `${d.file}: ${d.name} is "${d.spec}", not one exact version.` })
   }
@@ -100,12 +117,12 @@ export function analyse(project: ReadProject, { strict = false, target }: Option
         const recorded = lock.importers[folder]?.[d.name]
         // pnpm records the number of a catalog entry or of an override, not the words of the manifest.
         if (d.kind === 'protocol' || project.overrides.some((o) => o.name.includes(d.name))) continue
-        if (recorded !== d.spec)
+        if (!recorded?.includes(d.spec))
           problems.push({
             code: 'lock-stale',
             file: lock.file,
             name: d.name,
-            message: `${lock.file} has ${recorded === undefined ? 'nothing' : `"${recorded}"`} for ${d.name} of ${d.file}, which says "${d.spec}". Install again.`,
+            message: `${lock.file} has ${recorded === undefined ? 'nothing' : `"${recorded.join('", "')}"`} for ${d.name} of ${d.file}, which says "${d.spec}". Install again.`,
           })
       }
     }
