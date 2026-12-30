@@ -1,6 +1,6 @@
 {
   "name": "ispa-element",
-  "version": "2026.12.23",
+  "version": "2026.12.24",
   "description": "Instructions and a lookup script that let a coding agent build UI with the installed version of iSPA Element.",
   "author": {
     "name": "iSPA"
