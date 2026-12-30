@@ -88,9 +88,9 @@ async function open(page: Page, adapter: Adapter, name: string, query = '') {
   const byBrowser = (count: number) => (['html', 'blade', 'astro'].includes(adapter) ? count : 0)
   return {
     requests, questions, submits, model, settled,
-    /** The question for a text, once it has been asked. */
-    async asked(text: string) {
-      await expect.poll(() => questions.map((one) => one.text), { message: 'questions' }).toContain(text)
+    /** The question for a text, once it has been asked. `after`: how many questions there were before, when the same text can be among them. */
+    async asked(text: string, after = 0) {
+      await expect.poll(() => questions.slice(after).map((one) => one.text), { message: 'questions' }).toContain(text)
       return questions.filter((one) => one.text === text).at(-1)!
     },
     /** The one request there is, or the last of `count`. */
@@ -317,8 +317,10 @@ for (const adapter of running('E'))
         await (await form.asked(first)).answer([found])
         await expect(row(page, found)).toBeVisible()
         await field(page, 'Book').press('ControlOrMeta+a')
+        // On the way to "dune m" the page asked for "dune" too.
+        const before = form.questions.length
         await page.keyboard.type(second)
-        const later = await form.asked(second)
+        const later = await form.asked(second, before)
         await page.keyboard.press('Enter')
         await form.settled()
         const { book } = (await form.model()) ?? { book: await page.locator('select[name="book"]').inputValue() }
