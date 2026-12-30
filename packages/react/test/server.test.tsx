@@ -4,7 +4,9 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ICountdown, IDrawer, IModal, IRate, ISegmented, ISlider, ISwitch } from '../src'
+import { ICountdown, IDrawer, IConfirm, IModal, IRate, ISegmented, ISlider, ISwitch, IToast, confirm, message } from '../src'
+import { openDialogs } from '../src/confirm'
+import { toastQueue } from '../src/toast'
 
 const src = path.resolve(import.meta.dirname, '../src')
 const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((file) => /\.tsx?$/.test(file) && file !== 'index.ts')
@@ -26,6 +28,14 @@ describe('on a server', () => {
   it('leaves an open drawer and dialog to the browser', () => {
     expect(renderToString(createElement(IDrawer, { open: true, title: 'Order' }, 'Text'))).toBe('')
     expect(() => renderToString(createElement(IModal, { open: true, title: 'Order' }, 'Text'))).not.toThrow()
+  })
+  it('leaves the hosts of messages and questions to the browser, and raises nothing', () => {
+    message.success('Saved')
+    confirm({ title: 'Delete?' })
+    expect(renderToString(createElement('div', null, createElement(IToast), createElement(IConfirm)))).toBe('<div></div>')
+    const waiting: unknown[] = []
+    toastQueue().subscribe((list) => void waiting.push(...list))()
+    expect([waiting, openDialogs()]).toEqual([[], []])
   })
   it('writes the date of a countdown in UTC, for a reader in any time zone', () => {
     expect(renderToString(createElement(ICountdown, { to: '2027-01-15T23:30:00+07:00' }))).toContain('Jan 15, 2027, 04:30 PM UTC')
