@@ -4,6 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { IDatePicker, IRangePicker } from '../src/index.ts'
 // jsdom has no popovers: the same stand-ins as the tests of the script use.
 import '../../html/test/setup.ts'
+// The components load this script when they mount. Loaded here first, no case has to wait for the disk.
+import '@ispa-tech/element-html'
 
 // The draft of a picker is in the script (`packages/html/test/picker-draft.test.ts`): here is what the component adds, its value and the callback.
 afterEach(() => void (document.body.innerHTML = ''))

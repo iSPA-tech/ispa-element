@@ -3,6 +3,8 @@ import '../../html/test/setup.ts'
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { IModal } from '../src/index.ts'
+// The components load this script when they mount. Loaded here first, no case has to wait for the disk.
+import '@ispa-tech/element-html'
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 5))
 let settle: (answer?: unknown) => void
