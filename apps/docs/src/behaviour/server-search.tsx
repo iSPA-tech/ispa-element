@@ -13,6 +13,10 @@ export default function ServerSearch() {
     setAnswer({ query, options: find(query) })
     setLoading(false)
   }
+  tools.same = (query) => {
+    setAnswer({ ...answer, query })
+    setLoading(false)
+  }
   tools.fail = () => setLoading(false)
   const shared = {
     'aria-label': 'Person',

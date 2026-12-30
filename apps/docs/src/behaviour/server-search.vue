@@ -20,6 +20,10 @@ tools.answer = (query) => {
   answered.value = query
   loading.value = false
 }
+tools.same = (query) => {
+  answered.value = query
+  loading.value = false
+}
 tools.fail = () => (loading.value = false)
 </script>
 

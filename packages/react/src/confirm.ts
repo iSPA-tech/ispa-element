@@ -43,7 +43,7 @@ interface Store {
   /** The open dialogs, the one on top last. A new array with each change. */
   list: ConfirmEntry[]
   /** Those that left the list and whose `afterClose` has not run yet. */
-  closed: ConfirmEntry[]
+  closed?: ConfirmEntry[]
   serial: number
   listeners: Set<() => void>
 }
@@ -61,7 +61,8 @@ const change = (id: number, next: (entry: ConfirmEntry) => ConfirmEntry) => set(
 function remove(id: number) {
   const gone = now(id)
   if (!gone) return
-  store().closed.push(gone)
+  // An older copy of the package that made the store knows no `closed`.
+  ;(store().closed ??= []).push(gone)
   set(store().list.filter((entry) => entry !== gone))
   // After React has drawn the change: the dialog is closed then, and the focus given back.
   setTimeout(runAfterClose)
@@ -71,7 +72,7 @@ function remove(id: number) {
 function runAfterClose() {
   const state = store()
   // While a dialog is open the page behind it cannot take the focus. A call can also open the next one.
-  while (state.closed.length && !state.list.length) {
+  while (state.closed?.length && !state.list.length) {
     try {
       state.closed.shift()!.config.afterClose?.()
     } catch (error) {

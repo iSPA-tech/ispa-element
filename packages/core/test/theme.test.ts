@@ -124,6 +124,22 @@ describe('theme', () => {
     expect(heard).toEqual(['dark', 'system'])
   })
 
+  it('a choice of another tab is shown once, however many watch', () => {
+    const [first, second] = [vi.fn(), vi.fn()]
+    const stops = [watchTheme(first), watchTheme(second)]
+    localStorage.setItem('ispa.theme', 'dark')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ispa.theme' }))
+    expect([first.mock.calls, second.mock.calls]).toEqual([[['dark']], [['dark']]])
+    // One that stops, also twice, does not stop the other.
+    stops[0]!()
+    stops[0]!()
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ispa.theme' }))
+    expect([first.mock.calls.length, second.mock.calls.length]).toEqual([1, 2])
+    stops[1]!()
+    window.dispatchEvent(new StorageEvent('storage', { key: 'ispa.theme' }))
+    expect(second).toHaveBeenCalledTimes(2)
+  })
+
   it('watchSystemTheme calls back on an OS change and the cleanup stops it', () => {
     const seen = vi.fn()
     const stop = watchSystemTheme(seen)

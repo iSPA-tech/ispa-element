@@ -48,21 +48,26 @@ export function applyTheme(choice: ThemeChoice): void {
   showTheme(choice)
 }
 
+/** Those that watch now. One listener serves them all, so that a choice of another tab is shown, and told to each of them, once. */
+const watching = new Set<object>()
+// Only the other tabs get this event. Without a key the whole storage was emptied.
+const onStorage = (event: StorageEvent) => {
+  if (event.key === KEY || event.key === null) showTheme(readTheme())
+}
+
 /**
  * Call `onChange(choice)` whenever `applyTheme` or `showTheme` runs on this page, whoever called it. A choice that another tab stores is shown here too:
  * the tabs share what is remembered, so one that kept an older choice would mark the wrong one. Returns the cleanup.
  */
 export function watchTheme(onChange: (choice: ThemeChoice) => void): () => void {
   const listener = (event: Event) => onChange((event as CustomEvent<{ choice: ThemeChoice }>).detail.choice)
-  // Only the other tabs get this event. Without a key the whole storage was emptied.
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === KEY || event.key === null) showTheme(readTheme())
-  }
+  watching.add(listener)
   window.addEventListener(THEME_EVENT, listener)
   window.addEventListener('storage', onStorage)
   return () => {
     window.removeEventListener(THEME_EVENT, listener)
-    window.removeEventListener('storage', onStorage)
+    watching.delete(listener)
+    if (!watching.size) window.removeEventListener('storage', onStorage)
   }
 }
 

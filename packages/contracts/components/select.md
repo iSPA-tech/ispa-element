@@ -127,18 +127,27 @@ async function search(query) {
 
 `optionsFor` is the text that `options` answer. Keep the two in one value, so that they change together. While the person has typed another text, the
 options stay visible but are disabled: Enter, the arrows and a click do not take a result of the older search for one of the new, and Enter does not send
-the form. When the answer comes, its first option is active. Spaces around the text do not count.
+the form. When `optionsFor` names the typed text, the first option is active: after an answer, also when it is the array that was there before, and at once when a
+typing error is corrected. Spaces around the text do not count.
 
 - An answer that comes too late, a delay before the request and a request that was cancelled need nothing more: the options are for another text.
 - After a request that failed, set an empty list for the text, and say in `notFoundContent` that it failed. With the old list and the old text the
   options stay disabled until the next answer.
+- A page that does not search below a number of characters sets an empty list for such a text too, and says in `notFoundContent` how many it needs.
+  Otherwise the person sees only disabled rows.
+- A `filterOption` function gets the text without the spaces around it, and the option as the page gave it.
 - After a choice, and when the list closes, the field is empty again without a search. The options of the last search can be chosen then, and so can those for `''`.
-- Values that are chosen already are not touched, and in `tags` mode the text itself can be added at any time.
+- Values that are chosen already are not touched, and in `tags` mode the text itself, or the listed option of that very name, can be added at any time.
 
 Without `optionsFor`, the select goes by what it sees. After new typed text no option is active until the page passes a new `options` array, so Enter
-chooses nothing; and while `loading` is true and the options are the same as before, they are disabled too. That does not cover a page that builds a new
-`options` array on every render and sets no `loading` while it waits to send the request, a late answer, or a failed request. Pass `optionsFor` there.
+chooses nothing, except in `tags` mode the text itself; and while `loading` is true and the options are the same as before, they are disabled too. That does not cover a page that builds a new
+`options` array on every render and sets no `loading` while it waits to send the request, a late answer, or a failed request. Pass `optionsFor` there. The
+same goes for a page that builds the array in its template, as with `:options="rows.map(…)"`: each redraw makes a new array of the old rows, which looks
+like an answer.
 With `filterOption` true or a function the select filters by itself and none of this applies.
+
+React: `onSearch` tells what is typed and erased. There is no event for opening and closing, and the clear button and a choice empty the text without
+`onSearch`; in Vue the clear button sends `search` with an empty text. A page that wants the full list back after a choice loads it in `onChange`.
 
 Without `showSearch` the field cannot be typed in, and a letter jumps to the option that starts with it.
 

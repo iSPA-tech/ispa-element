@@ -14,6 +14,8 @@ export interface SearchWindow {
   asked: string[]
   /** The answer for a text arrives, also one that is late. */
   answer: (query: string) => void
+  /** The answer for a text is the very list that is shown already, as from a cache. */
+  same: (query: string) => void
   /** The request fails: loading ends and the options stay. */
   fail: () => void
 }

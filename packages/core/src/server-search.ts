@@ -1,4 +1,4 @@
-/** What is known of a list whose options come from a server, at one moment. */
+/** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. What is known of a list whose options come from a server, at one moment. */
 export type ServerSearch = {
   /** The text that the options answer, when the page tells it. */
   optionsFor?: string | null
@@ -12,7 +12,11 @@ export type ServerSearch = {
   now?: readonly unknown[]
 }
 
+/** @internal Not part of the public API, as above. Whether two lists hold the same values in the same order. */
+export const sameValues = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((value, index) => value === b[index])
+
 /**
+ * @internal Not part of the public API, as above.
  * Whether the options are the answer to an older text, and so no results of the text in the field: they must not be chosen. A page tells for sure with
  * `optionsFor`. Without it, the options are old while the page loads and lists what it did before the text was typed. A page that gives neither is not
  * known to be waiting.
@@ -22,5 +26,5 @@ export function isOldAnswer({ optionsFor, typed, asked, loading, before, now = [
     const answered = optionsFor.trim()
     return answered !== typed.trim() && answered !== asked.trim()
   }
-  return loading === true && !!before && before.length === now.length && before.every((value, index) => value === now[index])
+  return loading === true && !!before && sameValues(before, now)
 }

@@ -104,6 +104,54 @@ describe('the native controls', () => {
   })
 })
 
+describe('ISelect with a search on a server', () => {
+  const field = () => screen.getByRole('combobox')
+  const type = (text: string) => fireEvent.change(field(), { target: { value: text } })
+  const active = () => document.getElementById(field().getAttribute('aria-activedescendant') ?? '')?.textContent ?? null
+  const old = () => screen.getAllByRole('option', { hidden: true }).map((option) => option.getAttribute('aria-disabled') === 'true')
+
+  it('offers the first option when the page has the answer for the new text at once', () => {
+    const Page = () => {
+      const [text, setText] = useState('')
+      return <ISelect aria-label="Fruit" showSearch filterOption={false} options={FRUIT} optionsFor={text} onSearch={setText} />
+    }
+    render(<StrictMode><Page /></StrictMode>)
+    type('p')
+    expect(active()).toBe('Apple')
+    type('pp')
+    expect(active()).toBe('Apple')
+  })
+
+  it('takes a space for no new search', () => {
+    render(<ISelect aria-label="Fruit" showSearch filterOption={false} options={FRUIT} />)
+    fireEvent.mouseDown(field())
+    fireEvent.keyDown(field(), { key: 'ArrowDown' })
+    expect(active()).toBe('Pear')
+    type(' ')
+    expect(active()).toBe('Pear')
+  })
+
+  it('leaves the first list to be chosen from when it is loaded again after a search', () => {
+    const page = (options: typeof FRUIT, loading = false) => <ISelect aria-label="Fruit" showSearch filterOption={false} options={options} loading={loading} />
+    const { rerender } = render(page(FRUIT))
+    type('p')
+    rerender(page(FRUIT, true))
+    expect(old()).toEqual([true, true])
+    rerender(page([FRUIT[1]!]))
+    fireEvent.click(screen.getByRole('option', { hidden: true }))
+    rerender(page(FRUIT, true))
+    fireEvent.mouseDown(field())
+    expect(old()).toEqual([false, false])
+  })
+
+  it('gives a filter of the page the text without its spaces, and the option as it was given', () => {
+    const filter = vi.fn(() => true)
+    render(<ISelect aria-label="Fruit" showSearch filterOption={filter} options={[{ label: 'Red', options: [FRUIT[0]!] }]} />)
+    type(' ap ')
+    expect(filter).toHaveBeenLastCalledWith('ap', FRUIT[0])
+  })
+})
+
 describe('ISelect', () => {
   // The look comes from the style sheet: each rule of the recipe for a disabled field is asked whether it reaches this field.
   it.each([{}, { multiple: true as const, defaultValue: ['apple'] }, { showSearch: true }])('looks disabled as the Vue select does (%o)', (props) => {

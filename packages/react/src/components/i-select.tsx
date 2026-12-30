@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/select
  */
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, selectRecipe } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe } from '@ispa-tech/element-core'
 import {
   forwardRef, useContext, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref, type RefAttributes,
 } from 'react'
@@ -92,7 +92,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   const all: Array<Row<V>> = options.flatMap((item) => ('options' in item ? item.options.map((option) => ({ ...option, group: item })) : [item]))
   const filter = (text: string) => {
     if (filterOption === false || !text.trim()) return all
-    if (typeof filterOption === 'function') return all.filter((option) => filterOption(text, option))
+    if (typeof filterOption === 'function') return all.filter(({ group: _group, ...option }) => filterOption(text.trim(), option as ISelectOption<V>))
     const words = foldText(text.trim())
     return words ? all.filter((option) => foldText(option.label).includes(words)) : all
   }
@@ -104,6 +104,8 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
 
   // The last text that `onSearch` told, and what was listed at that moment.
   const [asked, setAsked] = useState<{ text: string; options: unknown; values: V[] | null }>({ text: '', options: null, values: null })
+  // Once other options have come, the noted ones say nothing more: the page can list them again, as it does after a choice.
+  if (asked.values && !sameValues(asked.values, all.map((option) => option.value))) setAsked({ text: asked.text, options: null, values: null })
   const oldAnswer =
     filterOption === false && isOldAnswer({ optionsFor, typed: query, asked: asked.text, loading, before: asked.values, now: all.map((option) => option.value) })
   /** Not to be chosen: a disabled option, or one of an older search. */
@@ -162,15 +164,20 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   }
 
   // Options from a server come and go under the active one: it stays while it is listed, else the first one is active. As long as nothing came after
-  // the typed text, none is: Enter must not take what was listed before it.
+  // the typed text, none is: Enter must not take what was listed before it. With `optionsFor` the text alone decides: the answer can be the same array.
   const listed = useRef<{ query: string; options: unknown; row: Row<V>[]; old: boolean } | null>(null)
   useBrowserLayoutEffect(() => {
     if (filterOption !== false) return
     const before = listed.current
     listed.current = { query, options, row: rows.current, old: oldAnswer }
-    if (!open || !before || (before.options === options && before.old === oldAnswer)) return
-    const waiting = oldAnswer || (query !== '' && asked.options === options)
-    const last = before.query === query ? before.row[keys.active]?.value : undefined
+    if (!open || !before) return
+    const sameText = before.query.trim() === query.trim()
+    const told = optionsFor !== undefined && optionsFor !== null
+    // Typed, and not emptied by a choice.
+    const typed = told && !sameText && asked.text === query
+    if (before.options === options && before.old === oldAnswer && !typed) return
+    const waiting = oldAnswer || (!told && query !== '' && asked.options === options)
+    const last = sameText ? before.row[keys.active]?.value : undefined
     const at = waiting ? -1 : rows.current.findIndex((option) => option.value === last && !isOff(option))
     keys.setActive(at >= 0 || waiting ? at : firstEnabled())
   })
@@ -304,13 +311,15 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
             onChange={(event) => {
               if (!showSearch) return
               const text = event.target.value
+              // For a server a space is no other text.
+              const sameText = filterOption === false && text.trim() === query.trim()
               setQuery(text)
               rows.current = filter(text)
               setOpen(true)
-              keys.reset()
+              if (!sameText) keys.reset()
               // What a server found for the text before is no match of this one: the effect below goes to the first option of the answer.
               if (filterOption !== false) keys.setActive(firstEnabled())
-              setAsked({ text, options, values: all.map((option) => option.value) })
+              setAsked(sameText ? { ...asked, text } : { text, options, values: all.map((option) => option.value) })
               onSearch?.(text)
             }}
             onKeyDown={keyDown}

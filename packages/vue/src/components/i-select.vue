@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -119,8 +119,9 @@ const carried = computed(() => {
 })
 /** The options of the chosen values as they were last listed: a search on a server brings a list without them, and the field keeps their labels. */
 let known = new Map<SelectValue, SelectEntry>()
-function remember(list: SelectEntry[]) {
-  if (props.filterOption === false) known = new Map(list.map((entry) => [entry.value, entry]))
+/** A choice adds to them: the page can refuse it and keep the old value. */
+function remember(list: SelectEntry[], before: Iterable<[SelectValue, SelectEntry]> = []) {
+  if (props.filterOption === false) known = new Map([...before, ...list.map((entry): [SelectValue, SelectEntry] => [entry.value, entry])])
 }
 const knownEntry = (value: SelectValue) => (carried.value.has(value) ? undefined : known.get(value))
 /** The entry of a value: its option, or a stand-in that shows the value itself. */
@@ -158,13 +159,22 @@ const oldAnswer = computed(
     props.filterOption === false &&
     isOldAnswer({ optionsFor: props.optionsFor, typed: search.value, asked: asked.value, loading: props.loading, before: askedWith.value?.map((entry) => entry.value), now: entries.value.map((entry) => entry.value) }),
 )
-/** Not to be chosen: a disabled option, or one of an older search. What the person typed as a tag is neither. */
-const isOff = (entry: SelectEntry) => entry.disabled || (oldAnswer.value && !entry.created)
+// Once other options have come, the noted ones say nothing more: the page can list them again, as it does after a choice.
+watch(entries, (now) => {
+  if (askedWith.value && !sameValues(askedWith.value.map((entry) => entry.value), now.map((entry) => entry.value))) askedWith.value = null
+})
+/** In tags mode: what the person typed, as a new tag or as the option of that very name. It needs no answer. */
+const isTyped = (entry: SelectEntry) => tags.value && (entry.created || String(entry.value) === search.value.trim() || entry.label === search.value.trim())
+/** Not to be chosen: a disabled option, or one of an older search. */
+const isOff = (entry: SelectEntry) => entry.disabled || (oldAnswer.value && !isTyped(entry))
 /**
  * The first option to offer under typed text. As long as nothing came after the text, Enter must not take what was listed before it, also in a page that
- * tells nothing: only the arrows and the pointer choose there.
+ * tells nothing: only the arrows and the pointer choose there. With `optionsFor` the text alone decides, since the answer can be the same array.
  */
-const firstMatch = () => (props.filterOption === false && askedWith.value === entries.value ? (visible.value[0]?.created ? 0 : -1) : visible.value.findIndex((entry) => !isOff(entry)))
+const firstMatch = () => {
+  const waiting = props.filterOption === false && (props.optionsFor === null ? askedWith.value === entries.value : oldAnswer.value)
+  return visible.value.findIndex((entry) => !isOff(entry) && (!waiting || isTyped(entry)))
+}
 
 type Row = { kind: 'group'; label: string; key: string } | { kind: 'option'; entry: SelectEntry; index: number; key: string }
 /** The list as rows: a heading before the first option of each group. */
@@ -274,7 +284,11 @@ watch(
 // page that builds `options` on every render) keeps the active option while it is still there.
 let listedFor = ''
 watch([visible, entries, search, oldAnswer], ([now], [before]) => {
-  const sameText = search.value === listedFor
+  const remote = props.filterOption === false
+  // The other sources tell something only of a search on a server.
+  if (!remote && now === before) return
+  // For a server a space is no other text. A filter of our own has just listed its matches anew.
+  const sameText = remote ? search.value.trim() === listedFor.trim() : search.value === listedFor
   listedFor = search.value
   if (!isOpen.value) return
   const old = before[active.value]
@@ -293,7 +307,7 @@ onBeforeUnmount(() => {
 
 const pack = (entry: SelectEntry) => (props.labelInValue ? { value: entry.value, label: entry.label } : entry.value)
 function commit(next: SelectEntry[] | SelectEntry | undefined) {
-  remember(next === undefined ? [] : Array.isArray(next) ? next : [next])
+  remember(next === undefined ? [] : Array.isArray(next) ? next : [next], known)
   const value = next === undefined ? undefined : Array.isArray(next) ? next.map(pack) : pack(next)
   const option = next === undefined ? undefined : Array.isArray(next) ? next.map((entry) => entry.raw) : next.raw
   emit('update:modelValue', value)
@@ -332,11 +346,12 @@ function clear() {
 
 function setSearch(text: string, notify: boolean) {
   if (search.value === text) return
+  const sameText = search.value.trim() === text.trim()
   search.value = text
   if (notify) {
     // Before the event: a page can answer at once.
     asked.value = text
-    askedWith.value = entries.value
+    if (!sameText) askedWith.value = entries.value
     emit('search', text)
   } else if (props.filterOption === false) listedFor = text
 }

@@ -21,6 +21,7 @@ const active = (page: Page) =>
     return id ? document.getElementById(id)!.textContent!.trim() : null
   })
 const answer = (page: Page, query: string) => page.evaluate((query) => (window as unknown as SearchWindow).answer(query), query)
+const same = (page: Page, query: string) => page.evaluate((query) => (window as unknown as SearchWindow).same(query), query)
 const fail = (page: Page) => page.evaluate(() => (window as unknown as SearchWindow).fail())
 const asked = (page: Page) => page.evaluate(() => (window as unknown as SearchWindow).asked)
 
@@ -152,6 +153,36 @@ for (const adapter of ['vue', 'react']) {
     await expect(value(page)).toHaveText('"anna"')
   })
 
+  test(`${adapter} query: the text alone tells an answer, also when the list is the same one`, async ({ page }) => {
+    await open(page, adapter, 'query')
+    await field(page).fill('an')
+    await answer(page, 'an')
+    await expect.poll(() => active(page)).toBe('Anna')
+    // A typing error that is corrected: the options are for this text again, and the page has nothing to send.
+    await field(page).fill('anx')
+    await expect.poll(() => active(page)).toBeNull()
+    await field(page).fill('an')
+    await expect.poll(() => active(page)).toBe('Anna')
+    // The answer for the next text is the same array.
+    await field(page).fill('ann')
+    await expect.poll(() => active(page)).toBeNull()
+    await same(page, 'ann')
+    await expect.poll(() => active(page)).toBe('Anna')
+    await field(page).press('Enter')
+    await expect(value(page)).toHaveText('"anna"')
+  })
+
+  test(`${adapter} query: the same text again after a choice offers its first option at once`, async ({ page }) => {
+    await open(page, adapter, 'query', 'multiple')
+    await field(page).fill('b')
+    await answer(page, 'b')
+    await expect.poll(() => active(page)).toBe('Abby')
+    await field(page).press('Enter')
+    await expect(value(page)).toHaveText('["abby"]')
+    await field(page).fill('b')
+    await expect.poll(() => active(page)).toBe('Abby')
+  })
+
   test(`${adapter} query: several values stay while another text is searched`, async ({ page }) => {
     await open(page, adapter, 'query', 'multiple')
     await searchAThenB(page)
@@ -178,6 +209,15 @@ test('vue: a tag that is typed does not wait for the server', async ({ page }) =
   await field(page).press('Enter')
   await expect(value(page)).toHaveText('["b"]')
 })
+
+for (const signal of ['none', 'loading', 'query'])
+  test(`vue ${signal}: a tag with the name of a listed option can be entered before the answer`, async ({ page }) => {
+    await open(page, 'vue', signal, 'tags')
+    await field(page).fill('Bob')
+    await expect.poll(() => active(page)).toBe('Bob')
+    await field(page).press('Enter')
+    await expect(value(page)).toHaveText('["bob"]')
+  })
 
 test.describe('vue auto-complete', () => {
   for (const signal of ['none', 'query']) {

@@ -272,6 +272,17 @@ describe('IConfirm', () => {
       expect(calls.filter((call) => call.startsWith('closed'))).toHaveLength(1)
     })
 
+    it('works with a store that an older copy of the package made', async () => {
+      const state = (globalThis as Record<symbol, unknown>)[Symbol.for('ispa-element.react.confirm-store')] as { closed?: unknown }
+      delete state.closed
+      page()
+      const afterClose = vi.fn()
+      ask({ title: 'Delete?', afterClose })
+      act(() => part('ok').click())
+      await settled()
+      expect([free(), afterClose.mock.calls.length]).toEqual([true, 1])
+    })
+
     it('comes after the focus has gone back, so the page can move it', async () => {
       page()
       const target = document.body.appendChild(Object.assign(document.createElement('h2'), { tabIndex: -1 }))

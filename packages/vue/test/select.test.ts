@@ -150,6 +150,62 @@ describe('ISelect', () => {
     expect(combo(plain).attributes('aria-activedescendant')).toBe(options().at(-1)!.id)
   })
 
+  it('typed text moves the active option only when the list changes, with a filter of its own', async () => {
+    const w = mountWith('<ISelect v-model="value" :options="options" show-search />', { value: ref('banana'), options: FRUIT })
+    const active = () => document.getElementById(combo(w).attributes('aria-activedescendant') ?? '')?.textContent!.trim()
+    await open(w)
+    expect(active()).toBe('Banana')
+    // A space filters nothing: the chosen option stays active.
+    await type(w, ' ')
+    expect(active()).toBe('Banana')
+    await type(w, 'a')
+    expect(active()).toBe('Apple')
+    await press(w, 'ArrowDown')
+    expect(active()).toBe('Banana')
+    // Here the list is filtered again, and starts at its first match.
+    await type(w, 'a ')
+    expect(active()).toBe('Apple')
+  })
+
+  it('on a server, a space is no new search', async () => {
+    const w = mountWith('<ISelect :options="options" show-search :filter-option="false" />', { options: ref(FRUIT) })
+    await open(w)
+    await press(w, 'ArrowDown')
+    await press(w, 'ArrowDown')
+    const before = combo(w).attributes('aria-activedescendant')
+    expect(before).toBeTruthy()
+    await type(w, ' ')
+    expect(combo(w).attributes('aria-activedescendant')).toBe(before)
+  })
+
+  it('a reload of the first list after a search leaves it to be chosen from', async () => {
+    const [list, busy] = [ref<unknown[]>(FRUIT), ref(false)]
+    const w = mountWith('<ISelect :options="list" :loading="busy" show-search :filter-option="false" />', { list, busy })
+    await type(w, 'b')
+    busy.value = true
+    await flushPromises()
+    expect(options()[0]!.getAttribute('aria-disabled')).toBe('true')
+    list.value = [FRUIT[1]]
+    busy.value = false
+    await flushPromises()
+    await pick(0)
+    list.value = FRUIT
+    busy.value = true
+    await flushPromises()
+    await open(w)
+    expect(options()[0]!.getAttribute('aria-disabled')).toBeNull()
+  })
+
+  it('keeps the label of a value when the page refuses another one', async () => {
+    const list = ref<unknown[]>(FRUIT)
+    const w = mountWith('<ISelect model-value="apple" :options="list" show-search :filter-option="false" />', { list })
+    await open(w)
+    await pick(1)
+    list.value = [{ label: 'Elderberry', value: 'elder' }]
+    await flushPromises()
+    expect(w.get('[data-part="value"]').text()).toBe('Apple')
+  })
+
   it('filterOption false defers to search event', async () => {
     const remote = ref([{ label: 'Hà Nội', value: 'hn' }])
     const onSearch = vi.fn((text: string) => {
