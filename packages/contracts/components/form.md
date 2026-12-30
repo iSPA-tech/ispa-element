@@ -285,8 +285,8 @@ Three props that only the Blade form has. The guide `packages/blade/docs/forms.m
 - `sendOnce` (default `false`): the first submit is sent and the next ones are stopped until the page is replaced, by whatever way they come (a click, Enter,
   `requestSubmit()`); `form.submit()` raises no event and is not stopped. Nothing is disabled, so the pressed button keeps its name and value. The validation of the
   browser and a submit that a listener prevents do not hold the form, and neither does a button with `formmethod="dialog"`. A page from the back and forward cache can send
-  again. A number opens the form after that many milliseconds, for an answer that leaves the page in place; an answer in another tab or frame opens it after one second. A page
-  that sends the form itself dispatches `ispa-send-wait` with its promise as `detail`: the form is held until that settles. `ispa-send-again` opens it at
+  again. A number opens the form after that many milliseconds, for an answer that leaves the page in place; an answer in a frame of the page opens it when the frame has loaded,
+  one in another tab after one second. A page that sends the form itself dispatches `ispa-send-wait` with its promise as `detail`: the form is held until that settles. `ispa-send-again` opens it at
   once. While it is held it has `data-sending`. It needs the Alpine plugin and is no replacement for a check on the server.
 - `formKey`: tells forms with the same field names apart. A form that is not GET posts it as `_ispa_form`; after a refused request, sent back with its input, only the form with that key
   shows the errors, the summary and the old input. A form without a key then shows none of them. Without any key on the page everything is as before.

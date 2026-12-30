@@ -115,6 +115,18 @@ it('opens after the given time, after a moment when the answer goes to another t
   expect(count('own')).toBe(2)
 })
 
+it('opens when the frame that gets the answer has loaded it', async () => {
+  const host = await mount(`${markup('data-send-once="" target="sink"')}<iframe name="sink"></iframe>`)
+  button('draft').click()
+  await flush()
+  button('draft').click()
+  expect(count()).toBe(1)
+  host.querySelector('iframe')!.dispatchEvent(new Event('load'))
+  expect(form().hasAttribute('data-sending')).toBe(false)
+  button('draft').click()
+  expect(count()).toBe(2)
+})
+
 it('holds a form that the page sends itself until the request settles, also when it fails', async () => {
   const requests: Array<{ resolve: (value?: unknown) => void; reject: (reason: Error) => void }> = []
   ;(window as unknown as { save: () => Promise<unknown> }).save = () => new Promise((resolve, reject) => requests.push({ resolve, reject }))

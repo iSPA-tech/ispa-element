@@ -130,7 +130,7 @@ test('a refused field and a prevented submit do not hold the form, and one form 
   expect((await requests(page)).sort()).toEqual(['once:draft', 'other:draft'])
 })
 
-test('an answer without a page opens the form after the given time, and an answer in another frame after a moment', async ({ page }) => {
+test('an answer without a page opens the form after the given time, and an answer in a frame when it is there', async ({ page }) => {
   await open(page, 'nothing')
   await press(page, 'timed', 'Publish').dblclick()
   await page.waitForTimeout(700)
@@ -138,8 +138,12 @@ test('an answer without a page opens the form after the given time, and an answe
   expect(await requests(page)).toEqual(['timed:publish', 'timed:publish'])
 
   await open(page)
-  await press(page, 'once', 'Preview').dblclick()
-  await page.waitForTimeout(1300)
+  const preview = await hit(page, press(page, 'once', 'Preview'))
+  await preview()
+  await pause(page)
+  await preview()
+  await expect(form(page, 'once')).toHaveAttribute('data-sending', '')
+  await expect(form(page, 'once')).not.toHaveAttribute('data-sending')
   await press(page, 'once', 'Preview').click()
   expect(await requests(page)).toEqual(['once:tab', 'once:tab'])
 })

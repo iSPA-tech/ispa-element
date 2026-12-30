@@ -20,7 +20,7 @@ The first submit goes to the server. The next ones are stopped until the page is
 - Back in the browser, the form can be sent again.
 - Without JavaScript the form posts as always.
 
-**When the page stays.** After a download, an answer without content (204) or a press on Stop, the browser does not tell the page that the request is over. Give a time in milliseconds after which the form opens again: `send-once="5000"`. A form whose answer goes to another tab or frame (`target`, `formtarget`) opens again after one second by itself.
+**When the page stays.** After a download, an answer without content (204) or a press on Stop, the browser does not tell the page that the request is over. Give a time in milliseconds after which the form opens again: `send-once="5000"`. A form whose answer goes to a frame of the page (`target`, `formtarget`) opens again when the frame has loaded it, and one that answers in another tab after one second.
 
 **When the page sends the form itself**, it prevents the submit and hands over the promise of its request. The form is held until the promise settles, also when it fails:
 

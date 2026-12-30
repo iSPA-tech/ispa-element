@@ -6,7 +6,7 @@ let installed = false
 
 const FORMS = 'form[data-send-once]'
 
-/** How long a form that answers in another tab is held: a double click is stopped, a later press is meant. */
+/** How long a form that answers in another tab is held, because nothing tells when that has loaded: a double click is stopped, a later press is meant. */
 const ELSEWHERE = 1000
 
 const optedIn = (el: EventTarget | null) => (el instanceof HTMLFormElement && el.matches(FORMS) ? el : null)
@@ -25,12 +25,13 @@ function open(form: HTMLFormElement, only?: Hold) {
 }
 
 /** The attribute of the button (`formtarget`) wins over the one of the form. */
-const setting = (form: HTMLFormElement, button: HTMLElement | null | undefined, name: string) => (button?.getAttribute(`form${name}`) ?? form.getAttribute(name) ?? '').toLowerCase()
+const setting = (form: HTMLFormElement, button: HTMLElement | null | undefined, name: string) => button?.getAttribute(`form${name}`) ?? form.getAttribute(name) ?? ''
 
-/** The answer goes to another tab or frame, so this page stays. */
-function answersElsewhere(form: HTMLFormElement, button: HTMLElement | null | undefined) {
-  const target = setting(form, button, 'target') || (document.querySelector('base[target]')?.getAttribute('target') ?? '').toLowerCase()
-  return !['', '_self', '_parent', '_top', window.name.toLowerCase()].includes(target)
+/** Where the answer goes when this page stays: a frame of the page, or `true` for another tab. */
+function elsewhere(form: HTMLFormElement, button: HTMLElement | null | undefined): HTMLIFrameElement | boolean {
+  const target = setting(form, button, 'target') || (document.querySelector('base[target]')?.getAttribute('target') ?? '')
+  if (['', '_self', '_parent', '_top'].includes(target.toLowerCase()) || target === window.name) return false
+  return Array.from(document.querySelectorAll('iframe')).find((frame) => frame.name === target) ?? true
 }
 
 /**
@@ -40,7 +41,7 @@ function answersElsewhere(form: HTMLFormElement, button: HTMLElement | null | un
  *
  * The browser's own validation raises no `submit`, and a submit that any listener prevents does not hold the form. A page that sends the form
  * itself prevents the submit and hands the request over: `$dispatch('ispa-send-wait', promise)` holds the form until the promise settles.
- * `ispa-send-again` opens the form at once. A number in the attribute opens it after that many milliseconds. While it is held the form has
+ * `ispa-send-again` opens the form at once, and so does the answer when it loads in a frame of the page. A number in the attribute opens it after that many milliseconds. While it is held the form has
  * `data-sending`. One set of listeners serves the page.
  */
 export function guardSendOnce(): void {
@@ -52,7 +53,7 @@ export function guardSendOnce(): void {
     (event) => {
       const form = optedIn(event.target)
       // `method="dialog"` closes a dialog and sends nothing.
-      if (!form || setting(form, event.submitter, 'method') === 'dialog') return
+      if (!form || setting(form, event.submitter, 'method').toLowerCase() === 'dialog') return
       if (held(form)) {
         event.preventDefault()
         event.stopImmediatePropagation()
@@ -61,9 +62,10 @@ export function guardSendOnce(): void {
       // Held from now on, not from a later task: the second press of a double click can be waiting already.
       const hold: Hold = { submit: event }
       holds.set(form, hold)
-      const elsewhere = answersElsewhere(form, event.submitter)
+      const other = elsewhere(form, event.submitter)
       setTimeout(() => held(form) === hold && form.setAttribute('data-sending', ''))
-      const after = Number(form.dataset.sendOnce) || (elsewhere ? ELSEWHERE : 0)
+      if (other instanceof HTMLIFrameElement) other.addEventListener('load', () => open(form, hold), { once: true })
+      const after = Number(form.dataset.sendOnce) || (other === true ? ELSEWHERE : 0)
       if (after > 0) setTimeout(() => open(form, hold), after)
     },
     true,
