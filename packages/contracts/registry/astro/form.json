@@ -130,7 +130,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Errors from a server","Error summary","Blade","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Ways to submit","Values that the browser puts in","Error summary","Blade","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},
@@ -154,7 +154,9 @@
    {"keys":["Enter"],"action":"a link of the error summary moves the focus to its field, after opening the section or tab that holds it"}
   ],
   "aria":{"role":"form","attributes":["aria-invalid","aria-labelledby"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React with `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"form-item","source":"packages/contracts/components/form.md"}],

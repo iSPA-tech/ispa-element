@@ -177,7 +177,7 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
   "code":[
    "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
   ],
@@ -235,7 +235,9 @@
    {"keys":["Enter","Space"],"action":"with a suggestion shown, the focused address button puts it in the field"}
   ],
   "aria":{"attributes":["aria-invalid","aria-describedby","aria-label","aria-pressed","aria-live","aria-atomic"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "While an input method composes (Vietnamese Telex, pinyin), nothing is emitted until the composition ends. The field keeps the text being composed when it renders again, and an Enter that confirms the composition is not a search. A field that loses the focus in the middle of a word emits the text as it is. In React `onChange` runs on every keystroke, as React does it, and `onPressEnter` and `onSearch` leave out the Enter of the input method."
+  ]
  },
  "deprecated":[],
  "dependencies":[

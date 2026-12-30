@@ -145,8 +145,9 @@ useHeldText({
   unread,
   // Only the field that has the focus is unread.
   settle: () => unread() && settle(),
-  // The text "7." is the 7 already. A text that is no number stands for none.
-  keepsTyping: () => settledNumber(text.value, current.value, limits.value, props.parser) !== current.value || (text.value.trim() !== '' && parse(text.value) === null),
+  // The text "7." is the 7 already, and a text that is no number stands for none. What the control wrote itself is no typing, also for a value of the
+  // page that the limits do not allow.
+  keepsTyping: () => text.value !== display(current.value) && (current.value === null || text.value !== plain(current.value)) && (settledNumber(text.value, current.value, limits.value, props.parser) !== current.value || (text.value.trim() !== '' && parse(text.value) === null)),
   cancel: () => (text.value = display(current.value)),
   reset: () => {
     current.value = toNumberValue(props.modelValue)

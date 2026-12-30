@@ -213,6 +213,16 @@ describe('a validate() that is no submit, while somebody types', () => {
     }
   })
 
+  it.each([[':precision="2"', 19.999], [':min="1"', 0]])('gives the value of the page back that nobody has touched: %s, %s', async (limit, copies) => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(true, `<IInputNumber v-model="model.x" name="x" ${limit} />`), { form })
+    f.model.x = copies
+    await flushPromises()
+    f.box('x').element.focus()
+    await flushPromises()
+    await expect(form.value!.validate()).resolves.toMatchObject({ x: copies })
+  })
+
   it.each([['7', 7], ['7.', 7], ['7.00', 7], ['', null]])('gives the number that the text "%s" is already', async (text, copies) => {
     const form = ref<{ validate: () => Promise<unknown> }>()
     const f = setup(place(true, '<IInputNumber v-model="model.x" name="x" :max="10" />'), { form })

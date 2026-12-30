@@ -9,17 +9,16 @@
  "import":null,
  "use":"<x-ispa::tree>",
  "states":{
-  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 15 concepts, 15 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::tree","file":"packages/blade/resources/views/components/tree.blade.php"},
  "api":{
   "names_of":"blade",
@@ -37,6 +36,7 @@
    "fieldNames",
    "loadUrl",
    "name",
+   "parentKeys",
    "selectedKeys",
    "showLine",
    "treeData"
@@ -50,7 +50,7 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens. How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys, selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text \"No data\" without it). `treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them). The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked, and one per checked key whose node comes later with `load-url`. Alpine (`ispaTree`) adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load from `load-url` (GET `?key=<node key>`, a JSON list of child nodes). Footprint: fluid, height rows of 24px, 32px with block nodes. Vue twin: i-tree. The Vue `loadData` function and `title` slot cannot cross from Blade: `load-url` and the node's `title` string replace them.",
+  "doc":"What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens. How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys, selectedKeys, checkedKeys, checkable, name, loadUrl, parentKeys; slot empty (shown while there are no nodes; the text \"No data\" without it). `treeData` is a list of ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them). The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked, and one per checked key whose node comes later with `load-url`. Alpine (`ispaTree`) adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load from `load-url` (GET `?key=<node key>`, a JSON list of child nodes). `parentKeys` names the parent of each checked key that loads later (`$rights->pluck('parent_id', 'id')`): with it the parent shows as half checked and unchecking it takes the key away. `data-unplaced` on the tree counts the checked keys whose parent is not known; these stay whatever is unchecked. Footprint: fluid, height rows of 24px, 32px with block nodes. Vue twin: i-tree. The Vue `loadData` function and `title` slot cannot cross from Blade: `load-url` and the node's `title` string replace them.",
   "props":{
    "blockNode":{"default":"false"},
    "checkable":{"default":"false"},
@@ -62,6 +62,7 @@
    "fieldNames":{"default":"[]"},
    "loadUrl":{"default":"null"},
    "name":{"default":"null"},
+   "parentKeys":{"default":"null"},
    "selectedKeys":{"default":"null"},
    "showLine":{"default":"false"},
    "treeData":{"default":"[]"}
@@ -179,6 +180,16 @@
    "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"(GET `?key=<node key>`, a JSON list of child nodes)"}]
   },
   {
+   "concept":"The parents of checked keys that are not loaded",
+   "contract":"parentKeys",
+   "status":"equivalent",
+   "name":"parentKeys",
+   "note":"An array or a collection, such as `pluck('parent_id', 'id')`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tree.blade.php","text":"'parentKeys' => null"}]
+  },
+  {
    "concept":"Boxes",
    "contract":"checkable",
    "status":"equivalent",
@@ -232,7 +243,10 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "install":[
+   "composer require ispa-tech/element-blade:<version>",
+   "npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>"
+  ],
   "code":[
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
    "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
@@ -251,7 +265,7 @@
   "file":"packages/contracts/components/tree.md",
   "published":"components/tree.md",
   "status":"beta",
-  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "sections":["Data","State","Loading","Checked keys that are not loaded","Keyboard","Lines and blocks","Expressive"],
   "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
   "props":{
    "treeData":{"type":"array","default":[]},
@@ -264,7 +278,8 @@
    "checkedKeys":{"type":"array","default":null},
    "checkable":{"type":"boolean","default":false},
    "selectable":{"type":"boolean","default":true},
-   "loadData":{"type":"function","default":null}
+   "loadData":{"type":"function","default":null},
+   "parentKeys":{"type":"object","default":null}
   },
   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
   "slots":["title","empty"],
@@ -295,7 +310,7 @@
    ]
   },
   "adapter_notes":[
-   "In Blade, with `load-url` and a `name`, a key of `checked-keys` whose node is not loaded yet is posted from the start, also without a script; when the node arrives, its own box decides. The tree cannot know under which node such a key belongs, in any package: clearing a parent that is not loaded leaves the saved keys under it checked. Open the node first, or let the server drop them. Without `load-url` a key without a node is not posted."
+   "In Blade, with `load-url` and a `name`, a key of `checked-keys` whose node is not loaded yet is posted from the start, also without a script; when the node arrives, its own box decides. Without `load-url` a key without a node is not posted; without a `name` it is only in the list of the `check` event."
   ]
  },
  "deprecated":[],

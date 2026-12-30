@@ -244,6 +244,7 @@
    ]
   },
   "adapter_notes":[
+   "In Vue and Blade the marks count: `dang` does not find \"Đặng\". React, HTML, Svelte and Astro find it. A `filterOption` function can decide otherwise.",
    "Without `showSearch` the field cannot be typed in, and a letter jumps to the option that starts with it. In Svelte, Astro and HTML the select filters its own options and has no search on a server."
   ]
  },
