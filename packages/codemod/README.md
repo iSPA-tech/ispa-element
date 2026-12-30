@@ -1,5 +1,77 @@
 # @ispa-tech/element-codemod
 
+Two tools in one binary, `element-codemod`: moving a Vue 3 application from Ant Design Vue to iSPA Element (`inventory`, `rewrite`), and keeping the iSPA Element version of a project in step (`check`, `upgrade`, `verify`, `undo`).
+
+## Upgrade a project
+
+```bash
+element-codemod check [dir] [--json]
+element-codemod upgrade [dir] --version X [--dry-run] [--install] [--offline] [--allow-dirty] [--report file.json] [--json]
+element-codemod verify [dir] [--json]
+element-codemod undo [dir] [--json]
+```
+
+`dir` is one project, by default the current folder, with the workspaces it declares (`workspaces` in `package.json`, `packages` in `pnpm-workspace.yaml`). The tool follows no symbolic link and runs no script. All iSPA Element packages share one number, written `YYYY.M.N` without leading zeros.
+
+### From 2026.12.19 to 2026.12.25
+
+```bash
+element-codemod upgrade --version 2026.12.25 --dry-run   # what would change, and what to act on; nothing is written
+element-codemod upgrade --version 2026.12.25 --install   # package.json and the lock file
+element-codemod verify
+git diff                                                  # review, test, commit: the tool commits nothing
+```
+
+The dry run prints:
+
+```
+Would change:
+  package.json  dependencies  @ispa-tech/element-vue  2026.12.19 -> 2026.12.25
+  package.json  dependencies  @ispa-tech/element-tokens  ^2026.12.19 -> 2026.12.25
+Dry run: nothing was written.
+To act on when you move:
+  2026.12.24 [vue] A form with text that a date or time picker cannot accept is no longer sent. ...
+  2026.12.25 [vue, ...] Pickers with OK: a press on the empty page or on a button now takes the choice ...
+Next:
+  npm install --ignore-scripts --no-workspaces
+```
+
+Without `--install` only the `package.json` files are written, and the install command is printed. `element-codemod undo` puts the files back; run your install again afterwards.
+
+### To 2027.1.1
+
+```bash
+element-codemod upgrade --version 2027.1.1 --dry-run
+element-codemod upgrade --version 2027.1.1 --install
+```
+
+- Write `2027.1.1`. `2027.01.01` is refused.
+- A caret range such as `^2026.12.25` never reaches 2027, because the year is the major version. The upgrade pins dependencies, so this ends for them.
+- A peer range is not changed. A library with the peer `^2026.12.25` gets `peer-unsatisfied` and exit code 1. Test the library with the new version first, then widen the range by hand, for example to `>=2026.12.25 <=2027.1.1`.
+
+### What is changed, and what is only reported
+
+| Changed | Only reported |
+|---|---|
+| `dependencies`, `devDependencies` and `optionalDependencies` in `package.json`: pinned to the exact number | `peerDependencies`; `workspace:`, `file:`, `link:`, git, URL, alias and `catalog:` entries; `overrides` and `resolutions`; Composer `ispa-tech/element-blade`; pub `ispa_element` |
+| The lock file, with `--install` only (npm or pnpm, `--ignore-scripts`) | yarn and bun lock files |
+
+### Safety
+
+- Uncommitted changes of a `package.json`, a lock file or `pnpm-workspace.yaml`, an untracked manifest, or a folder without git stop the upgrade. `--allow-dirty` goes on.
+- The target is looked up in the registry of the project with `npm view` or `pnpm view`. `--offline` skips that.
+- A write or install that fails, or `Ctrl+C`, puts every file back as it was. `node_modules` is not put back: install again.
+- The last run is recorded in `.element-upgrade/` of the project, which git ignores by itself. `undo` uses it, also after the process was killed, and refuses when a file has changed since.
+- With pnpm, `--install` is refused when the project has a `.pnpmfile.cjs`, a `pnpmfile` setting or `configDependencies`, because pnpm runs them during an install.
+
+### Exit codes and reports
+
+`0` fine, `1` a mismatch was found (for `upgrade`: something stays behind, the rest is done), `2` refused or failed. `--json` prints, and `--report file` writes, an object with `schemaVersion` (1), `status`, `dependencies`, `locked`, `problems` (each with a `code`), `changes`, `written`, `notes`, `warnings` and `commands`.
+
+`verify` is `check` plus: every npm dependency is one exact number, there is a lock file that fits the manifests, and what stands in `node_modules` fits the lock file.
+
+## From Ant Design Vue
+
 Moves a Vue 3 application from Ant Design Vue to iSPA Element, one component at a time. The rules come from `mappings.json` in this package: one entry per component, keyed by its contract id, with a `replaces` block and sometimes `also_replaces` (more antd tags that become the same component). `--mappings <file>` reads another file of the same shape.
 
 ## Inventory
