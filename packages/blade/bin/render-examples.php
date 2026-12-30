@@ -99,6 +99,25 @@ foreach (glob($repository.'/apps/docs/src/behaviour/*.blade.php') as $file) {
     file_put_contents("{$target}/behaviour/{$name}.html", $page(file_get_contents($file), 'en', "behaviour/{$name} (Blade)"));
 }
 
+// The pages of packages/gate/src/data-integrity.spec.ts (`pnpm gate:data-integrity`), with the script that notes what a form sends. The page with several
+// forms is rendered a second time as Laravel does after it refused the first form: with its input and its errors in the session.
+@mkdir("{$target}/data-integrity", 0777, true);
+foreach (glob($repository.'/apps/docs/src/data-integrity/*.blade.php') as $file) {
+    $name = basename($file, '.blade.php');
+    $blade = file_get_contents($file)."\n<iframe name=\"sink\" title=\"Answer of the form\" hidden></iframe>\n<script type=\"module\" src=\"/src/data-integrity/record.ts\"></script>\n";
+    file_put_contents("{$target}/data-integrity/{$name}.html", $page($blade, 'en', "data-integrity/{$name} (Blade)"));
+    if ($name === 'two-forms') {
+        session()->flashInput(['reason' => 'x', 'copies' => '7']);
+        $errors = (new Illuminate\Support\ViewErrorBag)->put('default', new Illuminate\Support\MessageBag(['reason' => 'Say more']));
+        session()->flash('errors', $errors);
+        request()->setLaravelSession(session()->driver());
+        view()->share('errors', $errors);
+        file_put_contents("{$target}/data-integrity/{$name}-refused.html", $page($blade, 'en', "data-integrity/{$name}, refused (Blade)"));
+        session()->flush();
+        view()->share('errors', new Illuminate\Support\ViewErrorBag);
+    }
+}
+
 // The pages of packages/gate/src/embed-privacy.spec.ts, a second time as a site with the YouTube picture turned off renders them.
 config(['ispa-element.embed.youtube_poster' => false]);
 foreach (glob($repository.'/apps/docs/src/behaviour/embed-privacy*.blade.php') as $file) {
