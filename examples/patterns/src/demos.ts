@@ -214,6 +214,11 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'form-array': {
+    vue: 'GuestList.vue',
+    react: 'GuestList.tsx',
+    props: () => [{ initial: [{ name: 'Ada Sample' }, { name: 'Briar Sample' }], save: (values: object) => sleepy('save', values, () => null) }],
+  },
 }
 
 /** Newest first, at noon UTC so that the local day is the same in most time zones. */

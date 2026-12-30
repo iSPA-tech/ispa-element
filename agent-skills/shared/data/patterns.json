@@ -411,6 +411,53 @@
    }
   },
   {
+   "id": "form-array",
+   "title": "A form with a list of rows",
+   "summary": "Add, remove and reorder rows, with a rule for each row and one for the whole list.",
+   "en": [
+    "form array",
+    "dynamic form",
+    "repeatable fields",
+    "add remove rows",
+    "reorder rows",
+    "field list"
+   ],
+   "vi": [
+    "danh sách dòng trong form",
+    "thêm xoá dòng",
+    "trường lặp lại",
+    "biểu mẫu nhiều dòng",
+    "sắp xếp dòng"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/GuestList.vue"
+     ],
+     "components": [
+      "button",
+      "form",
+      "form-item",
+      "input"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/GuestList.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "form-item",
+      "input"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: rows that are added and moved need state in the page."
+   }
+  },
+  {
    "id": "list-states",
    "title": "Loading, empty, error and ready",
    "summary": "The states of a list, with old rows kept when a reload fails.",
