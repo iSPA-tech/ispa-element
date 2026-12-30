@@ -128,6 +128,7 @@ import '@ispa-tech/element-css/all.css'
 - `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
 - `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
 - `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. While a promise of `onOk` runs, a modal does not call `onClose` and `onCancel`: Cancel, the button in the corner, Escape and the dark area do nothing until it settles. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
+- `sortOrder` of a table column (`ascend`, `descend` or `null`) makes the order of the table the page's: a press on a header calls `onChange` with the next order, and the page puts it back into the column. That is the way to keep the order in the address of a page or to set it from elsewhere. `defaultSortOrder` only gives the first order. Without both, the table keeps the order itself.
 - The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
 - `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.

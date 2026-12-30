@@ -28,6 +28,13 @@ export interface ITableColumn<Row> {
   ellipsis?: boolean
   /** A function sorts the rows here; `true` only reports, for a server that sorts. */
   sorter?: boolean | ((a: Row, b: Row) => number)
+  /**
+   * The order of the column, kept by the page: a press on the header only calls `onChange` of the table. `null` is no order.
+   * One sortable column with this prop, whatever its value, makes the order of the whole table the page's.
+   */
+  sortOrder?: SortOrder
+  /** The order at the start, when the table keeps it. The first column that has one counts. */
+  defaultSortOrder?: SortOrder
 }
 
 export interface ITableSorter {
@@ -56,13 +63,20 @@ export interface ITableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 const keyOf = <Row,>(column: ITableColumn<Row>, index: number) => column.key ?? (column.dataIndex === undefined ? String(index) : String(column.dataIndex))
+type Sort = { key: string; order: SortOrder }
+/** The first sortable column with an order in this field. */
+function sortOf<Row>(columns: Array<ITableColumn<Row>>, field: 'sortOrder' | 'defaultSortOrder'): Sort {
+  const at = columns.findIndex((column) => column.sorter && column[field])
+  return at < 0 ? { key: '', order: null } : { key: keyOf(columns[at]!, at), order: columns[at]![field]! }
+}
 const text = (value: unknown) => (value === null || value === undefined || typeof value === 'object' ? null : String(value))
 
 export function ITable<Row>({
   columns, dataSource = [], rowKey = 'key', size, loading = false, rowSelection, pagination, onChange, emptyText, className, ...rest
 }: ITableProps<Row>) {
   const { t } = useIspaConfig()
-  const [sort, setSort] = useState<{ key: string; order: SortOrder }>({ key: '', order: null })
+  const [ownSort, setOwnSort] = useState(() => sortOf(columns, 'defaultSortOrder'))
+  const sort = columns.some((column) => column.sorter && 'sortOrder' in column) ? sortOf(columns, 'sortOrder') : ownSort
   const given = pagination || {}
   const [ownPage, setOwnPage] = useState(given.defaultCurrent ?? 1)
   const [ownSize, setOwnSize] = useState(given.defaultPageSize ?? 10)
@@ -91,7 +105,7 @@ export function ITable<Row>({
   }
   function toggleSort(key: string) {
     const next = { key, order: nextSortOrder(sort.key === key ? sort.order : null) }
-    setSort(next)
+    setOwnSort(next)
     report(current, pageSize, next)
   }
 

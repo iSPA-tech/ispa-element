@@ -427,6 +427,57 @@ describe('ITable', () => {
     expect(document.body.textContent).toContain('Nothing here')
   })
 
+  describe('the order of a column', () => {
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
+    const order = () => screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort')
+    const sort = () => fireEvent.click(screen.getByRole('button', { name: /Name/ }))
+
+    it('starts with `defaultSortOrder`, and is the table\'s from then on', () => {
+      const onChange = vi.fn()
+      render(<StrictMode><ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sorter: byName, defaultSortOrder: 'ascend' }]} onChange={onChange} /></StrictMode>)
+      expect([order(), names()]).toEqual(['ascending', ['Apple', 'Pear']])
+      expect(onChange).not.toHaveBeenCalled()
+      sort()
+      expect([order(), names()]).toEqual(['descending', ['Pear', 'Apple']])
+      sort()
+      expect([order(), names()]).toEqual(['none', ['Pear', 'Apple']])
+    })
+
+    it('is the page\'s with `sortOrder`: a press only asks', () => {
+      const onChange = vi.fn()
+      const table = (sortOrder: 'ascend' | 'descend' | null) => (
+        <ITable rowKey="id" dataSource={rows} columns={[{ key: 'id', title: 'Id', dataIndex: 'id', sorter: true }, { title: 'Name', dataIndex: 'name', sorter: byName, sortOrder }]} onChange={onChange} pagination={{ pageSize: 1 }} />
+      )
+      const { rerender } = render(table(null))
+      sort()
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'name', field: 'name', order: 'ascend' })
+      expect([order(), names()]).toEqual(['none', ['Pear']])
+      rerender(table('ascend'))
+      expect([order(), names()]).toEqual(['ascending', ['Apple']])
+      sort()
+      expect(onChange.mock.lastCall![2].order).toBe('descend')
+      expect(order()).toBe('ascending')
+      // A change of the page tells the order that is shown.
+      fireEvent.click(screen.getByRole('button', { name: '2' }))
+      expect(onChange.mock.lastCall![0].current).toBe(2)
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'name', field: 'name', order: 'ascend' })
+      // One controlled column makes the others wait for the page too.
+      fireEvent.click(screen.getByRole('button', { name: 'Id' }))
+      expect(onChange.mock.lastCall![2]).toEqual({ columnKey: 'id', field: 'id', order: 'ascend' })
+      expect(screen.getByRole('columnheader', { name: 'Id' }).getAttribute('aria-sort')).toBe('none')
+    })
+
+    it('shows the order of a server, and leaves the rows as they came', () => {
+      render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sorter: true, sortOrder: 'ascend' }]} />)
+      expect([order(), names()]).toEqual(['ascending', ['Pear', 'Apple']])
+    })
+
+    it('needs a sorter', () => {
+      render(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name', sortOrder: 'ascend', defaultSortOrder: 'ascend' }]} />)
+      expect([order(), names()]).toEqual([null, ['Pear', 'Apple']])
+    })
+  })
+
   it('names each row checkbox with the first column that has a field', () => {
     render(
       <ITable
