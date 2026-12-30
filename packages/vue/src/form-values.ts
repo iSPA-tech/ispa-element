@@ -190,6 +190,16 @@ function changedBetween(was: unknown, now: unknown, again: unknown): boolean {
   return false
 }
 
+/** The value that `read` gives is another one than the noted one, or cannot be read. */
+export function differs(noted: unknown, read: () => unknown): boolean {
+  try {
+    const now = read()
+    return !sameValue(noted, now) && changedBetween(noted, noteValue(now), noteValue(read()))
+  } catch {
+    return true
+  }
+}
+
 /**
  * Notes the values of keys at one moment and tells which of them differed since, at any time when other code could read them.
  *
@@ -207,13 +217,7 @@ export function followValues<K>(read: (key: K) => unknown) {
   /** The value of `key` is another one now, or cannot be read: then the next note of it fails, where the submit can answer. */
   function moved(key: K): boolean {
     const note = notes.get(key)
-    if (!note) return false
-    try {
-      const now = read(key)
-      return !sameValue(note.value, now) && changedBetween(note.value, noteValue(now), noteValue(read(key)))
-    } catch {
-      return true
-    }
+    return !!note && differs(note.value, () => read(key))
   }
   function drop(key: K) {
     const note = notes.get(key)
