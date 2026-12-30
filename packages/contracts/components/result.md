@@ -8,6 +8,7 @@ api:
     status: { type: string, default: info, values: [success, error, info, warning, '404', '403', '500'] }
     title: { type: string, default: '' }
     subTitle: { type: string, default: '' }
+    headingLevel: { type: number, default: 2 }
   slots: [default, icon, title, subTitle, extra]
   events: []
 states: [idle]
@@ -31,4 +32,6 @@ What happened, in one glance, and what to do next.
 - `extra` holds the next actions, centred under the text. The default slot is for more detail, in a sunken block.
 
 The title is a heading of level 2. On a page where the result is the whole content, give the page its own
-level 1 heading.
+level 1 heading, or set `headingLevel` to 1 so that the title is that heading. `headingLevel` takes 1 to 6 (any other
+number is 2), follows the outline of the page and does not change the look. It is a prop of Vue; the other
+adapters always draw a level 2.

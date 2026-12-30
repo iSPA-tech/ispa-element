@@ -34,6 +34,9 @@ class ComponentsTest extends TestCase
             'dataSource' => 'Blade lists loop over their records with @foreach and write one list-item for each, so there is no data prop.',
             'loading' => 'Shows skeleton rows while the records load. Vue only for now (design review of December 2026); the Blade port follows once the shared behaviour is settled.',
         ],
+        'result' => [
+            'headingLevel' => 'Sets the level of the title\'s heading. Vue only for now (contract of result); Blade always draws a level 2.',
+        ],
         'input-number' => [
             'formatter' => 'A function in Vue; Blade cannot take a function prop.',
             'parser' => 'A function in Vue; Blade cannot take a function prop.',
