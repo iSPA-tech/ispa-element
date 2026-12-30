@@ -1,0 +1,55 @@
+{
+  "component": "empty",
+  "rows": [
+    {
+      "concept": "The picture", "kind": "prop", "contract": "icon",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["source: A picture for the circle, 24px (20px in the simple look). Left out, an inbox."], "note": "React content, not the name of a registered icon."},
+        "svelte": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["source: The path of a picture of 24 by 24 for the circle, or a snippet. Left out, an inbox."], "note": "The path of an SVG or a snippet, not the name of a registered icon."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/empty.html: <span class=\"ispa-empty__circle ispa-empty__circle--default\">"], "note": "The page writes the `<svg>` in this element."},
+        "astro": {"status": "different", "kind": "prop", "name": "icon", "evidence": ["source: The path of a picture of 24 by 24 for the circle. Left out, an inbox. The slot `icon` takes any other."], "note": "The path of an SVG, not the name of a registered icon."},
+        "blade": {"status": "partial", "kind": "prop", "name": "icon", "evidence": ["source: 'icon' => 'inbox-outline'","source: `icon` is a name from `config('ispa-element.icons')`"], "note": "The names are those of the config of Laravel, not of the Vue plugin."}
+      }
+    },
+    {
+      "concept": "What is missing", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: What is missing.","source: title?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: What is missing.","source: title?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/empty.html: <p class=\"ispa-empty__title\">No orders yet</p>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: What is missing. The slot `title` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: 'title' => ''"]}
+      }
+    },
+    {
+      "concept": "Why it is empty", "kind": "prop", "contract": "description",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "description", "evidence": ["source: description?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "description", "evidence": ["source: description?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/empty.html: <p class=\"ispa-empty__description\">New orders show up here.</p>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "description", "evidence": ["source: The slot `description` takes markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "description", "evidence": ["source: 'description' => ''"]}
+      }
+    },
+    {
+      "concept": "The small look", "kind": "prop", "contract": "simple",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: The small look of a table or a select."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: The small look of a table or a select."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: The small look of a table or a select."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "simple", "evidence": ["source: 'simple' => false"]}
+      }
+    },
+    {
+      "concept": "The next step", "kind": "slot", "contract": "action",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: action?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: action?: Snippet"], "note": "A prop: a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/empty.html: <div class=\"ispa-empty__action\">"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: <slot name=\"action\" />"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "action", "evidence": ["source: slots action"]}
+      }
+    }
+  ]
+}

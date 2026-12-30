@@ -1,0 +1,75 @@
+{
+  "component": "popover",
+  "rows": [
+    {
+      "concept": "Open or closed", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: open?: boolean","source: Left out, the popover opens and closes by itself."], "note": "The page changes it in `onOpenChange`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "open", "evidence": ["source: open = $bindable(false)","source: ontoggle={(event) =>"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: open","source: with a button that * names it in `popovertarget`"], "note": "The pointer, the focus or a button of the page opens it."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: 'x-modelable' => 'open'","source: `x-model` on the tag binds the state"], "note": "The first state; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "It opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onopenchange", "evidence": ["source: onopenchange?: (open: boolean) => void"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["source: dispatches `open-change`","packages/alpine/src/popover.ts: new CustomEvent('open-change', { bubbles: true, detail: now })"], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "What opens it", "kind": "prop", "contract": "trigger",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "trigger", "evidence": ["source: trigger = 'hover'"], "note": "Left out, the pointer opens it; the contract says a click. Write `trigger=\"click\"`."},
+        "svelte": {"status": "different", "kind": "prop", "name": "trigger", "evidence": ["source: trigger = 'hover'","source: With `click`, give the panel an `id` and the button `popovertarget` with it."], "note": "Left out, the pointer opens it, not a click. A click needs two ids that the page writes, and `click` does not go together with the others."},
+        "html": {"status": "different", "kind": "attribute", "name": "trigger", "evidence": ["readme: `trigger` (`hover`, `focus` or both; left out, the button opens it with `popovertarget`)"], "note": "`hover`, `focus` or both. For a click the page leaves it out and names the panel in `popovertarget` of the button."},
+        "astro": {"status": "different", "kind": "prop", "name": "trigger", "evidence": ["source: trigger = 'hover'","source: With `click`, give the panel an `id` and the button `popovertarget` with it."], "note": "Left out, the pointer opens it, not a click. A click needs two ids that the page writes, and `click` does not go together with the others."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "trigger", "evidence": ["source: 'trigger' => 'click'"]}
+      }
+    },
+    {
+      "concept": "The side", "kind": "prop", "contract": "placement",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: placement = 'top'"]},
+        "svelte": {"status": "partial", "kind": "prop", "name": "placement", "evidence": ["source: `top`, `bottom-start` and so on.","packages/html/src/popover.ts: the default is `bottom-start`"], "note": "Left out, it opens under the element; the contract says above it."},
+        "html": {"status": "partial", "kind": "attribute", "name": "placement", "evidence": ["readme: `placement` (`bottom-start`, `top` and so on)"], "note": "Left out, it opens under the element; the contract says above it."},
+        "astro": {"status": "partial", "kind": "prop", "name": "placement", "evidence": ["source: `top`, `bottom-start` and so on.","packages/html/src/popover.ts: the default is `bottom-start`"], "note": "Left out, it opens under the element; the contract says above it."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "placement", "evidence": ["source: 'placement' => 'top'"]}
+      }
+    },
+    {
+      "concept": "The title", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: ReactNode"], "note": "Text or React content."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: string | Snippet"], "note": "A text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/popover.html: <div id=\"filters-title\" class=\"ispa-popover__title\">Filters</div>"], "note": "An element of the page, which `aria-labelledby` of the panel names."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: title?: string","source: The slots `title` and `content` take markup."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: 'title' => ''"]}
+      }
+    },
+    {
+      "concept": "The content", "kind": "slot", "contract": "content",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "slot", "name": "content", "evidence": ["source: content?: ReactNode"], "note": "A prop that takes React content."},
+        "svelte": {"status": "equivalent", "kind": "slot", "name": "content", "evidence": ["source: content?: string | Snippet"], "note": "A prop: a text or a snippet."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/popover.html: <div class=\"ispa-popover__content\">Only posts that are published.</div>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "content", "evidence": ["source: The slots `title` and `content` take markup."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "content", "evidence": ["source: content (`<x-slot:content>`)"]}
+      }
+    },
+    {
+      "concept": "The element it opens beside", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: The element the panel opens beside."]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: Panel with a title and content beside an element, the children."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: Panel with a title and content beside an element, the default slot."]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (the trigger)"]}
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const examples = import.meta.glob<{ default: Component }>('./examples/*.vue', { eager: true })
 
-const shows: Record<string, () => void> = {
+const shows: Record<string, () => void | Promise<void>> = {
   button: () => expect(document.querySelector('button')!.textContent).toContain('Save'),
   input: () => expect((document.querySelector('label[for="name"]') && document.querySelector<HTMLInputElement>('input#name'))!.value).toBe('Ada'),
   select: () => expect(document.querySelector('[role="combobox"]')!.getAttribute('aria-label')).toBe('City'),
@@ -31,6 +31,16 @@ const shows: Record<string, () => void> = {
   drawer: () => expect(document.querySelector('dialog')!.textContent).toContain('Edit post'),
   popconfirm: () => expect(document.querySelector('button')!.textContent).toContain('Delete'),
   'range-picker': () => expect([...document.querySelectorAll('input')].map((one) => one.value).filter(Boolean)).toEqual(['10/12/2026', '14/12/2026']),
+  'radio-group': () => expect(document.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value).toBe('draft'),
+  'checkbox-group': () => expect([...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'chip-group': () => expect([...document.querySelectorAll<HTMLInputElement>('fieldset input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'input-number': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Guests"]')!.value).toBe('2'),
+  popover: async () => {
+    document.querySelector('button')!.click()
+    await nextTick()
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Only posts that are published.')
+  },
+  empty: () => expect(document.body.textContent).toMatch(/No orders yet[\s\S]*Create an order/),
 }
 
 afterEach(() => {
@@ -47,7 +57,7 @@ describe('the examples of the registry', () => {
     const said = [vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
     const wrapper = mount(examples[`./examples/${name}.vue`]!.default, { attachTo: document.body })
     await nextTick()
-    check()
+    await check()
     expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
     wrapper.unmount()
   })

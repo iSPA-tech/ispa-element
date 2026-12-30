@@ -99,7 +99,9 @@ function reader(built: TS.Program) {
       } else {
         // `(typeof SIZES)[number]` says nothing to a reader: the checker writes such a type out.
         const computed = /\b(typeof|keyof)\b/.test(declaration.type.getText())
-        types.set(title, computed ? printed(checker.getTypeAtLocation(declaration.name), ts.NodeBuilderFlags.NoTruncation | ts.NodeBuilderFlags.InTypeAlias) : ts.isTypeLiteralNode(declaration.type) ? members(declaration.type.members) : print(declaration.type))
+        const seen = computed ? printed(checker.getTypeAtLocation(declaration.name), ts.NodeBuilderFlags.NoTruncation | ts.NodeBuilderFlags.InTypeAlias) : null
+        // `any` is a type that did not resolve, such as one taken from an Astro component: what the source writes says more.
+        types.set(title, seen && seen !== 'any' ? seen : ts.isTypeLiteralNode(declaration.type) ? members(declaration.type.members) : print(declaration.type))
         if (!computed) collect(declaration.type)
       }
     })

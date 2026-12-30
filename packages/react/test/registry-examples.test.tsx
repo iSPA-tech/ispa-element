@@ -44,6 +44,15 @@ const shows: Record<string, () => void> = {
     expect(document.querySelector('[data-part="toast"]')!.textContent).toBe('Saved')
   },
   'range-picker': () => expect([...document.querySelectorAll('input')].map((one) => one.value).filter(Boolean)).toEqual(['10/12/2026', '14/12/2026']),
+  'radio-group': () => expect(document.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value).toBe('draft'),
+  'checkbox-group': () => expect([...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'chip-group': () => expect([...document.querySelectorAll<HTMLInputElement>('fieldset input[type="checkbox"]')].map((one) => one.checked)).toEqual([true, false]),
+  'input-number': () => expect(document.querySelector<HTMLInputElement>('input[aria-label="Guests"]')!.value).toBe('2'),
+  popover: () => {
+    fireEvent.click(document.querySelector('button')!)
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Only posts that are published.')
+  },
+  empty: () => expect(document.body.textContent).toMatch(/No orders yet[\s\S]*Create an order/),
 }
 
 afterEach(() => {

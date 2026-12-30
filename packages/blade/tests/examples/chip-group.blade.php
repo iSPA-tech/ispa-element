@@ -1,0 +1,1 @@
+<x-ispa::chip-group name="kinds" multiple label="Kind of place" :value="['cafe']" :options="[['value' => 'cafe', 'label' => 'Café', 'count' => 12], ['value' => 'park', 'label' => 'Park', 'count' => 4]]" />
