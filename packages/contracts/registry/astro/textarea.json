@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITextarea","file":"packages/astro/src/components/i-textarea.astro"},
@@ -49,6 +49,67 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The text",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"value",
+   "note":"The first text only. Read the current one from the textarea.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-textarea.astro","text":"value?: string | null"},
+    {"file":"packages/astro/README.md","text":"A native control holds each value."}
+   ]
+  },
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"different",
+   "name":"input",
+   "note":"The contract reports `change` on every keystroke; the browser's own `change` does not. Use `input`.",
+   "kind":"event",
+   "name_kind":"browser_event",
+   "evidence":[{"file":"packages/astro/README.md","text":"listen to `input` and `change`"}]
+  },
+  {"concept":"Enter was pressed","contract":"pressEnter","status":"unknown","kind":"event"},
+  {
+   "concept":"The field grows with the text",
+   "contract":"autoSize",
+   "status":"equivalent",
+   "name":"autoSize",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-textarea.astro","text":"Grow with the text: `true`, or bounds in rows."}]
+  },
+  {
+   "concept":"The number of characters",
+   "contract":"showCount",
+   "status":"equivalent",
+   "name":"showCount",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-textarea.astro","text":"showCount?: boolean"}]
+  },
+  {
+   "concept":"The first text of a field that keeps its own",
+   "contract":"defaultValue",
+   "status":"unsupported",
+   "note":"`value` is the first text.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-textarea.astro","absent":"defaultValue"}]
+  },
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-textarea.astro","text":"`error` or `warning`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

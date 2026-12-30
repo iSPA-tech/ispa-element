@@ -135,7 +135,7 @@ test('check: an event or a Blade name is an error only when the registry confirm
 test('a package without the component: status missing', () => {
   const out = ok(react, 'show', 'form')
   assert.match(out, /^form \(react\) missing/m)
-  assert.match(out, /MISSING: react does not have form \(.*exports no IForm\)\. Do not write it/)
+  assert.match(out, /MISSING: react does not have form \(.*exports no IForm\)\. Do not write it; `find "form"`/)
 })
 
 test('an API that was not read: not_read and unverified say unknown and name the declarations', () => {

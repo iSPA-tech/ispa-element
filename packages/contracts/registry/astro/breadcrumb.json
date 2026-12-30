@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"IBreadcrumb","file":"packages/astro/src/components/i-breadcrumb.astro"},
@@ -42,9 +42,62 @@
    "separator":{"type":"string","default":"'chevron'","doc":"`chevron` or `slash`."}
   },
   "types":{"Crumb":"{ label: string; href?: string; }"},
+  "importable":{"Crumb":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The crumbs",
+   "contract":"items",
+   "status":"partial",
+   "name":"items",
+   "note":"A crumb has no `to` for a router link.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","text":"export interface Crumb { label: string href?: string }"}]
+  },
+  {
+   "concept":"A crumb that runs code",
+   "contract":null,
+   "status":"unsupported",
+   "kind":"behaviour",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","text":"export interface Crumb { label: string href?: string }"}]
+  },
+  {
+   "concept":"The separator",
+   "contract":"separator",
+   "status":"equivalent",
+   "name":"separator",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","text":"`chevron` or `slash`."}]
+  },
+  {
+   "concept":"The name of the navigation",
+   "contract":"label",
+   "status":"equivalent",
+   "name":"label",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","text":"Accessible name of the navigation."}]
+  },
+  {
+   "concept":"Structured data for search engines",
+   "contract":"jsonLd",
+   "status":"unsupported",
+   "note":"The page writes the `BreadcrumbList` itself.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","absent":"jsonLd"}]
+  },
+  {
+   "concept":"The origin in front of the addresses of that data",
+   "contract":"baseUrl",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-breadcrumb.astro","absent":"baseUrl"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

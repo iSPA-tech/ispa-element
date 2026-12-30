@@ -28,11 +28,11 @@ const put = (root, path, text) => {
 
 const DECLARATIONS = {
   vue: {
-    'dist/index.d.ts': "export { IAlert, IButton, IDrawer, IForm, IFormItem, IInput, IModal, ITable } from './components';\n",
+    'dist/index.d.ts': "export { IAlert, IButton, IChart, IDatePicker, IDrawer, IForm, IFormItem, IInput, IModal, ITable } from './components';\n",
     'dist/components/i-modal.vue.d.ts': 'declare const _default: { modelValue: boolean; confirmLoading: boolean };\n',
   },
   react: {
-    'dist/index.d.ts': "export { IButton, IDrawer, IFormItem, IInput, IModal, IPopconfirm, ISelect, ITable, type IModalProps } from './components';\n",
+    'dist/index.d.ts': "export { IButton, IDatePicker, IDrawer, IFormItem, IInput, IModal, IPopconfirm, ISelect, ITable, type IModalProps } from './components';\n",
     'dist/components/i-modal.d.ts': 'export interface IModalProps {\n    open: boolean;\n    onOk?: () => void | Promise<unknown>;\n}\n',
   },
 }

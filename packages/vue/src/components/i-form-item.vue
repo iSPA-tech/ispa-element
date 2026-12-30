@@ -7,10 +7,10 @@
 -->
 <script setup lang="ts">
 import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, useId, useSlots, watch, watchEffect, type PropType } from 'vue'
+import { computed, Fragment, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowReactive, shallowRef, useId, useSlots, watch, watchEffect, type PropType, type VNode } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
-import { FORM, FORM_ITEM, claimFieldId, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing, type RuleCalls } from '../form-context'
+import { FORM, FORM_ITEM, claimFieldId, loneItems, releaseFieldId, type FormCol, type FormFieldEntry, type LabelSpacing, type RuleCalls } from '../form-context'
 import { forSubmit } from '../form-rule-calls'
 import type { FormFieldContext } from '../form-field'
 
@@ -76,7 +76,47 @@ onMounted(() => watch(plainId, claimId, { immediate: true }))
 onBeforeUnmount(() => plainId.value && releaseFieldId(plainId.value, claim))
 const fieldId = computed(() => (shared.value && plainId.value ? `${plainId.value}_${uid}` : plainId.value))
 const pathText = computed(() => namePath.value.join('-'))
-const labelFor = computed(() => props.htmlFor ?? fieldId.value)
+// Outside a form nothing else ties the label to its control, so the item sees to it: see `LoneItem`.
+const firstControl = shallowRef<symbol>()
+const controls = shallowReactive(new Map<symbol, () => string | undefined>())
+const started = ref(false)
+const loneFor = ref<string>()
+const linksAlone = computed(() => !form && hasLabel.value && props.htmlFor === undefined)
+const controlId = computed(() => fieldId.value ?? (linksAlone.value ? `${uid}-control` : undefined))
+const grouped = computed(() => started.value && linksAlone.value && controls.size > 1)
+
+/** Before the controls are there (on a server, and in the first render), what the slot shows says which control the label names. */
+const TAKES_ID = new Set(['IInput', 'ITextarea', 'IInputNumber', 'ISelect', 'ICascader', 'IAutoComplete', 'IDatePicker', 'ITimePicker'])
+function firstFor(): string | undefined {
+  const found: VNode[] = []
+  let unknown = false
+  const look = (nodes: unknown) => {
+    for (const node of Array.isArray(nodes) ? (nodes as VNode[]) : []) {
+      const type = node?.type as { name?: string } | string | symbol | undefined
+      if (type === Fragment || (typeof type === 'string' && !['input', 'select', 'textarea'].includes(type))) look(node.children)
+      else if (typeof type === 'string') unknown = true
+      else if (type && typeof type !== 'symbol') TAKES_ID.has(type.name ?? '') ? found.push(node) : (unknown = true)
+    }
+  }
+  look(slots.default?.())
+  if (found.length > 1) return fieldId.value
+  // A component of the page may hold any number of controls: the label then waits until they are there.
+  return found.length && !unknown ? ((found[0]!.props?.id as string | undefined) ?? controlId.value) : fieldId.value
+}
+const labelFor = computed(() => (!linksAlone.value ? (props.htmlFor ?? fieldId.value) : started.value ? loneFor.value : firstFor()))
+// After the page is drawn: the id of the page may sit on the root of a control, where a label cannot name it.
+onMounted(() => {
+  watch(
+    () => [controls.size, controls.values().next().value?.(), controlId.value, fieldId.value] as const,
+    ([count, own, id, plain]) => {
+      const labelable = own !== undefined && document.getElementById(own)?.matches('input, select, textarea, button')
+      // The `name` of an item has always tied its label to the first control, so it stays that way with several of them.
+      loneFor.value = count !== 1 ? plain : labelable ? own : id
+    },
+    { immediate: true, flush: 'post' },
+  )
+  started.value = true
+})
 const value = computed(() => getValue(form?.model.value, namePath.value))
 // The value the item started with: resetFields() puts it back.
 const initial = cloneValue(value.value)
@@ -180,6 +220,15 @@ const context: FormFieldContext = {
   required: isRequired,
 }
 provide(FORM_ITEM, context)
+if (!form)
+  loneItems.set(context, {
+    idFor: (control) => ((firstControl.value ??= control) === control ? controlId.value : undefined),
+    add: (control, ownId) => void controls.set(control, ownId),
+    remove: (control) => {
+      controls.delete(control)
+      if (firstControl.value === control) firstControl.value = controls.keys().next().value
+    },
+  })
 
 const root = ref<HTMLElement>()
 const key = Symbol('form-item')
@@ -295,7 +344,7 @@ function focusControl(event: MouseEvent) {
           <span v-if="!vertical" aria-hidden="true" class="relative -top-px ms-0.5 me-2" :class="showColon ? '' : 'invisible'">:</span>
         </label>
       </div>
-      <div ref="controlEl" data-part="control" class="flex min-w-0 flex-[1_1_auto] flex-col" :class="!vertical && (wrapperCol?.class ?? '')">
+      <div ref="controlEl" data-part="control" :role="grouped ? 'group' : undefined" :aria-labelledby="grouped ? labelId : undefined" class="flex min-w-0 flex-[1_1_auto] flex-col" :class="!vertical && (wrapperCol?.class ?? '')">
         <div class="relative flex min-h-8 items-center" data-part="control-input">
           <div class="max-w-full flex-auto"><slot /></div>
         </div>

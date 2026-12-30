@@ -13,12 +13,13 @@
   "events":{"state":"partial","reason":"callbacks that the framework alone declares are in `api.native_handlers`, not in `events`"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"render"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITextarea","file":"packages/svelte/src/components/i-textarea.svelte"},
  "api":{
   "names_of":"svelte",
@@ -51,6 +52,73 @@
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The text",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"value",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","text":"bind:value"}]
+  },
+  {
+   "concept":"Each keystroke, with the native event",
+   "contract":"change",
+   "status":"different",
+   "name":"oninput",
+   "note":"The contract reports `change` on every keystroke; the browser's own `onchange` does not. Use `oninput`.",
+   "kind":"event",
+   "name_kind":"native",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-textarea.svelte","text":"every other attribute goes to the textarea"},
+    {"file":"packages/svelte/README.md","text":"A text field, a checkbox and a button keep the events of the browser."}
+   ]
+  },
+  {
+   "concept":"Enter was pressed",
+   "contract":"pressEnter",
+   "status":"unsupported",
+   "note":"Look at the key in the native `onkeydown`.",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","absent":"onpressenter"}]
+  },
+  {
+   "concept":"The field grows with the text",
+   "contract":"autoSize",
+   "status":"equivalent",
+   "name":"autoSize",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","text":"Grow with the text: `true`, or bounds in rows."}]
+  },
+  {
+   "concept":"The number of characters",
+   "contract":"showCount",
+   "status":"equivalent",
+   "name":"showCount",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","text":"{#if showCount}"}]
+  },
+  {
+   "concept":"The first text of a field that keeps its own",
+   "contract":"defaultValue",
+   "status":"unsupported",
+   "note":"Give `value` without `bind:`.",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","absent":"defaultValue"}]
+  },
+  {
+   "concept":"Error or warning",
+   "contract":"status",
+   "status":"equivalent",
+   "name":"status",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-textarea.svelte","text":"`error` or `warning`."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

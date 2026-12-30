@@ -1,0 +1,41 @@
+{
+  "component": "menu",
+  "rows": [
+    {
+      "concept": "The chosen keys", "kind": "prop", "contract": "selectedKeys",
+      "adapters": {
+        "blade": {"status": "different", "kind": "prop", "name": "selectedKeys", "evidence": ["usage: `x-model` on the tag binds the chosen keys"], "note": "The first choice; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "An item was pressed", "kind": "event", "contract": "click",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "menu-click", "evidence": ["usage: the events are `menu-click` and `menu-select` (`click` and `select` are browser events)","packages/alpine/src/menu.ts: const detail = { key, keyPath: [key], domEvent: event }"], "note": "`{ key, keyPath, domEvent }` is in `$event.detail`. A listener for `click` gets the click of the browser."}
+      }
+    },
+    {
+      "concept": "An item was chosen", "kind": "event", "contract": "select",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "menu-select", "evidence": ["usage: the events are `menu-click` and `menu-select` (`click` and `select` are browser events)","packages/alpine/src/menu.ts: this.$dispatch('menu-select', { ...detail, selectedKeys: [key] })"], "note": "The detail of `menu-click` with `selectedKeys`, in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A press chooses the item", "kind": "prop", "contract": "selectable",
+      "adapters": {
+        "blade": {"status": "partial", "kind": "prop", "name": "selectable", "evidence": ["usage: inside a dropdown a click does not choose an item"], "note": "Inside a dropdown nothing turns it on."}
+      }
+    },
+    {
+      "concept": "The look of the list", "kind": "prop", "contract": "mode",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "mode", "evidence": ["source: 'mode' => 'vertical'"]}
+      }
+    },
+    {
+      "concept": "The items", "kind": "slot", "contract": "default",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["usage: slots default (menu-item and menu-divider)"]}
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-import { inject } from 'vue'
+import { getCurrentInstance, inject, onBeforeUnmount, onMounted, useAttrs } from 'vue'
 import { useIspaConfig } from './config'
-import { FORM, FORM_ITEM } from './form-context'
+import { FORM, FORM_ITEM, loneItems } from './form-context'
 
 /**
  * What a form item needs from a control inside it, and what it tells the control. The shape is the one
@@ -56,10 +56,23 @@ export function useFormField(): FormField {
   const form = inject(FORM, null)
   const config = useIspaConfig()
   const context = own === undefined ? config.formField() : own
+  const lone = own ? loneItems.get(own) : undefined
+  const control = Symbol()
+  // Only a control that asks for the id counts: a radio group or a switch names itself by the id of the label.
+  let asked = false
+  if (lone && getCurrentInstance()) {
+    const attrs = useAttrs()
+    onMounted(() => asked && lone.add(control, () => attrs.id as string | undefined))
+    onBeforeUnmount(() => lone.remove(control))
+  }
   return {
     onFieldChange: () => context?.onFieldChange(),
     onFieldBlur: () => context?.onFieldBlur(),
-    id: () => read(context?.id),
+    id: () => {
+      if (!lone) return read(context?.id)
+      asked = true
+      return lone.idFor(control)
+    },
     status: () => read(context?.status) ?? '',
     invalid: () => (read(context?.status) === 'error' ? 'true' : undefined),
     disabled: () => form?.disabled.value === true,

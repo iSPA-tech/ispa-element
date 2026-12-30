@@ -1,0 +1,329 @@
+# Coverage of the component registry
+
+Written by `node scripts/registry-coverage.mjs --write` from the stored registry. Do not edit it by hand.
+
+**Coverage is not correctness.** Coverage says that something is in the registry: a component was found, a name was read, a concept was mapped. It does not say
+that it is right. Correctness is the second table: what a check that does not use the generator compared with the packed package. A fact without such a check was
+read by the generator alone, however complete it looks. A fact that was compared can still lack a name; the names that a check had to leave out are counted.
+
+## Coverage: what is there
+
+| Per adapter | vue | react | svelte | html | astro | blade |
+| --- | --- | --- | --- | --- | --- | --- |
+| Components with a contract | 118 | 118 | 118 | 118 | 118 | 118 |
+| Available: found, and every name was read | 117 | 62 | 63 | 0 | 63 | 113 |
+| Found, but a name could not be read | 1 | 0 | 0 | 62 | 0 | 2 |
+| Unsupported: the adapter has none | 0 | 56 | 55 | 56 | 55 | 3 |
+| With a tested example | 19 | 18 | 19 | 19 | 19 | 19 |
+| With a page that the browser gate opens | 104 | 58 | 58 | 58 | 0 | 102 |
+| With code in the documentation of a package | 17 | 3 | 8 | 4 | 10 | 3 |
+| Without any example | 14 | 3 | 4 | 3 | 44 | 13 |
+| Mapped to the other adapters | 30 | 25 | 26 | 26 | 26 | 30 |
+| Mapped concepts | 229 | 193 | 200 | 200 | 200 | 229 |
+| ... of them unknown | 2 | 1 | 3 | 103 | 26 | 7 |
+| ... of them unsupported | 4 | 30 | 54 | 3 | 53 | 17 |
+| With something not read in the source | 1 | 0 | 0 | 15 | 6 | 115 |
+| With a name of the contract that is unknown here | 0 | 6 | 16 | 29 | 33 | 27 |
+
+## Correctness: what an independent check compared
+
+Entries that were compared, of the entries that have the fact. `0 / n`: no check of this kind, the generator alone read it. In brackets: names that the check had to leave out.
+
+| Fact | vue | react | svelte | html | astro | blade | How |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Names of props | 111 / 111 | 62 / 62 | 63 / 63 | 0 / 15 | 0 / 62 | 110 / 110 | declarations, php |
+| Names of events | 63 / 63 | 34 / 38 | 23 / 30 | 22 / 22 | 22 / 22 | 38 / 51 | declarations, events |
+| Names of slots | 61 / 69 | 34 / 34 | 34 / 34 | none | 0 / 36 | 0 / 71 | declarations |
+| Names of methods | 118 / 118 | 0 / 62 | 0 / 63 | 0 / 24 | 0 / 24 | 0 / 115 | declarations |
+| Two-way bindings | 118 / 118 | 8 / 62 | 63 / 63 | none | none | 0 / 115 | runtime, types |
+| The import | 118 / 118 | 62 / 62 | 63 / 63 | 62 / 62 | 0 / 63 | 0 / 115 | package |
+| The example runs | 19 / 19 | 18 / 18 | 19 / 19 | 19 / 19 | 19 / 19 | 19 / 19 | tests |
+| Types of props | 111 / 111 (6 left out) | 62 / 62 (16 left out) | 62 / 62 (5 left out) | none | 0 / 62 | 0 / 110 | types |
+| Required props | 118 / 118 | 62 / 62 | 63 / 63 | none | 0 / 62 | 0 / 110 | types |
+| Defaults of props | 111 / 111 | 47 / 55 (49 left out) | 47 / 49 (30 left out) | none | 0 / 56 | 110 / 110 | php, render, runtime |
+| Types of events | 22 / 23 | 36 / 38 (1 left out) | 30 / 30 | none | none | none | types |
+| What slots hand over | 66 / 69 (10 left out) | 34 / 34 | 34 / 34 | none | 0 / 36 | 0 / 71 | types |
+| Exposed members | 16 / 16 | 9 / 11 | none | 23 / 23 | 0 / 24 | none | script, types |
+| Importable types | 54 / 54 | 22 / 22 | 20 / 20 | none | 0 / 21 | 0 / 1 | types |
+| The stylesheet | none | none | none | 61 / 61 | none | none | stylesheet |
+
+The quotes and names of the mapping are looked up on every run. That they were read rightly is the word of the person who wrote them, so no cell counts as compared.
+
+## Details
+
+### Components by adapter
+
+A: available, every name was read. U: found, not every name could be read. `-`: the adapter has none. `e`: with an example that a test runs. `g`: with a page that the browser gate opens.
+
+| Group | Component | vue | react | svelte | html | astro | blade |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Data entry | auto-complete | A g | - | - | - | - | A g |
+| Data entry | cascader | A g | - | - | - | - | A g |
+| Data entry | checkbox | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | checkbox-group | A g | A | A | U | A | A g |
+| Data entry | chip-group | A g | A g | A g | U g | A | A g |
+| Data entry | color-input | A g | - | - | - | - | A g |
+| Data entry | date-picker | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | editable-text | A g | A g | A g | U g | A | A g |
+| Data entry | form | A e g | - | A e | U e | A e | A e g |
+| Data entry | form-item | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | input | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | input-number | A g | A g | A g | U g | A | A g |
+| Data entry | otp-input | A g | - | - | - | - | A g |
+| Data entry | password-strength | A g | - | - | - | - | A g |
+| Data entry | pricing-toggle | A g | - | - | - | - | A g |
+| Data entry | radio | A | A | A | U | A | A |
+| Data entry | radio-button | A | - | - | - | - | A |
+| Data entry | radio-group | A g | A g | A g | U g | A | A g |
+| Data entry | range-picker | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | rate | A g | A g | A g | U g | A | A g |
+| Data entry | segmented | A g | A g | A g | U g | A | A g |
+| Data entry | select | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | select-opt-group | A | - | - | - | - | A |
+| Data entry | select-option | A | - | - | - | - | A |
+| Data entry | slider | A g | A g | A g | U g | A | A g |
+| Data entry | sortable-list | A g | - | - | - | - | A g |
+| Data entry | switch | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | textarea | A e g | A e g | A e g | U e g | A e | A e g |
+| Data entry | theme-switch | A g | - | - | - | - | A g |
+| Data entry | time-picker | A g | A g | A g | U g | A | A g |
+| Data entry | time-range-picker | A g | A g | A g | U g | A | A g |
+| Data entry | upload | A g | - | - | - | - | A g |
+| Navigation | announcement-pill | A g | - | - | - | - | A g |
+| Navigation | back-to-top | A g | - | - | - | - | A g |
+| Navigation | breadcrumb | A e g | A e g | A e g | U e g | A e | A e g |
+| Navigation | command-palette | A g | - | - | - | - | A g |
+| Navigation | dropdown | A g | - | - | - | - | A g |
+| Navigation | language-switch | A g | - | - | - | - | A g |
+| Navigation | menu | A g | - | - | - | - | A g |
+| Navigation | menu-divider | A | - | - | - | - | A |
+| Navigation | menu-item | A | - | - | - | - | A |
+| Navigation | pagination | A e g | A e g | A e g | U e g | A e | A e g |
+| Navigation | steps | A g | A g | A g | U g | A | A g |
+| Navigation | tab-panel | A | - | - | - | - | A |
+| Navigation | tabs | A e g | A e g | A e g | U e g | A e | A e g |
+| Navigation | toc | A g | - | - | - | - | A g |
+| Layout | action-bar | A g | A g | A g | U g | A | A g |
+| Layout | backdrop | A g | - | - | - | - | A g |
+| Layout | box | A g | - | - | - | - | A g |
+| Layout | card | A e g | A e g | A e g | U e g | A e | A e g |
+| Layout | collapse | A g | A g | A g | U g | A | A g |
+| Layout | collapse-panel | A | - | - | - | - | A |
+| Layout | divider | A g | A g | A g | U g | A | A g |
+| Layout | sticky-header | A g | - | - | - | - | A g |
+| Data display | avatar | A g | A g | A g | U g | A | A g |
+| Data display | avatar-group | A g | A g | A g | U g | A | A g |
+| Data display | badge | A g | A g | A g | U g | A | A g |
+| Data display | badge-count | A g | A g | A g | U g | A | A g |
+| Data display | calendar | A g | - | - | - | - | A g |
+| Data display | chart | A g | - | - | - | - | - |
+| Data display | code-block | U g | - | - | - | - | U g |
+| Data display | compare-slider | A g | - | - | - | - | A g |
+| Data display | count | A g | A g | A g | U g | A | A g |
+| Data display | countdown | A g | A g | A g | U g | A | A g |
+| Data display | descriptions | A g | A g | A g | U g | A | A g |
+| Data display | descriptions-item | A | - | - | - | - | A |
+| Data display | embed | A g | - | - | - | - | A g |
+| Data display | empty | A g | A g | A g | U g | A | A g |
+| Data display | image | A g | - | - | - | - | A g |
+| Data display | lightbox | A g | A g | A g | U g | A | A g |
+| Data display | list | A g | - | - | - | - | A g |
+| Data display | list-item | A | - | - | - | - | A |
+| Data display | list-item-meta | A | - | - | - | - | A |
+| Data display | popover | A g | A g | A g | U g | A | A g |
+| Data display | qr-code | A g | A g | A g | U g | A | A g |
+| Data display | read-more | A g | A g | A g | U g | A | A g |
+| Data display | stat-strip | A | A | A | - | A | A g |
+| Data display | stat-tile | A g | A g | A g | U g | A | A g |
+| Data display | statistic | A g | A g | A g | U g | A | A g |
+| Data display | table | A e g | A e g | A e g | U e g | A e | A e g |
+| Data display | tag | A e g | A e g | A e g | U e g | A e | A e g |
+| Data display | ticker | A g | - | - | - | - | A g |
+| Data display | timeline | A g | A g | A g | U g | A | A g |
+| Data display | timeline-item | A | A | A | U | A | A |
+| Data display | tooltip | A g | A g | A g | U g | A | A g |
+| Data display | tree | A g | A g | A g | U g | A | A g |
+| Feedback | alert | A g | A g | A g | U g | A | A g |
+| Feedback | attention-strip | A g | A g | A g | U g | A | A g |
+| Feedback | confirm | A g | - | - | - | - | - g |
+| Feedback | drawer | A e g | A e g | A e g | U e g | A e | A e g |
+| Feedback | modal | A e g | A e g | A e g | U e g | A e | A e g |
+| Feedback | network-status | A g | - | - | - | - | A g |
+| Feedback | notification | A g | - | - | - | - | - g |
+| Feedback | popconfirm | A e g | A e g | A e g | U e g | A e | A e g |
+| Feedback | progress | A g | A g | A g | U g | A | A g |
+| Feedback | reading-progress | A g | - | - | - | - | A g |
+| Feedback | result | A g | A g | A g | U g | A | A g |
+| Feedback | save-status | A g | - | - | - | - | A g |
+| Feedback | skeleton | A g | A g | A g | U g | A | A g |
+| Feedback | spin | A g | A g | A g | U g | A | A g |
+| Feedback | toast | A g | - | - | - | - | U g |
+| Feedback | usage-meter | A g | A g | A g | U g | A | A g |
+| General | add-to-calendar | A g | - | - | - | - | A g |
+| General | app-download | A g | - | - | - | - | A g |
+| General | button | A e g | A e g | A e g | U e g | A e | A e g |
+| General | copy-button | A g | A g | A g | U g | A | A g |
+| General | float-button | A g | - | - | - | - | A g |
+| General | icon | A g | - | - | - | - | A g |
+| General | share-button | A g | - | - | - | - | A g |
+| General | text-effect | A g | - | - | - | - | A g |
+| General | toggle-button | A g | A g | A g | U g | A | A g |
+| Marketing | banner | A g | - | - | - | - | A g |
+| Marketing | carousel | A g | - | - | - | - | A g |
+| Marketing | carousel-item | A | - | - | - | - | A |
+| Marketing | logo-marquee | A g | - | - | - | - | A g |
+| Marketing | plan-compare | A g | - | - | - | - | A g |
+| Marketing | rating-summary | A g | A g | A g | U g | A | A g |
+| Marketing | testimonial | A g | - | - | - | - | A g |
+| **Total** | 118 | 118 | 62 | 63 | 62 | 63 | 115 |
+|  | available | 117 | 62 | 63 | 0 | 63 | 113 |
+|  | with a tested example | 19 | 18 | 19 | 19 | 19 | 19 |
+|  | with a gate page | 104 | 58 | 58 | 58 | 0 | 104 |
+
+### Examples by kind, over the entries that exist
+
+An entry can have more than one kind. `none`: there is no example of any kind.
+
+| Kind | vue | react | svelte | html | astro | blade |
+| --- | --- | --- | --- | --- | --- | --- |
+| tested: a test of the package runs it | 19 | 18 | 19 | 19 | 19 | 19 |
+| gate: a page of the repository that the browser gate opens | 104 | 58 | 58 | 58 | 0 | 102 |
+| documentation: code that a text of a package shows | 17 | 3 | 8 | 4 | 10 | 3 |
+| documentation only | 0 | 1 | 0 | 0 | 0 | 0 |
+| none | 14 | 3 | 4 | 3 | 44 | 13 |
+
+### Metadata accuracy: the state of each group, over the entries that exist
+
+`verified`: an independent check compared it (`by`). `extracted`: the generator read it and nothing else compared it.
+
+| Group | Adapter | verified | extracted | partial | unknown | unsupported | not_applicable | Checked by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| props | vue | 118 |  |  |  |  |  | declarations |
+| props | react | 62 |  |  |  |  |  | declarations |
+| props | svelte | 63 |  |  |  |  |  | declarations |
+| props | html |  | 24 |  |  |  | 38 |  |
+| props | astro |  | 63 |  |  |  |  |  |
+| props | blade | 115 |  |  |  |  |  | php |
+| events | vue | 118 |  |  |  |  |  | declarations |
+| events | react | 56 |  | 6 |  |  |  | declarations |
+| events | svelte | 47 |  | 16 |  |  |  | declarations |
+| events | html | 22 | 8 |  |  |  | 32 | events |
+| events | astro | 22 | 41 |  |  |  |  | events |
+| events | blade | 38 | 76 | 1 |  |  |  | events |
+| slots | vue | 109 | 8 | 1 |  |  |  | declarations |
+| slots | react | 62 |  |  |  |  |  | declarations |
+| slots | svelte | 63 |  |  |  |  |  | declarations |
+| slots | html |  |  |  |  |  | 62 |  |
+| slots | astro |  | 57 | 6 |  |  |  |  |
+| slots | blade |  | 113 | 2 |  |  |  |  |
+| methods | vue | 118 |  |  |  |  |  | declarations |
+| methods | react |  | 62 |  |  |  |  |  |
+| methods | svelte |  | 63 |  |  |  |  |  |
+| methods | html |  | 24 |  |  |  | 38 |  |
+| methods | astro |  | 24 |  |  |  | 39 |  |
+| methods | blade |  |  |  | 115 |  |  |  |
+| models | vue | 118 |  |  |  |  |  | runtime |
+| models | react | 8 | 54 |  |  |  |  | types |
+| models | svelte | 63 |  |  |  |  |  | types |
+| models | html |  |  |  |  |  | 62 |  |
+| models | astro |  |  |  |  |  | 63 |  |
+| models | blade |  | 115 |  |  |  |  |  |
+| import | vue | 118 |  |  |  |  |  | package |
+| import | react | 62 |  |  |  |  |  | package |
+| import | svelte | 63 |  |  |  |  |  | package |
+| import | html | 62 |  |  |  |  |  | package |
+| import | astro |  | 63 |  |  |  |  |  |
+| import | blade |  | 115 |  |  |  |  |  |
+| comparison | vue |  | 117 | 1 |  |  |  |  |
+| comparison | react |  | 62 |  |  |  |  |  |
+| comparison | svelte |  | 63 |  |  |  |  |  |
+| comparison | html |  |  | 62 |  |  |  |  |
+| comparison | astro |  | 63 |  |  |  |  |  |
+| comparison | blade |  | 113 | 2 |  |  |  |  |
+| mapping | vue |  |  | 30 | 88 |  |  |  |
+| mapping | react |  |  | 25 | 37 |  |  |  |
+| mapping | svelte |  |  | 26 | 37 |  |  |  |
+| mapping | html |  |  | 26 | 36 |  |  |  |
+| mapping | astro |  |  | 26 | 37 |  |  |  |
+| mapping | blade |  |  | 30 | 85 |  |  |  |
+| example | vue | 19 |  |  | 99 |  |  | tests |
+| example | react | 18 |  |  | 44 |  |  | tests |
+| example | svelte | 19 |  |  | 44 |  |  | tests |
+| example | html | 19 |  |  | 43 |  |  | tests |
+| example | astro | 19 |  |  | 44 |  |  | tests |
+| example | blade | 19 |  |  | 96 |  |  | tests |
+
+### Mapping by component and status
+
+Cells of the five adapters beside Vue, whose names are those of the contract.
+
+| Component | Concepts | equivalent | renamed | partial | different | unsupported | unknown |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| checkbox | 4 | 8 | 5 |  | 4 | 1 | 2 |
+| date-picker | 10 | 10 | 4 | 2 | 18 | 9 | 7 |
+| form | 7 | 3 |  |  | 6 | 10 | 9 |
+| form-item | 6 | 7 | 3 | 6 | 4 | 5 | 5 |
+| input | 8 | 14 | 4 | 2 | 8 | 3 | 9 |
+| input-number | 9 | 15 | 4 |  | 11 | 7 | 8 |
+| radio | 3 | 6 | 4 |  | 2 |  | 3 |
+| radio-group | 7 | 12 | 1 | 9 | 6 | 3 | 4 |
+| range-picker | 8 | 7 | 3 |  | 14 | 8 | 8 |
+| select | 9 | 8 | 7 | 4 | 9 | 10 | 7 |
+| switch | 7 | 9 | 3 |  | 11 | 8 | 4 |
+| textarea | 7 | 14 | 3 |  | 9 | 3 | 6 |
+| time-picker | 8 | 6 | 2 |  | 14 | 10 | 8 |
+| time-range-picker | 10 | 11 | 2 | 5 | 14 | 10 | 8 |
+| upload | 10 | 3 |  | 2 | 4 | 1 |  |
+| breadcrumb | 6 | 10 |  | 4 | 4 | 8 | 4 |
+| dropdown | 7 | 4 |  |  | 3 |  |  |
+| menu | 6 | 2 |  | 1 | 3 |  |  |
+| menu-item | 6 | 3 |  |  | 2 | 1 |  |
+| pagination | 8 | 11 | 5 |  | 11 | 5 | 8 |
+| tabs | 6 | 8 | 3 |  | 13 | 3 | 3 |
+| table | 11 | 10 | 3 | 4 | 18 | 11 | 9 |
+| tag | 5 | 13 | 2 | 1 | 4 | 3 | 2 |
+| tooltip | 6 | 18 | 2 | 1 | 4 | 3 | 2 |
+| tree | 14 | 18 | 13 | 6 | 26 | 5 | 2 |
+| alert | 7 | 17 | 2 |  | 7 | 4 | 5 |
+| drawer | 8 | 13 | 3 | 4 | 12 | 3 | 5 |
+| modal | 10 | 7 | 4 | 4 | 22 | 8 | 5 |
+| popconfirm | 7 | 9 | 7 | 5 | 5 | 6 | 3 |
+| button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
+| **Total** | 229 | 288 | 96 | 68 | 273 | 157 | 140 |
+| in react |  | 72 | 46 | 13 | 31 | 30 | 1 |
+| in svelte |  | 46 | 31 | 19 | 47 | 54 | 3 |
+| in html |  | 7 | 9 | 9 | 69 | 3 | 103 |
+| in astro |  | 44 | 7 | 14 | 56 | 53 | 26 |
+| in blade |  | 119 | 3 | 13 | 70 | 17 | 7 |
+
+Without a mapping: 88 components.
+
+### Fields, over the entries that exist
+
+Names with the fact, of all names of that kind in the adapter.
+
+| Field | vue | react | svelte | html | astro | blade |
+| --- | --- | --- | --- | --- | --- | --- |
+| Props with a type | 770 / 770 | 548 / 548 | 523 / 523 | 0 / 81 | 448 / 448 | 0 / 787 |
+| Props with a default in the source | 763 / 770 | 196 / 548 | 132 / 523 | 0 / 81 | 153 / 448 | 787 / 787 |
+| Props with a comment | 483 / 770 | 230 / 548 | 248 / 523 | 0 / 81 | 269 / 448 | 0 / 787 |
+| Events with a declared signature | 45 / 184 | 101 / 101 | 44 / 44 | 0 / 41 | 0 / 41 | 0 / 87 |
+| Events with the arguments where they are raised | 139 / 184 | 0 / 101 | 0 / 44 | 41 / 41 | 41 / 41 | 87 / 87 |
+| Slots with what they hand over read | 124 / 124 | 79 / 79 | 70 / 70 | none | 74 / 74 | 117 / 117 |
+| Entries whose exposed members were read | 118 / 118 | 62 / 62 | 63 / 63 | 62 / 62 | 63 / 63 | 0 / 115 |
+| Entries that expose something | 16 / 118 | 11 / 62 | 0 / 63 | 23 / 62 | 24 / 63 | 0 / 115 |
+| Entries with a two-way binding | 49 / 118 | 8 / 62 | 30 / 63 | 0 / 62 | 0 / 63 | 18 / 115 |
+| Entries with a message to the developer | 8 / 118 | 0 / 62 | 0 / 63 | 0 / 62 | 0 / 63 | 2 / 115 |
+| Entries with a note about the adapter | 31 / 118 | 6 / 62 | 5 / 63 | 1 / 62 | 5 / 63 | 45 / 115 |
+| Entries with a deprecated name | 4 / 118 | 3 / 62 | 3 / 63 | 3 / 62 | 3 / 63 | 3 / 115 |
+
+### Not read
+
+| Adapter | What | Where |
+| --- | --- | --- |
+| vue | names | code-block `slots` |
+| html | props.type | 15 entries |
+| astro | names | steps `slots`, tabs `slots`, collapse `slots`, descriptions `slots`, stat-strip `slots`, tree `slots` |
+| blade | exposed | 115 entries |
+| blade | props.type | 110 entries |
+| blade | names | code-block `slots`, toast `events` |

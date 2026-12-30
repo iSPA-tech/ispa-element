@@ -9,7 +9,7 @@
  "import":null,
  "use":"<x-ispa::collapse>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::collapse","file":"packages/blade/resources/views/components/collapse.blade.php"},
  "api":{
   "names_of":"blade",

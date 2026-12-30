@@ -1,0 +1,66 @@
+{
+  "component": "tabs",
+  "rows": [
+    {
+      "concept": "The chosen tab", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "activeKey", "evidence": ["source: item.key === (activeKey ?? own)","source: A key that matches no tab shows the first enabled one."], "note": "With `activeKey` the page changes it in `onChange`. Without it the tabs keep their own choice, from `defaultActiveKey`."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "active", "evidence": ["source: The key of the tab that is open; left out, the first one that can be chosen."]},
+        "html": {"status": "different", "kind": "attribute", "name": "aria-selected", "evidence": ["packages/html/src/tabs.ts: tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')","readme: Method `select(index)`"], "note": "On the tab that is open at first. A script calls `select(index)`."},
+        "astro": {"status": "different", "kind": "prop", "name": "active", "evidence": ["source: The key of the tab that is open; left out, the first one that can be chosen.","packages/html/README.md: Method `select(index)`"], "note": "The first choice only. A script calls `select(index)` of the tag."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: the value binds with `x-model` on the tag"], "note": "The first choice; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "Another tab was chosen", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (key: string) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (key: string) => void"]},
+        "html": {"status": "different", "kind": "event", "name": "ispa:change", "evidence": ["readme: | `ispa:change` | `<ispa-tabs>` | `index`, `tab` and `panel` |"], "note": "`event.detail` has the index and the elements, not a key."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:change", "evidence": ["packages/html/README.md: | `ispa:change` | `<ispa-tabs>` | `index`, `tab` and `panel` |"], "note": "`event.detail` has the index and the elements, not a key."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/tabs.ts: this.$dispatch('change', next)"], "note": "The key is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The panels", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface ITabItem { key: string label: ReactNode children?: ReactNode disabled?: boolean }"], "note": "A list, not elements in a slot: `children` of an item is its panel."},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: content?: string | Snippet"], "note": "A list, not elements in a slot: `content` of an item is its panel."},
+        "html": {"status": "different", "kind": "attribute", "name": "role", "evidence": ["readme: A `[role=\"tablist\"]` and its panels"], "note": "The page writes the tabs and an element with `role=\"tabpanel\"` for each, in the same order."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: The slot of this name is the panel. The slot `<key>-label` takes a label with markup."], "note": "A list; the slot with the key of an item is its panel."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["usage: slots default (`<x-ispa::tab-panel>`s)"]}
+      }
+    },
+    {
+      "concept": "Lines or boxes", "kind": "prop", "contract": "type",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: type?: 'line' | 'card'"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: `line` or `card`."]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: `line` or `card`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "type", "evidence": ["source: 'type' => 'line'"]}
+      }
+    },
+    {
+      "concept": "The next tab is chosen by itself", "kind": "prop", "contract": "autoplay",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: autoplay"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: autoplay"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: autoplay"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "autoplay", "evidence": ["usage: With `autoplay` (off by default) Alpine chooses the next tab every `interval` ms (default 6000)"]}
+      }
+    },
+    {
+      "concept": "The name of the row of tabs", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["contract: Give the bar a name with `aria-label` or `aria-labelledby` on the root"]},
+        "react": {"status": "equivalent", "kind": "prop", "name": "aria-label", "evidence": ["source: `aria-label` and `aria-labelledby` name the tab bar; every other attribute goes to the root."]},
+        "svelte": {"status": "different", "kind": "prop", "name": "label", "evidence": ["source: Names the row of tabs."], "note": "`aria-label` on the component lands on the root, not on the row of tabs."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "different", "kind": "prop", "name": "label", "evidence": ["source: Names the row of tabs."], "note": "`aria-label` on the component lands on the root, not on the row of tabs."},
+        "blade": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["usage: Give the bar a name with `aria-label` or `aria-labelledby` on the tag."]}
+      }
+    }
+  ]
+}

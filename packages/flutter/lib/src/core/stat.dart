@@ -34,12 +34,13 @@ String formatStat(
 }
 
 /// A formatted value split into the figure and its unit (currency symbol or %). `before` says the locale writes the unit in
-/// front of the figure.
+/// front of the figure. A minus in front of the symbol (`-$5`) keeps the text whole, because the unit would stand between the minus
+/// and the figure.
 ({String main, String unit, bool before}) splitStatUnit(String text) {
   final after = RegExp(r'^(.*?)\s*(₫|\$|€|%|VND|đ)$', unicode: true).firstMatch(text);
   if (after != null) return (main: after[1]!, unit: after[2]!, before: false);
-  final front = RegExp(r'^(-?)(₫|\$|€)\s*(.*)$', unicode: true).firstMatch(text);
-  if (front != null) return (main: front[1]! + front[3]!, unit: front[2]!, before: true);
+  final front = RegExp(r'^(₫|\$|€)\s*(.*)$', unicode: true).firstMatch(text);
+  if (front != null) return (main: front[2]!, unit: front[1]!, before: true);
   return (main: text, unit: '', before: false);
 }
 

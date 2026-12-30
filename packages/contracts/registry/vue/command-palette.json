@@ -13,11 +13,19 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ICommandPalette","file":"packages/vue/src/components/i-command-palette.vue"},
  "api":{
@@ -45,6 +53,7 @@
   "events":{"select":{"type":"(item: Item) => void"},"update:modelValue":{"type":"(open: boolean) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Item":"{ id: string; label: string; group?: string; hint?: string; icon?: string; href?: string; keywords?: string[]; }"},
+  "importable":{"Item":false},
   "uses":{"components":["icon"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

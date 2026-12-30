@@ -13,11 +13,19 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ICompareSlider","file":"packages/vue/src/components/i-compare-slider.vue"},
  "api":{
@@ -47,6 +55,7 @@
   "events":{"change":{"type":"(value: number) => void"},"update:modelValue":{"type":"(value: number) => void"}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Picture":"{ src?: string; alt?: string; }"},
+  "importable":{"Picture":false},
   "messages":[
    {
     "kind":"warn",

@@ -13,11 +13,18 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "importable":{"by":"types"},
+  "models":{"by":"types"},
+  "prop_types":{"by":"types","left":["placement"]},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"ITooltip","file":"packages/svelte/src/components/i-tooltip.svelte"},
  "api":{
@@ -42,9 +49,67 @@
   },
   "slots":{"children":{"type":"import('svelte').Snippet"},"title":{"type":"string | Snippet","doc":"The hint."}},
   "types":{"Placement":"FloatingPlacement | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' | 'rightBottom'"},
+  "importable":{"Placement":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The hint",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A text or a snippet.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","text":"title?: string | Snippet"}]
+  },
+  {
+   "concept":"A hint with markup",
+   "contract":"title",
+   "status":"equivalent",
+   "name":"title",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","text":"title?: string | Snippet"}]
+  },
+  {
+   "concept":"Open or not, from the page",
+   "contract":"open",
+   "status":"partial",
+   "name":"open",
+   "note":"One way: it cannot be bound, and the page does not hear that the tooltip opened or closed.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","text":"Show or hide from the page. Left out, the pointer and the focus decide."}]
+  },
+  {
+   "concept":"It opened or closed",
+   "contract":"openChange",
+   "status":"unsupported",
+   "kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","absent":"onopenchange"}]
+  },
+  {
+   "concept":"The wait before it opens",
+   "contract":"mouseEnterDelay",
+   "status":"equivalent",
+   "name":"mouseEnterDelay",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","text":"Seconds the pointer rests on the trigger before the tooltip opens."}]
+  },
+  {
+   "concept":"The side",
+   "contract":"placement",
+   "status":"equivalent",
+   "name":"placement",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tooltip.svelte","text":"placement?: Placement"}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

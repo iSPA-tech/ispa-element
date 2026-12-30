@@ -53,6 +53,28 @@
       }
     },
     {
+      "concept": "One row at a time", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "kind": "prop", "name": "rowSelection", "evidence": ["source: selection.value?.type === 'radio'"], "note": "`type: 'radio'` in `rowSelection`."},
+        "react": {"status": "unsupported", "evidence": ["absent: radio"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: radio"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: radio"]},
+        "blade": {"status": "different", "kind": "prop", "name": "rowSelection", "evidence": ["usage: `row-selection` is `true` or an array (`type` checkbox|radio"], "note": "`type` is `radio` in `row-selection`."}
+      }
+    },
+    {
+      "concept": "A row that cannot be chosen", "kind": "behaviour", "contract": null,
+      "adapters": {
+        "vue": {"status": "different", "kind": "prop", "name": "rowSelection", "evidence": ["source: getCheckboxProps?: (record: Row) => { disabled?: boolean"], "note": "`getCheckboxProps` in `rowSelection`."},
+        "react": {"status": "unsupported", "evidence": ["absent: getCheckboxProps"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: getCheckboxProps"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: getCheckboxProps"]},
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
       "concept": "A cell with markup", "kind": "slot", "contract": "bodyCell",
       "adapters": {
         "react": {"status": "different", "kind": "prop", "name": "columns", "evidence": ["source: render?: (value: unknown, record: Row, index: number) => ReactNode"], "note": "`render` of the column."},

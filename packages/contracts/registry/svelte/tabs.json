@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"event_signatures":{"by":"types"},"importable":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ITabs","file":"packages/svelte/src/components/i-tabs.svelte"},
  "api":{
   "names_of":"svelte",
@@ -46,9 +47,66 @@
   "events":{"onchange":{"type":"(key: string) => void"}},
   "models":[{"prop":"active","bind":"bind:active"}],
   "types":{"ITab":"{ key: string; label: string | Snippet; content?: string | Snippet; disabled?: boolean; }"},
+  "importable":{"ITab":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"renamed",
+   "name":"active",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","text":"The key of the tab that is open; left out, the first one that can be chosen."}]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"renamed",
+   "name":"onchange",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","text":"onchange?: (key: string) => void"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list, not elements in a slot: `content` of an item is its panel.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","text":"content?: string | Snippet"}]
+  },
+  {
+   "concept":"Lines or boxes",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","text":"`line` or `card`."}]
+  },
+  {
+   "concept":"The next tab is chosen by itself",
+   "contract":"autoplay",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","absent":"autoplay"}]
+  },
+  {
+   "concept":"The name of the row of tabs",
+   "contract":null,
+   "status":"different",
+   "name":"label",
+   "note":"`aria-label` on the component lands on the root, not on the row of tabs.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tabs.svelte","text":"Names the row of tabs."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

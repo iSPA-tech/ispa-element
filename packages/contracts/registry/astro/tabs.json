@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
  "source":{"export":"ITabs","file":"packages/astro/src/components/i-tabs.astro"},
@@ -47,9 +47,71 @@
   "events":{"ispa:change":{"calls":["new CustomEvent('ispa:change', { bubbles: true, detail: { index, tab, panel: panels[index] } })"]}},
   "exposed":{"list":"HTMLElement | null","panels":"HTMLElement[]","refresh":"() => void","select":"(index: number) => void","tabs":"HTMLElement[]"},
   "types":{"ITab":"{ /** The slot of this name is the panel. The slot `<key>-label` takes a label with markup. */ key: string; label?: string; disabled?: boolean; }"},
+  "importable":{"ITab":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"active",
+   "note":"The first choice only. A script calls `select(index)` of the tag.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/astro/src/components/i-tabs.astro","text":"The key of the tab that is open; left out, the first one that can be chosen."},
+    {"file":"packages/html/README.md","text":"Method `select(index)`"}
+   ]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"ispa:change",
+   "note":"`event.detail` has the index and the elements, not a key.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/html/README.md","text":"| `ispa:change` | `<ispa-tabs>` | `index`, `tab` and `panel` |"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"different",
+   "name":"items",
+   "note":"A list; the slot with the key of an item is its panel.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tabs.astro","text":"The slot of this name is the panel. The slot `<key>-label` takes a label with markup."}]
+  },
+  {
+   "concept":"Lines or boxes",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tabs.astro","text":"`line` or `card`."}]
+  },
+  {
+   "concept":"The next tab is chosen by itself",
+   "contract":"autoplay",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tabs.astro","absent":"autoplay"}]
+  },
+  {
+   "concept":"The name of the row of tabs",
+   "contract":null,
+   "status":"different",
+   "name":"label",
+   "note":"`aria-label` on the component lands on the root, not on the row of tabs.",
+   "kind":"behaviour",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tabs.astro","text":"Names the row of tabs."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

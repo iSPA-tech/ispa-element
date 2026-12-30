@@ -20,6 +20,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 2 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"stylesheet":{"by":"stylesheet"}},
  "source":{"tag":null,"class":"ispa-pagination","file":"packages/html/demo/pagination.html"},
  "api":{
   "names_of":"html",

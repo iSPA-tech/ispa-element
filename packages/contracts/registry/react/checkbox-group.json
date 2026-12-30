@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"importable":{"by":"types"},"models":{"by":"types"},"prop_types":{"by":"types","left":["defaultValue","options","value"]},"required":{"by":"types"}},
  "source":{"export":"ICheckboxGroup","file":"packages/react/src/components/i-checkbox.tsx"},
  "api":{
   "names_of":"react",
@@ -47,6 +48,7 @@
   "exposed":{"ref":"Ref<HTMLInputElement>"},
   "models":[{"prop":"value","uncontrolled":"defaultValue"}],
   "types":{"ICheckboxOption<V>":"{ value: V; label?: ReactNode; disabled?: boolean; }"},
+  "importable":{"ICheckboxOption":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

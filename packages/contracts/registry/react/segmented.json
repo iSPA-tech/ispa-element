@@ -19,6 +19,13 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{
+  "defaults":{"by":"render","left":["value"]},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
+ },
  "source":{"export":"ISegmented","file":"packages/react/src/components/i-segmented.tsx"},
  "api":{
   "names_of":"react",
@@ -47,6 +54,7 @@
   },
   "events":{"onChange":{"type":"(value: string | number) => void"}},
   "types":{"ISegmentedOption":"{ label: ReactNode; value: string | number; disabled?: boolean; }"},
+  "importable":{"ISegmentedOption":true},
   "renamed":{"ariaLabel":"aria-label"},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

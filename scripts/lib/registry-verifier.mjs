@@ -22,7 +22,7 @@ const GENERAL = {
 export const METHODS = {
   declarations: 'The names were compared both ways with the TypeScript declarations of the packed package.',
   events: 'Each event was seen while the tests of the package ran its scripts, and no other event was seen from them.',
-  package: 'The import, the tag, the class and the stylesheet were looked up in the packed package and in its sample pages.',
+  package: 'The import, the tag, the class and the stylesheet were looked up in the packed package and in the sample pages of the repository.',
 }
 
 /** The names that the types of the installed Vue, React and Svelte components have. */

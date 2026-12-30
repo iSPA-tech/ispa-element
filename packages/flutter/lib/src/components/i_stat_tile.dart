@@ -111,20 +111,18 @@ class IStatTile extends StatelessWidget {
     final percent = meter != null && meter!.isFinite ? (meter!.clamp(0, 100) / 100).toDouble() : null;
 
     Widget figure(BuildContext context, String text) {
-      final (:main, :unit, before: _) = splitStatUnit(text);
+      final (:main, :unit, :before) = splitStatUnit(text);
+      final muted = theme.text(15, weight: FontWeight.w500, color: colors.inkMuted);
       // A long figure in a narrow cell gets smaller, it does not break.
       return FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
         child: Text.rich(
           TextSpan(
-            text: main,
             children: [
-              if (unit.isNotEmpty)
-                TextSpan(
-                  text: ' $unit',
-                  style: theme.text(15, weight: FontWeight.w500, color: colors.inkMuted),
-                ),
+              if (unit.isNotEmpty && before) TextSpan(text: unit, style: muted),
+              TextSpan(text: main),
+              if (unit.isNotEmpty && !before) TextSpan(text: ' $unit', style: muted),
             ],
           ),
           style: theme.text(26, weight: FontWeight.w600, color: ink, height: 1.25, tabular: true),

@@ -9,16 +9,17 @@
  "import":null,
  "use":"<x-ispa::tabs>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 6 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::tabs","file":"packages/blade/resources/views/components/tabs.blade.php"},
  "api":{
   "names_of":"blade",
@@ -49,6 +50,69 @@
   "models":[{"bind":"x-model"}],
   "not_read":["exposed","props.type"]
  },
+ "mapping":[
+  {
+   "concept":"The chosen tab",
+   "contract":"modelValue",
+   "status":"different",
+   "name":"modelValue",
+   "note":"The first choice; `x-model` on the tag binds the current one.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tabs.blade.php","text":"the value binds with `x-model` on the tag"}]
+  },
+  {
+   "concept":"Another tab was chosen",
+   "contract":"change",
+   "status":"different",
+   "name":"change",
+   "note":"The key is in `$event.detail`.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/alpine/src/tabs.ts","text":"this.$dispatch('change', next)"}]
+  },
+  {
+   "concept":"The panels",
+   "contract":"default",
+   "status":"equivalent",
+   "name":"default",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/blade/resources/views/components/tabs.blade.php","text":"slots default (`<x-ispa::tab-panel>`s)"}]
+  },
+  {
+   "concept":"Lines or boxes",
+   "contract":"type",
+   "status":"equivalent",
+   "name":"type",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/blade/resources/views/components/tabs.blade.php","text":"'type' => 'line'"}]
+  },
+  {
+   "concept":"The next tab is chosen by itself",
+   "contract":"autoplay",
+   "status":"equivalent",
+   "name":"autoplay",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/blade/resources/views/components/tabs.blade.php",
+     "text":"With `autoplay` (off by default) Alpine chooses the next tab every `interval` ms (default 6000)"
+    }
+   ]
+  },
+  {
+   "concept":"The name of the row of tabs",
+   "contract":null,
+   "status":"equivalent",
+   "name":"aria-label",
+   "kind":"behaviour",
+   "name_kind":"attribute",
+   "evidence":[{"file":"packages/blade/resources/views/components/tabs.blade.php","text":"Give the bar a name with `aria-label` or `aria-labelledby` on the tag."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{

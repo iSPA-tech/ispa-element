@@ -1,0 +1,105 @@
+{
+  "component": "time-range-picker",
+  "rows": [
+    {
+      "concept": "The chosen times", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value?: [Date | null, Date | null] | null"], "note": "A pair of `Date`, not a string or dayjs; only the time of day counts. The page changes it in `onChange`."},
+        "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["source: value?: [Date | null, Date | null] | null"], "note": "A pair of `Date`, not a string or dayjs; only the time of day counts."},
+        "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["packages/html/demo/time-picker.html: type=\"time\" name=\"hours\" value=\"08:30\""], "note": "The string of the native input, on each of the two; the first value only."},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"], "note": "Two strings, the first value; `x-model` on the tag binds the current one, and the form posts it."}
+      }
+    },
+    {
+      "concept": "The times changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "different", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: [Date, Date] | null) => void"], "note": "A pair of `Date`, without the text of the field."},
+        "svelte": {"status": "different", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: [Date | null, Date | null] | null) => void"], "note": "After each end: the other one may still be `null`."},
+        "html": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event: read the input."},
+        "astro": {"status": "different", "kind": "event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event: read the input."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["packages/alpine/src/time-picker.ts: new CustomEvent('change', { bubbles: true, detail: model })"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "Confirmed with OK", "kind": "event", "contract": "ok",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOk", "evidence": ["source: The pair was confirmed with OK."], "note": "With a pair of `Date`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onok"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "ok", "evidence": ["packages/alpine/src/time-picker.ts: new CustomEvent('ok', { bubbles: true, detail: modelOf(committed) })"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The panel opened or closed", "kind": "event", "contract": "openChange",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onOpenChange", "evidence": ["source: onOpenChange?: (open: boolean) => void"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: onopenchange"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "open-change", "evidence": ["packages/alpine/src/time-picker.ts: new CustomEvent('open-change', { bubbles: true, detail: open })"], "note": "The state is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The format of the value", "kind": "prop", "contract": "valueFormat",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a `Date`."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is a `Date`."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: valueFormat"], "note": "The value is the string of the native input."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "valueFormat", "evidence": ["usage: Values are strings in `value-format` (default `HH:mm:ss`)"]}
+      }
+    },
+    {
+      "concept": "The minutes between two choices", "kind": "prop", "contract": "minuteStep",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "minuteStep", "evidence": ["source: minuteStep?: number"]},
+        "svelte": {"status": "different", "kind": "attribute", "name": "step", "evidence": ["source: `step` is in seconds."], "note": "Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour."},
+        "html": {"status": "different", "kind": "attribute", "name": "step", "evidence": ["readme: The limits are `min`, `max` and `step` of the input"], "note": "Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour."},
+        "astro": {"status": "different", "kind": "attribute", "name": "step", "evidence": ["source: `step` is in seconds."], "note": "Seconds, in the native attribute: `step=\"900\"` is a quarter of an hour."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "minuteStep", "evidence": ["source: 'minuteStep' => 1"]}
+      }
+    },
+    {
+      "concept": "A clock of 12 hours", "kind": "prop", "contract": "use12Hours",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "use12Hours", "evidence": ["source: use12Hours?: boolean"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: use12Hours"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: use12Hours"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "use12Hours", "evidence": ["source: 'use12Hours' => false"]}
+      }
+    },
+    {
+      "concept": "An end before the start is swapped", "kind": "prop", "contract": "autoSwap",
+      "adapters": {
+        "react": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` keeps them in the fields, marks the end and gives no value. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "svelte": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "html": {"status": "partial", "kind": "attribute", "name": "auto-swap", "evidence": ["readme: `auto-swap` (swap an end before the start and say so)"], "note": "Left out, an end before the start is swapped without a word; write `auto-swap=\"false\"` to refuse it as Vue does."},
+        "astro": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["source: An end before the start: `true` swaps the two and says \"Swapped\"; `false` refuses the pair and says why. Left out, the two swap without a word."], "note": "Left out, an end before the start is swapped without a word; write `autoSwap={false}` to refuse it as Vue does."},
+        "blade": {"status": "partial", "kind": "prop", "name": "autoSwap", "evidence": ["usage: `auto-swap` does the same and says \"Swapped\" after the end"], "note": "Left out, an end before the start is swapped without a word; write `:auto-swap=\"false\"` to refuse it as Vue does."}
+      }
+    },
+    {
+      "concept": "A shift over midnight", "kind": "prop", "contract": "allowOvernight",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "allowOvernight", "evidence": ["source: Keep an end before the start as entered, and say \"Next day\", for a shift over midnight. Wins over `autoSwap`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "allowOvernight", "evidence": ["source: Keep an end before the start as entered and say \"Next day\". Wins over `autoSwap`."]},
+        "html": {"status": "equivalent", "kind": "attribute", "name": "allow-overnight", "evidence": ["readme: `allow-overnight`"]},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "allowOvernight", "evidence": ["source: Keep an end before the start as entered and say \"Next day\". Wins over `autoSwap`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "allowOvernight", "evidence": ["usage: `allow-overnight` keeps the pair and says \"Next day\"; it wins."]}
+      }
+    },
+    {
+      "concept": "An icon of the page", "kind": "slot", "contract": "suffixIcon",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: suffixIcon"]},
+        "svelte": {"status": "unsupported", "evidence": ["absent: suffixIcon"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: suffixIcon"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "suffixIcon", "evidence": ["usage: slot suffixIcon"]}
+      }
+    }
+  ]
+}

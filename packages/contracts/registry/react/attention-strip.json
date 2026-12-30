@@ -19,6 +19,7 @@
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"importable":{"by":"types"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"IAttentionStrip","file":"packages/react/src/components/i-attention-strip.tsx"},
  "api":{
   "names_of":"react",
@@ -44,6 +45,7 @@
   "types":{
    "AttentionItem":"{ key: string; /** `true` marks a yes/no condition, shown as \"!\". A row with 0 or `false` is not shown. */ count: number | boolean; label: string; description?: string; /** Text of the link or button. */ action?: string; /** `danger`; anything else is a warning. */ tone?: string; primary?: boolean; /** Gives the row a link. */ href?: string; /** Without `href`, gives the row a button. */ onAction?: () => void; disabled?: boolean; }"
   },
+  "importable":{"AttentionItem":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

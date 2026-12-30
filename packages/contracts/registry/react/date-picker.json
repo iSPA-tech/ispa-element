@@ -19,6 +19,14 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{
+  "defaults":{"by":"render","left":["locale","picker","presets","showTime"]},
+  "event_signatures":{"by":"types"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
+ },
  "source":{"export":"IDatePicker","file":"packages/react/src/components/i-date-picker.tsx"},
  "api":{
   "names_of":"react",
@@ -85,6 +93,7 @@
    "IDatePickerTime":"{ format?: string; use12Hours?: boolean; hourStep?: number; minuteStep?: number; secondStep?: number; }",
    "Picker":"'date' | 'week' | 'month' | 'quarter' | 'year'"
   },
+  "importable":{"IDatePickerTime":true,"Picker":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

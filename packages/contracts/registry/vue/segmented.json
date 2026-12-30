@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISegmented","file":"packages/vue/src/components/i-segmented.vue"},
  "api":{
   "names_of":"vue",
@@ -44,6 +45,7 @@
   "events":{"change":{"calls":["(value: Value)"]},"update:modelValue":{"calls":["(value: Value)"]}},
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Option":"{ label: string; value: Value; disabled?: boolean; }","Value":"string | number"},
+  "importable":{"Option":false,"Value":false},
   "messages":[{"kind":"warn","text":"[ispa-element] i-segmented is meant for 2 to 5 options; it received ${count}.","file":"packages/vue/src/components/i-segmented.vue"}],
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]

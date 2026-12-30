@@ -13,11 +13,19 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"partial","reason":"written by hand for 7 concepts, 6 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
+ },
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "deprecated":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"}
  },
  "source":{"export":"ISwitch","file":"packages/vue/src/components/i-switch.vue"},
  "api":{
@@ -60,6 +68,7 @@
   },
   "models":[{"prop":"modelValue","bind":"v-model","event":"update:modelValue"}],
   "types":{"Value":"boolean | string | number"},
+  "importable":{"Value":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -174,9 +183,7 @@
   "slots":[],
   "keyboard":[{"keys":["Space","Enter"],"action":"toggle"}],
   "aria":{"role":"switch","attributes":["aria-checked","aria-labelledby","aria-describedby","aria-label"]},
-  "adapter_notes":[
-   "In Blade, `name` makes the switch a form field: a hidden input posts `valueOn` or `valueOff` in both states (`true` and `false` post as `1` and `0`), Alpine keeps it in step, `old()` refills it, and the button carries `aria-invalid` and the id of the message. It always posts, so it needs no `_ispa_fields[]` marker; a disabled switch posts nothing. With a `name` the value is compared with `valueOn` as text, so the `1` of a database column is on. Without a `name` it posts nothing and compares with the type, as in Vue."
-  ]
+  "adapter_notes":[]
  },
  "deprecated":[],
  "dependencies":[]

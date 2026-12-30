@@ -13,12 +13,13 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"verified","by":"declarations"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"runtime"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
+ "checks":{"defaults":{"by":"runtime"},"importable":{"by":"types"},"models":{"by":"runtime"},"prop_types":{"by":"types"},"required":{"by":"types"}},
  "source":{"export":"ISteps","file":"packages/vue/src/components/i-steps.vue"},
  "api":{
   "names_of":"vue",
@@ -42,6 +43,7 @@
    "status":{"type":"string","default":"'process'","doc":"The status of the current step."}
   },
   "types":{"Step":"{ title?: string; subTitle?: string; description?: string; status?: string; }"},
+  "importable":{"Step":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },

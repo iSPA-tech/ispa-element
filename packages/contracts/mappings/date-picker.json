@@ -8,7 +8,7 @@
         "svelte": {"status": "different", "kind": "binding", "name": "value", "evidence": ["type: Date | null"], "note": "A `Date`, not a string or dayjs."},
         "html": {"status": "different", "kind": "attribute", "name": "value", "evidence": ["example: type=\"date\" name=\"due\" value=\"2026-12-14\""], "note": "The string of the native input; the first value only."},
         "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: extends PickerProps", "example: value=\"2026-12-14\""], "note": "The string of the native input; the first value only."},
-        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings, no dayjs"], "note": "A string in `value-format`; the first value only, the form posts the current one."}
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["usage: Values are strings, no dayjs"], "note": "A string in `value-format`, the first value; `x-model` on the tag binds the current one, and the form posts it."}
       }
     },
     {

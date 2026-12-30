@@ -73,7 +73,7 @@
         </div>
     @else
         <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-            <span class="tabular-nums" @if ($stat['full']) title="{{ $stat['full'] }}" @endif data-testid="stat-tile-value"><span class="text-2xl font-semibold leading-tight {{ $valueToneClass ?: 'text-ink' }}">{{ $stat['main'] }}</span>@if ($stat['unit'] !== '')<span class="ml-0.5 text-sm font-medium text-ink-muted">{{ $stat['unit'] }}</span>@endif</span>
+            <span class="tabular-nums" @if ($stat['full']) title="{{ $stat['full'] }}" @endif data-testid="stat-tile-value">@if ($stat['before'])<span class="mr-0.5 text-sm font-medium text-ink-muted">{{ $stat['unit'] }}</span>@endif<span class="text-2xl font-semibold leading-tight {{ $valueToneClass ?: 'text-ink' }}">{{ $stat['main'] }}</span>@if ($stat['unit'] !== '' && ! $stat['before'])<span class="ml-0.5 text-sm font-medium text-ink-muted">{{ $stat['unit'] }}</span>@endif</span>
             @if (filled($suffix))
                 <span class="text-sm font-medium text-ink-faint tabular-nums" data-testid="stat-tile-suffix">{{ $suffix }}</span>
             @endif

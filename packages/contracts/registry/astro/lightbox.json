@@ -49,6 +49,7 @@
   },
   "exposed":{"refresh":"() => void"},
   "types":{"ILightboxItem":"{ src: string; thumb?: string; alt: string; caption?: string; width?: number; height?: number; }"},
+  "importable":{"ILightboxItem":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

@@ -4,6 +4,7 @@ import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { registryFiles } from '../src/registry-files.ts'
+import { checksOf } from '../src/registry-states.ts'
 
 const root = path.resolve(import.meta.dirname, '../../..')
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8')
@@ -213,6 +214,8 @@ describe('what a render function hands to a slot', () => {
       expandedRowRender: { props: ['record', 'index', 'indent', 'expanded'] },
     })
     expect(slots('select').option).toEqual({ props: ['value', 'label'], spread: ['p.entry.raw'] })
+    // `:in-month` on a `<slot>` arrives as `inMonth`.
+    expect(slots('calendar').day.props).toEqual(['date', 'events', 'inMonth', 'isToday'])
     // The slots of a panel are not those of the tabs.
     for (const name of ['tabs', 'collapse', 'descriptions', 'select']) expect(slots(name).default, name).toEqual({})
     expect(slots('tree').title.props).toEqual(expect.arrayContaining(['key', 'title', 'dataRef']))
@@ -235,16 +238,42 @@ describe('the states of an entry', () => {
   })
 
   it('say "verified" only for what the independent check stored, and only while the facts are the same', () => {
-    const { entries } = JSON.parse(read('packages/contracts/registry-verified.json'))
+    const { entries, checks } = JSON.parse(read('packages/contracts/registry-verified.json'))
     let checked = 0
     for (const [name, one] of present)
       for (const group of GROUPS) {
         if (one.states[group].state !== 'verified' || group === 'example') continue
-        expect(entries[name]?.[group], `${name} ${group}`).toMatch(new RegExp(`^${one.states[group].by}:`))
+        expect(entries[name]?.[group] ?? checks[name]?.[group], `${name} ${group}`).toMatch(new RegExp(`^${one.states[group].by}:`))
         checked++
       }
     expect(checked).toBeGreaterThan(900)
     for (const [name, one] of present) if (one.states.example.state === 'verified') expect(one.example, name).not.toBeNull()
+  })
+
+  it('have the facts behind the names that the independent check compared, and name what it could not compare', () => {
+    const PART: Record<string, string> = { prop_types: 'props', required: 'props', defaults: 'props', event_signatures: 'events', slot_signatures: 'slots', exposed: 'exposed', importable: 'importable' }
+    let left = 0
+    for (const [name, one] of present)
+      for (const [check, given] of Object.entries<{ by: string; left?: string[] }>(one.checks ?? {})) {
+        for (const open of given.left ?? []) expect(Object.keys(one.signatures[PART[check]!]), `${name} ${check}`).toContain(open)
+        left += given.left?.length ?? 0
+      }
+    expect(left).toBeGreaterThan(50)
+    // A type with a parameter means something only where it is declared.
+    expect(json('react/select').checks.prop_types).toEqual({ by: 'types', left: ['defaultValue', 'options', 'value'] })
+    expect(json('vue/pagination').checks.defaults).toEqual({ by: 'runtime' })
+    // No independent method exists for these: they stay as they were read.
+    for (const [name, one] of present) if (name.startsWith('astro/')) expect(one.checks, name).toBeUndefined()
+  })
+
+  it('lose a check when one of its facts changes', () => {
+    const { api, signatures, styles = null } = json('vue/pagination')
+    const checks = (signature: typeof signatures) => Object.keys(checksOf('vue', 'pagination', { api, signature, styles }))
+    expect(checks(signatures)).toContain('defaults')
+    const changed = structuredClone(signatures)
+    changed.props.pageSize.default = '20'
+    expect(checks(changed)).not.toContain('defaults')
+    expect(checks(changed)).toContain('required')
   })
 
   it('never let a gap look complete', () => {
@@ -366,5 +395,73 @@ describe('the slots of an entry', () => {
     expect(missing(json('blade/select'))).toEqual(['option', 'tagRender', 'notFoundContent'])
     expect(missing(json('blade/app-download'))).toEqual(['ios', 'android'])
     expect(missing(json('blade/table'))).toEqual(['bodyCell', 'headerCell', 'expandedRowRender'])
+  })
+})
+
+// Findings F17 to F19 of the review of 2026-12-29, and the licence line of the pricing toggle.
+describe('the words that an entry takes from a text', () => {
+  const notes = (name: string): string[] => json(name).contract.adapter_notes
+
+  it('leave out a paragraph that names the package only to compare another one with it', () => {
+    expect(notes('vue/switch')).toEqual([])
+    expect(notes('blade/switch')).toHaveLength(1)
+    expect(notes('vue/count').join(' ')).not.toContain('differs from the Vue component')
+    expect(notes('vue/calendar').join(' ')).not.toContain('shared with Vue')
+    // A paragraph that says something about both stays with both.
+    for (const name of ['vue/compare-slider', 'blade/compare-slider']) expect(notes(name).join(' '), name).toContain('Without it Vue warns in development and Blade throws')
+    for (const name of ['react/button', 'svelte/button', 'astro/button']) expect(notes(name).join(' '), name).toContain('as `default` in React, Svelte and Astro')
+  })
+
+  it('have the usage of a Blade view, not the licence line that stands before it', () => {
+    const { doc } = json('blade/pricing-toggle').signatures
+    expect(doc).not.toContain('MIT License')
+    expect(doc).toContain('How to use it: props plans, plan, cycle')
+    for (const [name, one] of present) if (name.startsWith('blade/') && read(one.source.file).includes('How to use it:')) expect(one.signatures.doc, name).toContain('How to use it:')
+  })
+})
+
+describe('a native attribute with the name of a contract prop', () => {
+  it('is not the prop when it takes another kind of value', () => {
+    for (const adapter of ['react', 'svelte', 'astro']) {
+      const { api, contract } = json(`${adapter}/skeleton`)
+      expect(contract.props.title.type).toBe('boolean')
+      expect(api.inherited, adapter).not.toContain('title')
+      expect(api.native_props, adapter).toEqual(['title'])
+      expect(api.missing.props, adapter).toContain('title')
+      expect(json(`${adapter}/skeleton`).signatures.renamed?.title, adapter).toBeUndefined()
+      // The title of a button is the tooltip in the contract too.
+      expect(json(`${adapter}/button`).api, adapter).toMatchObject({ inherited: ['title'] })
+      expect(json(`${adapter}/button`).api.native_props, adapter).toBeUndefined()
+    }
+    expect(json('svelte/slider').api.inherited).toEqual(['disabled', 'max', 'min', 'step'])
+  })
+})
+
+describe('the types that the signatures name', () => {
+  it('say each whether the package exports it', () => {
+    let yes = 0
+    for (const [name, one] of present) {
+      const [adapter] = name.split('/')
+      const { types = {}, importable = {} } = one.signatures
+      expect(Object.keys(importable), name).toEqual(Object.keys(types).map((title) => title.replace(/<.*/, '')))
+      // The simple reader: `export { IBadge, type IBadgeProps }` and `export type { A, B }`. Plain HTML and Blade ship no types.
+      const index = ['html', 'blade'].includes(adapter!) ? '' : code(`packages/${adapter}/src/index.ts`)
+      const names = [...index.matchAll(/\btype (?:\w+ as )?(\w+)/g), ...[...index.matchAll(/export type \{([^}]*)\}/g)].flatMap(([, list]) => [...list!.matchAll(/(\w+)\s*(?:,|$)/g)])].map((one) => one[1])
+      for (const [type, given] of Object.entries(importable)) expect(given, `${name} ${type}`).toBe(names.includes(type))
+      yes += Object.values(importable).filter((given) => given === true).length
+    }
+    expect(yes).toBeGreaterThan(50)
+    // A type inside `<script setup>` cannot be exported at all.
+    expect(json('vue/pricing-toggle').signatures.importable).toEqual({ Cycle: false, Plan: false })
+  })
+})
+
+describe('a default', () => {
+  it('names no private constant', () => {
+    expect(json('vue/descriptions').signatures.props.column.default).toBe('{ xxl: 3, xl: 3, lg: 3, md: 3, sm: 2, xs: 1 }')
+    expect(json('astro/empty').signatures.props.icon.default).toMatch(/^'.*…'$/)
+    for (const [name, one] of present)
+      for (const [prop, { default: value }] of Object.entries<{ default?: string }>(one.signatures.props ?? {}))
+        if (value) expect(value.replace(/'(?:\\.|[^'\\])*'/g, '').match(/(?<![.\w])[A-Z][A-Z_]{2,}\b/)?.[0] ?? 'INF', `${name} ${prop}`).toBe('INF')
   })
 })

@@ -9,7 +9,7 @@
  "import":null,
  "use":"<x-ispa::pagination>",
  "states":{
-  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
+  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
   "events":{"state":"extracted","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
@@ -19,6 +19,7 @@
   "mapping":{"state":"partial","reason":"written by hand for 8 concepts, 7 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
+ "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::pagination","file":"packages/blade/resources/views/components/pagination.blade.php"},
  "api":{
   "names_of":"blade",
@@ -180,7 +181,9 @@
    {"keys":["Enter"],"action":"in simple mode, go to the typed page"}
   ],
   "aria":{"role":"navigation","attributes":["aria-current","aria-label","aria-disabled"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "**Blade** sends the new size with the page of the request. The view shows the last page for a number past the end, but the query of the application gets the number that was sent: limit it to the last page, or the list is empty."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"select, select-option","source":"packages/contracts/components/pagination.md"}],

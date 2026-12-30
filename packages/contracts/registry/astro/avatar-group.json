@@ -43,6 +43,7 @@
    "size":{"type":"string | number","default":"'default'","doc":"An avatar size: `small`, `default`, `large` or a number of pixels."}
   },
   "types":{"IAvatarGroupItem":"{ name: string; src?: string; }"},
+  "importable":{"IAvatarGroupItem":false},
   "uses":{"components":["avatar"],"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },

@@ -13,11 +13,20 @@
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
-  "models":{"state":"extracted"},
+  "models":{"state":"verified","by":"types"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
+  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+ },
+ "checks":{
+  "defaults":{"by":"render","left":["checked"]},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"types"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
  },
  "source":{"export":"ITree","file":"packages/svelte/src/components/i-tree.svelte"},
  "api":{
@@ -60,9 +69,152 @@
   "types":{
    "ITreeItem":"{ key: string; title?: string | Snippet; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"
   },
+  "importable":{"ITreeItem":true},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":[]
  },
+ "mapping":[
+  {
+   "concept":"The nodes",
+   "contract":"treeData",
+   "status":"different",
+   "name":"items",
+   "note":"The names of the fields are fixed, and `lazy` marks a node whose children load, where the contract marks a leaf with `isLeaf`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {"file":"packages/svelte/src/components/i-tree.svelte","text":"export interface ITreeItem { key: string"},
+    {"file":"packages/svelte/src/components/i-tree.svelte","text":"A change shows only with a new array: the tree is then drawn again."},
+    {"file":"packages/svelte/src/components/i-tree.svelte","absent":"fieldNames"}
+   ]
+  },
+  {
+   "concept":"The open nodes",
+   "contract":"expandedKeys",
+   "status":"renamed",
+   "name":"open",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"The keys of the nodes that are open, chosen and ticked."}]
+  },
+  {
+   "concept":"The chosen nodes",
+   "contract":"selectedKeys",
+   "status":"renamed",
+   "name":"selected",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"The keys of the nodes that are open, chosen and ticked."}]
+  },
+  {
+   "concept":"The ticked nodes",
+   "contract":"checkedKeys",
+   "status":"renamed",
+   "name":"checked",
+   "kind":"prop",
+   "name_kind":"binding",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"The keys of the nodes that are open, chosen and ticked."}]
+  },
+  {
+   "concept":"A node was chosen",
+   "contract":"select",
+   "status":"partial",
+   "name":"onselect",
+   "note":"The keys only, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"onselect?: (keys: string[]) => void"}]
+  },
+  {
+   "concept":"A node was opened or closed",
+   "contract":"expand",
+   "status":"partial",
+   "name":"onexpand",
+   "note":"The keys only, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"onexpand?: (keys: string[]) => void"}]
+  },
+  {
+   "concept":"A box was ticked or cleared",
+   "contract":"check",
+   "status":"partial",
+   "name":"oncheck",
+   "note":"The keys only, without the node.",
+   "kind":"event",
+   "name_kind":"event",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"oncheck?: (keys: string[]) => void"}]
+  },
+  {
+   "concept":"Children that load when a node opens",
+   "contract":"loadData",
+   "status":"different",
+   "name":"loadData",
+   "note":"Only for a node with `lazy: true`.",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[
+    {
+     "file":"packages/svelte/src/components/i-tree.svelte",
+     "text":"A lazy node without children opened. The page gives new `items`. The node closes again when the promise is rejected."
+    }
+   ]
+  },
+  {
+   "concept":"Boxes",
+   "contract":"checkable",
+   "status":"equivalent",
+   "name":"checkable",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"A box in each node. The boxes are sent with a form under `name`."}]
+  },
+  {
+   "concept":"No choice of a node",
+   "contract":"selectable",
+   "status":"unsupported",
+   "kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","absent":"selectable"}]
+  },
+  {
+   "concept":"Lines between the levels",
+   "contract":"showLine",
+   "status":"renamed",
+   "name":"lines",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"Lines that connect the levels."}]
+  },
+  {
+   "concept":"A node takes the whole row",
+   "contract":"blockNode",
+   "status":"renamed",
+   "name":"block",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"A node takes the whole row."}]
+  },
+  {
+   "concept":"A title with markup",
+   "contract":"title",
+   "status":"different",
+   "name":"items",
+   "note":"The `title` of an item takes a snippet.",
+   "kind":"slot",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"title?: string | Snippet"}]
+  },
+  {
+   "concept":"Shown while there are no nodes",
+   "contract":"empty",
+   "status":"equivalent",
+   "name":"empty",
+   "note":"A prop: a text or a snippet.",
+   "kind":"slot",
+   "name_kind":"slot",
+   "evidence":[{"file":"packages/svelte/src/components/i-tree.svelte","text":"Shown while there are no nodes; \"No data\" when left out."}]
+  }
+ ],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
