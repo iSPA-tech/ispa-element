@@ -21,6 +21,7 @@ npm install @ispa-tech/element-react @ispa-tech/element-css
 | `ICheckbox`, `ICheckboxGroup` | `checkbox.css`, and `checkbox-group.css` for the group |
 | `IChipGroup` | `chip-group.css`, `chip-group-item.css` |
 | `ICollapse` | `collapse.css` |
+| `IConfirm`, `confirm` | `confirm.css`, `button.css` |
 | `ICopyButton` | `copy-button.css` |
 | `ICount` | `count.css` |
 | `ICountdown` | `countdown.css` |
@@ -60,9 +61,11 @@ npm install @ispa-tech/element-react @ispa-tech/element-css
 | `ITabs` | `tabs.css` |
 | `ITag` | `tag.css` |
 | `ITextarea` | `textarea.css` |
+| `IThemeSwitch` | `theme-switch.css` |
 | `ITimeline`, `ITimelineItem` | `timeline.css`, `timeline-item.css` |
 | `ITimePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-picker.css` |
 | `ITimeRangePicker` | `picker.css`, `picker-panel.css`, `picker-time.css`, `picker-option.css`, `time-range-picker.css` |
+| `IToast`, `message` | `toast.css` |
 | `IToggleButton` | `toggle-button.css` |
 | `ITooltip` | `tooltip.css` |
 | `ITree` | `tree.css`, `tree-node.css` |
@@ -107,6 +110,21 @@ import { ITimeline, ITimelineItem } from '@ispa-tech/element-react'
 | `ITimeline` | `progress` | `false` | The line fills and the items light up as the page is read, only below `data-motion="expressive"` and not for people who asked for less motion. Everywhere else all items are lit. |
 | `ITimelineItem` | `color` | `blue` | `blue`, `green`, `red`, `gray`, `processing`, `success`, `warning`, `error`, or a hex or rgb colour. Not used with `progress`. |
 
+## Check a form
+
+There is no form component: the page keeps the form, checks it and gives `IFormItem` its `error`. The rules of the Vue form can be used for that. `validateValue` is in `@ispa-tech/element-core`; add that package to your own dependencies.
+
+```tsx
+import { validateValue } from '@ispa-tech/element-core'
+
+const rules = [{ required: true, message: 'Enter your email' }, { type: 'email' as const, message: 'This is not an email address' }]
+const { errors } = await validateValue(value, rules, { validateFirst: true })
+
+<IFormItem label="Email" required error={errors[0]}><IInput name="email" /></IFormItem>
+```
+
+`apps/docs/src/react/form-item/validate.tsx` in the repository is a complete form: a check when the focus leaves a field, a check of every field on submit, the focus on the first error, and an error that comes from the server.
+
 ## Next.js
 
 The package works in the App Router as it is. `examples/next` in the repository is a small application.
@@ -128,6 +146,10 @@ import '@ispa-tech/element-css/all.css'
 - `value` with `onChange` replaces `v-model`. The number field, slider, rating, switch, segmented control, chips and pickers show the `value` they are given, so the page keeps it.
 - `ISlider` also has `onChangeEnd`, called once when the pointer or the key is released. Use it to save.
 - `open` of a drawer and a modal, and `value` of a date picker, belong to the page: change them in `onClose` and `onChange`. While a promise of `onOk` runs, a modal does not call `onClose` and `onCancel`: Cancel, the button in the corner, Escape and the dark area do nothing until it settles. The popover and the alert keep their state themselves when `open` is left out. So do the tree with each list of keys, the popconfirm, and the lightbox when `index` is left out.
+- `sortOrder` of a table column (`ascend`, `descend` or `null`) makes the order of the table the page's: a press on a header calls `onChange` with the next order, and the page puts it back into the column. That is the way to keep the order in the address of a page or to set it from elsewhere. `defaultSortOrder` only gives the first order. Without both, the table keeps the order itself.
+- `message` raises a short message from anywhere in the browser, and one `<IToast />` near the root of the application, inside `IspaProvider`, shows it: `message.success('Saved')`, `message.error('Could not save')` (it stays until it is dismissed), `message.loading({ content: 'Publishing', key: 'publish', duration: 0 })` and then `message.success({ content: 'Published', key: 'publish' })`. The content can be any React content; it is drawn by `IToast`, so it reads the contexts around that and not those of the caller. Each call returns the function that closes its message. `useToast()` returns the same `message`. On a server a call does nothing.
+- `confirm({ title, content, okText, okType: 'danger', onOk, onCancel })` asks a question from anywhere in the browser, and one `<IConfirm />` near the root of the application, inside `IspaProvider`, shows it. A promise of `onOk` keeps OK busy; the dialog closes when it is fulfilled, and stays open when it is rejected, so show your own error and reject. That is a difference from `onOk` of a modal, where closing is the page's work. `confirmText` makes the person type a text first. The call returns `destroy()` and `update(options)`. The name is also that of a function of the browser: without the import, `confirm` is that one.
+- `IThemeSwitch` puts the choice on `<html data-theme>` and keeps it in `localStorage['ispa.theme']`; `onChange` only tells of it. It shows a stored choice but does not apply it, so that nothing flashes: an application that is drawn in the browser calls `applyTheme(readTheme())` of `@ispa-tech/element-core` before `createRoot(…).render(…)`. A page from a server sets `data-theme` in a small script in `<head>`, before the styles; with React, give `<html>` `suppressHydrationWarning`, because the server does not know the theme.
 - The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
 - `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.

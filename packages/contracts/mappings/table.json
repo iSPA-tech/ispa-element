@@ -24,7 +24,7 @@
     {
       "concept": "The order of a column", "kind": "prop", "contract": "columns",
       "adapters": {
-        "react": {"status": "equivalent", "kind": "prop", "name": "columns", "evidence": ["source: A function sorts the rows here; `true` only reports, for a server that sorts."], "note": "`sorter` of a column."},
+        "react": {"status": "equivalent", "kind": "prop", "name": "columns", "evidence": ["source: A function sorts the rows here; `true` only reports, for a server that sorts."], "note": "`sorter`, `sortOrder` and `defaultSortOrder` of a column; `sortDirections` is not there."},
         "svelte": {"status": "equivalent", "kind": "prop", "name": "columns", "evidence": ["source: A function sorts the rows here; `true` only reports, for a server that sorts."], "note": "`sorter` of a column."},
         "html": {"status": "different", "kind": "attribute", "name": "data-sort", "evidence": ["readme: On a header: `data-sort=\"number\"`."]},
         "astro": {"status": "different", "kind": "prop", "name": "columns", "evidence": ["source: The rows sort by this column. A string is the kind of value, such as `number`."], "note": "`sort` of a column; there is no compare function."},

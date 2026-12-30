@@ -5,7 +5,7 @@ import '@ispa-tech/element-css/select.css'
 import '@ispa-tech/element-css/spin.css'
 import '@ispa-tech/element-css/table.css'
 import '@ispa-tech/element-css/tag.css'
-import { ITable, ITag, type ITableColumn } from '@ispa-tech/element-react'
+import { ITable, ITag, type ITableColumn, type ITableSorter } from '@ispa-tech/element-react'
 import { useState } from 'react'
 
 type Parish = { uuid: string; name: string; deanery: string; members: number; status: string }
@@ -17,17 +17,17 @@ const all: Parish[] = Array.from({ length: 23 }, (_, i) => ({
   members: 120 + ((i * 37) % 400),
   status: i % 5 === 0 ? 'draft' : 'active',
 }))
-const columns: Array<ITableColumn<Parish>> = [
+const columnsFor = (order: ITableSorter['order']): Array<ITableColumn<Parish>> => [
   { title: 'Parish', dataIndex: 'name', width: 180 },
   { title: 'Deanery', dataIndex: 'deanery', width: 160 },
-  { title: 'Members', dataIndex: 'members', width: 120, align: 'right', sorter: true },
+  { title: 'Members', dataIndex: 'members', width: 120, align: 'right', sorter: true, sortOrder: order },
   { title: 'Status', dataIndex: 'status', width: 120, render: (_, record) => <ITag color={record.status === 'active' ? 'success' : 'default'}>{record.status}</ITag> },
 ]
 
 export default function TableServer() {
   // A server page: the example cuts it, as an API would.
   const [page, setPage] = useState(1)
-  const [order, setOrder] = useState<string | null>(null)
+  const [order, setOrder] = useState<ITableSorter['order']>(null)
   const sorted = order ? [...all].sort((a, b) => (order === 'ascend' ? a.members - b.members : b.members - a.members)) : all
   const [chosen, setChosen] = useState<Array<string | number>>([])
   const [log, setLog] = useState('Nothing yet')
@@ -36,7 +36,7 @@ export default function TableServer() {
       <section aria-labelledby="table-server">
         <h2 id="table-server" className="mb-3 text-sm font-semibold">Server pages, sort and selection</h2>
         <ITable
-          columns={columns}
+          columns={columnsFor(order)}
           dataSource={sorted.slice((page - 1) * 10, page * 10)}
           rowKey="uuid"
           size="small"
@@ -56,7 +56,7 @@ export default function TableServer() {
       <section aria-labelledby="table-empty">
         <h2 id="table-empty" className="mb-3 text-sm font-semibold">Empty, middle size</h2>
         <div style={{ width: 'min(480px, 100%)', fontSize: 14, lineHeight: '22px', color: 'var(--color-ink)' }} data-gate-target>
-          <ITable columns={columns.slice(1)} rowKey="uuid" size="middle" />
+          <ITable columns={columnsFor(null).slice(1)} rowKey="uuid" size="middle" />
         </div>
       </section>
     </div>
