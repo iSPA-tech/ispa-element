@@ -50,6 +50,8 @@ export type FormContext = {
   colon: ComputedRef<boolean>
   validateTrigger: ComputedRef<string | string[] | undefined>
   disabled: ComputedRef<boolean>
+  /** What `setFieldErrors` gave to this field. */
+  serverErrors: (entry: FormFieldEntry) => string[] | undefined
   register: (key: symbol, entry: FormFieldEntry) => void
   unregister: (key: symbol) => void
 }
@@ -66,6 +68,13 @@ export type ValidateErrorInfo = {
    */
   reason?: 'timeout'
 }
+
+/** Messages by field name; a nested name is written `'address.city'`, a row of a list `'rows.0.title'`. */
+export type FieldErrors = Record<string, string | string[]>
+/** What `setFieldErrors` did not show. `unknown`: no field has the name. `stale`: the field was edited or is gone, or the form was submitted again or reset, since the values were sent. */
+export type FieldErrorsResult = { unknown: Record<string, string[]>; stale: Record<string, string[]> }
+/** An error that a field shows. `rule`: a rule found it. `server`: `setFieldErrors` gave it. */
+export type ShownFieldError = { name: NameSegment[]; errors: string[]; source: 'rule' | 'server' }
 
 /**
  * @internal Not part of the public API: unstable, and may change or go without a release note. Why a submit ended without `finish` although

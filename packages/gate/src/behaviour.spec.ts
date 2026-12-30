@@ -557,6 +557,68 @@ for (const lang of ['en', 'vi'] as const)
       expect(requests).toBe(1)
     })
 
+// The errors of a 422 answer at the fields of a Vue form. Only a browser refuses the focus to a field that is still disabled.
+test.describe('vue: the errors of a server', () => {
+  const cities = (page: Page, n: number) => page.getByRole('textbox', { name: `City ${n}` })
+  /** Opens the page. Each request is answered with the next of `answers`: the errors of a 422, or 204 for none; `hold` is waited for first. */
+  async function openPage(page: Page, query: string, answers: Array<Record<string, string[]> | null>, hold?: Promise<void>) {
+    const bodies: unknown[] = []
+    await page.route('**/behaviour-sent', async (route) => {
+      bodies.push(route.request().postDataJSON())
+      const errors = answers.shift()
+      await hold
+      await route.fulfill(errors ? { status: 422, json: { message: 'The given data was invalid.', errors } } : { status: 204 })
+    })
+    await page.goto(`/behaviour.html?page=vue-server-errors${query}`)
+    await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
+    return bodies
+  }
+
+  test('a 422 marks its fields, focuses the first of the page and keeps the values; the next save is sent', async ({ page }) => {
+    const bodies = await openPage(page, '', [{ 'rows.1.city': ['No such city', 'Check the map'], 'rows.0.city': ['Closed'], budget: ['No money'] }, null])
+    await press(page, 'Save')
+    await expect(cities(page, 1)).toBeFocused()
+    await expect(cities(page, 1)).toHaveAttribute('aria-invalid', 'true')
+    await expect(cities(page, 1)).toHaveAccessibleDescription('Closed')
+    await expect(cities(page, 2)).toHaveAccessibleDescription('No such city Check the map')
+    await expect(cities(page, 2)).toHaveValue('Atlantis')
+    await expect(page.getByTestId('other')).toHaveText('No money')
+    if (process.env.GATE_SHOTS) await page.screenshot({ path: `${process.env.GATE_SHOTS}/server-errors.png` })
+    await cities(page, 1).pressSequentially('!')
+    await expect(cities(page, 1)).not.toHaveAttribute('aria-invalid')
+    await expect(cities(page, 2)).toHaveAttribute('aria-invalid', 'true')
+    // The second city is as it was, and the server may accept it now.
+    await press(page, 'Save')
+    await expect(page.getByTestId('saved')).toHaveText('1')
+    await expect(cities(page, 2)).not.toHaveAttribute('aria-invalid')
+    expect(bodies).toEqual([{ title: 'Dune', rows: [{ city: 'Hue' }, { city: 'Atlantis' }] }, { title: 'Dune', rows: [{ city: 'Hue!' }, { city: 'Atlantis' }] }])
+  })
+
+  test('with the error summary the heading takes the focus and a link leads to its field', async ({ page }) => {
+    await openPage(page, '&summary', [{ 'rows.1.city': ['No such city'], title: ['Taken'] }])
+    await press(page, 'Save')
+    await expect(page.getByRole('heading', { name: 'Please fix these fields' })).toBeFocused()
+    await expect(page.locator('[data-part="summary"] li')).toHaveText(['Title: Taken', 'City 2: No such city'])
+    if (process.env.GATE_SHOTS) await page.screenshot({ path: `${process.env.GATE_SHOTS}/server-errors-summary.png` })
+    await page.getByRole('link', { name: 'City 2' }).click()
+    await expect(cities(page, 2)).toBeFocused()
+  })
+
+  test('an answer that comes after an edit and a removed row is shown where it is still true, and leaves the focus', async ({ page }) => {
+    let answer!: () => void
+    await openPage(page, '&open', [{ title: ['Taken'], 'rows.0.city': ['Closed'], 'rows.1.city': ['No such city'] }], new Promise((resolve) => (answer = resolve)))
+    await press(page, 'Save')
+    await press(page, 'Remove first row')
+    const title = page.getByRole('textbox', { name: 'Title' })
+    await title.fill('Dune 2')
+    answer()
+    await expect(page.getByTestId('other')).toHaveText('(stale title) (stale rows.0.city)')
+    await expect(cities(page, 2)).toHaveAccessibleDescription('No such city')
+    await expect(title).toBeFocused()
+    await expect(title).not.toHaveAttribute('aria-invalid')
+  })
+})
+
 // VALIDATE-2: a submit that overlaps other validations. Every check of the page waits for the test, so the order of the answers is exact.
 test.describe('vue: a submit that overlaps other validations', () => {
   type Values = Record<string, string>

@@ -78,6 +78,11 @@ const pages: Record<string, () => Promise<unknown>> = {
     await customElements.whenDefined('ispa-popconfirm')
     document.documentElement.dataset.ready = ''
   },
+  // A form whose page puts the errors of a 422 answer at the fields. `&summary` and `&open`: see the page.
+  async 'vue-server-errors'() {
+    const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./server-errors.vue')])
+    createApp(page.default).use(IspaElement).mount(target)
+  },
   // A form whose checks answer when the test says so, for a submit that overlaps other validations.
   async 'vue-overlap'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./overlap.vue')])

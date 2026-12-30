@@ -1,7 +1,7 @@
 export { IspaElement } from './plugin'
 export { ISPA_ELEMENT_CONFIG, useIspaConfig, textsOf, type IspaElementOptions } from './config'
 export { useFormField, type FormField, type FormFieldContext } from './form-field'
-export { FORM, FORM_ITEM, type ErrorField, type FormCol, type FormLayout, type ValidateErrorInfo } from './form-context'
+export { FORM, FORM_ITEM, type ErrorField, type FieldErrors, type FieldErrorsResult, type FormCol, type FormLayout, type ShownFieldError, type ValidateErrorInfo } from './form-context'
 export { Form, useForm } from './use-form'
 // Types that a page writes out for a prop, an event or a method. Each comes from its one source.
 export type { FormRule, NamePath } from '@ispa-tech/element-core'

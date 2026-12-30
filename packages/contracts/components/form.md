@@ -80,9 +80,10 @@ Through a template ref:
   Known limit in Vue: a call resolves with the values that the model holds when it resolves. A value that was typed or written during the
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
-- `clearValidate(names?)` clears the messages.
+- `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.
 - `getFieldsValue(names?)`.
+- `setFieldErrors(errors, values?)` and `getFieldErrors(names?)`, in Vue only: see Errors from a server.
 
 A name is a string or a path (`['address', 'city']`); a list of names is an array of them.
 
@@ -169,6 +170,40 @@ refused in the same way. So a check that never answers can, after about 1000 oth
 The form manages the validation and the submit until its answer. The request after `finish` belongs to the page: it sends it, shows that it
 is loading, blocks another submit until the result is known, and tries again. The form does not know of that request and accepts the next
 submit at any time. Whether a request that arrives twice is carried out once is for the server to ensure (idempotency).
+
+## Errors from a server
+
+In Vue, `setFieldErrors(errors, values?)` puts errors that no rule found at their fields. The form knows nothing of requests: the page sends the
+values and hands over what the answer says.
+
+```vue
+<script setup lang="ts">
+async function save(values: Record<string, unknown>) {
+  const answer = await send(values)
+  if (answer.status !== 422) return
+  // { title: ['Already taken'], 'address.city': ['Unknown city'], 'rows.0.price': ['Too low'] }
+  const { unknown, stale } = formRef.value!.setFieldErrors(answer.errors, values)
+  // Show what is in `unknown` beside the form. With errors in `stale`, say that the form was not saved and has to be sent again.
+}
+</script>
+```
+
+- `errors` has a message or a list of messages for each name. A nested name is written with dots, as a key of `rules`. The call replaces what an earlier one
+  gave to the same fields and leaves the other fields. An empty list clears a field; so does `clearValidate(names?)`, which clears all without names.
+- The error is shown and announced like that of a rule, and it is in the error summary. The values stay. The focus goes to the first of these fields in the order of the page, or
+  to the heading of the error summary.
+- An error is about the value that its field has. It goes when that value changes, whoever changes it, and also when the form is submitted again, or the
+  field is reset, cleared or removed. In a list it goes with its row when the rows have a `:key` of their own, such as an id. With the index as `:key` it goes away when another value comes to its place.
+- No rule and no submit looks at it: `validate()` resolves although it stands, and the next submit is sent also with the same value.
+- When a rule refuses the same field, its message is shown instead, because a server often repeats what the rules say. The other is shown again when the rule passes and the value is the same.
+- **Pass as `values` the object that `finish` gave**, itself and not a copy. The form then knows which submit is answered. It returns in `stale` the errors of a field that was edited or
+  removed since, and all errors when the form was submitted again or reset since; it does not show them. It finds a row that has moved. The focus stays where it is when a field was
+  edited since. Without `values` every error is taken as one about the values of now.
+- `unknown` has the errors whose name no field has, with their messages; a development build names them in the console too. Each message is shown, or it is in `unknown` or `stale`.
+- An error that depends on two fields ("the end is before the start") goes only with an edit of the field that shows it.
+
+`getFieldErrors(names?)` gives what the fields show now, in the order of the page: `[{ name, errors, source }]`. `source` is `rule`, or `server` for an error of
+`setFieldErrors`. In a `computed` it follows the fields, so a page can build a summary of its own.
 
 ## Error summary
 
