@@ -2,7 +2,7 @@
 // The examples the component registry hands to a reader (test/examples/<component>.tsx) are rendered here, as written.
 // jsdom has no open dialogs; the same stand-in as the plain HTML tests use.
 import '../../html/test/setup.ts'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { IButton } from '../src'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -32,6 +32,10 @@ const shows: Record<string, () => void> = {
   popconfirm: () => {
     fireEvent.click(document.querySelector('button')!)
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Delete this tag?')
+  },
+  toast: () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(document.querySelector('[data-part="toast"]')!.textContent).toBe('Saved')
   },
   'range-picker': () => expect([...document.querySelectorAll('input')].map((one) => one.value).filter(Boolean)).toEqual(['10/12/2026', '14/12/2026']),
 }

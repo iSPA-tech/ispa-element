@@ -55,6 +55,8 @@ export { ICheckbox, ICheckboxGroup, type ICheckboxGroupProps, type ICheckboxOpti
 export { IRadio, IRadioGroup, type IRadioGroupProps, type IRadioOption, type IRadioProps } from './components/i-radio'
 export { IFormItem, type IFormItemProps } from './components/i-form-item'
 export { IModal, type IModalProps } from './components/i-modal'
+export { IToast, type IToastProps } from './components/i-toast'
+export { message, useToast, type MessageAction, type MessageApi, type MessageConfig, type MessageMethod } from './toast'
 export { ITabs, type ITabItem, type ITabsProps } from './components/i-tabs'
 export { IPagination, type IPaginationProps } from './components/i-pagination'
 export { ITable, type ITableColumn, type ITableProps, type ITableSorter } from './components/i-table'

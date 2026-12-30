@@ -45,6 +45,10 @@ gate: [light, dark, 375px, keyboard, reduced-motion, axe, no-console-errors]
 
 Put one `<i-toast />` near the application root. It renders nothing until a message is raised.
 
+React has the same two parts: one `<IToast />` near the root, inside `IspaProvider`, and `message` or `useToast()` from
+`@ispa-tech/element-react`. `content` is any React content there. On a server a call does nothing, because its process
+renders for many people.
+
 ## Raise a message
 
 ```ts
