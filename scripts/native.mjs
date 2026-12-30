@@ -230,7 +230,7 @@ const CALLS = {
   ]),
   parseDate: [
     ['2026-12-05', 'YYYY-MM-DD'], ['05/12/2026 14:07', 'DD/MM/YYYY HH:mm'], ['2026-02-31', 'YYYY-MM-DD'], ['10:75', 'HH:mm'], ['12:05 am', 'hh:mm a'], ['12:05 PM', 'hh:mm A'],
-    ['9:05', 'H:mm'], ['Q3 2026', '[Q]Q YYYY'], ['26.1.2', 'YY.M.D'], ['', 'YYYY-MM-DD'], ['2026-12', 'YYYY-MM'], ['2026', 'YYYY'], ['December 5', 'MMMM D'], [' 2026-12-05 ', 'YYYY-MM-DD'],
+    ['9:05', 'H:mm'], ['Q3 2026', '[Q]Q YYYY'], ['26.1.2', 'YY.M.D'], ['', 'YYYY-MM-DD'], ['2026-12', 'YYYY-MM'], ['2026', 'YYYY'], ['December 5', 'MMMM D'], ['5 dec 2026', 'D MMM YYYY'], ['DECEMBER 05, 2026 9:05 PM', 'MMMM DD, YYYY h:mm A'], ['5 Dez 2026', 'D MMM YYYY'], ['12 December', 'MM MMMM'], ['11 December', 'MM MMMM'], ['111 2026', 'DM YYYY'], ['3112 2026', 'DM YYYY'], [' 2026-12-05 ', 'YYYY-MM-DD'],
   ].map((args) => [...args, day(2026, 7, 8, 9, 10)]),
   countdownParts: [
     [183_845_000, 0, ['days', 'hours', 'minutes', 'seconds']], [183_845_000, 0, ['hours', 'minutes']], [1000, 2000, ['days', 'hours']], [NaN, 0, ['minutes']], [59_999, 0, ['seconds']], [86_400_000, 0, ['seconds', 'days']],

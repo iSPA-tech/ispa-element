@@ -61,6 +61,13 @@
     {"args":["2026-12","YYYY-MM",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,1,0,0,0]}},
     {"args":["2026","YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,1,1,0,0,0]}},
     {"args":["December 5","MMMM D",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}},
+    {"args":["5 dec 2026","D MMM YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}},
+    {"args":["DECEMBER 05, 2026 9:05 PM","MMMM DD, YYYY h:mm A",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,21,5,0]}},
+    {"args":["5 Dez 2026","D MMM YYYY",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["12 December","MM MMMM",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,1,0,0,0]}},
+    {"args":["11 December","MM MMMM",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["111 2026","DM YYYY",{"date":[2026,7,8,9,10,0]}],"result":null},
+    {"args":["3112 2026","DM YYYY",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,31,0,0,0]}},
     {"args":[" 2026-12-05 ","YYYY-MM-DD",{"date":[2026,7,8,9,10,0]}],"result":{"date":[2026,12,5,0,0,0]}}
   ],
   "countdownParts": [

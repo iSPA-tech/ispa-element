@@ -140,40 +140,78 @@ const Map<String, String> _parse = {
   'Q': '([1-4])',
 };
 
-/// Read a text written in [format] (no names, no week); null when it does not fit or names a day or time that does not exist.
+/// A text in one spelling, to compare month names in any case. A few locales write a no-break space.
+String _fold(String text) => text.replaceAll(RegExp('[\u00a0\u202f]'), ' ').toLowerCase();
+
+/// Read a text written in [format] (no week). A month name is read as [formatDate] writes it in [locale], in upper or lower case. Null when the
+/// text does not fit, when more than one date fits it, or when it names a day or time that does not exist.
 /// A format with no date part takes the day from [base]; a missing month or day is 1, a missing time part is 0.
-DateTime? parseDate(String text, String format, [DateTime? base]) {
+DateTime? parseDate(String text, String format, [DateTime? base, String locale = 'en-US']) {
   final from = base ?? DateTime.now();
+  final tokens = _tokens.allMatches(format).toList();
+  final named = tokens.any((m) => m[0] == 'MMMM' || m[0] == 'MMM');
+  String plain(String part) => RegExp.escape(named ? _fold(part) : part);
+  final names = <String, List<String>>{};
   final order = <String>[];
-  final source = StringBuffer();
+  // The same pattern twice: one takes as much as it can for each part, the other as little. Only when both agree is there one way to read it.
+  final most = StringBuffer('^');
+  final least = StringBuffer('^');
+  void both(String part) {
+    most.write(part);
+    least.write(part);
+  }
+
   var last = 0;
-  for (final m in _tokens.allMatches(format)) {
-    source.write(RegExp.escape(format.substring(last, m.start)));
+  for (final m in tokens) {
+    both(plain(format.substring(last, m.start)));
     last = m.end;
+    final token = m[0]!;
     final literal = m[1];
     if (literal != null) {
-      source.write(RegExp.escape(literal));
-    } else if (_parse[m[0]] case final pattern?) {
-      order.add(m[0]!);
-      source.write(pattern);
+      both(plain(literal));
+    } else if (token == 'MMMM' || token == 'MMM') {
+      final list = names[token] = [for (final name in monthNames(locale, short: token == 'MMM')) _fold(name)];
+      final sorted = list.map(RegExp.escape).toList()..sort((a, b) => b.length - a.length);
+      order.add(token);
+      most.write('(${sorted.join('|')})');
+      least.write('(${sorted.reversed.join('|')})');
+    } else if (_parse[token] case final pattern?) {
+      order.add(token);
+      most.write(pattern);
+      least.write(pattern.replaceFirst('{1,2}', '{1,2}?'));
     } else {
-      return null; // names and week numbers cannot be read back
+      return null; // a week number cannot be read back
     }
   }
-  source.write(RegExp.escape(format.substring(last)));
-  final found = RegExp('^$source\$').firstMatch(text.trim());
+  both('${plain(format.substring(last))}\$');
+  final given = named ? _fold(text.trim()) : text.trim();
+  final found = RegExp('$most').firstMatch(given);
   if (found == null) return null;
+  final other = RegExp('$least').firstMatch(given)!;
+  for (var i = 1; i <= order.length; i++) {
+    if (found[i] != other[i]) return null;
+  }
   final v = <String, String>{for (var i = 0; i < order.length; i++) order[i]: found[i + 1]!};
   int? number(String a, [String? b]) {
     final s = v[a] ?? v[b];
     return s == null ? null : int.parse(s);
   }
 
-  final hasDate = const ['YYYY', 'YY', 'MM', 'M', 'DD', 'D', 'Q'].any(v.containsKey);
+  final months = <int>{?number('MM', 'M')};
+  for (final MapEntry(key: token, value: list) in names.entries) {
+    final at = list.indexOf(v[token]!);
+    // Two months of one name: nobody can tell which.
+    if (list.lastIndexOf(v[token]!) != at) return null;
+    months.add(at + 1);
+  }
+  // A format with the number and the name of the month: the two have to be one month.
+  if (months.length > 1) return null;
+
+  final hasDate = const ['YYYY', 'YY', 'MMMM', 'MMM', 'MM', 'M', 'DD', 'D', 'Q'].any(v.containsKey);
   final short = number('YY');
   final quarter = number('Q');
   var year = number('YYYY') ?? (short == null ? null : 2000 + short);
-  var month = number('MM', 'M') ?? (quarter == null ? null : (quarter - 1) * 3 + 1);
+  var month = months.firstOrNull ?? (quarter == null ? null : (quarter - 1) * 3 + 1);
   var day = number('DD', 'D');
   if (!hasDate) (year, month, day) = (from.year, from.month, from.day);
   year ??= from.year;
