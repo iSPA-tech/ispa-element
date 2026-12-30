@@ -156,6 +156,16 @@ const pages: Record<string, () => Promise<unknown>> = {
   },
   'alpine-time-range': () => import('./time-range-alpine.ts').then((page) => page.default(target)),
   'svelte-time-range': () => mountSvelte('./time-range.svelte'),
+  // Pickers with text and choices that are not the value yet, in a form that is really sent. The Alpine half is the Blade page.
+  async 'react-picker-draft'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./picker-draft.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  'svelte-picker-draft': () => mountSvelte('./picker-draft.svelte'),
+  async 'html-picker-draft'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./picker-draft-html.ts')).default(target)
+  },
   // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
   async 'vue-escape-order'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])
