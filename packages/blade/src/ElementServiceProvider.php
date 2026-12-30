@@ -20,7 +20,7 @@ class ElementServiceProvider extends ServiceProvider
     {
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'ispa');
         // The content of a table cell. A slot renders once, before its component; this one is kept as a function that the table calls for each row.
-        Blade::directive('ispaCell', fn (string $key): string => "<?php \$__env->slot('cell:'.({$key}), (function (array \$__scope) use (\$__env) { return function (\$record, \$value, \$index) use (\$__scope, \$__env) { extract(\$__scope, EXTR_SKIP); ?>");
+        Blade::directive('ispaCell', fn (string $key): string => "<?php \\IspaTech\\Element\\Blade\\Tables::cell(\$__env, {$key}, (function (array \$__scope) use (\$__env) { return function (\$record, \$value, \$index) use (\$__scope, \$__env) { extract(\$__scope, EXTR_SKIP); ?>");
         Blade::directive('endIspaCell', fn (): string => '<?php }; })(get_defined_vars())); ?>');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'ispa-element');
 

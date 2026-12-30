@@ -8,7 +8,7 @@
   after that many milliseconds, for an answer that leaves the page in place (a download). Alpine does it, so without JavaScript the form posts as always. It
   spares the server most duplicates and does not replace a check there (idempotency).
   `form-key` tells forms with the same field names apart (one in each row of a list): it posts the key as `_ispa_form`, and after a refused request only the
-  form with that key shows the errors and the old input. The controller must redirect with the input, as `$request->validate()` does. `error-bag` names the bag to
+  form with that key shows the errors and the old input. A GET form ignores it. The controller must redirect with the input, as `$request->validate()` does. `error-bag` names the bag to
   read, for `validateWithBag('name')`.
   Footprint: fluid, height the items; inline puts them in a wrapping row.
   Not supported: model, rules, validateTrigger, name, the submit/finish events and the validate methods (they need a client-side validator; the server validates).
@@ -34,12 +34,14 @@
 @php
     $verb = strtolower((string) $method);
     $spoof = in_array($verb, ['put', 'patch', 'delete'], true) ? strtoupper($verb) : null;
+    // The fields read the same from the open form.
+    $scope = \IspaTech\Element\Blade\Support::formScope(['method' => $method, 'formKey' => $formKey, 'errorBag' => $errorBag]);
     // The form items have rendered already (slots render first) and noted their names and labels. Taking them also
     // forgets them, so the next form starts empty.
     $noted = \IspaTech\Element\Blade\Support::takeFields();
     $summary = [];
     if ($errorSummary) {
-        $bag = \IspaTech\Element\Blade\Support::errors();
+        $bag = \IspaTech\Element\Blade\Support::errors($scope);
         foreach ($noted as $key => $text) {
             if ($bag->has($key)) {
                 $summary[] = ['key' => $key, 'label' => $text !== '' ? $text : $key, 'message' => (string) $bag->first($key)];
@@ -48,10 +50,12 @@
     }
     // The markers of the choice controls (see `Choices`) are for old input; a GET form would put them in the address.
     $body = \IspaTech\Element\Blade\Choices::resolveMarkers((string) $slot, $verb !== 'get');
-    // Read as the fields read it, so the form and its fields always agree.
-    $formKey = \IspaTech\Element\Blade\Support::formKey();
-    // `true`, or the milliseconds after which the form can be sent again.
-    $once = $sendOnce === false || $sendOnce === null || $sendOnce === 'false' ? null : (is_numeric($sendOnce) ? (string) (int) $sendOnce : '');
+    // The milliseconds after which the form can be sent again, or nothing. 1 and 0 are a flag, as a database gives it.
+    $once = match (true) {
+        in_array($sendOnce, [false, null, 'false'], true), is_numeric($sendOnce) && (int) $sendOnce <= 0 => null,
+        is_numeric($sendOnce) && (int) $sendOnce > 1 => (string) (int) $sendOnce,
+        default => '',
+    };
     $summaryId = \IspaTech\Element\Blade\Support::id('form-summary');
 @endphp
 <form
@@ -64,8 +68,8 @@
 >
     @if ($verb !== 'get')
         @csrf
-        @if ($formKey !== '')
-            <input type="hidden" name="{{ \IspaTech\Element\Blade\Support::FORM_KEY }}" value="{{ $formKey }}" data-part="form-key" />
+        @if ($scope['key'] !== '')
+            <input type="hidden" name="{{ \IspaTech\Element\Blade\Support::FORM_KEY }}" value="{{ $scope['key'] }}" data-part="form-key" />
         @endif
     @endif
     @if ($spoof)

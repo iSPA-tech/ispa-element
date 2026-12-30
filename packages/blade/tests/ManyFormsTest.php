@@ -181,6 +181,40 @@ class ManyFormsTest extends TestCase
         $this->assertStringNotContainsString('Refused', $form('error-bag="register"'));
     }
 
+    public function test_only_the_form_itself_sets_the_scope_and_not_a_component_with_a_prop_of_that_name(): void
+    {
+        $field = '<x-ispa::form-item name="f"><x-ispa::input name="f" value="own" /></x-ispa::form-item>';
+        $this->flash(['f' => 'sent'], ['f' => ['Refused']]);
+        foreach (['form-key="mine"', 'error-bag="login"'] as $prop) {
+            $html = $this->render("<x-laravel::app-form {$prop}>{$field}</x-laravel::app-form>");
+            $this->assertStringContainsString('value="sent"', $html, $prop);
+            $this->assertStringContainsString('Refused', $html, $prop);
+        }
+
+        $this->flash(['f' => 'sent', '_ispa_form' => 'reject-7'], ['f' => ['Refused']]);
+        $html = $this->render('<x-laravel::reject-form form-key="7" />');
+        $this->assertStringContainsString('name="_ispa_form" value="reject-7"', $html);
+        $this->assertStringContainsString('value="sent"', $html);
+        $this->assertSame(2, substr_count($html, 'Refused'));
+        $this->assertStringContainsString('value="own"', $this->render('<x-laravel::reject-form form-key="8" />'));
+    }
+
+    public function test_a_get_form_does_not_post_the_key_and_ignores_it(): void
+    {
+        $this->flash(['f' => 'sent'], ['f' => ['Refused']]);
+        $html = $this->render('<x-ispa::form form-key="a" error-summary><x-ispa::form-item name="f" label="F"><x-ispa::input name="f" value="own" /></x-ispa::form-item></x-ispa::form>');
+        $this->assertStringContainsString('value="sent"', $html);
+        $this->assertSame(2, substr_count($html, 'Refused'));
+    }
+
+    public function test_no_form_was_refused_when_the_key_is_empty(): void
+    {
+        $this->flash([]);
+        $this->assertFalse(Support::refused(''));
+        $this->flash(['f' => 'sent']);
+        $this->assertFalse(Support::refused(' '));
+    }
+
     public function test_the_key_is_escaped_and_stays_out_of_a_get_form_and_a_posted_list_is_no_key(): void
     {
         $this->assertStringContainsString('name="_ispa_form" value="&quot;&gt;&lt;b&gt;"', $this->render('<x-ispa::form method="post" :form-key="$key">x</x-ispa::form>', ['key' => '"><b>']));

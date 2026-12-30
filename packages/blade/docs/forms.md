@@ -18,9 +18,10 @@ The first submit goes to the server. The next ones are stopped until the page is
 - What is not sent does not hold the form: a field that the browser refuses, and a submit that a listener prevents.
 - Each form is held by itself.
 - Back in the browser, the form can be sent again.
+- When the page asks whether to leave it (`beforeunload`) and the person stays, the form can be sent again.
 - Without JavaScript the form posts as always.
 
-**When the page stays.** After a download, an answer without content (204) or a press on Stop, the browser does not tell the page that the request is over. Give a time in milliseconds after which the form opens again: `send-once="5000"`. A form whose answer goes to a frame of the page (`target`, `formtarget`) opens again when the frame has loaded it, and one that answers in another tab after one second.
+**When the page stays.** After a download, an answer without content (204) or a press on Stop, the browser does not tell the page that the request is over. Give a time in milliseconds after which the form opens again: `send-once="5000"`. `1` and `0` are no times but on and off, as a flag from a database gives them. A form whose answer goes to a frame of the page (`target`, `formtarget`) opens again when the frame has loaded it, and one that answers in another tab after one second.
 
 **When the page sends the form itself**, it prevents the submit and hands over the promise of its request. The form is held until the promise settles, also when it fails:
 
@@ -67,9 +68,14 @@ public function reject(Request $request, int $id): RedirectResponse
 The form posts its key in a hidden field, `_ispa_form`. Laravel flashes it with the rest of the input, so the next page knows which form was refused. Only that one shows its errors, its error summary and what was typed. The others show the values that the page gives them, also an emptied group of checkboxes. The names of the fields do not change, and the ids of the messages differ from form to form.
 
 - The key has to be different for each form of the page and the same after the redirect. The id of the record is a good one, a random text is not.
-- **Redirect with the input.** `validate()`, a `FormRequest` and `validateWithBag()` do. For errors of your own write `back()->withInput()->withErrors([...])`: without the input nobody knows which form it was, and no form with a key shows the errors.
+- **Redirect with all of the input.** `validate()`, a `FormRequest` and `validateWithBag()` do. For errors of your own write `back()->withInput()->withErrors([...])`. Without the key in the input nobody knows which form it was, and no form with a key shows the errors. So a selection has to name it: `withInput($request->only('reason', '_ispa_form'))`, `$request->flashOnly(['reason', '_ispa_form'])`. A form with a key also ignores input that a redirect sets to prefill it, unless that has the key: `withInput(['reason' => '...', '_ispa_form' => 'reject-12'])`.
+- A GET form posts no key and ignores `form-key`.
 - Once a form with a key was refused, a form without a key on the same page shows neither its input nor its errors.
-- Fields that belong to a form by the attribute `form="id"` and stand outside it do not know its key. Keep them inside.
+- **The fields have to stand inside the tag `<x-ispa::form>` in the same view**, or in a component or an include that is used there. These do not know the key:
+  - fields that belong to a form by the attribute `form="id"` and stand outside it;
+  - fields that are rendered on their own, such as a fragment for an Ajax refresh;
+  - fields in the slot of a component of your own that hands its slot on to `<x-ispa::form>`: Blade renders them before the form is there. After a refused request they show neither the error nor the old input. Write the fields in the view of that component, or use `<x-ispa::form>` in the page itself.
+- A prop `form-key` or `error-bag` of your own components means nothing to the fields. Only the one of `<x-ispa::form>` counts.
 - `old()` and `$errors` that the page itself reads are Laravel's own and know nothing of the key.
 - With `error-bag="name"` the form reads the bag of that name, for `validateWithBag('name')`. It works with `form-key` and without it.
 - The hidden field is in `$request->all()`, as `_token` is. Save what `validate()` returns, not `all()`.
@@ -104,7 +110,14 @@ What belongs to the form and stands around it, such as its dialog, can ask too:
 
 `@ispaCell` takes the key of the column (its `key`, else its `dataIndex`, a path joined with dots). What is in it is drawn for every row, with `$record`, `$value` (the field of the column) and `$index`, and with the variables of the page. It is ordinary Blade: `{{ }}` escapes and `{!! !!}` does not. A column without an `@ispaCell` shows its value as escaped text. A variable that is set inside a cell is gone after it.
 
-Write it directly inside the tag of the table. For a cell in a file of its own, include it (`@include('requests.actions')` sees the same variables), or give the `cells` prop a function that returns a view: `fn ($record) => view('requests.actions', ['request' => $record])`.
+- Write it directly inside the tag `<x-ispa::table>`. Anywhere else, also inside another component in that tag or in `<x-dynamic-component>`, it is an error that says so.
+- A key that no column has draws nothing, so a column can be left out for some people while its cell stays in the view.
+- Put a space or a tag before `@endIspaCell`: Blade does not read a directive that follows a letter.
+- The content becomes a function. `@php use App\Models\Booking; @endphp` is therefore a syntax error in it: write the `use` at the top of the view.
+- A cell is drawn while the table is, so a component that takes `size` from the one around it with `@aware` takes that of the table: the `radio-button` children of a `radio-group`, for example. Give those the `size` themselves.
+- A page that Laravel has compiled keeps the code of its cells. Run `php artisan view:clear` after an update of the package, as a deployment does.
+
+For a cell in a file of its own, include it (`@include('requests.actions')` sees the same variables), or give the `cells` prop a function that returns a view: `fn ($record) => view('requests.actions', ['request' => $record])`.
 
 ## Limits of a number that the server has to report
 

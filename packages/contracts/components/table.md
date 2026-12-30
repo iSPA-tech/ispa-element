@@ -83,7 +83,7 @@ body draws the leaves (a leaf inside a group can sort too). A cell shows the `bo
 ## Cells in Blade
 
 `@ispaCell('key') ... @endIspaCell` inside the tag is the `bodyCell` slot of one column: any Blade, drawn for every row with `$record`, `$value` and `$index`, and with the variables of the
-page. `{{ }}` escapes as everywhere. It wins over the `cells` prop, functions by column key whose result is escaped unless it is `Htmlable`, as a view is.
+page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. It wins over the `cells` prop, functions by column key whose result is escaped unless it is `Htmlable`, as a view is.
 
 ## Behaviour
 

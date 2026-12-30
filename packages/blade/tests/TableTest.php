@@ -237,6 +237,19 @@ class TableTest extends TestCase
         $this->assertSame(['<u>One</u>', 'Two'], $texts('//strong'));
     }
 
+    public function test_a_cell_outside_the_tag_of_a_table_says_so(): void
+    {
+        $cell = "@ispaCell('a') x @endIspaCell";
+        foreach ([$cell, "<x-ispa::badge>{$cell}</x-ispa::badge>", "<x-ispa::table :columns=\"[['key' => 'a']]\"><x-ispa::badge>{$cell}</x-ispa::badge></x-ispa::table>", "<x-dynamic-component component=\"ispa::table\">{$cell}</x-dynamic-component>"] as $blade) {
+            try {
+                $this->render($blade);
+                $this->fail('No error: '.$blade);
+            } catch (\Throwable $error) {
+                $this->assertStringContainsString("@ispaCell('a')", $error->getMessage());
+            }
+        }
+    }
+
     public function test_an_error_in_a_cell_leaves_no_output_open(): void
     {
         $level = ob_get_level();

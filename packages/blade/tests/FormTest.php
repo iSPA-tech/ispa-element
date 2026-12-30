@@ -50,6 +50,13 @@ class FormTest extends TestCase
         $this->assertFalse($form(':send-once="false"')->hasAttribute('data-send-once'));
         $this->assertTrue($form('send-once')->hasAttribute('data-send-once'));
         $this->assertSame('', $form('send-once')->getAttribute('data-send-once'));
+        foreach (['false', '0', "'0'", 'null'] as $off) {
+            $this->assertFalse($form(":send-once=\"{$off}\"")->hasAttribute('data-send-once'), $off);
+        }
+        // A flag from a database is a number: it is no time.
+        foreach (['true', '1', "'1'"] as $on) {
+            $this->assertSame('', $form(":send-once=\"{$on}\"")->getAttribute('data-send-once'), $on);
+        }
         $this->assertSame('5000', $form('send-once="5000"')->getAttribute('data-send-once'));
     }
 
