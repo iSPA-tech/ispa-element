@@ -146,7 +146,7 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
         if (holds) untold = before
         self.text = value
         if (clearButton) clearButton.hidden = value === ''
-        self.$dispatch('change', value)
+        if (!same) self.$dispatch('change', value)
         const tell = () => {
           forget()
           self.$dispatch('search', value)
@@ -188,7 +188,9 @@ export function ispaAutoComplete(options: AutoCompleteOptions = {}) {
         wanted = true
         refresh()
       }
-      const onBlur = () => {
+      const onBlur = (event: Event) => {
+        // Left without an end: the text counts as it is.
+        if (composition.end() && untold !== null) onInput(event)
         wanted = false
         refresh()
       }

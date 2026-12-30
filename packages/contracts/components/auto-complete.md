@@ -50,8 +50,8 @@ A text field with suggestions. `v-model` holds the text: the person may choose a
 - `optionsFor`: with `filterOption` false, the text that `options` answer, as in the [select](select.md#a-search-on-a-server). While another
   text is typed the suggestions are disabled. With or without it, typing leaves no suggestion active, so Enter sends the text to the form.
 - While an input method composes (Vietnamese Telex, pinyin) the text filters the suggestions, and its keys take none. `search` carries the text
-  when the composition ends or has paused for 400 ms, once for each text, as in the [select](select.md#text-of-an-input-method). In Vue `update:modelValue`
-  and `change` come with it; in Blade `change` carries each step.
+  when the composition ends or has paused for 400 ms, once for each text, as in the [select](select.md#text-of-an-input-method). `update:modelValue`
+  and `change` carry each step, so the value is always the text that is shown, and a submit in the middle of a word sends it.
 - The list shows only while there is something to suggest.
 - `allowClear` adds a button that empties the field; it is not a tab stop.
 

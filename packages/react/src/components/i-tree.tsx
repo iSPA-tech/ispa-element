@@ -39,7 +39,7 @@ export interface ITreeCheckInfo {
   node: ITreeNodeInfo
   checkedNodes: ITreeNodeInfo[]
   /** The checked keys without a node, of which `parentKeys` does not say where they stand. They stay checked whatever is unchecked. */
-  unplacedKeys: TreeKey[]
+  unplacedKeys?: TreeKey[]
   event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>
 }
 

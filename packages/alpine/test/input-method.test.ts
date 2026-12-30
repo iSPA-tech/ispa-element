@@ -208,6 +208,19 @@ describe('a pause in a composition', () => {
     expect(asked).toEqual([])
   })
 
+  it('an auto-complete that is left without an end searches at once, and not later', async () => {
+    const { root, input } = await start(auto())
+    const asked = heard(root, 'search')
+    const changes = heard(root, 'change')
+    composing(input, 'Vu')
+    input.dispatchEvent(new FocusEvent('blur'))
+    expect(asked).toEqual(['Vu'])
+    await wait(1000)
+    await end(input)
+    expect([asked, changes]).toEqual([['Vu'], ['Vu']])
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('a select splits a tag at the end only, and an auto-complete keeps a choice', async () => {
     const { root, input } = await start(select({ tags: true, value: [], separators: [','] }))
     const changes = heard(root, 'change')

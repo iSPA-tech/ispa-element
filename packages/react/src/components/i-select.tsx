@@ -162,8 +162,9 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
     setOpen(true)
     if (!sameText) keys.reset()
     // What a server found for the text before is no match of this one: the effect below goes to the first option of the answer.
-    if (filterOption !== false || dropped) keys.setActive(firstEnabled())
-    // The composition was dropped, and the text before it has its answer.
+    // A composition that was dropped goes back to the text before it, which can still wait for its answer.
+    const waits = dropped && (optionsFor === undefined || optionsFor === null) && before.asked.options === options
+    if (filterOption !== false || dropped) keys.setActive(filterOption === false && waits ? -1 : firstEnabled())
     if (dropped) return setAsked(before.asked)
     setAsked(sameText ? { ...told.asked, text } : { text, options, values: all.map((option) => option.value) })
     if (!holds) onSearch?.(text)

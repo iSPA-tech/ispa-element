@@ -46,6 +46,7 @@ A text field for several lines. `v-model` holds its text.
 - `change` and `input` carry the native event on every keystroke. Nothing is
   emitted while an input method composes, and a render in that time keeps the text being composed. A field that loses the focus in
   the middle of a word emits the text as it is.
+  Limit in Vue: a submit in the middle of a composition with the focus still in the field, as by `requestSubmit()` in a script, sends the text from before it.
 
 A row is 22px and the box adds 10px, so one row is as tall as a `base` control (32px).
 
