@@ -16,7 +16,7 @@ type Row = Record<string, unknown>
 
 const props = defineProps({
   /** The list. The component never changes it: it emits the new array when an item is dropped. */
-  modelValue: { type: Array as PropType<Row[]>, default: () => [] },
+  modelValue: { type: Array as PropType<Row[] | null>, default: () => [] },
   /** The field that identifies an item. */
   itemKey: { type: String, default: 'id' },
   /** The field with the text read out in announcements, or a function that returns it. */
@@ -35,7 +35,7 @@ const config = useIspaConfig()
 const uid = useId()
 const root = ref<HTMLElement | null>(null)
 const list = ref<HTMLElement | null>(null)
-const order = ref<Row[]>([...props.modelValue])
+const order = ref<Row[]>([...(props.modelValue ?? [])])
 const state = ref<SortableState>(sortableIdle())
 const live = ref('')
 const dragging = ref(false)
@@ -44,7 +44,7 @@ const dragging = ref(false)
 watch(
   () => props.modelValue,
   (value) => {
-    if (!state.value.held && !dragging.value) order.value = [...value]
+    if (!state.value.held && !dragging.value) order.value = [...(value ?? [])]
   },
 )
 

@@ -29,6 +29,14 @@ describe('ISortableList', () => {
     expect(handles(w)[0]!.classes()).toContain('touch-none')
   })
 
+  it('null, as an API gives for an empty list, is an empty list', async () => {
+    const w = mountIt({ modelValue: null })
+    expect(w.findAll('ul > li')).toHaveLength(0)
+    await w.setProps({ modelValue: ITEMS })
+    await w.setProps({ modelValue: null })
+    expect(w.findAll('ul > li')).toHaveLength(0)
+  })
+
   it('points every handle to the visually hidden instructions', () => {
     const w = mountIt()
     const id = handles(w)[0]!.attributes('aria-describedby')!
