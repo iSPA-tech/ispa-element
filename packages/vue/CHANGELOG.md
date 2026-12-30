@@ -1,5 +1,56 @@
 # @ispa-tech/element-vue
 
+## 2026.12.25
+
+### Patch Changes
+
+- c9e5df5: A form that is refused goes to its first field in error also when that field is in a closed panel or in a tab that is not shown: the panel or the tab opens and the field takes the focus. When another field in error can be seen, that one takes the focus as before and nothing opens.
+- e0963e2: Tree and ChipGroup in Vue, React, Svelte and React Native: a checked key whose node or option is not loaded yet stays in the value. Before, ticking any other box of a tree with `loadData`, or any chip of a group with several values, took it away without a word. A native form posts such a value of a ChipGroup with a `name` as well, and of the Svelte tree.
+  
+  This changes what you save when a key no longer exists: it has no box, so the person cannot take it away, and it is sent back at each save. If your server refuses unknown keys, drop them when everything is loaded: `checked = checked.filter((key) => allKeys.has(key))`.
+- a1c14a7: **The date and time pickers no longer send a value that nobody chose.**
+  
+  - A day that `disabledDate` blocks is refused by **OK** and by Enter in the other field too. The panel opens on today, so **OK** could take a blocked today. HTML, Astro and Svelte refuse a day outside `min` and `max` in the same way, chosen or typed, also with `novalidate` and for a quarter or a year.
+  - An end of a range that the page disabled keeps its value. It was swapped with an earlier typed end, and cleared by a new start. A pair in the wrong order is now refused with "The end is before the start".
+  - React: `requestSubmit()` straight after a choice, from an effect, a transition or a handler that sets the state later, waits until the page has rendered the new value.
+  - A time without a date (`02:30`) is sent as it is written on the day of a clock change too. Alpine and Blade sent 03:30.
+  - `DD/MM/YYYY` takes the day on which the clocks change at midnight, as in Beirut, Cairo and Santiago. It was refused as a day that does not exist.
+  - HTML, Astro and Svelte: a pair of times that the page wrote in the wrong order is marked and sent, as in the other packages. It was left out of the form without a word.
+  - A change to another window while a choice is being made no longer reads the field as left.
+  - A press on Save that waits for the page to render the new value is no longer lost: the browser ignored the second submit while it was still handling the press.
+- 63d9a90: **A choice in the open panel of a picker that needs OK is sent when the person presses Save.** A press on Save, or on a link or another field, closed the panel and dropped the choice, so the form sent the old value while the fields had just shown a new one. This was so for `IRangePicker` with `show-time`, `ITimeRangePicker`, `IDatePicker` with `show-time` and `ITimePicker`.
+  
+  - A press outside, on anything, now commits a complete and valid choice, before the press does its work. Enter in the field, and a submit from a script, do so too.
+  - Half a pair stays in the fields, marked invalid with "Enter both dates" or "Enter both times", and the form is not sent. A missing end that is opened again shows the month of the other one.
+  - Escape still drops the choice. On a touch screen a finger that scrolls the page does nothing to the open panel.
+  
+  **Migration.** A press on the empty page used to cancel the choice, and so did a press on a button of the page. Both now take it. Tell people to press Escape, and let a Cancel button of the page write the old value back.
+  
+  `element-core` exports the rule that all web packages now share, `createPickerDraft`, `holdSubmit` and `onPressOutside`, for adapters.
+- 2d88db8: In Vue and Blade, an option with a description takes its accessible name from what it shows: "Binh Tran binh.tran". Before, an `aria-label` put a comma between the two, so that the name was not the text on screen. A test that finds such an option by its exact name needs the name without the comma.
+- 2d88db8: A field whose options come from a server no longer offers the options of an older search as the result of the new one. Before, a person who typed new text and pressed Enter before the answer came chose the first result of the old text. This applies to `ISelect` with `filterOption` set to `false`, and to `IAutoComplete` of Vue: after new text nothing is active until new options come, and while `loading` is on with the old options they stay in sight but cannot be chosen.
+  
+  New and optional: `optionsFor`, the text that `options` answer. With it the field also knows an answer that comes late, a request that failed and the time before a request is sent. A page that sets it should set it together with the options.
+  
+  A chosen value keeps its label when a later answer does not hold it.
+- 7e0f77c: A select with `mode="tags"` no longer loses a tag that was typed and not entered. The text becomes a tag when the person leaves the field, with Tab or with a press elsewhere, and in a submit that leaves the focus in the field. Blade gets this through `element-alpine`.
+  
+  This changes what leaving the field does: before, the text was dropped without a word. Escape drops it, as before. A tag that is chosen already is not added twice, and the name of a disabled option is still dropped. In `mode="multiple"` the text is only a search and is dropped as before.
+- 4fc8d1f: A theme chosen in one tab is shown in the other open tabs of the site. A switch that follows the system no longer stores its own `system` over the choice made in another tab. `element-core` has a new function `showTheme`, which shows a theme and stores nothing.
+- dd2df98: The messages of the toast (`IToast` in Vue and React, `x-ispa::toast` in Blade) are in a landmark while there are any: a region named "Messages" ("Thông báo" in Vietnamese). Before, their buttons were outside every landmark. The announcements are as before.
+- aa75e58: SortableList and Upload: a row or a file that the page adds or takes away in place (`push`, `splice`) is shown. Before, it was not, and the next move or removal wrote the list back without it. A list that the page sets while an item of a SortableList is held is no longer lost with the drop. Rows that have no key yet are each kept once.
+- faa5668: CheckboxGroup and SortableList: a `modelValue` of `null`, as an API gives for an empty list, is an empty list instead of an error.
+- 59e54a3: ColorInput and InputNumber: a form that is submitted while the field still holds typed text reads that text first. ColorInput refuses text that is not a colour, with its message under the box, where the form sent the old colour before; InputNumber keeps to its limits and shows the number that is sent. A `validate()` that is no submit leaves the number, the colour or the tag of a Select that is being typed as it is; the date and time pickers read their text there, as before. Refused text in a `<fieldset>` that the page disables no longer stops the submit. A form reset puts a field that the page does not bind back to the value that the page gave it.
+- defc658: Upload: a `beforeUpload` check that answers late no longer puts an older file in the place of a newer one, goes past `maxCount` or starts an upload after the control has left the page, and a file list that the page sets to `null` or `undefined` (a form reset) is shown empty. Nor does it put its file into the list of another record that the page has opened meanwhile, or into a form that was reset. When the page puts another list in place during the check, the files that were dropped are named under the control, and `reject` has them with the reason `replaced`.
+- Updated dependencies [e0963e2]
+- Updated dependencies [a1c14a7]
+- Updated dependencies [63d9a90]
+- Updated dependencies [63d9a90]
+- Updated dependencies [2d88db8]
+- Updated dependencies [2d88db8]
+- Updated dependencies [4fc8d1f]
+  - @ispa-tech/element-core@2026.12.25
+
 ## 2026.12.24
 
 ### Minor Changes
