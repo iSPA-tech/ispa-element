@@ -779,6 +779,85 @@ for (const adapter of ['vue', 'react']) {
 }
 
 test.describe('vue only', () => {
+  test('date-validation', async ({ page }) => {
+    // A clock that runs: with a fixed one, Vue ignores events on elements made at the "same" moment.
+    await page.clock.install({ time: new Date('2026-03-10T12:00:00') })
+    const errors = await open(page, 'vue', 'date-validation')
+    const delivery = page.getByPlaceholder('YYYY-MM-DD')
+    const first = page.getByPlaceholder('First day')
+    const last = page.getByPlaceholder('Last day')
+    const save = page.getByRole('button', { name: 'Save' })
+    const summary = page.getByRole('alert').filter({ hasText: 'Nothing was sent.' })
+    // Types a day and leaves the field, as a person does who goes on to the next one.
+    const type = async (field: typeof delivery, text: string) => {
+      await field.fill(text)
+      await field.press('Tab')
+    }
+    await expect(delivery).toBeVisible()
+    await axe(page)
+    // Required.
+    await save.click()
+    await expect(summary).toContainText('Delivery day: Choose a delivery day. Stay: Choose the first and the last day.')
+    await expect(delivery).toBeFocused()
+    await expect(delivery).toHaveAttribute('aria-invalid', 'true')
+    await axe(page)
+    // Text that is no date, and a day that does not exist, are refused and named.
+    await type(delivery, 'tomorrow')
+    await type(first, '2026-04-01')
+    await type(last, '2026-04-31')
+    await save.click()
+    await expect(summary).toContainText('Delivery day: Use the format YYYY-MM-DD')
+    await expect(summary).toContainText('Stay: Use the format YYYY-MM-DD')
+    await expect(delivery).toHaveValue('tomorrow')
+    await expect(delivery).toBeFocused()
+    await expect(delivery).toHaveAccessibleDescription(/Use the format YYYY-MM-DD/)
+    await axe(page)
+    // A past day cannot be typed.
+    await type(delivery, '2026-03-01')
+    await save.click()
+    await expect(summary).toContainText('Delivery day: This date is not available')
+    // The last day has to be after the first.
+    await type(delivery, '2026-03-20')
+    await type(last, '2026-04-01')
+    await save.click()
+    await expect(summary).toContainText('Stay: The last day must be after the first.')
+    await expect(summary).not.toContainText('Delivery day')
+    expect(await calls(page, 'save')).toHaveLength(0)
+    // Refused text after a good day: the model still has that day, and it is not sent.
+    await type(last, '2026-04-05')
+    await type(delivery, '31/02/2027')
+    await save.click()
+    await expect(summary).toContainText('Delivery day: Use the format YYYY-MM-DD')
+    await expect(delivery).toHaveValue('31/02/2027')
+    await page.waitForTimeout(200)
+    expect(await calls(page, 'save')).toHaveLength(0)
+    await page.setViewportSize({ width: 375, height: 700 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    await axe(page)
+    // Good days are sent as texts.
+    await type(delivery, '2026-03-21')
+    await failNext(page, 'save')
+    await save.click()
+    await expect(page.getByText('Saving failed.', { exact: false })).toBeVisible()
+    await expect(summary).toHaveCount(0)
+    await save.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Saved: delivery 2026-03-21, stay 2026-04-01 to 2026-04-05.' })).toBeVisible()
+    expect(await calls(page, 'save')).toEqual(Array(2).fill({ delivery: '2026-03-21', stay: ['2026-04-01', '2026-04-05'] }))
+    expect(errors).toEqual([])
+  })
+
+  test('date-validation: a saved record with days that have passed is not sent again', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-03-10T12:00:00') })
+    const errors = await open(page, 'vue', 'date-validation', '&past')
+    await page.getByRole('button', { name: 'Save' }).click()
+    const summary = page.getByRole('alert').filter({ hasText: 'Nothing was sent.' })
+    await expect(summary).toContainText('Delivery day: The delivery day is in the past.')
+    await expect(summary).toContainText('Stay: The stay starts in the past.')
+    expect(await calls(page, 'save')).toHaveLength(0)
+    await axe(page)
+    expect(errors).toEqual([])
+  })
+
   test('file-upload', async ({ page }) => {
     let status = 200
     let posts = 0

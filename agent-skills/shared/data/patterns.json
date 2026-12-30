@@ -332,6 +332,45 @@
    }
   },
   {
+   "id": "date-validation",
+   "title": "Validate a date and a date range in a form",
+   "summary": "Required, not in the past, end after start, and typed text that is no date is never sent.",
+   "en": [
+    "date validation",
+    "date field rules",
+    "invalid date",
+    "end date after start date",
+    "no past date",
+    "date picker in a form"
+   ],
+   "vi": [
+    "kiểm tra ngày",
+    "ngày không hợp lệ",
+    "ngày kết thúc sau ngày bắt đầu",
+    "không chọn ngày quá khứ",
+    "ràng buộc ngày tháng"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/BookingDates.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "date-picker",
+      "form",
+      "form-item",
+      "range-picker"
+     ]
+    }
+   },
+   "unavailable": {
+    "react": "React has no form component, and its date pickers put the last accepted value back without a message, so a page cannot tell that typed text was refused.",
+    "blade": "No Blade version was written: check the dates with the rules of the Laravel request."
+   }
+  },
+  {
    "id": "editable-cell",
    "title": "Edit a cell of a table in place",
    "summary": "One cell saves on Enter or blur; a failure keeps the text.",
