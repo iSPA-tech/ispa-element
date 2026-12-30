@@ -761,7 +761,7 @@
   {
    "id": "record-detail",
    "title": "A table with a record detail dialog",
-   "summary": "Open, edit or delete a record from a table, keeping the focus.",
+   "summary": "Open, edit or delete a record, keeping the focus.",
    "en": [
     "record detail",
     "master detail",
