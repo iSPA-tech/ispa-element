@@ -229,6 +229,17 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'record-detail': {
+    vue: 'PeopleRecords.vue',
+    react: 'PeopleRecords.tsx',
+    props: () => [
+      {
+        list: () => sleepy('list', null, () => first(3)),
+        save: (person: Person) => sleepy('save', person, () => null),
+        remove: (id: number) => sleepy('remove', id, () => null),
+      },
+    ],
+  },
 }
 
 /** Newest first, at noon UTC so that the local day is the same in most time zones. */
