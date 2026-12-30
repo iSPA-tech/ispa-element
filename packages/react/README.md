@@ -3,8 +3,14 @@
 iSPA Element components for React 18 and later. The styles come compiled from `@ispa-tech/element-css`, so the page needs no Tailwind and no CSS reset. That makes the package fit for pages whose styles you do not control, such as a Mendix app.
 
 ```bash
-npm install @ispa-tech/element-react @ispa-tech/element-css
+npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css
 ```
+
+`--save-exact` writes the exact version into `package.json`; commit the lockfile too. Versions are calendar dates, not semantic versions: a `^` range takes every later release of the year, including releases that change behaviour. The adapter also asks for exactly its own version of `@ispa-tech/element-css`. Upgrade both together, on purpose, after reading the [upgrade notes](https://element.ispa.tech/guides/upgrading).
+
+A page that uses Tailwind CSS 4 for its own layout and wants utilities such as `bg-surface` and `text-ink` also installs `@ispa-tech/element-tokens` at the same version, and adds `@import "@ispa-tech/element-tokens";` after `@import "tailwindcss";`.
+
+`message` and `confirm` need their host once, near the root of the application: `<IToast />` and `<IConfirm />`. Without a host nothing is shown, and the console says nothing. In TypeScript, type a column list that is written on its own as `ITableColumn<Row>[]`.
 
 | Component | Files of `@ispa-tech/element-css` |
 |---|---|
@@ -149,7 +155,7 @@ import '@ispa-tech/element-css/all.css'
 - `sortOrder` of a table column (`ascend`, `descend` or `null`) makes the order of the table the page's: a press on a header calls `onChange` with the next order, and the page puts it back into the column. That is the way to keep the order in the address of a page or to set it from elsewhere. `defaultSortOrder` only gives the first order. Without both, the table keeps the order itself.
 - `message` raises a short message from anywhere in the browser, and one `<IToast />` near the root of the application, inside `IspaProvider`, shows it: `message.success('Saved')`, `message.error('Could not save')` (it stays until it is dismissed), `message.loading({ content: 'Publishing', key: 'publish', duration: 0 })` and then `message.success({ content: 'Published', key: 'publish' })`. The content can be any React content; it is drawn by `IToast`, so it reads the contexts around that and not those of the caller. Each call returns the function that closes its message. `useToast()` returns the same `message`. On a server a call does nothing.
 - `confirm({ title, content, okText, okType: 'danger', onOk, onCancel })` asks a question from anywhere in the browser, and one `<IConfirm />` near the root of the application, inside `IspaProvider`, shows it. A promise of `onOk` keeps OK busy; the dialog closes when it is fulfilled, and stays open when it is rejected, so show your own error and reject. That is a difference from `onOk` of a modal, where closing is the page's work. `confirmText` makes the person type a text first. The call returns `destroy()` and `update(options)`. The name is also that of a function of the browser: without the import, `confirm` is that one.
-- `IThemeSwitch` puts the choice on `<html data-theme>` and keeps it in `localStorage['ispa.theme']`; `onChange` only tells of it. It shows a stored choice but does not apply it, so that nothing flashes: an application that is drawn in the browser calls `applyTheme(readTheme())` of `@ispa-tech/element-core` before `createRoot(…).render(…)`. A page from a server sets `data-theme` in a small script in `<head>`, before the styles; with React, give `<html>` `suppressHydrationWarning`, because the server does not know the theme.
+- `IThemeSwitch` puts the choice on `<html data-theme>` and keeps it in `localStorage['ispa.theme']`; `onChange` only tells of it. It shows a stored choice but does not apply it, so that nothing flashes: an application that is drawn in the browser calls `applyTheme(readTheme())` before `createRoot(…).render(…)`. Both are exported by `@ispa-tech/element-react` from the release after 2026.12.25; in an earlier release, import them from `@ispa-tech/element-core` and add it to your own dependencies at the same version. A page from a server sets `data-theme` in a small script in `<head>`, before the styles; with React, give `<html>` `suppressHydrationWarning`, because the server does not know the theme.
 - The toggle button and the editable text show a change at once, and take the value of the page when it changes. `onSave` of the editable text can return an error text, or a promise of one.
 - `locale` of a stat strip is the one of its tiles.
 - The tree shows a change of its data only when it gets a new array.

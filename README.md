@@ -69,7 +69,7 @@ Components imported by name keep the bundle small. `app.use(IspaElement)` regist
 | Your project | Install | Components | Guide |
 | --- | --- | --- | --- |
 | Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Every component | [Vue](https://element.ispa.tech/getting-started/vue) |
-| Laravel Blade | `composer require ispa-tech/element-blade` and `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | All but the chart, the confirm dialog and the notification | [Blade](https://element.ispa.tech/getting-started/blade) |
+| Laravel Blade | `composer require ispa-tech/element-blade` and `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | All but the chart. The confirm dialog and the notification have no tag: use `$ispaConfirm`, `x-ispa-confirm` and `$ispaNotify` | [Blade](https://element.ispa.tech/getting-started/blade) |
 | React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Over 60, the ones most pages use | [React](https://element.ispa.tech/getting-started/react) |
 | A page without a framework | `npm install @ispa-tech/element-html`, or two files from a CDN | Over 60, the ones most pages use | [Plain HTML](https://element.ispa.tech/getting-started/html) |
 | Astro | `npm install @ispa-tech/element-astro` | Over 60, the ones most pages use | [Astro](https://element.ispa.tech/getting-started/astro) |
@@ -92,6 +92,8 @@ They are native, with sheets, dialogs and touch targets made for phones. An Ioni
 
 All packages have the same version number, `YYYY.M.N`: the year, the month and the count of releases in that month. Update them together.
 
+In an application, pin the exact version (`npm install --save-exact …`, `composer require ispa-tech/element-blade:VERSION`) and commit the lockfile. The number is a date, not a semantic version: a `^` range takes every later release of the same year, including releases that change behaviour, and none of the next year.
+
 | Package | Purpose |
 | --- | --- |
 | `@ispa-tech/element-tokens` | Tailwind 4 `@theme` design tokens (CSS only) |
@@ -111,6 +113,46 @@ All packages have the same version number, `YYYY.M.N`: the year, the month and t
 | `@ispa-tech/element-codemod` | Inventory of Ant Design Vue usage and rewrite to element components, driven by the contracts |
 
 Peer dependencies: `tailwindcss >= 4.2` and `vue >= 3.5` (Vue adapter), `alpinejs >= 3.13` (Alpine adapter), `react >= 18`, `astro >= 5` and `svelte >= 5.57`. See `CONTRIBUTING.md` for development.
+
+## Compatibility
+
+| Package | Needs |
+| --- | --- |
+| `element-vue` | Vue 3.5 or later, Tailwind CSS 4.2 or later; `dayjs` 1.11 for the date pickers |
+| `element-blade` | PHP 8.3 with `ext-intl`, Laravel 12 or 13, Tailwind CSS 4.2 or later, Alpine.js 3.13 or later |
+| `element-react` | React 18 or later |
+| `element-svelte` | Svelte 5.57 or later |
+| `element-astro` | Astro 5 or later |
+| `element-react-native` | React 19, React Native 0.81, `react-native-svg` 15, `react-native-safe-area-context` 5, or later |
+| `ispa_element` (Flutter) | Flutter 3.44, Dart 3.12, or later |
+
+**Browsers.** The web styles are built with Tailwind CSS 4, which is designed for [Chrome 111, Safari 16.4 and Firefox 128](https://tailwindcss.com/docs/compatibility) or later; older browsers are not tested. The browser checks of every pull request run in Chromium. Firefox and WebKit are not part of those checks, and the components are not tested on an installed Safari, on iOS or with screen readers such as VoiceOver.
+
+## For coding agents
+
+`@ispa-tech/element-contracts` carries the contracts and the component registry, for the version you install. The repository is also a marketplace for the `ispa-element` agent skill of Claude Code and Codex:
+
+```bash
+claude plugin marketplace add iSPA-tech/ispa-element
+claude plugin install ispa-element@ispa-element
+```
+
+See [Using iSPA Element with AI agents](https://element.ispa.tech/guides/ai-agents).
+
+## Known limits
+
+- The Vue components are made for an application that runs in the browser. Server rendering, as in Nuxt, is not checked.
+- Blade has no chart. React, Astro, Svelte and plain HTML have the components most pages use, not all of them.
+- The React package has no form component that checks fields.
+- `send-once` and a busy button stop most double submits, but they are no idempotency: the server still has to refuse a duplicate that does harm.
+
+More limits of a release are in the [upgrade notes](https://element.ispa.tech/guides/upgrading).
+
+## Releases, upgrades and reports
+
+- [Releases](https://github.com/iSPA-tech/ispa-element/releases), and a `CHANGELOG.md` in each package folder.
+- [Upgrade notes](https://element.ispa.tech/guides/upgrading). From Ant Design Vue: [`@ispa-tech/element-codemod`](packages/codemod/README.md).
+- [Report a bug](https://github.com/iSPA-tech/ispa-element/issues/new/choose) with a small reproduction. To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 0.x
 
