@@ -1,0 +1,59 @@
+{
+  "component": "auto-complete",
+  "rows": [
+    {
+      "concept": "The text", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: 'x-modelable' => 'text'","source: The field posts the typed text under `name` with no JavaScript."], "note": "The first text; `x-model` on the tag binds the current one, and the form posts it."}
+      }
+    },
+    {
+      "concept": "The text changed", "kind": "event", "contract": "change",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["source: (Alpine dispatches `change` and `search` on the root)"], "note": "The text is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The person typed", "kind": "event", "contract": "search",
+      "adapters": {
+        "blade": {"status": "different", "kind": "event", "name": "search", "evidence": ["source: (Alpine dispatches `change` and `search` on the root)"], "note": "The text is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "A suggestion was chosen", "kind": "event", "contract": "select",
+      "adapters": {
+        "blade": {"status": "unknown"}
+      }
+    },
+    {
+      "concept": "The suggestions", "kind": "prop", "contract": "options",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: `options` is a list of plain values or of ['value' => ..., 'label' => ..., 'disabled' => ...]"]}
+      }
+    },
+    {
+      "concept": "Which suggestions stay while typing", "kind": "prop", "contract": "filterOption",
+      "adapters": {
+        "blade": {"status": "partial", "kind": "prop", "name": "filterOption", "evidence": ["source: Not supported: filterOption as a function (`false` keeps every suggestion)"], "note": "True or false, not a function."}
+      }
+    },
+    {
+      "concept": "A button that clears the text", "kind": "prop", "contract": "allowClear",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "allowClear", "evidence": ["source: 'allowClear' => false"]}
+      }
+    },
+    {
+      "concept": "The colour of the state", "kind": "prop", "contract": "status",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "status", "evidence": ["source: 'status' => ''"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'base'"]}
+      }
+    }
+  ]
+}

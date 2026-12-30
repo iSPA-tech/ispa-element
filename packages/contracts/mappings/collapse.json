@@ -1,0 +1,75 @@
+{
+  "component": "collapse",
+  "rows": [
+    {
+      "concept": "The open panels", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: Keys of the open panels. Left out, the collapse keeps them itself.","source: defaultValue?: string[]"], "note": "A list of keys, also with `accordion`, where the contract gives the one key. The page changes it in `onChange`; `defaultValue` is the first state of one that keeps its own."},
+        "svelte": {"status": "different", "kind": "binding", "name": "open", "evidence": ["source: The keys of the open panels.","source: open = $bindable([])"], "note": "A list of keys, also with `accordion`, where the contract gives the one key."},
+        "html": {"status": "different", "kind": "attribute", "name": "open", "evidence": ["packages/html/demo/collapse.html: <details class=\"ispa-collapse__panel ispa-collapse__panel--framed\" name=\"questions\" open>"], "note": "On each `<details>`."},
+        "astro": {"status": "different", "kind": "prop", "name": "open", "evidence": ["source: The keys of the panels that are open at first."], "note": "The first state only, always a list of keys."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: `model-value` is the key of the open panel, or a list of keys","absent: modelable"], "note": "The first state only; read the current one from the event `change`."}
+      }
+    },
+    {
+      "concept": "A panel was opened or closed", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "partial", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (keys: string[]) => void"], "note": "A list of keys, also with `accordion`, where the contract gives the one key."},
+        "svelte": {"status": "partial", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (keys: string[]) => void"], "note": "A list of keys, also with `accordion`, where the contract gives the one key."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unknown"},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["source: dispatches `change` with the open key (the list of keys without `accordion`)"], "note": "The key or the keys are in `$event.detail`, and `null` when a collapse with `accordion` is closed."}
+      }
+    },
+    {
+      "concept": "The panels", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface ICollapseItem { key: string header: ReactNode"], "note": "A list, not panels in a slot: `content` of an item is its panel."},
+        "svelte": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: export interface ICollapseItem { key: string header: string | Snippet"], "note": "A list, not panels in a slot: `content` of an item is its panel."},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/collapse.html: <details class=\"ispa-collapse__panel ispa-collapse__panel--framed\" name=\"questions\">"], "note": "The page writes a `<details>` for each."},
+        "astro": {"status": "different", "kind": "prop", "name": "items", "evidence": ["source: The slot of this name is the content. The slots `<key>-header` and `<key>-extra` take markup."], "note": "A list, not panels in a slot; the slot named after the key takes the content."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (`<x-ispa::collapse-panel>`s)"]}
+      }
+    },
+    {
+      "concept": "One open panel at most", "kind": "prop", "contract": "accordion",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "accordion", "evidence": ["source: One panel open at most."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "accordion", "evidence": ["source: One panel open at most."], "note": "Also a text: the name that the panels share."},
+        "html": {"status": "different", "kind": "attribute", "name": "name", "evidence": ["packages/html/demo/collapse.html: Panels with the same name keep one of them open."], "note": "The same `name` on every `<details>`."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "accordion", "evidence": ["source: One panel open at most."], "note": "Also a text: the name that the panels share."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "accordion", "evidence": ["source: with `accordion` at most one panel is open"]}
+      }
+    },
+    {
+      "concept": "The border", "kind": "prop", "contract": "bordered",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: True when left out.","source: bordered = true"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: True when left out.","source: bordered = true"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: True when left out.","source: bordered = true"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "bordered", "evidence": ["source: 'bordered' => true"]}
+      }
+    },
+    {
+      "concept": "No frame and no background", "kind": "prop", "contract": "ghost",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "ghost", "evidence": ["source: ghost?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "ghost", "evidence": ["source: ghost?: boolean"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "ghost", "evidence": ["source: ghost?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "ghost", "evidence": ["source: 'ghost' => false"]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `xs`, `base` or `lg`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `xs`, `base` or `lg`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/collapse.html: <div class=\"ispa-collapse ispa-collapse--framed ispa-collapse--base\">"], "note": "A class, on the root and in each panel."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `xs`, `base` or `lg`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'base'"]}
+      }
+    }
+  ]
+}

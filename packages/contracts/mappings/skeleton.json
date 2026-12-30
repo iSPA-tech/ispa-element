@@ -1,0 +1,55 @@
+{
+  "component": "skeleton",
+  "rows": [
+    {
+      "concept": "Lines of text", "kind": "prop", "contract": "lines",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "lines", "evidence": ["source: Number of text lines; the last one is shorter."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "lines", "evidence": ["source: Number of text lines; the last one is shorter."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/skeleton.html: <span class=\"ispa-skeleton__line\"></span>"], "note": "The page writes one element for each line."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "lines", "evidence": ["source: Number of text lines; the last one is shorter."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "lines", "evidence": ["source: 'lines' => 3"]}
+      }
+    },
+    {
+      "concept": "A round block before the lines", "kind": "prop", "contract": "avatar",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "avatar", "evidence": ["source: Round block before the lines."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "avatar", "evidence": ["source: Round block before the lines."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/skeleton.html: <span class=\"ispa-skeleton__avatar\" aria-hidden=\"true\"></span>"], "note": "An element of the page."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "avatar", "evidence": ["source: Round block before the lines."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "avatar", "evidence": ["source: 'avatar' => false"]}
+      }
+    },
+    {
+      "concept": "Skeleton or content", "kind": "prop", "contract": "loading",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["source: ISkeleton({ lines = 3, avatar, className, ...rest }: ISkeletonProps)"], "note": "The page draws the skeleton or the content by its own condition."},
+        "svelte": {"status": "unsupported", "evidence": ["source: let { lines = 3, avatar, class: className, ...rest }: Props = $props()"], "note": "The page draws the skeleton or the content by its own condition."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["source: const { lines = 3, avatar = false, class: className, ...rest } = Astro.props"], "note": "The page draws the skeleton or the content by its own condition."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "loading", "evidence": ["source: 'loading' => true","source: slots default (shown when `loading` is false)"]}
+      }
+    },
+    {
+      "concept": "The content that replaces it", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["source: Omit<HTMLAttributes<HTMLDivElement>, 'children'>"], "note": "The page draws the skeleton or the content by its own condition."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: Snippet"], "note": "The page draws the skeleton or the content by its own condition."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: slot"], "note": "The page draws the skeleton or the content by its own condition."},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (shown when `loading` is false)"]}
+      }
+    },
+    {
+      "concept": "The title line of 0.x", "kind": "prop", "contract": "title",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: title"], "note": "`title` on it is the native attribute, a hint of the browser."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: title"], "note": "`title` on it is the native attribute, a hint of the browser."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: title"], "note": "`title` on it is the native attribute, a hint of the browser."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "title", "evidence": ["source: 'title' => true"]}
+      }
+    }
+  ]
+}

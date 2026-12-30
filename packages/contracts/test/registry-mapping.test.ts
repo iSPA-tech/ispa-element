@@ -21,8 +21,11 @@ const row = (component: string, concept: string) => loadMapping(component)!.rows
 describe('the mapping between the adapters', () => {
   it('is there for the components that were asked for, and fits its schema', () => {
     expect(stored).toEqual([
-      'alert', 'breadcrumb', 'button', 'checkbox', 'date-picker', 'drawer', 'dropdown', 'form', 'form-item', 'input', 'input-number', 'menu', 'menu-item', 'modal', 'pagination',
-      'popconfirm', 'radio', 'radio-group', 'range-picker', 'select', 'switch', 'table', 'tabs', 'tag', 'textarea', 'time-picker', 'time-range-picker', 'tooltip', 'tree', 'upload',
+      'action-bar', 'alert', 'auto-complete', 'avatar', 'back-to-top', 'badge', 'breadcrumb', 'button', 'card', 'checkbox', 'checkbox-group', 'chip-group',
+      'collapse', 'date-picker', 'descriptions', 'drawer', 'dropdown', 'empty', 'form', 'form-item', 'input', 'input-number', 'menu', 'menu-item', 'modal',
+      'pagination', 'popconfirm', 'popover', 'progress', 'radio', 'radio-group', 'range-picker', 'rate', 'result', 'segmented', 'select', 'skeleton', 'slider',
+      'spin', 'stat-strip', 'stat-tile', 'steps', 'switch', 'table', 'tabs', 'tag', 'textarea', 'time-picker', 'time-range-picker', 'timeline', 'tooltip', 'tree',
+      'upload',
     ])
     const valid = new Ajv({ allErrors: true, strict: false }).compile(JSON.parse(readFileSync(path.join(here, 'mapping.schema.json'), 'utf8')))
     for (const component of stored) {
@@ -46,8 +49,8 @@ describe('the mapping between the adapters', () => {
         expect(one.states.mapping.state).toBe('partial')
         for (const cell of one.mapping) for (const quote of cell.evidence ?? []) if (quote.file) expect(existsSync(path.join(root, quote.file)), quote.file).toBe(true)
       }
-    expect(json('react/badge').mapping).toBeUndefined()
-    expect(json('react/badge').states.mapping).toMatchObject({ state: 'unknown' })
+    expect(json('react/divider').mapping).toBeUndefined()
+    expect(json('react/divider').states.mapping).toMatchObject({ state: 'unknown' })
   })
 
   it('tells the differences that a person would get wrong', () => {
@@ -76,6 +79,42 @@ describe('the mapping between the adapters', () => {
     expect(cell('react/tabs', 'The panels')).toMatchObject({ status: 'different', name: 'items' })
     expect(cell('react/tabs', 'The next tab is chosen by itself').status).toBe('unsupported')
     expect(cell('react/table', 'One row at a time').status).toBe('unsupported')
+  })
+
+  it('tells them for what shows a state, a figure or a choice', () => {
+    const cell = (name: string, concept: string) => json(name).mapping.find((one: { concept: string }) => one.concept === concept)
+    // The same name, and another behaviour when it is left out.
+    expect(cell('react/popover', 'What opens it')).toMatchObject({ status: 'partial', name: 'trigger', note: expect.stringContaining('Left out, the pointer opens it') })
+    expect(cell('svelte/popover', 'The side')).toMatchObject({ status: 'partial', note: expect.stringContaining('Left out') })
+    expect(cell('svelte/slider', 'The number').note).toContain('the browser starts in the middle')
+    expect(cell('blade/descriptions', 'Columns in a row').status).toBe('partial')
+    // Who takes the element away.
+    expect(cell('react/badge', 'The remove button was pressed; the page takes the badge away').status).toBe('renamed')
+    for (const [adapter, status] of [['svelte', 'partial'], ['html', 'different'], ['astro', 'different'], ['blade', 'equivalent']])
+      expect(cell(`${adapter}/badge`, 'The remove button was pressed; the page takes the badge away').status, adapter).toBe(status)
+    // The same prop with other values, and what is not there.
+    expect(cell('react/empty', 'The picture')).toMatchObject({ status: 'different', name: 'icon' })
+    expect(cell('react/collapse', 'The open panels').note).toContain('A list of keys, also with `accordion`')
+    expect(cell('react/skeleton', 'Skeleton or content').status).toBe('unsupported')
+    expect(cell('astro/rate', 'The same score again clears it').status).toBe('unsupported')
+    // A key of a tree is a number or a text in Vue and React, and a text elsewhere.
+    expect(cell('react/tree', 'The nodes').note).toContain('a number or a text')
+    for (const adapter of ['svelte', 'html', 'astro', 'blade']) expect(cell(`${adapter}/tree`, 'The nodes').note, adapter).toContain('a text')
+  })
+
+  it('calls no prop equivalent that starts from another value', () => {
+    // Nothing, an empty text and false are the same start; a value that code works out is not compared.
+    const start = (value: unknown) => (['undefined', 'null', 'false', "''", '[]', '{}'].includes(String(value).replaceAll('"', "'")) ? 'nothing' : String(value).replaceAll('"', "'"))
+    const literal = (value: unknown) => value !== undefined && /^(?:'[^']*'|-?[\d.]+|true|nothing)$/.test(start(value))
+    const wrong: string[] = []
+    for (const component of stored)
+      for (const mapped of loadMapping(component)!.rows)
+        for (const [adapter, one] of Object.entries(mapped.adapters)) {
+          if (one.status !== 'equivalent' || mapped.kind !== 'prop' || one.kind !== 'prop' || !mapped.contract) continue
+          const [here, there] = [json(`${adapter}/${component}`).signatures?.props?.[one.name as string]?.default, json(`vue/${component}`).signatures?.props?.[mapped.contract]?.default]
+          if (literal(here) && literal(there) && start(here) !== start(there)) wrong.push(`${component}.${mapped.contract} ${adapter}: ${here}, in Vue ${there}`)
+        }
+    expect(wrong).toEqual([])
   })
 
   it('stops where a name or a quote is gone', () => {

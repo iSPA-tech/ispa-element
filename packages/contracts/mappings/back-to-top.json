@@ -1,0 +1,29 @@
+{
+  "component": "back-to-top",
+  "rows": [
+    {
+      "concept": "How far down it appears", "kind": "prop", "contract": "threshold",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "threshold", "evidence": ["source: 'threshold' => 400"]}
+      }
+    },
+    {
+      "concept": "A ring for how far the page is read", "kind": "prop", "contract": "progress",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "progress", "evidence": ["source: 'progress' => false"]}
+      }
+    },
+    {
+      "concept": "The side", "kind": "prop", "contract": "position",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "position", "evidence": ["source: 'position' => 'end'"]}
+      }
+    },
+    {
+      "concept": "Another name", "kind": "prop", "contract": "label",
+      "adapters": {
+        "blade": {"status": "equivalent", "kind": "prop", "name": "label", "evidence": ["source: 'label' => ''"]}
+      }
+    }
+  ]
+}

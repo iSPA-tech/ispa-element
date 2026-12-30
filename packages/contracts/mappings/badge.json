@@ -1,0 +1,65 @@
+{
+  "component": "badge",
+  "rows": [
+    {
+      "concept": "The colour", "kind": "prop", "contract": "variant",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `secondary`, `primary`, `success`, `warning`, `danger`"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `secondary`, `primary`, `success`, `warning`, `danger`"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/badge.html: <span class=\"ispa-badge ispa-badge--success ispa-badge--md\">Success</span>"], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: `default`, `secondary`, `primary`, `success`, `warning`, `danger`"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "variant", "evidence": ["source: Null: the 0.x `type` when it is given, else `default`."]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `sm`, `md` or `lg`; anything else renders as `md`."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `sm`, `md` or `lg`."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/badge.html: <span class=\"ispa-badge ispa-badge--success ispa-badge--md\">Success</span>"], "note": "A class."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: `sm`, `md` or `lg`."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'md'"]}
+      }
+    },
+    {
+      "concept": "A dot before the text", "kind": "prop", "contract": "dot",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "dot", "evidence": ["source: dot?: boolean"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "dot", "evidence": ["source: dot?: boolean"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/badge.html: <span class=\"ispa-badge ispa-badge--success ispa-badge--md ispa-badge--dot\">"], "note": "A class, and the page writes the dot."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "dot", "evidence": ["source: dot?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "dot", "evidence": ["source: 'dot' => false"]}
+      }
+    },
+    {
+      "concept": "A remove button", "kind": "prop", "contract": "dismissible",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a remove button."]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a remove button."]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/badge.html: <button type=\"button\" class=\"ispa-badge__remove\" aria-label=\"Remove\">"], "note": "The page writes the button."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: End with a remove button."]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "dismissible", "evidence": ["source: 'dismissible' => false"]}
+      }
+    },
+    {
+      "concept": "The remove button was pressed; the page takes the badge away", "kind": "event", "contract": "dismiss",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onDismiss", "evidence": ["source: The remove button was pressed. The badge stays until the page takes it away."]},
+        "svelte": {"status": "partial", "kind": "event", "name": "ondismiss", "evidence": ["source: The page takes the badge away; without this handler it goes by itself.","source: ondismiss?: () => void"], "note": "Without a handler the badge goes away by itself, and the handler gets no event."},
+        "html": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["readme: An alert, a tag or a badge whose close button was pressed | `preventDefault()` keeps it on the page"], "note": "The badge takes itself away unless a script calls `preventDefault()`; in the contract it stays."},
+        "astro": {"status": "different", "kind": "event", "name": "ispa:dismiss", "evidence": ["source: It sends `ispa:dismiss`, which the page can prevent, and takes the badge away."], "note": "The badge takes itself away unless a script calls `preventDefault()`; in the contract it stays."},
+        "blade": {"status": "equivalent", "kind": "event", "name": "dismiss", "evidence": ["source: the badge does not remove itself"]}
+      }
+    },
+    {
+      "concept": "The text", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "html": {"status": "unknown"},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: <slot />"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default"]}
+      }
+    }
+  ]
+}

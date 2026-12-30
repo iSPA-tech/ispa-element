@@ -1,0 +1,35 @@
+{
+  "component": "timeline",
+  "rows": [
+    {
+      "concept": "The line fills as the page is read", "kind": "prop", "contract": "progress",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "progress", "evidence": ["source: The line fills and the items light up as the page is read, under `data-motion=\"expressive\"` only"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "progress", "evidence": ["source: The line fills and the items light up as the page is read, under `data-motion=\"expressive\"` only"]},
+        "html": {"status": "different", "kind": "attribute", "name": "data-motion", "evidence": ["readme: `<ispa-timeline>` | A timeline whose line fills as the page is read | None. Needs `data-motion=\"expressive\"`."], "note": "The tag `<ispa-timeline>` around the list, not an attribute."},
+        "astro": {"status": "partial", "kind": "prop", "name": "progress", "evidence": ["source: The line fills and the items light up as the page is read, under `data-motion=\"expressive\"` only","source: Give every item `progress` too."], "note": "Each item needs `progress` too."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "progress", "evidence": ["source: 'progress' => false"]}
+      }
+    },
+    {
+      "concept": "The events", "kind": "slot", "contract": "default",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "svelte": {"status": "renamed", "kind": "slot", "name": "children", "evidence": ["source: children"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/timeline.html: <li class=\"ispa-timeline-item ispa-timeline-item--green\">"], "note": "The page writes the items."},
+        "astro": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: <slot />"]},
+        "blade": {"status": "equivalent", "kind": "slot", "name": "default", "evidence": ["source: slots default (`<x-ispa::timeline-item>`s)"]}
+      }
+    },
+    {
+      "concept": "The side of the text", "kind": "prop", "contract": "mode",
+      "adapters": {
+        "react": {"status": "unsupported", "evidence": ["absent: mode"], "note": "The text is always beside the line, at the end."},
+        "svelte": {"status": "unsupported", "evidence": ["absent: mode"], "note": "The text is always beside the line, at the end."},
+        "html": {"status": "unknown"},
+        "astro": {"status": "unsupported", "evidence": ["absent: mode"], "note": "The text is always beside the line, at the end."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "mode", "evidence": ["source: `mode=\"left\"` is the only layout, so the prop is accepted and nothing reads it."]}
+      }
+    }
+  ]
+}

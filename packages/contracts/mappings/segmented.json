@@ -1,0 +1,55 @@
+{
+  "component": "segmented",
+  "rows": [
+    {
+      "concept": "The chosen option", "kind": "prop", "contract": "modelValue",
+      "adapters": {
+        "react": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: Compared as text; `onChange` gives the option's own value."], "note": "The page changes it in `onChange`; it does not keep a choice of its own."},
+        "svelte": {"status": "renamed", "kind": "binding", "name": "value", "evidence": ["source: value = $bindable()"]},
+        "html": {"status": "different", "kind": "attribute", "name": "checked", "evidence": ["packages/html/demo/segmented.html: name=\"period\" value=\"week\" checked>Week"], "note": "On one radio, the first choice only."},
+        "astro": {"status": "different", "kind": "prop", "name": "value", "evidence": ["source: value = null","readme: A native control holds each value."], "note": "The first choice only. Read the current one from the radios."},
+        "blade": {"status": "different", "kind": "prop", "name": "modelValue", "evidence": ["source: 'modelValue' => null","source: the value binds with `x-model` on the tag"], "note": "The first choice; `x-model` on the tag binds the current one."}
+      }
+    },
+    {
+      "concept": "Another option was chosen", "kind": "event", "contract": "change",
+      "adapters": {
+        "react": {"status": "renamed", "kind": "event", "name": "onChange", "evidence": ["source: onChange?: (value: string | number) => void"]},
+        "svelte": {"status": "renamed", "kind": "event", "name": "onchange", "evidence": ["source: onchange?: (value: string | number) => void"]},
+        "html": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: a page listens to the usual `input` and `change` events"], "note": "The native event of the radio: `event.target.value`, as a text."},
+        "astro": {"status": "partial", "kind": "browser_event", "name": "change", "evidence": ["readme: listen to `input` and `change`"], "note": "The native event of the radio: `event.target.value`, as a text."},
+        "blade": {"status": "different", "kind": "event", "name": "change", "evidence": ["source: dispatches `change` with the value"], "note": "The value is in `$event.detail`."}
+      }
+    },
+    {
+      "concept": "The options", "kind": "prop", "contract": "options",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface ISegmentedOption { label: ReactNode value: string | number disabled?: boolean"], "note": "The label takes React content too."},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface ISegmentedOption { label: string value: string | number disabled?: boolean"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/segmented.html: <label class=\"ispa-segmented__option ispa-segmented__option--md\">"], "note": "The page writes a label with a radio for each."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: export interface ISegmentedOption { label: string value: string | number disabled?: boolean"]},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "options", "evidence": ["source: `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...]."]}
+      }
+    },
+    {
+      "concept": "The size", "kind": "prop", "contract": "size",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: bemClasses(segmentedRecipe, { size })"]},
+        "svelte": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: bemClasses(segmentedRecipe, { size"]},
+        "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/segmented.html: class=\"ispa-segmented ispa-segmented--md\""], "note": "A class, on the root and on each option."},
+        "astro": {"status": "equivalent", "kind": "prop", "name": "size", "evidence": ["source: bemClasses(segmentedRecipe, { size })"]},
+        "blade": {"status": "partial", "kind": "prop", "name": "size", "evidence": ["source: 'size' => 'base'"], "note": "`sm`, `base` and `md`; the contract also has `xs` and `lg`, which are drawn as `base` here."}
+      }
+    },
+    {
+      "concept": "The name of the group", "kind": "prop", "contract": "ariaLabel",
+      "adapters": {
+        "react": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["source: every other attribute goes to the group","apps/docs/src/react/segmented/pricing.tsx: <ISegmented value={cycle} onChange={setCycle} options={cycles} aria-label=\"Billing cycle\""], "note": "The native attribute."},
+        "svelte": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["source: Every other attribute goes to the group.","apps/docs/src/svelte/segmented/basic.svelte: <ISegmented aria-label=\"Reporting period\""], "note": "The native attribute."},
+        "html": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["packages/html/demo/segmented.html: role=\"radiogroup\" aria-label=\"Reporting period\""], "note": "The native attribute."},
+        "astro": {"status": "equivalent", "kind": "attribute", "name": "aria-label", "evidence": ["source: Every other attribute goes to the group.","packages/astro/examples/segmented/basic.astro: <ISegmented aria-label=\"Reporting period\""], "note": "The native attribute."},
+        "blade": {"status": "equivalent", "kind": "prop", "name": "ariaLabel", "evidence": ["source: 'ariaLabel' => ''"]}
+      }
+    }
+  ]
+}
