@@ -177,7 +177,7 @@ const atRest = () => !waiting.size && !pending
 
 const failedFields = (results: RunResults) => results.filter((r) => r.errors.length).map(({ name, errors, warnings }) => ({ name, errors, warnings }))
 
-const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.hasRules(), field.required()])
+const shapeOf = (field: FormFieldEntry) => JSON.stringify([field.name(), field.hasRules(), field.required(), field.heldText?.()])
 
 /** What the model holds for a field now. A submit hands over what was checked, so it keeps the noted value and its rules get copies; `validate()` alone checks the model. */
 function note(field: FormFieldEntry, submit?: Submit): Checked {
@@ -391,6 +391,7 @@ function validateFields(names?: NamePath[]): Promise<Record<string, unknown>> {
     }
     if (cycle?.stopped) return refuse([], true)
     const chosen = pick(names)
+    chosen.forEach((field) => field.settle?.())
     const call = { fields: chosen, end: () => void (calls.delete(call) && refuse([], true)) }
     calls.add(call)
     const caused = !atRest()
@@ -487,6 +488,7 @@ const controlPart = (el?: Element) => el?.querySelector('[data-part="control-inp
 
 /** Focus the control of a field: its element by id, or the first thing in the item that takes the focus. */
 function focusField(name: NamePath) {
+  if (pick([name])[0]?.focusHeld?.()) return
   focusTarget(controlPart(fieldElement(name)))?.focus()
 }
 
@@ -692,6 +694,8 @@ function onSubmit(event: Event) {
   event.preventDefault()
   event.stopPropagation()
   cancelSubmit('superseded')
+  // A submit that leaves no field first: what is typed is read now, before anybody looks at the model.
+  pick().forEach((field) => field.settle?.())
   const submit: Submit = (pending = { again: 0, began: 0, rest: QUIET, waited: 0 })
   emit('submit', event)
   // The handler reset the form, or submitted it again.
