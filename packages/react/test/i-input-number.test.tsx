@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { IInputNumber, type IInputNumberProps } from '../src'
@@ -111,5 +111,86 @@ describe('IInputNumber', () => {
     expect(root.dataset.size).toBe('base')
     expect(root.className).toContain('ispa-input-number--error')
     expect(root.className).not.toContain('--sized')
+  })
+})
+
+describe('a number that is typed when the form is submitted', () => {
+  const sent = vi.fn()
+  afterEach(() => sent.mockClear())
+  function Page({ later = false, takes = true, off = false, ...props }: IInputNumberProps & { later?: boolean; takes?: boolean; off?: boolean }) {
+    const [value, setValue] = useState<number | null>(5)
+    const take = (next: number | null) => {
+      onChange(next)
+      if (takes) later ? setTimeout(() => setValue(next)) : setValue(next)
+    }
+    return (
+      <StrictMode>
+        <form noValidate onSubmit={(event) => (event.preventDefault(), sent({ state: value, posted: Object.fromEntries(new FormData(event.currentTarget)) }))}>
+          <fieldset disabled={off}>
+            <IInputNumber aria-label="Amount" name="copies" min={1} max={10} {...props} value={value} onChange={take} />
+          </fieldset>
+        </form>
+      </StrictMode>
+    )
+  }
+  const settled = (ms = 20) => act(() => new Promise((done) => setTimeout(done, ms)))
+  const submit = async () => {
+    await act(async () => document.querySelector('form')!.requestSubmit())
+    await settled()
+  }
+  // As it is on Enter and on leaving the field: over the limit is the limit, an unreadable text goes back.
+  const CASES: Array<[text: string, state: number | null, shown: string]> = [['99', 10, '10'], ['0', 1, '1'], ['abc', 5, '5'], ['7.', 7, '7'], ['7', 7, '7'], ['', null, '']]
+  it.each(CASES)('"%s" is settled first: what is shown is what is sent', async (text, state, shown) => {
+    render(<Page />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: text } })
+    await submit()
+    expect(sent.mock.calls).toEqual([[{ state, posted: { copies: shown } }]])
+    expect(field().value).toBe(shown)
+  })
+
+  it('is sent as the formatter shows it, and with the decimals of the precision', async () => {
+    const { unmount } = render(<Page formatter={(v) => `${v} kg`} parser={(t) => t.replace(/[^\d.-]/g, '')} />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: '99' } })
+    await submit()
+    expect(sent.mock.calls).toEqual([[{ state: 10, posted: { copies: '10 kg' } }]])
+    unmount()
+    sent.mockClear()
+    render(<Page precision={2} />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: '7.129' } })
+    await submit()
+    expect(sent.mock.calls).toEqual([[{ state: 7.13, posted: { copies: '7.13' } }]])
+  })
+
+  it('waits for a page that sets its state later, and sends once', async () => {
+    render(<Page later />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: '99' } })
+    await submit()
+    // `act` renders when it ends; the submit follows.
+    await settled()
+    expect(sent.mock.calls).toEqual([[{ state: 10, posted: { copies: '10' } }]])
+    expect(onChange).toHaveBeenCalledOnce()
+  })
+
+  it('a page that does not take the number gets the submit after a second', async () => {
+    render(<Page takes={false} />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: '99' } })
+    await submit()
+    expect(sent).not.toHaveBeenCalled()
+    await settled(1050)
+    expect(sent).toHaveBeenCalledOnce()
+  })
+
+  it('a field that is disabled, also by a fieldset, is left as it is', async () => {
+    const { rerender } = render(<Page />)
+    act(() => field().focus())
+    fireEvent.change(field(), { target: { value: '99' } })
+    rerender(<Page off />)
+    await submit()
+    expect(sent.mock.calls).toEqual([[{ state: 5, posted: {} }]])
   })
 })
