@@ -7,12 +7,11 @@ Requires PHP 8.3 with `ext-intl`, Laravel 12 or 13, Tailwind CSS 4 with `@ispa-t
 ## Install
 
 ```bash
-composer require ispa-tech/element-blade:2026.12.25
-npm install --save-exact @ispa-tech/element-alpine@2026.12.25 @ispa-tech/element-tokens@2026.12.25
-npm install alpinejs
+composer require ispa-tech/element-blade:<version>
+npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>
 ```
 
-Use one version number for the three packages, the newest [release](https://github.com/iSPA-tech/ispa-element/releases), and commit `composer.lock` and the npm lockfile. Versions are calendar dates, not semantic versions: a `^` range takes every later release of the year, and the views of one release are written for the script of that release.
+Replace `<version>` with one number for the three packages, the newest [release](https://github.com/iSPA-tech/ispa-element/releases), and commit `composer.lock` and the npm lockfile. Versions are calendar dates, not semantic versions: a `^` range takes every later release of the year, and the views of one release are written for the script of that release.
 
 The service provider is discovered automatically. In the CSS entry, add the tokens, and let Tailwind read the views and the class list of the Alpine plugin (the paths are relative to that CSS file):
 

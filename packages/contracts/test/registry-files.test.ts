@@ -45,11 +45,11 @@ describe('the registry as files', () => {
       const texts = setup.source.map(readme).join('\n')
       for (const quote of [...setup.install, ...setup.code, ...(setup.note ? [setup.note] : [])]) expect(texts, adapter).toContain(quote)
     }
-    expect(adapters.vue.setup.install).toEqual(['npm install @ispa-tech/element-vue @ispa-tech/element-tokens'])
+    expect(adapters.vue.setup.install).toEqual(['npm install --save-exact @ispa-tech/element-vue @ispa-tech/element-tokens dayjs'])
     expect(adapters.vue.setup.code[0]).toContain('@source "../node_modules/@ispa-tech/element-vue/dist"')
-    expect(adapters.react.setup.install).toEqual(['npm install @ispa-tech/element-react @ispa-tech/element-css'])
+    expect(adapters.react.setup.install).toEqual(['npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css'])
     // The main README leaves `alpinejs` out; the README of the package has it.
-    expect(adapters.blade.setup.install).toEqual(['composer require ispa-tech/element-blade', 'npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens'])
+    expect(adapters.blade.setup.install).toEqual(['composer require ispa-tech/element-blade:<version>', 'npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>'])
     expect(files['catalog.json']).not.toContain('workspace:')
     expect(adapters.blade.setup.code.join('\n')).toContain('Alpine.plugin(IspaAlpine)')
   })
