@@ -15,18 +15,31 @@ export type Composition = {
   end(): boolean
   /** Whether the text of this `input` event is not finished. */
   holds(event: Event): boolean
+  /**
+   * The unfinished text has changed: `tell` runs when it stays as it is for a moment. The next call takes the place of this one, and an end of any kind
+   * drops it. Many keyboards of a phone compose every word, so a search that waited for the end would show nothing to a person who stops and looks.
+   */
+  paused(tell: () => void): void
+  /** Drops what `paused` waits with: the text went back, was taken or is gone. */
+  forget(): void
   /** Something is being composed. */
   readonly on: boolean
 }
 
+/** Longer than between two keys of a word, short enough to be an answer. */
+const PAUSE = 400
+
 /** @internal Not part of the public API, as above. Tells unfinished text from finished text, for one field. */
 export function createComposition(): Composition {
   let on = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const forget = () => clearTimeout(timer)
   return {
     start: () => void (on = true),
     end() {
       const was = on
       on = false
+      forget()
       return was
     },
     holds(event) {
@@ -34,9 +47,17 @@ export function createComposition(): Composition {
       if (isComposing) on = true
       // An ordinary key was typed: a field that was hidden or changed its type can lose the end of a composition, and must not stay deaf. The text that
       // a composition puts in may come with a no as well, just before the end. An event that a page makes itself says nothing.
-      else if (isComposing === false && !inputType.includes('Composition')) on = false
+      else if (isComposing === false && !inputType.includes('Composition')) {
+        on = false
+        forget()
+      }
       return on
     },
+    paused(tell) {
+      forget()
+      timer = setTimeout(tell, PAUSE)
+    },
+    forget,
     get on() {
       return on
     },

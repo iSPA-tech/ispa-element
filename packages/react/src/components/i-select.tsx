@@ -87,8 +87,8 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
-  // While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is not asked: the text is not
-  // finished. `untold` is how it was before.
+  // While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is asked only at a pause: the
+  // text is not finished. `untold` is how it was before.
   const [composition] = useState(createComposition)
   const untold = useRef<{ text: string; asked: { text: string; options: unknown; values: V[] | null } } | null>(null)
   useFormReset(input, () => setOwn(listOf<V>(defaultValue)))
@@ -145,12 +145,15 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
     setOpen(false)
     setQuery('')
     untold.current = null
+    composition.forget()
     keys.reset()
   }
   function type(text: string, holds: boolean) {
     const before = untold.current
     const dropped = !holds && before?.text === text
     untold.current = holds ? (before ?? { text: query, asked }) : null
+    if (untold.current && untold.current.text !== text) composition.paused(() => tell.current(text))
+    else composition.forget()
     // For a server a space is no other text. The end of a composition compares with the text before it: what came in between was for that one.
     const told = !holds && before ? before : { text: query, asked }
     const sameText = filterOption === false && text.trim() === told.text.trim()
@@ -165,6 +168,10 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
     setAsked(sameText ? { ...told.asked, text } : { text, options, values: all.map((option) => option.value) })
     if (!holds) onSearch?.(text)
   }
+  // The page can have rendered again before the pause.
+  const tell = useRef<(text: string) => void>(() => {})
+  tell.current = (text) => type(text, false)
+  useEffect(() => composition.forget, [composition])
   function commit(next: V[]) {
     if (value === undefined) setOwn(next)
     if (props.multiple) props.onChange?.(next, next.map(entry))
@@ -178,6 +185,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
       commit(chosen.includes(option.value) ? chosen.filter((item) => item !== option.value) : [...chosen, option.value])
       setQuery('')
       untold.current = null
+      composition.forget()
       rows.current = all
       keys.reset()
       keys.setActive(all.findIndex((item) => item.value === option.value))

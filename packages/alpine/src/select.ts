@@ -64,7 +64,7 @@ export function ispaSelect(options: SelectOptions = {}) {
   let stopListbox: (() => void) | null = null
   let stopListening: (() => void) | null = null
   let takeText: () => void = () => {}
-  // While an input method composes, the text is shown and filters the list, but the page is not asked: it is not finished. This is the text before.
+  // While an input method composes, the text is shown and filters the list, but the page is asked only at a pause: it is not finished. This is the text before.
   const composition = createComposition()
   let untold: string | null = null
   let read: () => string[] = () => []
@@ -292,8 +292,15 @@ export function ispaSelect(options: SelectOptions = {}) {
 
   function setSearch(text: string, notify: boolean, self?: Magics, holds = false) {
     const before = untold
+    // A choice, or the list closes: nobody waits for this text any more.
+    if (!notify) {
+      untold = null
+      composition.forget()
+    }
     if (search === text && !(notify && before !== null && !holds)) return
     untold = notify && holds ? (before ?? search) : null
+    if (untold !== null && text !== untold) composition.paused(() => setSearch(text, true, self))
+    else composition.forget()
     if (search !== text) {
       search = text
       if (input && input.value !== text) input.value = text
@@ -432,7 +439,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       const onCompositionEnd = (event: Event) => {
         composition.end()
         // A choice or a press outside has emptied the field by then.
-        if (untold !== null) onInput(event)
+        if (untold !== null || search) onInput(event)
       }
       const onMouseDown = (event: MouseEvent) => {
         if (disabled) return
@@ -503,6 +510,7 @@ export function ispaSelect(options: SelectOptions = {}) {
     destroy() {
       document.removeEventListener('pointerdown', onOutside, true)
       unwait()
+      composition.forget()
       held = false
       stopAnchor?.()
       stopListbox?.()

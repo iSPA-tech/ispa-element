@@ -1,5 +1,5 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 import { confirm, IAutoComplete, ICascader, IColorInput, ICommandPalette, IConfirm, IDatePicker, IEditableText, IInput, IInputNumber, IPagination, IPopover, IRangePicker, ISelect, ITextarea, ITimePicker, ITimeRangePicker } from '../src/index.ts'
 
@@ -287,5 +287,83 @@ describe('composed and decomposed text', () => {
     await press(input, 'Enter')
     expect(onOk).toHaveBeenCalledOnce()
     handle.destroy()
+  })
+})
+
+describe('a pause in a composition', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+  const wait = async (ms: number) => (vi.advanceTimersByTime(ms), await nextTick())
+  const KINDS = [['select', ISelect, { options, showSearch: true, filterOption: false }], ['auto-complete', IAutoComplete, { options: NAMES, filterOption: false }], ['cascader', ICascader, { options, showSearch: true }]] as const
+
+  it.each(KINDS)('%s: tells the text once, and the end does not tell it again', async (name, component, props) => {
+    const w = show(component as never, { props: props as never })
+    const input = inputOf(w)
+    await compose(input, 'h', 'he', 'her')
+    await wait(399)
+    expect(w.emitted('search')).toBeUndefined()
+    await wait(1)
+    expect(w.emitted('search')).toEqual([['her']])
+    if (name === 'auto-complete') expect(w.emitted('update:modelValue')).toEqual([['her']])
+    await end(input)
+    await wait(1000)
+    expect(w.emitted('search')).toEqual([['her']])
+    // More of the word, and back to the text that is known: nothing new.
+    await compose(input, 'hero', 'her')
+    await wait(1000)
+    await end(input)
+    expect(w.emitted('search')).toEqual([['her']])
+    await compose(input, 'heron')
+    await end(input)
+    await wait(1000)
+    expect(w.emitted('search')).toEqual([['her'], ['heron']])
+  })
+
+  it.each(KINDS)('%s: tells nothing after the field was left, or is gone', async (_name, component, props) => {
+    const w = show(component as never, { props: props as never })
+    await compose(inputOf(w), 'her')
+    w.unmount()
+    await wait(1000)
+    expect(w.emitted('search')).toBeUndefined()
+    const left = show(component as never, { props: props as never })
+    await compose(inputOf(left), 'her')
+    inputOf(left).dispatchEvent(new FocusEvent('blur'))
+    await nextTick()
+    const before = left.emitted('search')?.length ?? 0
+    await wait(1000)
+    expect(left.emitted('search')?.length ?? 0).toBe(before)
+  })
+
+  it('a select: the answer can be chosen after the end, not by a key of the input method, and a tag is split at the end only', async () => {
+    const w = show(ISelect, { props: { options: [], showSearch: true, filterOption: false } })
+    const input = inputOf(w)
+    await compose(input, 'Nguy')
+    await wait(400)
+    await w.setProps({ options })
+    await press(input, 'Enter', IME[0][1])
+    expect(w.emitted('change')).toBeUndefined()
+    await end(input)
+    await press(input, 'Enter')
+    expect(w.emitted('change')?.[0]?.[0]).toBe(NAMES[0])
+    const tags = show(ISelect, { props: { options: [], mode: 'tags', modelValue: [], tokenSeparators: [','] } })
+    await compose(inputOf(tags), 'Đặng,')
+    await wait(400)
+    expect(tags.emitted('change')).toBeUndefined()
+    await end(inputOf(tags))
+    expect(tags.emitted('change')?.[0]?.[0]).toEqual(['Đặng'])
+  })
+
+  it('an auto-complete keeps a choice, and a new value of the page', async () => {
+    const w = show(IAutoComplete, { props: { options: NAMES, modelValue: '', filterOption: false } })
+    await compose(inputOf(w), 'her')
+    document.querySelector<HTMLElement>('[role="option"]')!.click()
+    await wait(1000)
+    await end(inputOf(w))
+    expect(w.emitted('update:modelValue')?.at(-1)).toEqual([NAMES[0]])
+    const other = show(IAutoComplete, { props: { options: NAMES, modelValue: '', filterOption: false } })
+    await compose(inputOf(other), 'her')
+    await other.setProps({ modelValue: 'page' })
+    await wait(1000)
+    expect(other.emitted('update:modelValue')).toBeUndefined()
   })
 })

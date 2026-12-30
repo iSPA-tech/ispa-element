@@ -151,8 +151,9 @@ With `filterOption` true or a function the select filters by itself and none of 
 A Vietnamese Telex keyboard or a pinyin keyboard can compose a word before it is final. In that time the field shows the text and the select filters its own
 options with it, in every web package.
 
-- `search` (`onSearch` in React) carries finished text only, once, when the composition ends. On Android most keyboards compose every word, also in English:
-  there a page hears of a word at its end, with a space, a choice or as the person leaves the field.
+- `search` (`onSearch` in React) does not follow each step. It carries the text when the composition ends, at once, or when the text has stayed the same for
+  400 ms in the middle of it. Each text comes once. On Android most keyboards compose every word, also in English: a person who types `heron` and waits gets results.
+- After such a pause the answer is listed, and can be chosen with Enter when the composition is over, or with a press.
 - What a server found for the text before is not taken with Enter, also when that answer comes during the composition.
 - A key that belongs to the input method (Enter, Escape, the arrows) chooses nothing, adds no tag and closes nothing, and a separator ends a tag only when the
   composition is over.

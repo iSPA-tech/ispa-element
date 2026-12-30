@@ -54,7 +54,10 @@ watch(
   () => props.modelValue,
   (value) => {
     const next = String(value ?? '')
-    if (next !== text.value) text.value = next
+    if (next === text.value) return
+    text.value = next
+    // The value of the page wins over a text that is not finished.
+    forget()
   },
 )
 
@@ -112,6 +115,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
   stopAnchor?.()
   stopListbox()
+  composition.forget()
 })
 
 function set(value: string) {
@@ -122,26 +126,41 @@ function set(value: string) {
 }
 function choose(entry: SelectEntry) {
   if (isOff(entry)) return
+  forget()
   set(String(entry.value))
   emit('select', entry.value, entry.raw)
   // Focus first: taking the focus asks for the list, and the choice has just answered it.
   input.value?.focus()
   wanted.value = false
 }
-// While an input method composes, the text is shown and filters the suggestions, but nobody is told: it is not finished.
+// While an input method composes, the text is shown and filters the suggestions, but the page hears of it only at a pause: it is not finished. This is
+// the text that the page has.
 const composition = createComposition()
-let untold = false
+let untold: string | null = null
+function forget() {
+  untold = null
+  composition.forget()
+}
 function onInput(event: Event) {
   const value = (event.target as HTMLInputElement).value
   const holds = composition.holds(event)
   // Firefox sends the text once more after a composition.
-  if (value === text.value && !untold) return
+  if (value === text.value && (untold === null || holds)) return
   // The active suggestion belongs to the text before. Suggestions of a server are still the same now.
   listbox.setActive(-1)
   asked.value = value
   wanted.value = true
-  untold = holds
-  if (holds) return void (text.value = value)
+  const before = untold ?? text.value
+  forget()
+  text.value = value
+  if (holds) untold = before
+  // The composition was dropped, or went back to what the page has.
+  if (value === before) return
+  if (holds) composition.paused(() => tell(value))
+  else tell(value)
+}
+function tell(value: string) {
+  forget()
   set(value)
   emit('search', value)
 }
@@ -179,6 +198,7 @@ function onBlur(event: FocusEvent) {
   field.onFieldBlur()
 }
 function clear() {
+  forget()
   set('')
   emit('clear')
   input.value?.focus()

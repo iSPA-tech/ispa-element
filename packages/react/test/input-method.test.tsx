@@ -1,7 +1,7 @@
 import '../../html/test/setup.ts'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { confirm, IConfirm, IDatePicker, IEditableText, IInput, IInputNumber, IPagination, IPopover, IRangePicker, ISelect, ITextarea, ITimePicker, ITimeRangePicker } from '../src'
 
 // Synthetic events. That a browser sends them so is in packages/gate/src/input-method.spec.ts.
@@ -148,5 +148,54 @@ describe('a select with a search on a server', () => {
     expect(onSearch.mock.calls).toEqual([['a']])
     fireEvent.keyDown(field(), { key: 'Enter' })
     expect(onChange.mock.calls[0]?.[0]).toBe(NAMES[0])
+  })
+})
+
+describe('a pause in a composition', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+  const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+
+  it('tells the text once, and its answer can be chosen after the end', () => {
+    const onSearch = vi.fn()
+    const onChange = vi.fn()
+    const Page = () => {
+      const [found, setFound] = useState<typeof options>([])
+      return <ISelect showSearch filterOption={false} options={found} onChange={onChange} onSearch={(text) => (onSearch(text), setTimeout(() => setFound([...options]), 50))} />
+    }
+    render(<Page />)
+    fireEvent.compositionStart(field())
+    for (const text of ['N', 'Ng', 'Nguy']) typed(field(), text, true)
+    wait(399)
+    expect(onSearch).not.toHaveBeenCalled()
+    wait(1)
+    expect(onSearch.mock.calls).toEqual([['Nguy']])
+    wait(50)
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true, keyCode: 229 })
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.compositionEnd(field())
+    wait(1000)
+    expect(onSearch).toHaveBeenCalledOnce()
+    fireEvent.keyDown(field(), { key: 'Enter' })
+    expect(onChange.mock.calls[0]?.[0]).toBe(NAMES[0])
+  })
+
+  it('tells nothing after the text is as before, the list closed, or the field is gone', () => {
+    const onSearch = vi.fn()
+    const page = render(<ISelect showSearch filterOption={false} options={options} onSearch={onSearch} />)
+    typed(field(), 'a', false)
+    fireEvent.compositionStart(field())
+    for (const text of ['ab', 'a']) typed(field(), text, true)
+    wait(1000)
+    fireEvent.compositionEnd(field())
+    expect(onSearch.mock.calls).toEqual([['a']])
+    fireEvent.compositionStart(field())
+    typed(field(), 'ab', true)
+    fireEvent.blur(field())
+    wait(1000)
+    typed(field(), 'abc', true)
+    page.unmount()
+    wait(1000)
+    expect(onSearch.mock.calls).toEqual([['a']])
   })
 })

@@ -39,6 +39,31 @@ describe('input methods', () => {
     expect(composition.holds(new Event('input'))).toBe(false)
   })
 
+  it('tells of a pause once, and not after an end', () => {
+    vi.useFakeTimers()
+    const composition = createComposition()
+    const tell = vi.fn()
+    composition.start()
+    for (const text of ['h', 'he', 'her']) {
+      composition.paused(() => tell(text))
+      vi.advanceTimersByTime(300)
+    }
+    expect(tell).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(100)
+    expect(tell.mock.calls).toEqual([['her']])
+    vi.advanceTimersByTime(5000)
+    expect(tell).toHaveBeenCalledOnce()
+    // The end, an ordinary key and `forget` each stop the wait.
+    for (const stop of [() => composition.end(), () => composition.holds(typed(false)), () => composition.forget()]) {
+      composition.start()
+      composition.paused(tell)
+      stop()
+      vi.advanceTimersByTime(5000)
+    }
+    expect(tell).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
   it('does not stay deaf when the end was lost', () => {
     const composition = createComposition()
     composition.start()

@@ -310,6 +310,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onOutside, true)
   stopAnchor?.()
   stopListbox()
+  composition.forget()
 })
 
 // ---- value -----------------------------------------------------------------------------------------------------
@@ -353,16 +354,20 @@ function clear() {
 
 // ---- typing ----------------------------------------------------------------------------------------------------
 
-// While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is not asked: the text is not
-// finished. This is how it was before.
+// While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is asked only at a pause: the
+// text is not finished. This is how it was before.
 const composition = createComposition()
 let untold: { text: string; asked: string; askedWith: SelectEntry[] | null } | null = null
 function setSearch(text: string, notify: boolean, holds = false) {
   const before = untold
+  // A choice, or the list closes: nobody waits for this text any more.
+  if (!notify) composition.forget()
   if (search.value === text && !(notify && before && !holds)) return
   const now = { text: search.value, asked: asked.value, askedWith: askedWith.value }
   search.value = text
   untold = notify && holds ? (before ?? now) : null
+  if (untold && untold.text !== text) composition.paused(() => setSearch(text, true))
+  else composition.forget()
   if (notify && !holds && before?.text === text) {
     // The composition was dropped, and the text before it has its answer.
     asked.value = before.asked
@@ -448,7 +453,7 @@ function onInput(event: Event) {
 function onCompositionEnd(event: Event) {
   composition.end()
   // A choice or a press outside has emptied the field by then.
-  if (untold) onInput(event)
+  if (untold || search.value) onInput(event)
 }
 
 function onKeydown(event: KeyboardEvent) {

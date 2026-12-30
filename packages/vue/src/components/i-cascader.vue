@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderFieldNames, type CascaderNode, isImeKey, createComposition } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
@@ -90,7 +90,7 @@ function setOpen(next: boolean) {
     searchIndex.value = 0
   } else setQuery('')
 }
-// While an input method composes, the text filters the list, but the page is not asked: it is not finished. This is the text before.
+// While an input method composes, the text filters the list, but the page is asked only at a pause: it is not finished. This is the text before.
 const composition = createComposition()
 let untold: string | null = null
 function setQuery(text: string, holds = false) {
@@ -99,8 +99,11 @@ function setQuery(text: string, holds = false) {
   if (text !== query.value) searchIndex.value = 0
   untold = holds ? (before ?? query.value) : null
   query.value = text
+  if (holds && text !== untold) composition.paused(() => setQuery(text))
+  else composition.forget()
   if (!holds && text !== '' && text !== before) emit('search', text)
 }
+onBeforeUnmount(composition.forget)
 const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
@@ -222,6 +225,7 @@ function onFieldClick() {
   setOpen(!isOpen.value || searchable.value ? true : false)
 }
 function onBlur(event: FocusEvent) {
+  composition.forget()
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
   emit('blur', event)
   field.onFieldBlur()

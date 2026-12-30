@@ -264,13 +264,19 @@ export function ispaCascader(options: CascaderOptions = {}) {
     paint()
   }
 
-  // While an input method composes, the text filters the list, but the page is not asked: it is not finished. This is the text before.
+  // While an input method composes, the text filters the list, but the page is asked only at a pause: it is not finished. This is the text before.
   const composition = createComposition()
   let untold: string | null = null
   function setQuery(text: string, notify: boolean, holds = false) {
     const before = untold
+    if (!notify) {
+      untold = null
+      composition.forget()
+    }
     if (text === query && !(notify && before !== null && !holds)) return
     untold = notify && holds ? (before ?? query) : null
+    if (untold !== null && text !== untold) composition.paused(() => setQuery(text, true))
+    else composition.forget()
     query = text
     searchIndex = 0
     if (input && input.value !== text) input.value = text
@@ -465,6 +471,7 @@ export function ispaCascader(options: CascaderOptions = {}) {
     },
 
     destroy() {
+      composition.forget()
       document.removeEventListener('pointerdown', onOutside, true)
       stopAnchor?.()
       stop?.()
