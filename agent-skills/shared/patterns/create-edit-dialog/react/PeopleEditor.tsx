@@ -1,8 +1,11 @@
-// Create and edit a record in one dialog. Unsaved changes are never dropped without a question.
+// Create and edit a record in one dialog. Unsaved changes are never dropped without a question, and what the server refuses stands at its field.
 import { IAlert, IButton, IFormItem, IInput, IModal, ISpin } from '@ispa-tech/element-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 type Person = { id?: number; name: string; email: string }
+type Field = 'name' | 'email'
+/** The body of a Laravel 422 answer. */
+type Invalid = { message?: string; errors?: Record<string, string[]> }
 type Props = {
   list: () => Promise<Person[]>
   load: (id: number, signal: AbortSignal) => Promise<Person>
@@ -25,10 +28,15 @@ export default function PeopleEditor({ list, load, save }: Props) {
   const [saving, setSaving] = useState(false)
   /** The same as `saving`, readable by a second press that comes before the redraw. */
   const busy = useRef(false)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  /** One message per field, with the value it is about: an edited value makes it stale. */
+  const [refused, setRefused] = useState<Partial<Record<string, { value: string; message: string }>>>({})
   const [tried, setTried] = useState(false)
   const [asking, setAsking] = useState(false)
   const fields = useRef<HTMLDivElement>(null)
+  const section = useRef<HTMLElement>(null)
+  /** Where the edited record stood in the list: the focus goes there when its row is gone. */
+  const place = useRef(-1)
   const request = useRef(0)
   const [listError, setListError] = useState('')
   const listRequest = useRef(0)
@@ -36,6 +44,7 @@ export default function PeopleEditor({ list, load, save }: Props) {
 
   const dirty = open && state === 'ready' && JSON.stringify(draft) !== JSON.stringify(original)
   const problems = check(draft)
+  const errorOf = (field: Field) => (tried && problems[field]) || (refused[field]?.value === draft[field] ? refused[field].message : '')
 
   /** A list that does not load is its own failure: after a save, the save is still done. */
   async function refresh(problem = 'The list did not load.') {
@@ -67,14 +76,33 @@ export default function PeopleEditor({ list, load, save }: Props) {
     if (open && state === 'ready') focusFirst()
   }, [open, state])
 
+  // After the messages are on screen.
+  useEffect(() => {
+    if (Object.keys(refused).length) fields.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [refused])
+
+  /**
+   * The dialog gives the focus back to its button. After a save the button can leave with its row, before or after the dialog has closed: the focus is
+   * then on the page, or on a part of it that is no control. It goes to the row that took the place, else to the heading.
+   */
+  function keepFocus() {
+    const at = document.activeElement as HTMLElement | null
+    if (open || place.current < 0 || (at && at !== document.body && at.tabIndex >= 0)) return
+    const buttons = section.current?.querySelectorAll<HTMLElement>('[data-edit]') ?? []
+    ;(buttons[Math.min(place.current, buttons.length - 1)] ?? section.current?.querySelector('h1'))?.focus()
+  }
+  useEffect(keepFocus, [people])
+
   async function start(id: number | null) {
     const mine = ++request.current
     controller.current?.abort()
     controller.current = new AbortController()
     setEditing(id)
+    place.current = people.findIndex((person) => person.id === id)
     setOpen(true)
     setAsking(false)
-    setSaveFailed(false)
+    setSaveError('')
+    setRefused({})
     setTried(false)
     setState('loading')
     try {
@@ -111,12 +139,19 @@ export default function PeopleEditor({ list, load, save }: Props) {
     if (wrong) return document.getElementById(`person-${wrong}`)?.focus()
     busy.current = true
     setSaving(true)
-    setSaveFailed(false)
+    setSaveError('')
+    setRefused({})
     try {
       await save(draft)
-    } catch {
+    } catch (failure) {
       // The dialog stays open and keeps what was typed.
-      setSaveFailed(true)
+      const { errors } = (failure ?? {}) as Invalid
+      if (!errors) return setSaveError('Saving failed. Your changes are still here.')
+      const all = Object.entries(errors)
+      setRefused(Object.fromEntries(all.map(([field, list]) => [field, { value: String(draft[field as Field] ?? ''), message: list[0] ?? '' }])))
+      // What no field shows has to be told here.
+      const hidden = all.filter(([field]) => !(field in problems)).flatMap(([, list]) => list)
+      setSaveError(['Check the marked fields.', ...hidden].join(' '))
       return
     } finally {
       busy.current = false
@@ -127,9 +162,9 @@ export default function PeopleEditor({ list, load, save }: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section ref={section} className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">People</h1>
+        <h1 tabIndex={-1} className="text-lg font-semibold">People</h1>
         <IButton variant="primary" onClick={() => void start(null)}>
           New person
         </IButton>
@@ -143,7 +178,7 @@ export default function PeopleEditor({ list, load, save }: Props) {
         {people.map((person) => (
           <li key={person.id} className="flex items-center justify-between gap-2 py-2">
             <span className="min-w-0 wrap-break-word">{person.name}</span>
-            <IButton aria-label={`Edit ${person.name}`} onClick={() => void start(person.id!)}>
+            <IButton data-edit aria-label={`Edit ${person.name}`} onClick={() => void start(person.id!)}>
               Edit
             </IButton>
           </li>
@@ -166,7 +201,7 @@ export default function PeopleEditor({ list, load, save }: Props) {
         title={editing === null ? 'New person' : 'Edit person'}
         footer={null}
         onClose={requestClose}
-        onAfterOpenChange={(shown) => shown && focusFirst()}
+        onAfterOpenChange={(shown) => (shown ? focusFirst() : keepFocus())}
       >
         {!open ? null : state === 'loading' ? (
           <div className="py-8 text-center" role="status">
@@ -184,16 +219,16 @@ export default function PeopleEditor({ list, load, save }: Props) {
           </div>
         ) : (
           <form noValidate onSubmit={(event) => void submit(event)}>
-            {saveFailed && (
+            {saveError && (
               <IAlert variant="danger" className="mb-4">
-                Saving failed. Your changes are still here.
+                {saveError}
               </IAlert>
             )}
             <div ref={fields}>
-              <IFormItem label="Name" htmlFor="person-name" required error={tried ? problems.name : ''}>
+              <IFormItem label="Name" htmlFor="person-name" required error={errorOf('name')}>
                 <IInput id="person-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </IFormItem>
-              <IFormItem label="Email" htmlFor="person-email" required error={tried ? problems.email : ''}>
+              <IFormItem label="Email" htmlFor="person-email" required error={errorOf('email')}>
                 <IInput id="person-email" type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
               </IFormItem>
             </div>

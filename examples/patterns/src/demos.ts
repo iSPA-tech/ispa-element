@@ -11,13 +11,16 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     react: 'PeopleEditor.tsx',
     props: () => [
       {
-        list: () => sleepy('list', null, () => first(4)),
+        // The list of the people of example.test: a record that gets another address leaves it.
+        list: () => sleepy('list', null, () => rows.filter((p) => p.email.endsWith('@example.test')).slice(0, 4)),
         load: (id: number) => sleepy('load', id, () => rows.find((p) => p.id === id)!),
-        save: (person: Person) =>
-          sleepy('save', person, () => {
+        save: (person: Person) => {
+          if (person.email.startsWith('taken@')) fake.fail.save = { errors: { email: ['This email is already used.'], plan: ['Your plan is full.'] } }
+          return sleepy('save', person, () => {
             if (person.id) rows = rows.map((p) => (p.id === person.id ? { ...p, ...person } : p))
             else rows = [{ ...person, id: rows.length + 100, status: 'invited', joined: '2026-12-01' }, ...rows]
-          }),
+          })
+        },
       },
     ],
   },

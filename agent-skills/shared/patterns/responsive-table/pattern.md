@@ -1,6 +1,6 @@
 ---
 title: A table that works on a phone
-summary: Two ways to show a wide table on a small screen, and when to choose which.
+summary: Scroll with a fixed action, or cards on a phone.
 en: [responsive table, mobile table, table on a phone, table as cards, card list, horizontal scroll table, fixed action column, sticky column, wide table]
 vi: [bảng trên điện thoại, bảng responsive, bảng dạng thẻ, cuộn ngang bảng, cố định cột thao tác, bảng rộng]
 vue: [button, table, tag]
