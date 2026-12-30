@@ -15,7 +15,7 @@ blade: [button, empty, pagination]
 ## Behaviour
 
 - An older answer never replaces a newer one.
-- A new page size starts at page 1. The components differ on their own: Vue keeps the first item in view, React keeps the page number. From the release after 2026.12.23, Blade goes to page 1 (before, it kept the page number), and `keepOnResize` (`item` or `page`) chooses; `lookup show pagination` says whether the installed version has it.
+- A new page size starts at page 1. The components differ on their own: Vue keeps the first item in view, React keeps the page number. From 2026.12.24, Blade goes to page 1 (before, it kept the page number), and `keepOnResize` (`item` or `page`) chooses; `lookup show pagination` says whether the installed version has it.
 - A page past the end moves to the last page (Blade: a link to the first).
 - A failed page keeps the rows and offers Retry.
 
@@ -25,6 +25,6 @@ blade: [button, empty, pagination]
 
 ## Common mistakes
 
-- React `ITable` has `sortOrder` in a column only from the release after 2026.12.23, and no page change of its own for a server: use `IPagination` beside it with `pagination={false}`.
+- React `ITable` has `sortOrder` in a column only from 2026.12.24, and no page change of its own for a server: use `IPagination` beside it with `pagination={false}`.
 - Relying on `AbortController` alone.
 - Passing all rows as `data-source` and letting the table cut pages of server data.

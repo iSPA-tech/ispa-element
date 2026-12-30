@@ -1,6 +1,6 @@
 # Patterns (Vue 3, React 19, Blade)
 
-This folder compiles and tests the pattern files of the agent skill, `agent-skills/shared/patterns/`. It imports them from there, so what is tested is what `element-lookup pattern <id> --adapter <name>` prints. It installs the released packages (2026.12.22) from npm and Packagist, not the workspace.
+This folder compiles and tests the pattern files of the agent skill, `agent-skills/shared/patterns/`. It imports them from there, so what is tested is what `element-lookup pattern <id> --adapter <name>` prints. It installs the released packages (2026.12.24) from npm and Packagist, not the workspace.
 
 ```sh
 npm install

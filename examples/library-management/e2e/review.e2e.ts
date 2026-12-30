@@ -25,12 +25,13 @@ for (const field of ['due', 'borrowed']) {
   test(`M1: a ${field} date that cannot be read stops the loan`, async ({ page }) => {
     await desk(page)
     await page.locator(`#lend_${field}`).fill('31/02/2027')
-    // Straight to the button, without leaving the field first. The message under the field can move the button
-    // away from under that first press; nothing is saved either way, and the next press says why.
+    // Straight to the button, without leaving the field first. The message under the field can move the button away from under
+    // that first press; nothing is saved either way, and the next press goes to the field.
     await confirmLoan(page).click()
     await expect(page.getByText('Use the format DD/MM/YYYY')).toBeVisible()
     await confirmLoan(page).click()
-    await expect(page.getByText('Correct the date marked in red first.')).toBeVisible()
+    await expect(page.locator(`#lend_${field}`)).toBeFocused()
+    await expect(page.locator(`#lend_${field}`)).toHaveAttribute('aria-invalid', 'true')
     expect(await calls(page, 'lend')).toBe(0)
   })
 }

@@ -1,9 +1,6 @@
 <!-- A rule that depends on another field. The rule reads the model; the page checks the field again when the other one changes. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref, watch } from 'vue'
 
 const model = reactive({ password: '', repeat: '' })

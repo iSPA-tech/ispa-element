@@ -1,9 +1,6 @@
 <!-- A number that must be given. An empty `i-input-number` holds `null`, which `required` refuses. 0 is a value and passes; say `min: 1` when it should not. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput, IInputNumber } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, IInputNumber, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 import { isText } from '../narrow'
 

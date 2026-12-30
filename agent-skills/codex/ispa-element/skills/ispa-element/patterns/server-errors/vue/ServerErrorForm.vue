@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Show the field errors of a 422 answer in a form. Needs `setFieldErrors` of the form: the release after 2026.12.23.
+// Show the field errors of a 422 answer in a form. Needs `setFieldErrors` of the form: 2026.12.24.
 import { IAlert, IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 

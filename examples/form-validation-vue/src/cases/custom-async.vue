@@ -1,9 +1,6 @@
 <!-- A validator that asks a server. Reject (throw) to refuse; the reason is the message. A promise that RESOLVES passes, also with `false`. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 import { nameTaken } from '../fake-server'
 import { isText } from '../narrow'

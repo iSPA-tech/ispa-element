@@ -9,18 +9,18 @@
     "test": "playwright test"
   },
   "dependencies": {
-    "@ispa-tech/element-css": "2026.12.22",
-    "@ispa-tech/element-react": "2026.12.22",
-    "@ispa-tech/element-tokens": "2026.12.22",
-    "@ispa-tech/element-vue": "2026.12.22",
+    "@ispa-tech/element-css": "2026.12.24",
+    "@ispa-tech/element-react": "2026.12.24",
+    "@ispa-tech/element-tokens": "2026.12.24",
+    "@ispa-tech/element-vue": "2026.12.24",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
-    "@ispa-tech/element-alpine": "^2026.12.22",
-    "@ispa-tech/element-contracts": "2026.12.22",
+    "@ispa-tech/element-alpine": "^2026.12.24",
+    "@ispa-tech/element-contracts": "2026.12.24",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "^24.19.5",

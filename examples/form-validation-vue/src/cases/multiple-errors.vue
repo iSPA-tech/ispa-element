@@ -1,9 +1,6 @@
 <!-- More than one message. All rules of a field run and all messages show; `validate-first` stops at the first. One validator can also return a list. A `warningOnly` rule speaks but does not refuse. -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { IButton, IForm, IFormItem, IInput, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 import { isText } from '../narrow'
 

@@ -1,9 +1,6 @@
 <!-- A date from a picker. With `value-format` the model holds a text; without it, a dayjs object (narrow that one with `dayjs.isDayjs(value)`). -->
 <script setup lang="ts">
-// From the release after 2026.12.22 on, `@ispa-tech/element-vue` exports `FormRule` too.
-import type { FormRule } from '@ispa-tech/element-core'
-
-import { IButton, IDatePicker, IForm, IFormItem, IInput } from '@ispa-tech/element-vue'
+import { IButton, IDatePicker, IForm, IFormItem, IInput, type FormRule } from '@ispa-tech/element-vue'
 import { reactive, ref } from 'vue'
 import { toDay } from '../narrow'
 
