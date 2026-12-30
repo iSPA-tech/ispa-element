@@ -33,7 +33,8 @@ export function buildIndex(folder = FOLDER) {
     const unavailable = {}
     for (const adapter of WRITTEN) {
       if (fields[adapter]) adapters[adapter] = { files: readdirSync(join(folder, id, adapter)).sort().map((file) => `${adapter}/${file}`), components: fields[adapter] }
-      else unavailable[adapter] = fields[`no_${adapter}`]
+      // A guide is text only: it names no adapter and no reason.
+      else if (fields[`no_${adapter}`]) unavailable[adapter] = fields[`no_${adapter}`]
     }
     return { id, title: fields.title, summary: fields.summary, en: fields.en, vi: fields.vi, adapters, unavailable }
   })
@@ -42,6 +43,7 @@ export function buildIndex(folder = FOLDER) {
 
 const data = (name) => JSON.parse(textOf(fileURLToPath(new URL(`../data/${name}`, import.meta.url))))
 const adaptersOf = (p) => Object.keys(p.adapters).join(' ')
+const isGuide = (p) => !adaptersOf(p) && !Object.keys(p.unavailable).length
 
 /** Patterns for a need in English or Vietnamese: the word search of `find`, over the keywords of the patterns. */
 export function match(question, index = data('patterns.json')) {
@@ -52,7 +54,7 @@ export function match(question, index = data('patterns.json')) {
   return { fits: byId(result.fits).slice(0, 3), near: byId(result.near).slice(0, 3) }
 }
 
-const row = (p, adapter) => `  ${p.id} [${adaptersOf(p)}] ${p.summary}${adapter && !p.adapters[adapter] ? ` (NOT for ${adapter})` : ''}`
+const row = (p, adapter) => (isGuide(p) ? `  ${p.id} [guide] ${p.summary}` : `  ${p.id} [${adaptersOf(p)}] ${p.summary}${adapter && !p.adapters[adapter] ? ` (NOT for ${adapter})` : ''}`)
 const why = (p, adapter) => p.unavailable[adapter] ?? `No ${adapter} version was written or tested.`
 
 /**
@@ -64,16 +66,18 @@ export function pattern(asked, adapter, installed = () => null) {
   const text = asked.join(' ').trim()
   const one = index.patterns.find((p) => p.id === text.toLowerCase())
   if (!text)
-    return [`patterns (source to copy, tested with ${index.testedWith}):`, ...index.patterns.map((p) => row(p, adapter)),
-      'pattern <words> searches; pattern <id> explains one; pattern <id> --adapter <name> prints its source.'].join('\n')
+    return [`patterns (source to copy, tested with ${index.testedWith}):`, ...index.patterns.filter((p) => !isGuide(p)).map((p) => row(p, adapter)),
+      `guides: ${index.patterns.filter(isGuide).map((p) => p.id).join(' ')}`,
+      'pattern <words> searches; pattern <id> explains; --adapter <name> prints its source.'].join('\n')
   if (!one) {
     const { fits, near } = match(text, index)
     if (fits.length) return [`pattern "${text}":`, ...fits.map((p) => row(p, adapter)), `next: pattern ${fits[0].id}${adapter ? ` --adapter ${adapter}` : ''}`].join('\n')
     if (near.length) return [`NO PATTERN clearly fits "${text}"; closest, read before you use one:`, ...near.map((p) => row(p, adapter))].join('\n')
     return `NO PATTERN for "${text}". \`pattern\` lists them all; otherwise compose from the components (\`find\`, \`show\`).`
   }
-  if (!adapter) {
+  if (!adapter || isGuide(one)) {
     const { body } = frontMatter(textOf(join(FOLDER, one.id, 'pattern.md')))
+    if (isGuide(one)) return [`${one.id}: ${one.title}`, one.summary, '', body].join('\n')
     return [`${one.id}: ${one.title}`, one.summary,
       ...WRITTEN.map((a) => (one.adapters[a] ? `${a}: components ${one.adapters[a].components.join(', ')}` : `${a}: NOT AVAILABLE. ${why(one, a)}`)),
       '', body, '', `source: pattern ${one.id} --adapter <${Object.keys(one.adapters).join('|')}> (tested with ${index.testedWith})`].join('\n')
