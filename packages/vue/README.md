@@ -85,6 +85,21 @@ The `@source` line covers both `dist/index.js` and `dist/classes.txt`. `classes.
 
 The `dark-variant.css` line makes `dark:` follow `.dark` and `data-theme="dark"`. Without it, table lines and tags keep their light colours on a dark page when the operating system is light. Leave it out if your project declares a `dark` variant of its own.
 
+## Check prop names in templates
+
+A Vue template accepts an attribute that the component does not declare, so a misspelled prop passes `vue-tsc`. An option of the Vue compiler tools, off by default, reports it:
+
+```json
+{
+  "vueCompilerOptions": {
+    "checkUnknownProps": true,
+    "htmlAttributes": ["aria-*", "data-*", "id", "name", "role", "tabindex", "type", "required", "autocomplete", "maxlength"]
+  }
+}
+```
+
+Try it in a copy of your project first: it covers every component, not only those of this library. Without the `htmlAttributes` list it also reports correct native attributes on components, such as `id` and `data-testid`. A name in the list is not reported on any component. The option does not find misspelled events (`checkUnknownEvents` does, together with native listeners such as `@mouseenter`) or unknown slots. Checked with Vue 3.5.47 and vue-tsc 3.4.1.
+
 ## Auto-import
 
 ```ts
