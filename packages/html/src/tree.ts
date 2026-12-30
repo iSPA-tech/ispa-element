@@ -223,13 +223,9 @@ export class IspaTree extends IspaElement {
       paint()
     }
     paint()
-    // The form puts its boxes back after the event.
-    const onReset = (event: Event) => event.target === this.closest('form') && setTimeout(() => this.#paint && paint())
-    document.addEventListener('reset', onReset)
     const stopRestored = onRestored(this, paint)
     return () => {
       stopRestored()
-      document.removeEventListener('reset', onReset)
       this.removeEventListener('click', onClick)
       this.removeEventListener('keydown', onKey)
       this.removeEventListener('focusin', onFocus)
