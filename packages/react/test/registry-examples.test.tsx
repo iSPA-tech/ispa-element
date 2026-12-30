@@ -33,6 +33,11 @@ const shows: Record<string, () => void> = {
     fireEvent.click(document.querySelector('button')!)
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Delete this tag?')
   },
+  confirm: () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Spring offers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(document.body.textContent).toContain('Posts: 0')
+  },
   toast: () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(document.querySelector('[data-part="toast"]')!.textContent).toBe('Saved')

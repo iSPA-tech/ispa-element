@@ -51,7 +51,9 @@ confirm({
 })
 ```
 
-The package also exports `Modal` with `confirm`. The options:
+The package also exports `Modal` with `confirm`. In React the parts are `<IConfirm />` and `confirm` from
+`@ispa-tech/element-react`; there is no `Modal` object, and `type` with `okCancel: false` gives the message with one
+button. There the texts and the labels are any React content, and on a server a call does nothing. The options:
 
 | Option | Meaning |
 |---|---|
