@@ -1,5 +1,11 @@
 # @ispa-tech/element-tokens
 
+## 2026.12.27
+
+### Patch Changes
+
+- 845becb: Blade: a chosen radio, checkbox and switch, bars, dots, status icons and the lines of tabs and steps use the `mark` colours, as the other packages do. In the dark theme they stand out from a card now (a chosen radio had 2.5:1, below the 3:1 that is needed). The light theme looks the same.
+
 ## 2026.12.26
 
 ### Patch Changes

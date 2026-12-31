@@ -1,5 +1,11 @@
 # @ispa-tech/element-css
 
+## 2026.12.27
+
+### Patch Changes
+
+- 269d8c9: A link button and the suggestion of an input keep their readable colour under the pointer and change their underline. In the dark theme the hover colour had a contrast of 3.06:1.
+
 ## 2026.12.26
 
 ### Patch Changes

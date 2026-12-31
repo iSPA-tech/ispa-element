@@ -1,5 +1,23 @@
 # @ispa-tech/element-alpine
 
+## 2026.12.27
+
+### Patch Changes
+
+- af4e115: Blade: markup in the `help` slot of a `form-item` is drawn as markup. It came out as text with its tags. A `help` prop is escaped as before. The guide for forms has samples for an error under another name, a switch that saves at once, a message after a redirect, a date that cannot be read, and Cancel while a form is on its way.
+- 845becb: Blade: a chosen radio, checkbox and switch, bars, dots, status icons and the lines of tabs and steps use the `mark` colours, as the other packages do. In the dark theme they stand out from a card now (a chosen radio had 2.5:1, below the 3:1 that is needed). The light theme looks the same.
+- 647f671: Blade: a listener of the page under the name that a component uses itself no longer replaces the component's own. `<x-ispa::modal x-on:ispa-dialog-open.window="...">` did not open, with no error. Both listeners now run, each once. The same holds for `drawer`, `toggle-button`, `input`, `textarea`, `checkbox`, `chip-group`, `rate`, `otp-input`, `theme-switch`, `toast`, `back-to-top`, `share-button`, `float-button`, `editable-text`, `action-bar`, `save-status` and `command-palette`, and for `x-init` on `checkbox`, `command-palette` and `announcement-pill`.
+- e7acc9e: **Vue: a click on Cancel is no longer lost when the focus was in a field that is not valid.** Leaving the field showed its message, the message moved the button down, and the release missed it. This happened where the space between the items is smaller than the message: with `space-y-*` on the page, two messages at once, an error summary, or the inline layout. The rules still run at the blur; the message, the state and the summary are drawn when the press is over. The suggestion line of an email `input` (Vue and Blade) waits in the same way.
+- 43acf51: The month and year buttons in the head of a calendar are named after what they show ("December", "2026"), and so is the grid below them. "Choose a month" and "Choose a year" are their description. In Vue, React, HTML and Blade.
+- 1ccaad8: `x-ispa-confirm` also takes an object with the options of `$ispaConfirm`: `x-ispa-confirm.danger="{ title: 'Delete this post?', content: 'It cannot be restored.', okText: 'Delete' }"`. A string works as before. A `confirmText` that is a number no longer stops the dialog from opening.
+- ba865ec: Blade: a modal or drawer that the server renders open again after a refused form moves the focus to the first refused field (`aria-invalid`), not to the first field. An element with `autofocus` still wins.
+- 269d8c9: A link button and the suggestion of an input keep their readable colour under the pointer and change their underline. In the dark theme the hover colour had a contrast of 3.06:1.
+- 5accc35: A tap on a toast or a notification no longer holds it for ever on a touch screen. Only a mouse or a pen over it stops its clock, and the focus as before. In Vue, React and Blade.
+- Updated dependencies [e7acc9e]
+- Updated dependencies [269d8c9]
+- Updated dependencies [5accc35]
+  - @ispa-tech/element-core@2026.12.27
+
 ## 2026.12.26
 
 ### Minor Changes
