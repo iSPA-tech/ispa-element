@@ -4,7 +4,7 @@
 
 Open-source, multi-framework component library under the npm scope `@ispa-tech/element-*`. Design tokens, behavior contracts (states, keyboard, ARIA, motion), a framework-free core and thin framework adapters, for Vue 3, Laravel Blade, React, Astro, Svelte, plain HTML and Shopify, and native components for React Native and Flutter.
 
-**Documentation:** [element.ispa.tech](https://element.ispa.tech), in [English](https://element.ispa.tech/en) and [Vietnamese](https://element.ispa.tech/vi), with live examples, props, keyboard maps and ARIA for every component.
+**Documentation:** [element.ispa.tech](https://element.ispa.tech), in [English](https://element.ispa.tech/en), [Vietnamese](https://element.ispa.tech/vi) and [Spanish](https://element.ispa.tech/es), with live examples, props, keyboard maps and ARIA for every component.
 
 <p>
   <img src="examples/vue-admin-list/screenshots/list-desktop-en.png" alt="An admin list built with iSPA Element: a filter bar, a table of people with status tags, and pagination" width="72%">
@@ -14,6 +14,24 @@ Open-source, multi-framework component library under the npm scope `@ispa-tech/e
 **Live demo:** [examples-element.ispa.tech/demo/admin-list](https://examples-element.ispa.tech/demo/admin-list/)
 
 The screen above is [`examples/vue-admin-list`](examples/vue-admin-list): filters, a list, an edit form, slow and failed requests, English and Vietnamese, down to a 360px wide screen. It runs on the published packages and needs no backend.
+
+## Start a new application
+
+[`iSPA-tech/element-starters`](https://github.com/iSPA-tech/element-starters) has a small complete application for each of Vue, React and Laravel Blade: a menu, a list with search and pages, a form in a dialog, validation, loading and error states, light and dark. Copy the folder you need:
+
+```sh
+npx degit iSPA-tech/element-starters/vue my-app            # or .../react, or .../laravel-blade
+```
+
+## See larger applications
+
+| Application | Built with | What it shows |
+| --- | --- | --- |
+| [Library Management](examples/library-management) ([live](https://element.ispa.tech/showcase/library)) | Vue | Lending and returning books: search on the server, dialogs, dates, rules of the domain |
+| [Project and Task Management](examples/project-tasks) | React | A task list and a board, filters in the address, undo |
+| [Course Registration](examples/course-registration) | Laravel Blade, Alpine | Seats and waiting lists, with the rules on the server and in transactions |
+
+The data in all of them is invented.
 
 ## Try it
 
@@ -62,7 +80,7 @@ Components imported by name keep the bundle small. `app.use(IspaElement)` regist
 - **Tested against those contracts.** Every web adapter runs the same browser checks for keyboard, focus, accessibility and appearance before a release.
 - **Made for admin screens first.** Tables, forms, filters, dialogs and feedback are the components that got the most work, at the sizes real back offices use.
 - **Examples that run.** Every component page in the documentation has live examples, and the examples in this repository install the published packages.
-- **English and Vietnamese documentation, MIT license.**
+- **Documentation in English, Vietnamese and Spanish, MIT license.**
 
 ## Choose a package
 
