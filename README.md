@@ -152,7 +152,7 @@ More limits of a release are in the [upgrade notes](https://element.ispa.tech/gu
 
 - [Releases](https://github.com/iSPA-tech/ispa-element/releases), and a `CHANGELOG.md` in each package folder.
 - [Upgrade notes](https://element.ispa.tech/guides/upgrading). From Ant Design Vue: [`@ispa-tech/element-codemod`](packages/codemod/README.md).
-- [Report a bug](https://github.com/iSPA-tech/ispa-element/issues/new/choose) with a small reproduction. To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Report a bug](https://github.com/iSPA-tech/ispa-element/issues/new/choose) with a small reproduction. To change the code, read [CONTRIBUTING.md](CONTRIBUTING.md). A vulnerability goes to the private form in [SECURITY.md](SECURITY.md).
 
 ## 0.x
 

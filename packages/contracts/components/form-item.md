@@ -88,6 +88,12 @@ runs the same rules, and gives the message as `error`.
 Without a `validateTrigger`, the rules run on blur, so no error shows at the first letter; once the item has shown a
 message they also run on change. A changed error text is said once through a polite live region.
 
+In Vue a message never moves a button away from under the pointer. Leaving a field is part of the press on the next thing, so a message that came at once would
+push the button under the form down before the release, and the click would be lost. The rules run at the blur; what the item and the error summary draw changes when the
+press is over, after its click. Nothing is done for a press that ends somewhere else, and the message then comes too. When nothing is pressed, as with the
+keyboard or a check that answers later, it comes at once. `errors`, `validate()` and a submit do not wait. In the other adapters the page sets the message:
+one that sets it on blur has to leave room for it, or set it on `change`.
+
 ## Options
 
 - `required` shows the star; with a `name` and no required rule it adds one.

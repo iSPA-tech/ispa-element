@@ -68,6 +68,14 @@ Put `x-ispa-confirm` on a submit button or a link. The click asks first: Cancel 
 <x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="'Delete this post?'">Delete</x-ispa::button>
 ```
 
+For a title and a text of its own on OK, give an object with the options of `$ispaConfirm`:
+
+```blade
+<x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="{ title: 'Delete this post?', content: 'It cannot be restored.', okText: 'Delete' }">Delete</x-ispa::button>
+```
+
+With values of PHP, let Laravel write the object, so that a quote in a title stays text: `x-ispa-confirm.danger="{{ Js::from(['title' => 'Delete '.$post->title.'?', 'okText' => 'Delete']) }}"`.
+
 In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `false` on Cancel or Escape:
 
 ```html
@@ -102,10 +110,11 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 
 - Props are the contract props of each component (`packages/contracts/components`), written in kebab case: `native-type`, `model-value`.
 - Extra attributes (`class`, `wire:*`, `x-*`, `data-*`) merge onto the root element.
+- A page may listen to an event that the component uses itself, also under the same name: both listeners run, each once. `ispa-dialog-open` reaches every dialog of the page, so ask for the id: `<x-ispa::modal id="rename" x-on:ispa-dialog-open.window="$event.detail.id === 'rename' && load()">`. An `x-data` on the tag of a component that has one replaces the component's own, and the component stops working: put it on an element around the component.
 - Every component renders its final state on the server. A page is readable and usable before Alpine starts.
 - `segmented`, `switch` and a dismissible `alert` bind their value with `x-model` on the tag and dispatch `change` (or `close`).
 - OK of a `modal` closes it at once. To save first, hand over the promise: `x-on:ispa-ok="$event.detail.wait(save())"`. OK is busy and the person cannot close the dialog until the promise settles; it closes when the promise fulfils and stays open when it rejects. With `ok-form` the form is sent when the promise fulfils.
-- `<x-ispa::form send-once>` stops a second submit while the first is on its way, and `form-key` keeps the errors and the old input of forms with the same field names apart. `@ispaCell('key') ... @endIspaCell` inside a `table` draws the cells of a column with any component. See [docs/forms.md](docs/forms.md), with a controller and a view that run.
+- `<x-ispa::form send-once>` stops a second submit while the first is on its way, and `form-key` keeps the errors and the old input of forms with the same field names apart. `@ispaCell('key') ... @endIspaCell` inside a `table` draws the cells of a column with any component. See [docs/forms.md](docs/forms.md), with a controller and a view that run. It also has samples for an error under another name, a switch that saves at once, a message after a redirect and Cancel while a form is on its way.
 - Put one `<x-ispa::toast />` in the layout; raise a message with `$ispaToast.success('Saved')`.
 - With `x-model` on a component (they declare `x-modelable`), do not give the page variable the same name as the component's own property on the same element (`open` on dropdown, popover, popconfirm and tooltip; `value` on the form controls): the expression would bind the component to itself. Use `isOpen`, `selected`, and so on.
 - There is no router: `to` (a string) and `href` on `button` and `stat-tile` make a plain link.

@@ -120,3 +120,33 @@ describe('the server enforces the rules', () => {
     expect(storage.getItem(STORAGE_KEY)).toBe(before)
   })
 })
+
+describe('the page of a book', () => {
+  it('tells who has it and who had it, newest return first', async () => {
+    const { api } = fresh()
+    const page = (await api.bookPage('b3'))!
+    expect(page.book).toMatchObject({ copies: 2, available: 0, onLoan: 2 })
+    expect(page.open.map((l) => l.reader)).toEqual(['Milo Fenwright', 'Yara Belmonte'])
+    const returns = page.history.map((l) => l.returned!)
+    expect(returns.length).toBeGreaterThan(0)
+    expect(returns).toEqual([...returns].sort().reverse())
+    await api.returnLoan(page.open[0]!.id)
+    const after = (await api.bookPage('b3'))!
+    // Due four days ago: the return is late, in days.
+    expect(after.history[0]).toMatchObject({ reader: 'Milo Fenwright', returned: '2026-06-15', daysReturnedLate: 4, overdueDays: 0 })
+  })
+
+  it('is null for an unknown book, and a deleted book is marked in the loans', async () => {
+    const { api } = fresh()
+    expect(await api.bookPage('nothing')).toBeNull()
+    await api.removeBook('b24')
+    const { rows } = await api.loans({ q: 'Removed book', view: 'returned', page: 1 })
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.every((l) => l.removed)).toBe(true)
+  })
+})
+
+it('an answer about loans names the view it belongs to', async () => {
+  const { api } = fresh()
+  expect((await api.loans({ q: '', view: 'returned', page: 1 })).view).toBe('returned')
+})

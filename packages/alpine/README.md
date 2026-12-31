@@ -29,6 +29,8 @@ With Alpine as a static script, load the IIFE file first; it registers itself wh
 | `x-ispa-count` | directive | Formats a number for `<html lang>`, counts to a new value, and counts up from zero when it first scrolls into view. `.odometer` rolls digit columns. |
 | `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle` | data | Behavior of the Blade components with the same names. |
 | `ispaDialog` | data | Behavior of the Blade modal and drawer. A listener of `ispa-ok` can call `$event.detail.wait(promise)`: OK is busy and the person cannot close the dialog until the promise settles; the dialog closes when it fulfils and stays open when it rejects. |
+| `x-ispa-confirm` | directive | On a submit button or a link: the click asks first. The expression is the message, or an object with the options of `$ispaConfirm`. `.danger` makes OK red. |
+| `$ispaConfirm` | magic | `await $ispaConfirm({ title, content, okText, cancelText, danger, confirmText })` is `true` on OK and `false` on Cancel or Escape. |
 | `$ispaToast` | magic | `$ispaToast.success('Saved')`. In scripts, import `toast`, or use `window.IspaElement.toast` with the IIFE file. |
 
 Every page is readable and usable before Alpine starts: markup is rendered in its final state, an element already on screen is never hidden, and under reduced motion nothing moves.

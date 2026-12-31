@@ -6,8 +6,8 @@
   Docs: https://element.ispa.tech/components/input
 -->
 <script setup lang="ts">
-import { inputRecipe, recipeClasses, suggestEmailDomain, isImeKey, createComposition } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
+import { inputRecipe, recipeClasses, suggestEmailDomain, afterPress, isImeKey, createComposition } from '@ispa-tech/element-core'
+import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_DISABLED, FIELD_PADDING, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
@@ -100,6 +100,9 @@ const suggestionParts = computed(() => {
   const at = template.indexOf('{email}')
   return at < 0 ? [template, ''] : [template.slice(0, at), template.slice(at + 7)]
 })
+// The line comes after the press that left the field: it moves what stands under it, and a button there would miss its click.
+let callOff = () => {}
+onBeforeUnmount(() => callOff())
 /** The typed value is not touched: the person decides. */
 function applySuggestion() {
   const el = input.value
@@ -132,6 +135,7 @@ function commit(event: Event) {
   const value = (event.target as HTMLInputElement).value
   text.value = value
   // A suggestion belongs to the text it was made for.
+  callOff()
   suggestion.value = ''
   emit('update:modelValue', value)
   emit('input', event)
@@ -155,7 +159,8 @@ function onKeydown(event: KeyboardEvent) {
 function onBlur(event: FocusEvent) {
   // Left without an end: the text counts as it is.
   if (composition.end()) commit(event)
-  suggestion.value = suggesting.value ? (suggestEmailDomain(text.value, props.suggestDomains) ?? '') : ''
+  callOff()
+  callOff = afterPress(() => (suggestion.value = suggesting.value ? (suggestEmailDomain(text.value, props.suggestDomains) ?? '') : ''))
   emit('blur', event)
   field.onFieldBlur()
 }

@@ -56,6 +56,12 @@ const pages: Record<string, () => Promise<unknown>> = {
     const texts = vietnamese ? textsOf((await import('@ispa-tech/element-vue/locale/vi')).default) : undefined
     createApp(page.default).use(IspaElement, texts ? { locale: () => 'vi-VN', t: texts } : {}).mount(target)
   },
+  // Buttons under fields whose message comes with the blur.
+  async 'vue-blur-cancel'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./blur-cancel.vue')])
+    createApp(page.default).mount(target)
+  },
+  'alpine-suggest': () => import('./suggest-alpine.ts').then((page) => page.default(target)),
   // A table that scrolls sideways, with a fixed column on each side.
   async 'vue-table-fixed'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./table-fixed.vue')])

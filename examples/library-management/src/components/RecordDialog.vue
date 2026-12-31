@@ -5,6 +5,7 @@
 <script setup lang="ts" generic="Input extends object, Saved">
 import { IAlert, IButton, IForm, IModal, IResult, ISkeleton, type ValidateErrorInfo } from '@ispa-tech/element-vue'
 import { computed, nextTick, ref } from 'vue'
+import { clearMessage } from '../notify'
 import { showRefusal } from '../server-errors'
 import { useUnsaved } from '../use-unsaved'
 
@@ -56,6 +57,7 @@ async function onFinish(values: Record<string, unknown>) {
   if (sending) return
   sending = saving.value = true
   saveError.value = ''
+  clearMessage()
   try {
     const record = await props.save(values as Input)
     initial.value = JSON.stringify(model)

@@ -132,7 +132,7 @@ Các giới hạn khác của từng bản phát hành nằm trong [ghi chú nâ
 
 - [Các bản phát hành](https://github.com/iSPA-tech/ispa-element/releases), và file `CHANGELOG.md` trong thư mục của từng package.
 - [Ghi chú nâng cấp](https://element.ispa.tech/vi/guides/upgrading). Nếu chuyển từ Ant Design Vue: [`@ispa-tech/element-codemod`](packages/codemod/README.md).
-- [Báo lỗi](https://github.com/iSPA-tech/ispa-element/issues/new/choose) kèm ví dụ nhỏ tái hiện được lỗi. Nếu muốn sửa mã nguồn, hãy đọc [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Báo lỗi](https://github.com/iSPA-tech/ispa-element/issues/new/choose) kèm ví dụ nhỏ tái hiện được lỗi. Nếu muốn sửa mã nguồn, hãy đọc [CONTRIBUTING.md](CONTRIBUTING.md). Lỗ hổng bảo mật vui lòng báo riêng theo hướng dẫn trong [SECURITY.md](SECURITY.md).
 
 ## Bản 0.x
 

@@ -4,7 +4,7 @@
  */
 import { formatDay, now, today } from '../domain/dates'
 import {
-  availableCopies, bookRefusal, borrowDateRefusal, copiesRefusal, daysOverdue, deleteRefusal, dueDateRefusal, isOpen, isOverdue,
+  availableCopies, bookRefusal, borrowDateRefusal, copiesRefusal, daysOverdue, daysReturnedLate, deleteRefusal, dueDateRefusal, isOpen, isOverdue,
   nextCard, normalizeIsbn, normalizeReader, openLoansOfReader, readerInputRefusals, readerRefusal, renewed, renewRefusal, returned, yearRefusal,
 } from '../domain/rules'
 import type { Book, BookInput, Library, Loan, Reader, ReaderInput } from '../domain/types'
@@ -26,13 +26,13 @@ export const PAGE_SIZE = 10
 
 export interface BookRow extends Book { available: number; onLoan: number }
 export interface ReaderRow extends Reader { open: number; overdue: number }
-export interface LoanRow extends Loan { title: string; reader: string; card: string; overdueDays: number; renewRefusal: string | null }
+export interface LoanRow extends Loan { title: string; /** The book is no longer in the library. */ removed: boolean; daysReturnedLate: number; reader: string; card: string; overdueDays: number; renewRefusal: string | null }
 export interface Page<T> { rows: T[]; total: number; all: number }
 
 export type LoanView = 'open' | 'overdue' | 'due-today' | 'returned'
 
-/** Accents, typographic apostrophes and case do not count in a search. */
-const fold = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[‘’]/g, "'").toLowerCase()
+/** Accents, typographic apostrophes and case do not count in a search. `đ` is a letter of its own, which no normalization takes apart. */
+const fold = (text: string) => text.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').replace(/[‘’]/g, "'").toLowerCase()
 const has = (needle: string, ...haystack: string[]) => {
   const n = fold(needle.trim())
   return !n || haystack.some((text) => fold(text).includes(n))
@@ -110,16 +110,25 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
   }
   const loanRow = (data: Library, loan: Loan): LoanRow => {
     const reader = data.readers.find((r) => r.id === loan.readerId)!
+    const book = data.books.find((b) => b.id === loan.bookId)
     return {
       ...loan,
-      title: data.books.find((b) => b.id === loan.bookId)?.title ?? 'Removed book',
+      title: book?.title ?? 'Removed book',
+      removed: !book,
       reader: reader.name,
       card: reader.card,
       overdueDays: daysOverdue(loan, today()),
+      daysReturnedLate: daysReturnedLate(loan),
       renewRefusal: renewRefusal(loan, reader, today()),
     }
   }
   const byDue = (a: Loan, b: Loan) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id)
+  const byReturn = (a: Loan, b: Loan) => b.returned!.localeCompare(a.returned!) || b.due.localeCompare(a.due)
+  /** What the page of a reader or of a book shows of its loans. */
+  const openAndPast = (data: Library, loans: Loan[]) => ({
+    open: loans.filter(isOpen).sort(byDue).map((l) => loanRow(data, l)),
+    history: loans.filter((l) => !isOpen(l)).sort(byReturn).map((l) => loanRow(data, l)),
+  })
 
   return {
     calls,
@@ -147,7 +156,6 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
         const rows = open.sort(byDue).map((l) => loanRow(data, l))
         return {
           titles: data.books.length,
-          copies: data.books.reduce((sum, b) => sum + b.copies, 0),
           onLoan: open.length,
           overdue: rows.filter((l) => l.overdueDays > 0),
           dueToday: rows.filter((l) => l.due === today()),
@@ -170,6 +178,13 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
       const book = data.books.find((b) => b.id === id)
       return book ? bookRow(data, book) : null
     }),
+
+    /** Everything about one book: its details, who has it and who had it. */
+    bookPage: (id: string) =>
+      read('bookPage', (data) => {
+        const book = data.books.find((b) => b.id === id)
+        return book ? { book: bookRow(data, book), ...openAndPast(data, data.loans.filter((l) => l.bookId === id)) } : null
+      }),
 
     saveBook: (id: string | null, input: BookInput) =>
       write('saveBook', (data) => {
@@ -212,12 +227,10 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
       read('reader', (data) => {
         const reader = data.readers.find((r) => r.id === id)
         if (!reader) return null
-        const loans = data.loans.filter((l) => l.readerId === id)
         return {
           reader: readerRow(data, reader),
           refusal: readerRefusal(reader, data.loans),
-          open: loans.filter(isOpen).sort(byDue).map((l) => loanRow(data, l)),
-          history: loans.filter((l) => !isOpen(l)).sort((a, b) => b.returned!.localeCompare(a.returned!)).map((l) => loanRow(data, l)),
+          ...openAndPast(data, data.loans.filter((l) => l.readerId === id)),
         }
       }),
 
@@ -250,10 +263,11 @@ export function createApi(storage: StorageLike, options: { delay?: number; mode?
           : query.view === 'due-today' ? isOpen(l) && l.due === today()
           : isOpen(l))
         const found = inView
-          .sort(query.view === 'returned' ? (a, b) => b.returned!.localeCompare(a.returned!) : byDue)
+          .sort(query.view === 'returned' ? byReturn : byDue)
           .map((l) => loanRow(data, l))
           .filter((l) => has(query.q, l.reader, l.card, l.title, data.books.find((b) => b.id === l.bookId)?.isbn ?? ''))
-        return paged(data.loans as unknown as LoanRow[], found, query.page)
+        // The view goes with the rows: a screen that still shows the last answer shows it under the headings of its view.
+        return { ...paged(data.loans as unknown as LoanRow[], found, query.page), view: query.view }
       }),
 
     lend: (input: { readerId: string; bookId: string; borrowed: string; due: string }) =>

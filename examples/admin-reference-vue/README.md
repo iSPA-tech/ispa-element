@@ -29,7 +29,7 @@ The **Simulate** list in the header makes the fake server slow, fail to load, fa
 
 ## Library components used
 
-`IActionBar`, `IAlert`, `IBreadcrumb`, `IButton`, `ICard`, `IConfirm` with `confirm()`, `IDrawer`, `IEmpty`, `IForm`, `IFormItem`, `IInput`, `IInputNumber`, `IModal`, `IPopconfirm`, `IResult`, `ISegmented`, `ISelect`, `ISkeleton`, `IStatStrip`, `IStatTile`, `ITable`, `ITag`, `ITextarea`, `IThemeSwitch`, `ITimeline`, `ITimelineItem`, `IToast` with `message`. Layout is Tailwind utilities; the shell is ported from Tailwind Plus "Sidebar with header". There is no hand-written CSS.
+`IActionBar`, `IAlert`, `IBreadcrumb`, `IButton`, `ICard`, `IConfirm` with `confirm()`, `IDrawer`, `IEmpty`, `IForm`, `IFormItem`, `IInput`, `IInputNumber`, `IModal`, `IPopconfirm`, `IResult`, `ISegmented`, `ISelect`, `ISkeleton`, `IStatStrip`, `IStatTile`, `ITable`, `ITag`, `ITextarea`, `IThemeSwitch`, `ITimeline`, `ITimelineItem`, `IToast` with `message`. Layout, the shell included, is Tailwind utilities. There is no hand-written CSS.
 
 `src/domain.ts`, `src/fake-api.ts` and `e2e/app.e2e.ts` are identical to the React application; `e2e/parity.e2e.ts` fails when they differ.
 

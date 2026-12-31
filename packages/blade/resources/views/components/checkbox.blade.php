@@ -74,7 +74,7 @@
             'aria-checked' => $mixed ? 'mixed' : null,
             'aria-invalid' => $field['invalid'] ? 'true' : null,
             'aria-describedby' => $describedby,
-        ], fn ($v) => $v !== null && $v !== false)) }} @if ($indeterminate) x-data x-init="$el.indeterminate = true" @if (! $managed) x-on:change="$el.indeterminate = false; $el.removeAttribute('aria-checked')" @endif @endif />
+        ], fn ($v) => $v !== null && $v !== false)) }} @if ($indeterminate) x-data {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-init' => '$el.indeterminate = true']) }} @if (! $managed) {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:change' => '$el.indeterminate = false; $el.removeAttribute(\'aria-checked\')']) }} @endif @endif />
         {{-- The mark is drawn over the box: a tick when checked, a bar when indeterminate. --}}
         <svg class="pointer-events-none absolute inset-0 hidden size-4 text-on-primary forced-colors:text-[HighlightText] peer-checked:block peer-aria-[checked=mixed]:hidden" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="tick">
             <path class="expressive:animate-draw expressive:[stroke-dasharray:12]" d="M4 8.5l2.5 2.5L12 5.5" />

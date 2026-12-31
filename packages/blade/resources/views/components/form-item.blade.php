@@ -38,8 +38,9 @@
         \IspaTech\Element\Blade\Support::noteField($field, trim((string) ($label ?? '')));
     }
     $status = $validateStatus ?: ($message !== '' ? 'error' : '');
-    $helpText = $help !== null && (string) $help !== '' ? (string) $help : $message;
-    $withHelp = $helpText !== '';
+    // A slot stays what it is, so its markup is not escaped.
+    $helpText = $help !== null && (string) $help !== '' ? $help : $message;
+    $withHelp = (string) $helpText !== '';
     $vertical = $layout === 'vertical';
     $inline = $layout === 'inline';
     $labelId = \IspaTech\Element\Blade\Support::id('label');

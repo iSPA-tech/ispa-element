@@ -93,7 +93,7 @@ describe('S6: storage that fails', () => {
 it('S10: a straight apostrophe and a missing accent still find the book', async () => {
   const server = api(memory())
   const search = async (q: string) => (await server.books({ q, category: '', availability: '', page: 1 })).total
-  expect(await search("cartographer's")).toBe(1)
+  expect(await search("alice's")).toBe(1)
   await server.saveBook(null, { ...newBook, title: 'Café at the Édge' })
   expect(await search('cafe at the edge')).toBe(1)
 })

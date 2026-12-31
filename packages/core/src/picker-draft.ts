@@ -296,10 +296,11 @@ export const leavesWindow = (field: EventTarget | null): boolean => document.act
 /** @internal Not part of the public API: it is here for the adapters, and may change or go without a release note. The day of a time that is written in `format`: one on which no clock changes, so that each time exists, or today where the text also has the date. */
 export const timeDay = (format: string): Date => (/[YMDQWG]/.test(format.replace(/\[[^\]]*\]/g, '')) ? new Date() : new Date(2026, 0, 1))
 
-const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend'] as const
+// `keyup`: a button is active too while Space is held on it. `contextmenu`: on a Mac the menu of the system can take the release.
+const RELEASES = ['pointerup', 'pointercancel', 'mouseup', 'dragend', 'contextmenu', 'keyup'] as const
 /**
  * @internal Not part of the public API: it is here for the adapters, and may change or go without a release note.
- * Runs `show` when no pointer button is down any more. The press that leaves a field also makes its message appear, and the message moves what is under
+ * Runs `show` when nothing on the page is pressed any more, after the click that ends the press: at once when nothing is. The press that leaves a field also makes its message appear, and the message moves what is under
  * it: the button would not be under the pointer any more and get no click. Returns the way to call it off.
  */
 export function afterPress(show: () => void): () => void {
