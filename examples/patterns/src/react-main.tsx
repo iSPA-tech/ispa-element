@@ -5,7 +5,7 @@ import './setup'
 import './react.css'
 
 const files = import.meta.glob('../../../agent-skills/shared/patterns/*/react/*.tsx', { eager: true, import: 'default' })
-const { file, props, rows } = demo('react')
+const { file, props, rows, note } = demo('react')
 const sample = rows && (() => (
   <table className="w-full text-sm">
     <tbody>
@@ -28,6 +28,7 @@ Object.assign(window, { unmount: () => root.unmount() })
 root.render(
   <StrictMode>
     <div className="flex flex-col gap-4">
+      {note && <p className="text-sm text-ink-muted">{note}</p>}
       {props.map((each, i) => (
         <Pattern key={i} {...each}>{sample}</Pattern>
       ))}

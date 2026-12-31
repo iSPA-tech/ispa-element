@@ -5,6 +5,11 @@ let rows: Person[] = structuredClone(people)
 const sleepy = <T>(name: string, args: unknown, answer: () => T) => request(name, args, answer)
 const first = (n: number) => rows.slice(0, n)
 
+/** Said above a demo, outside the pattern. */
+export const notes: Record<string, string> = {
+  'account-settings': 'Demo: there is no server and nothing is stored. The current password is “demo-password”.',
+}
+
 /** What a pattern that frames a page gets as its content: rows for a small table. */
 export const content: Record<string, string[][]> = {
   'responsive-admin-page': people.slice(0, 8).map((p) => [p.name, p.status, p.joined]),
@@ -253,6 +258,25 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'account-settings': {
+    vue: 'AccountSettings.vue',
+    react: 'AccountSettings.tsx',
+    props: () => [
+      {
+        load: () => sleepy('load', null, () => ({ name: 'Ada Sample', email: 'ada@example.test', language: 'en', digest: true })),
+        saveProfile: (values: { email: string }) => {
+          if (values.email.startsWith('taken@')) fake.fail.profile = { errors: { email: ['This email is already used.'] } }
+          return sleepy('profile', values, () => null)
+        },
+        savePreferences: (values: object) => sleepy('preferences', values, () => null),
+        // The fake server knows one password and keeps nothing.
+        changePassword: (values: { current_password: string }) => {
+          if (values.current_password !== 'demo-password') fake.fail.password = { errors: { current_password: ['This is not your current password.'] } }
+          return sleepy('password', values, () => null)
+        },
+      },
+    ],
+  },
   'background-progress': {
     vue: 'ExportJob.vue',
     react: 'ExportJob.tsx',
@@ -342,5 +366,5 @@ export function demo(adapter: 'vue' | 'react') {
   const other = new URLSearchParams(location.search).get('file')
   const file = other ? `${other}.${adapter === 'vue' ? 'vue' : 'tsx'}` : found?.[adapter]
   if (!file) throw new Error(`no ${adapter} demo for "${id}"`)
-  return { rows: content[id], file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
+  return { note: notes[id], rows: content[id], file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
 }

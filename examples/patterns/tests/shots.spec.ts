@@ -70,6 +70,13 @@ async function exporting(page: Page) {
   await page.waitForTimeout(1500)
 }
 
+async function wrongPassword(page: Page) {
+  await page.getByRole('textbox', { name: 'Current password' }).fill('wrong-password')
+  await page.getByRole('textbox', { name: 'New password', exact: true }).fill('a-longer-password')
+  await page.getByRole('textbox', { name: 'New password again' }).fill('a-longer-password')
+  await page.getByRole('button', { name: 'Change password' }).click()
+}
+
 // The patterns of 2026.12: `[label, address, act]`.
 const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['vue / responsive-admin-page', 'vue.html?pattern=responsive-admin-page', people],
@@ -82,6 +89,8 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['blade / no-access-and-error-500', 'public-blade/no-access-and-error-500.html?'],
   ['vue / background-progress', 'vue.html?pattern=background-progress&job=20000', exporting],
   ['react / background-progress', 'react.html?pattern=background-progress&job=800', exporting],
+  ['vue / account-settings', 'vue.html?pattern=account-settings'],
+  ['react / account-settings', 'react.html?pattern=account-settings', wrongPassword],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],
@@ -102,7 +111,7 @@ for (const width of [390, 1280]) {
         await page.waitForTimeout(500)
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
         expect.soft(overflow, `${name} at ${width}`).toBeLessThanOrEqual(0)
-        shots.push({ name, data: (await page.screenshot()).toString('base64') })
+        shots.push({ name, data: (await page.screenshot({ fullPage: !!process.env.FULL })).toString('base64') })
       }
       const sheet = await context.newPage()
       const columns = width === 390 ? 4 : 2

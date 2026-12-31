@@ -3,6 +3,64 @@
  "testedWith": "2026.12.26",
  "patterns": [
   {
+   "id": "account-settings",
+   "title": "Account settings",
+   "summary": "Profile, preferences, theme and password change, each saved on its own.",
+   "en": [
+    "account settings",
+    "profile page",
+    "user preferences",
+    "theme settings",
+    "dark mode setting",
+    "change password form",
+    "password change"
+   ],
+   "vi": [
+    "cài đặt tài khoản",
+    "trang hồ sơ",
+    "tùy chọn người dùng",
+    "đổi giao diện sáng tối",
+    "đổi mật khẩu",
+    "thông tin cá nhân"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/AccountSettings.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox",
+      "form",
+      "form-item",
+      "input",
+      "radio-group",
+      "select",
+      "skeleton"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/AccountSettings.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox",
+      "form-item",
+      "input",
+      "radio-group",
+      "select",
+      "skeleton"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: use `server-errors` for each form and the theme switch of the Blade package."
+   }
+  },
+  {
    "id": "audit-history",
    "title": "History of changes, grouped by day",
    "summary": "Who changed what, before and after, with load more.",
