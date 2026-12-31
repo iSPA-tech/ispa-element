@@ -7,7 +7,7 @@ vi: [bấm back, quay lại trang, nút quay lại của trình duyệt, tải l
 
 ## Dependencies
 
-- The release after 2026.12.25 for the components; before it a field could show one value and send another after Back.
+- 2026.12.26 or newer for the components; before it a field could show one value and send another after Back.
 
 ## Behaviour
 

@@ -7,7 +7,7 @@ vi: [gõ tiếng việt, gõ telex trong select, bộ gõ, gõ có dấu, đang 
 
 ## Dependencies
 
-- The release after 2026.12.25. In 2026.12.25 and older an Enter that only ends a word can choose an option or add a tag, in Safari above all.
+- 2026.12.26 or newer. In 2026.12.25 and older an Enter that only ends a word can choose an option or add a tag, in Safari above all.
 
 ## Behaviour
 

@@ -96,7 +96,7 @@ page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. 
 A `LengthAwarePaginator` (`paginate()`) also gives the total, the page size, the current page and the name of the page parameter, so `pagination` can
 be left out. A key that `pagination` does give wins, and `false` draws none. A `Paginator` or a `CursorPaginator` (`simplePaginate()`,
 `cursorPaginate()`) has no total: the table draws the rows and no page numbers, and `{{ $posts->links() }}` under it gives previous and next.
-This starts with the release after 2026.12.25; before it, pass `$posts->items()` with `total` and `pageSize`.
+This starts with 2026.12.26; before it, pass `$posts->items()` with `total` and `pageSize`.
 
 ## Behaviour
 

@@ -66,4 +66,19 @@ export const NOTES: Note[] = [
     packages: ['react'],
     text: 'Table: a change of the sorting goes back to page 1. A page that controls the page number gets page 1 through onChange and pagination.onChange.',
   },
+  {
+    version: '2026.12.26',
+    packages: ['vue'],
+    text: 'validate() of a form rejects while the focused field holds text that is not its value yet. A page that saves on Ctrl+S or by itself has to catch that, or submit the form. Add ispa.form.unfinished to your own translations.',
+  },
+  {
+    version: '2026.12.26',
+    packages: ['vue', 'react', 'alpine', 'blade'],
+    text: 'A search on a server is told at the end of a word of an input method, or when its text has stood still for 400 ms, and not at each step. A test that types with composition events has to end the composition.',
+  },
+  {
+    version: '2026.12.26',
+    packages: ['alpine', 'blade'],
+    text: 'A destructive confirm ($ispaConfirm with danger, x-ispa-confirm.danger) starts on Cancel. A test that presses Enter to confirm has to press OK. Publish the input, textarea, table and tree views again if you copied them.',
+  },
 ]
