@@ -35,6 +35,14 @@ describe('<ispa-form>', () => {
     expect(field('a').hasAttribute('aria-invalid')).toBe(false)
   })
 
+  it('shows what the page set with setCustomValidity in place of data-message', () => {
+    const { form, field, help } = make(item('<input name="a" required data-message="Fill this in">'))
+    field('a').value = 'lan'
+    field('a').setCustomValidity('This name is taken')
+    form.checkValidity()
+    expect(help()).toEqual(['This name is taken'])
+  })
+
   it('leaves a field alone while the person writes in it for the first time', () => {
     const { field, help } = make(item('<input name="a" type="email">', 'Hint'))
     type(field('a'), 'lan')

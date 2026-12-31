@@ -6,18 +6,38 @@ import { formatDate, parseDate, readDateText } from './calendar.ts'
 export type PickerPair = [Date | null, Date | null]
 type End = 0 | 1
 
+const hasTime = (format: string) => /[Hhms]/.test(format.replace(/\[[^\]]*\]/g, ''))
+
 /**
  * @internal Not part of the public API: it is here for the adapters, and may change or go without a release note.
  * The date that a typed text names, or why it is not taken: a blocked date, or text that does not fit the format. What the format does not show,
  * the year of `D MMM` or the day of a time, comes from `current`; without one it is of today.
+ *
+ * `inputFormats` are other ways to type it. `format` comes first, because the field shows it. When it does not fit, the others have to name one and
+ * the same date: a text that two of them read as two dates is refused, never guessed.
  */
 export function readPickerText(
   raw: string,
-  options: { format: string; kind?: 'datepicker' | 'timepicker'; current: Date | null; locale: string; blocked?: (date: Date) => boolean; text: (key: string, fallback: string) => string },
+  options: { format: string; inputFormats?: readonly string[]; kind?: 'datepicker' | 'timepicker'; current: Date | null; locale: string; blocked?: (date: Date) => boolean; text: (key: string, fallback: string) => string },
 ): Date | string {
-  const { format, kind = 'datepicker', current, locale, blocked, text } = options
-  const read = readDateText(raw, format, current ?? new Date(), locale)
-  if (read && !read.halves) return read.skipped || blocked?.(read.date) ? text('ispa.datepicker.blocked', 'This date is not available') : read.date
+  const { format, inputFormats = [], kind = 'datepicker', current, locale, blocked, text } = options
+  const from = current ?? new Date()
+  const fits = (as: string) => {
+    const found = readDateText(raw, as, from, locale)
+    if (!found || found.halves) return null
+    // A day typed into a field with a time keeps the time, as a day chosen in the panel does.
+    if (current && as !== format && !hasTime(as) && hasTime(format)) {
+      const { date } = found
+      return { ...found, date: new Date(date.getFullYear(), date.getMonth(), date.getDate(), current.getHours(), current.getMinutes(), current.getSeconds()) }
+    }
+    return found
+  }
+  let read = fits(format)
+  if (!read) {
+    const others = inputFormats.map(fits).filter((found) => found !== null)
+    if (others.every((found) => found.date.getTime() === others[0]!.date.getTime())) read = others[0] ?? null
+  }
+  if (read) return read.skipped || blocked?.(read.date) ? text('ispa.datepicker.blocked', 'This date is not available') : read.date
   const today = new Date()
   const example = formatDate(today, format, locale)
   // A week shows and cannot be typed: no format to name.

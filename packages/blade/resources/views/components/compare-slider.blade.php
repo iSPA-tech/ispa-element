@@ -23,7 +23,7 @@
     $parts = array_map('trim', explode('/', (string) $ratio));
     $size = count($parts) === 2 && ctype_digit($parts[0]) && ctype_digit($parts[1]) && (int) $parts[0] > 0 && (int) $parts[1] > 0 ? ['width' => (int) $parts[0], 'height' => (int) $parts[1]] : [];
     $picture = fn ($item, string $key) => is_array($item) ? (string) ($item[$key] ?? '') : '';
-    $config = \Illuminate\Support\Js::from(['value' => $pos]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $pos]);
     $imageClass = 'pointer-events-none absolute inset-0 size-full object-cover';
     $chipClass = 'pointer-events-none absolute top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white';
 @endphp

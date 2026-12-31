@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aba302fc65bf00bf6e1c80704847388a",
+    "content-hash": "425c75f4a5be5e4de00af1d60c02bb8e",
     "packages": [
         {
             "name": "brick/math",
@@ -1077,16 +1077,16 @@
         },
         {
             "name": "ispa-tech/element-blade",
-            "version": "v2026.12.26",
+            "version": "v2026.12.27",
             "source": {
                 "type": "git",
                 "url": "https://github.com/iSPA-tech/element-blade.git",
-                "reference": "d8c2d0a68a74ff680d50dc2db2e9143d55621e37"
+                "reference": "1040ed0e2f045038f90eb035d4fc456332ca33c2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/iSPA-tech/element-blade/zipball/d8c2d0a68a74ff680d50dc2db2e9143d55621e37",
-                "reference": "d8c2d0a68a74ff680d50dc2db2e9143d55621e37",
+                "url": "https://api.github.com/repos/iSPA-tech/element-blade/zipball/1040ed0e2f045038f90eb035d4fc456332ca33c2",
+                "reference": "1040ed0e2f045038f90eb035d4fc456332ca33c2",
                 "shasum": ""
             },
             "require": {
@@ -1127,10 +1127,10 @@
                 "tailwindcss"
             ],
             "support": {
-                "source": "https://github.com/iSPA-tech/element-blade/tree/v2026.12.26"
+                "source": "https://github.com/iSPA-tech/element-blade/tree/v2026.12.27"
             },
-            "time": "2026-12-31T01:06:07+00:00",
-            "published-time": "2026-12-31T01:49:21+00:00"
+            "time": "2026-12-31T04:50:30+00:00",
+            "published-time": "2026-12-31T06:26:23+00:00"
         },
         {
             "name": "laravel/framework",

@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.26",
+ "testedWith": "2026.12.27",
  "patterns": [
   {
    "id": "account-settings",
@@ -1172,7 +1172,7 @@
     }
    },
    "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+    "blade": "No Blade file is needed: the select of Blade has the prop `remote` in the releases after 2026.12.27."
    }
   },
   {

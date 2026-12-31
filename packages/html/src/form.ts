@@ -38,7 +38,8 @@ export class IspaForm extends IspaElement {
       help.classList.toggle('ispa-form-item__help--default', !wrong)
       if (wrong) {
         const failed = CHECKS.find((check) => control.validity[check])
-        const message = (failed && control.getAttribute(`data-${dashed(failed)}`)) || control.getAttribute('data-message') || control.validationMessage
+        // What the page set with `setCustomValidity` is more exact than `data-message`.
+        const message = (failed && control.getAttribute(`data-${dashed(failed)}`)) || (!control.validity.customError && control.getAttribute('data-message')) || control.validationMessage
         // The hint of the page is put aside as it is, and not written again.
         if (hints.has(help)) help.textContent = message
         else hints.set(help, fill(help, new Text(message)))

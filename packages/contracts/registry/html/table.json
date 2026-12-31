@@ -109,7 +109,7 @@
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",
-  "sections":["Columns","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
+  "sections":["Columns","In a narrow box","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
   "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
   "props":{
    "columns":{"type":"array","default":[]},
@@ -129,7 +129,9 @@
    "defaultExpandedRowKeys":{"type":"array"},
    "defaultExpandAllRows":{"type":"boolean","default":false},
    "rowExpandable":{"type":"function"},
-   "rowLabel":{"type":"string | function"}
+   "rowLabel":{"type":"string | function"},
+   "caption":{"type":"string"},
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],

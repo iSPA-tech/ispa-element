@@ -52,7 +52,8 @@ export function projectFindings(adapter, used, proj) {
   if (adapter === 'react') {
     if (!/element-css/.test(all)) say(`no stylesheet of @ispa-tech/element-css is imported ${where}`, 'react-missing-css')
     else if (!/element-css\/all\.css/.test(all)) {
-      const absent = [...used].flatMap(([name, entry]) => ((entry?.dependencies ?? []).some((x) => x.needs.includes(`${name}.css`)) && !all.includes(`element-css/${name}.css`) ? [`${name}.css`] : []))
+      // The entry `/styled` brings the files of its components; `tokens.css` stays the page's.
+      const absent = /element-react\/styled/.test(all) ? [] : [...used].flatMap(([name, entry]) => ((entry?.dependencies ?? []).some((x) => x.needs.includes(`${name}.css`)) && !all.includes(`element-css/${name}.css`) ? [`${name}.css`] : []))
       if (!/element-css\/tokens\.css/.test(all)) absent.unshift('tokens.css')
       if (absent.length) say(`not imported from @ispa-tech/element-css ${where}: ${absent.join(', ')}`, 'react-missing-css')
     }

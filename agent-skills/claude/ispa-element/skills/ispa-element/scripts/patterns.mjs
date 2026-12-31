@@ -9,7 +9,7 @@ import { textOf } from './paths.mjs'
 const FOLDER = fileURLToPath(new URL('../patterns', import.meta.url))
 const INDEX = fileURLToPath(new URL('../data/patterns.json', import.meta.url))
 /** The release the pattern files are compiled and tested against (examples/patterns in the repository). */
-export const TESTED_WITH = '2026.12.26'
+export const TESTED_WITH = '2026.12.27'
 const WRITTEN = ['vue', 'react', 'blade']
 
 const list = (value) => value.replace(/^\[|\]$/g, '').split(',').map((v) => v.trim()).filter(Boolean)

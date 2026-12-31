@@ -50,6 +50,12 @@ mirror. It publishes no package. A release is a decision of the maintainer:
 
 4. When npm has all packages: push the tag `vYYYY.M.N` on the same commit (this releases the Blade package), `flutter pub publish` in
    `packages/flutter`, and bring `v2` into `main`.
+5. Make the GitHub Release for the tag and attach the Shopify folder, which the documentation tells people to download. It is not on npm:
+
+   ```sh
+   pnpm build && (cd packages/shopify/dist && zip -qrX element-shopify-YYYY.M.N.zip element)
+   gh release create vYYYY.M.N --verify-tag --notes-file <notes> packages/shopify/dist/element-shopify-YYYY.M.N.zip
+   ```
 
 If the publish stops halfway, correct the cause and start the workflow again with the same number, the same SHA and `mode=resume`. It publishes
 only what is missing. Never raise the number instead. If `v2` has moved on, put a branch `release/YYYY.M.N` on the SHA and use it as `--ref`.

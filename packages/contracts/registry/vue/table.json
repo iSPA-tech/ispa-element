@@ -35,6 +35,7 @@
   "sources":["packages/vue/src/components/i-table.vue"],
   "event_model":"emit",
   "props":[
+   "caption",
    "columns",
    "customRow",
    "dataSource",
@@ -52,7 +53,8 @@
    "rowSelection",
    "scroll",
    "showHeader",
-   "size"
+   "size",
+   "stack"
   ],
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","emptyText","expandedRowRender","headerCell"],
@@ -64,6 +66,7 @@
  },
  "signatures":{
   "props":{
+   "caption":{"type":"string","default":"undefined","doc":"The name of the table for a screen reader."},
    "columns":{"type":"TableColumn[]","default":"[]"},
    "customRow":{
     "type":"(record: Row, index: number) => Record<string, unknown>",
@@ -97,7 +100,12 @@
     "doc":"`x` scrolls sideways past that width (`'max-content'` fits the content); `y` caps the body height."
    },
    "showHeader":{"type":"boolean","default":"true"},
-   "size":{"type":"'large' | 'middle' | 'small'","default":"'large'"}
+   "size":{"type":"'large' | 'middle' | 'small'","default":"'large'"},
+   "stack":{
+    "type":"boolean | TableStack",
+    "default":"undefined",
+    "doc":"Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`."
+   }
   },
   "events":{
    "change":{
@@ -125,9 +133,22 @@
    "RowSelection":"{ type?: 'checkbox' | 'radio'; selectedRowKeys?: Key[]; onChange?: (keys: Key[], rows: Row[]) => void; onSelect?: (record: Row, selected: boolean, rows: Row[], event: Event) => void; onSelectAll?: (selected: boolean, rows: Row[], changeRows: Row[]) => void; getCheckboxProps?: (record: Row) => { disabled?: boolean; [extra: string]: unknown; }; hideSelectAll?: boolean; columnWidth?: number | string; fixed?: boolean; }",
    "Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\"",
    "SortOrder":"'ascend' | 'descend' | null",
-   "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; responsive?: Screen[]; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }"
+   "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; /** The screens the column shows on. On the others its values are nowhere; `fold` keeps them. */ responsive?: Screen[]; /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }",
+   "TableFold":"'md' | 'lg'",
+   "TableStack":"'sm' | 'md' | 'lg'"
   },
-  "importable":{"Expandable":false,"Key":false,"Pagination":false,"Row":false,"RowSelection":true,"Screen":false,"SortOrder":true,"TableColumn":true},
+  "importable":{
+   "Expandable":false,
+   "Key":false,
+   "Pagination":false,
+   "Row":false,
+   "RowSelection":true,
+   "Screen":false,
+   "SortOrder":true,
+   "TableColumn":true,
+   "TableFold":false,
+   "TableStack":false
+  },
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -259,6 +280,12 @@
     "path":"components/table.md",
     "language":"vue",
     "code":"<i-table\n  :columns=\"columns\"\n  :data-source=\"rows\"\n  row-key=\"uuid\"\n  size=\"small\"\n  :pagination=\"{ current: page, pageSize: 20, total, showSizeChanger: true }\"\n  :row-selection=\"{ selectedRowKeys: chosen, onChange: (keys) => (chosen = keys) }\"\n  :scroll=\"{ x: 960 }\"\n  :loading=\"loading\"\n  @change=\"(pagination, filters, sorter) => load(pagination.current, sorter)\"\n>\n  <template #bodyCell=\"{ column, record }\">\n    <template v-if=\"column.key === 'name'\"><a :href=\"record.url\">{{ record.name }}</a></template>\n  </template>\n</i-table>"
+   },
+   {
+    "package":"@ispa-tech/element-contracts",
+    "path":"components/table.md",
+    "language":"vue",
+    "code":"<i-table\n  stack\n  caption=\"Members\"\n  :columns=\"[\n    { title: 'Name', dataIndex: 'name', sorter: true },\n    { title: 'Email', dataIndex: 'email', fold: 'lg' },\n    { title: 'Group', dataIndex: 'group' },\n    { title: 'Actions', key: 'actions', label: false },\n  ]\"\n  :data-source=\"rows\"\n  row-key=\"id\"\n/>"
    }
   ],
   "missing":false
@@ -268,7 +295,7 @@
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",
-  "sections":["Columns","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
+  "sections":["Columns","In a narrow box","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
   "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
   "props":{
    "columns":{"type":"array","default":[]},
@@ -288,7 +315,9 @@
    "defaultExpandedRowKeys":{"type":"array"},
    "defaultExpandAllRows":{"type":"boolean","default":false},
    "rowExpandable":{"type":"function"},
-   "rowLabel":{"type":"string | function"}
+   "rowLabel":{"type":"string | function"},
+   "caption":{"type":"string"},
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
@@ -299,6 +328,9 @@
   ],
   "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
   "adapter_notes":[
+   "A table with many columns does not fit a phone, a drawer or the half of a split view. Two opt-in settings change it with the width of **its own box**, not of the window. They are in Vue, React and Blade, and start with the release after 2026.12.27.",
+   "In Vue, `responsive` on a column still hides it by the width of the window, and its values are then nowhere on the page. Prefer `fold`.",
+   "The styles come from the tokens (`tokens.css`) in Vue and Blade and from `table.css` in React: update them together with the component.",
    "**Row key.** `rowKey` names the field (or, in Vue, is a function) that identifies a record. Set it whenever rows can be selected, expanded, sorted or paged: without it the position over all pages is the key (`0-1` for a child in a tree), and a position belongs to another record after a sort or a reload."
   ]
  },

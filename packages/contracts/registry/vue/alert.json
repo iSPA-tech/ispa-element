@@ -33,7 +33,7 @@
   "available":true,
   "sources":["packages/vue/src/components/i-alert.vue"],
   "event_model":"emit",
-  "props":["accent","description","dismiss","dismissible","message","modelValue","showIcon","title","type","variant"],
+  "props":["accent","description","dismiss","dismissible","headingLevel","message","modelValue","showIcon","title","type","variant"],
   "events":["close","update:modelValue"],
   "slots":["action","default","title"],
   "inherited":[],
@@ -48,6 +48,7 @@
    "description":{"type":"string","default":"''","doc":"The 0.x text under the heading. The default slot overrides it."},
    "dismiss":{"type":"boolean","default":"false","deprecated":"0.x name of `dismissible`."},
    "dismissible":{"type":"boolean","default":"false","doc":"Show a button that hides the alert."},
+   "headingLevel":{"type":"number","default":"3","doc":"The level of the title in the outline of the page, 1 to 6. The size does not change."},
    "message":{"type":"string","default":"''","doc":"The 0.x text: the message itself, or the heading when there is a description or slot content."},
    "modelValue":{"type":"boolean","default":"true","doc":"Visible state (`v-model`)."},
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
@@ -159,7 +160,8 @@
    "accent":{"type":"boolean","default":false},
    "message":{"type":"string","default":""},
    "description":{"type":"string","default":""},
-   "showIcon":{"type":"boolean","default":true}
+   "showIcon":{"type":"boolean","default":true},
+   "headingLevel":{"type":"number","default":3}
   },
   "events":["update:modelValue","close"],
   "slots":["default","title","action"],

@@ -26,7 +26,7 @@ export const pickerRecipe: Recipe = {
     'clear-icon': { base: 'size-3.5' },
     icon: { base: 'size-4' },
     // Why the typed text was not taken, under the field.
-    error: { base: 'basis-full pt-1 text-xs text-danger-ink' },
+    error: { base: 'basis-full pt-1.5 text-xs text-danger-ink' },
   },
   variants: {
     size: {

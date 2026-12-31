@@ -112,7 +112,7 @@
                     <div class="max-w-full flex-auto">{{ $slot }}</div>
                 </div>
                 @if ($withHelp)
-                    <div class="min-h-6 text-xs/4 {{ $tone }}" data-part="help">
+                    <div class="min-h-6 pt-1.5 text-xs/4 {{ $tone }}" data-part="help">
                         <div @if ($messageId) id="{{ $messageId }}" @endif @if ($status === 'error') role="alert" @endif>{{ $helpText }}</div>
                     </div>
                 @endif

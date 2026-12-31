@@ -6,9 +6,15 @@
  "status":"unverified",
  "package":"@ispa-tech/element-html",
  "adapters":["vue","react","svelte","html","astro","blade"],
- "import":null,
+ "import":"import '@ispa-tech/element-html'",
  "use":"class=\"ispa-pagination\"",
  "styles":"@ispa-tech/element-css/pagination.css",
+ "script":[
+  {
+   "does":"A button that is busy or `aria-disabled`, also one of a pagination, keeps the focus, and does nothing. In the capture phase, before any listener of the page.",
+   "source":"packages/html/src/clicks.ts"
+  }
+ ],
  "states":{
   "props":{"state":"not_applicable","reason":"the markup of the sample is the interface"},
   "events":{"state":"not_applicable","reason":"no script raises an event for this markup; its own elements send those of the browser"},
@@ -25,7 +31,7 @@
  "api":{
   "names_of":"html",
   "available":true,
-  "sources":["packages/html/demo/pagination.html"],
+  "sources":["packages/html/demo/pagination.html","packages/html/src/clicks.ts"],
   "event_model":"dom",
   "props":[],
   "events":[],

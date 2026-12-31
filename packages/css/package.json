@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-css",
-  "version": "2026.12.27",
+  "version": "2026.12.28",
   "description": "iSPA Element styles as plain compiled CSS with BEM class names: no Tailwind and no reset needed on the page.",
   "license": "MIT",
   "homepage": "https://element.ispa.tech",
@@ -32,6 +32,7 @@
     "@ispa-tech/element-core": "workspace:*",
     "@ispa-tech/element-tokens": "workspace:*",
     "@tailwindcss/node": "^4.2.0",
+    "@tailwindcss/oxide": "^4.3.5",
     "@types/node": "^24.0.0",
     "lightningcss": "^1.33.0",
     "postcss": "^8.5.35",

@@ -21,6 +21,7 @@ group: Forms
 - Text that is no date, a day that does not exist and a past day stay in the field with the reason. The model keeps the last accepted value, and nothing is sent.
 - `finish` gets `{ delivery: 'YYYY-MM-DD', stay: ['YYYY-MM-DD', 'YYYY-MM-DD'] }`.
 - `finishFailed` gets `{ values, errorFields: [{ name, errors }], outOfDate }`. The file lists the reasons above the form. With `outOfDate` the form gave up: submit again.
+- In the releases after 2026.12.27, `input-formats` (`inputFormats`) names other ways to type a date, such as `['D/M/YYYY']`. Text that fits two of them as two different days is refused.
 - `disabled-date` checks what a person picks or types, not what the page writes. The rules check that too, such as a saved date that has passed.
 - The first and the last day of a stay must differ.
 

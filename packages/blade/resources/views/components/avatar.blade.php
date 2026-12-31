@@ -33,9 +33,8 @@
             src="{{ $src }}"
             alt="{{ $alt }}"
             data-part="image"
-            x-data
-            x-init="$nextTick(() => { if ($el.complete && ! $el.naturalWidth) $el.dispatchEvent(new Event('error')) })"
-            x-on:error="$el.hidden = true; $el.nextElementSibling.hidden = false; $el.parentElement.dispatchEvent(new CustomEvent('error', { bubbles: true, detail: $event }))"
+            x-data="ispaAvatar"
+            x-on:error="failed($event)"
         />
     @endif
     <span class="flex items-center justify-center leading-none whitespace-nowrap" @if (filled($alt)) role="img" aria-label="{{ $alt }}" @endif @if ($hasImage) hidden @endif data-part="fallback">

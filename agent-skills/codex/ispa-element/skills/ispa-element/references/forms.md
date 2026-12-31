@@ -13,7 +13,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 
 ## React
 
-- There is no form component that checks fields. `IFormItem` shows the label, the hint and the `error` you give it, so use the project's form library or state. [4]
+- There is no form component. `IFormItem` shows the label, the hint and the `error` you give it. In the releases after 2026.12.27, `useIspaForm({ initial, fields, onSubmit })` keeps the values, checks the rules, sends once and takes the errors of a 422 answer: `form.props` on `<form>`, `form.item(name)` on `IFormItem`, `form.control(name)` on the field. With an older version, or a form library in the project, give `error` yourself. [4][5]
 - `IInput`, `ITextarea` and `ICheckbox` give the browser event to `onChange`; the other fields give the new value. [4]
 - A server action reads fields by `name`. [5]
 
@@ -23,6 +23,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 - Give the form item `html-for` and the control the same `id`, so that the label is tied to the field. [6]
 - Give `method="put"` (or `patch`, `delete`) on `x-ispa::form`: it writes the CSRF token and the `_method` field itself, so do not add `@csrf` or `@method` again. [9]
 - Fields post under `name` without JavaScript and refill from `old()`. [6]
+- A form that a script sends with `fetch`, in the releases after 2026.12.27: `$ispaErrors(body.errors, { sent, form })` puts the messages of a 422 answer at their fields. [11]
 - From 2026.12.25: `send-once` stops a second submit, `form-key` keeps forms with the same field names apart, `error-bag` names the bag to read. `lookup pattern send-once`, `lookup pattern same-field-names`. [9]
 
 ## Svelte and Astro
@@ -49,3 +50,4 @@ After Back the browser fills fields without an event. A field whose value the pa
 8. packages/astro/README.md
 9. packages/blade/resources/views/components/form.blade.php (`lookup types form`)
 10. packages/contracts/components/form.md
+11. packages/blade/docs/forms.md

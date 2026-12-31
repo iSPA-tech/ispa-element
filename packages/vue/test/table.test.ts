@@ -434,4 +434,41 @@ describe('the type of a row', () => {
     const wrapper = mount(ITable, { props: { dataSource: rows, columns: [{ title: 'Total', dataIndex: 'total' }], rowKey: 'id', pagination: false } })
     expect(wrapper.text()).toContain('1')
   })
+
+  describe('stack and fold', () => {
+    const fitted = [
+      { title: 'Name', dataIndex: 'name', key: 'name' },
+      { title: 'City', dataIndex: ['meta', 'city'], key: 'city', fold: 'lg' as const },
+      { title: () => 'Qty', dataIndex: 'qty', key: 'qty', label: 'In stock', fold: 'md' as const, width: 90 },
+      { title: 'Actions', key: 'actions', label: false as const },
+    ]
+    const cells = () => [...bodyRows()[0]!.querySelectorAll<HTMLElement>('[data-part="td"]')]
+
+    it('changes nothing of a table without them', () => {
+      mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" />`, () => ({ columns, data: records(1, 2) }))
+      expect(document.querySelectorAll('[role="table"], [role="row"], [role="cell"], [data-label], [class*="table-stacked"], [class*="table-fold"], [class*="ispa-table"]')).toHaveLength(0)
+    })
+
+    it('draws every cell once, with its label and the roles of a table', () => {
+      mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" stack caption="Stock" />`, () => ({ columns: fitted, data: records(1, 2) }))
+      expect(cells().map((cell) => cell.dataset.label)).toEqual([undefined, 'City', 'In stock', undefined])
+      expect(document.querySelector('table')!.getAttribute('role')).toBe('table')
+      expect(document.querySelector('caption')!.textContent).toBe('Stock')
+      expect(document.querySelectorAll('[role="columnheader"]')).toHaveLength(4)
+      expect(document.querySelector('[data-part="scroll"]')!.className).toContain('ispa-table-stack-sm')
+      // Below 1200 and 992 the columns that stay have a track each.
+      expect(document.querySelector('table')!.style.getPropertyValue('--ispa-table-lg').match(/minmax/g)).toHaveLength(3)
+      expect(document.querySelector('table')!.style.getPropertyValue('--ispa-table-md').match(/minmax/g)).toHaveLength(2)
+    })
+
+    it('does not fold under a header group, and leaves an unknown size alone', () => {
+      mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" stack="huge" />`, () => ({ columns: [fitted[0], { title: 'Group', children: [fitted[1]] }], data: records(1, 1) }))
+      expect(document.querySelectorAll('[role="table"]')).toHaveLength(0)
+    })
+
+    it('keeps the attributes of `customRow`, its role too', () => {
+      mountTable(`<ITable :columns="columns" :data-source="data" row-key="uuid" stack :custom-row="() => ({ role: 'button', title: 'x' })" />`, () => ({ columns: fitted, data: records(1, 1) }))
+      expect([bodyRows()[0]!.getAttribute('role'), bodyRows()[0]!.getAttribute('title')]).toEqual(['button', 'x'])
+    })
+  })
 })

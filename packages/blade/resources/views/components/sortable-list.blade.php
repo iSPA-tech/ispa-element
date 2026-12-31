@@ -20,7 +20,7 @@
         'dropped' => __('ispa-element::element.sortable_list.dropped'),
         'cancelled' => __('ispa-element::element.sortable_list.cancelled'),
     ];
-    $config = \Illuminate\Support\Js::from($strings);
+    $config = \IspaTech\Element\Blade\Js::from($strings);
     // The items cannot see this id, so they write a token and the id replaces it here.
     $items = str_replace('__ISPA_SORTABLE_HELP__', $help, (string) $slot);
 @endphp

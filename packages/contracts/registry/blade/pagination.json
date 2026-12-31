@@ -24,7 +24,7 @@
  "api":{
   "names_of":"blade",
   "available":true,
-  "sources":["packages/blade/resources/views/components/pagination.blade.php"],
+  "sources":["packages/blade/resources/views/components/pagination.blade.php","packages/alpine/src/page-size.ts"],
   "event_model":"dom",
   "props":[
    "disabled",

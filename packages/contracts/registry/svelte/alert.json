@@ -20,7 +20,7 @@
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
-  "defaults":{"by":"render"},
+  "defaults":{"by":"render","left":["headingLevel"]},
   "event_signatures":{"by":"types"},
   "models":{"by":"types"},
   "prop_types":{"by":"types"},
@@ -33,7 +33,7 @@
   "available":true,
   "sources":["packages/svelte/src/components/i-alert.svelte"],
   "event_model":"callback",
-  "props":["accent","action","children","class","dismissible","open","showIcon","title","variant"],
+  "props":["accent","action","children","class","dismissible","headingLevel","open","showIcon","title","variant"],
   "events":["ondismiss"],
   "slots":["action","children","title"],
   "inherited":[],
@@ -49,6 +49,7 @@
    "accent":{"type":"boolean","doc":"Left border in the colour of the variant."},
    "class":{"type":"ClassValue | undefined | null"},
    "dismissible":{"type":"boolean","doc":"End with a button that takes the alert away."},
+   "headingLevel":{"type":"1 | 2 | 3 | 4 | 5 | 6","default":"3","doc":"The level of the title in the outline of the page. Default 3."},
    "open":{"type":"boolean","default":"true","doc":"Shown or not. The dismiss button sets it to false."},
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
    "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
@@ -166,7 +167,8 @@
    "accent":{"type":"boolean","default":false},
    "message":{"type":"string","default":""},
    "description":{"type":"string","default":""},
-   "showIcon":{"type":"boolean","default":true}
+   "showIcon":{"type":"boolean","default":true},
+   "headingLevel":{"type":"number","default":3}
   },
   "events":["update:modelValue","close"],
   "slots":["default","title","action"],

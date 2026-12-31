@@ -1,5 +1,12 @@
 # @ispa-tech/element-tokens
 
+## 2026.12.28
+
+### Patch Changes
+
+- 8762b6e: **Table**: a table can fit its box. `stack` shows every record as a block of labels and values below a width of the table's own box, and `fold` on a column moves its cell under the row. Every cell is on the page once, so a resize keeps the focus, the selection and the fields of a form. `label` names a value there, and `caption` names the table. Without the new settings nothing changes. In Vue, React and Blade.
+- eaadda5: The focus ring and the reduced-motion rule, which hold for the whole page, leave a part of the page alone that has `data-ispa-page-styles="off"`. Nothing changes for a page without the attribute.
+
 ## 2026.12.27
 
 ### Patch Changes

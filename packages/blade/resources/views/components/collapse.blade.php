@@ -37,7 +37,7 @@
     }
     // Without JS the browser still closes the others, through the shared `name` of the `<details>`.
     $group = $accordion ? \IspaTech\Element\Blade\Support::id('collapse') : null;
-    $config = \Illuminate\Support\Js::from(['accordion' => (bool) $accordion]);
+    $config = \IspaTech\Element\Blade\Js::from(['accordion' => (bool) $accordion]);
 @endphp
 <div {{ $attributes->class([
     'i-collapse overflow-hidden rounded-lg text-ink',

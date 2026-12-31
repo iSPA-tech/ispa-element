@@ -24,7 +24,7 @@
  "api":{
   "names_of":"blade",
   "available":true,
-  "sources":["packages/blade/resources/views/components/announcement-pill.blade.php"],
+  "sources":["packages/blade/resources/views/components/announcement-pill.blade.php","packages/alpine/src/announcement-pill.ts"],
   "event_model":"dom",
   "props":["badge","href","tone"],
   "events":[],

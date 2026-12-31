@@ -37,7 +37,7 @@
     $listId = Support::id('auto-complete');
     $pageClass = (string) $attributes->get('class', '');
     $widthDefault = preg_match('/(?:^|\s)!?(?:[\w-]+:)*(?:w-|size-|flex-|grow|basis-)/', $pageClass) ? '' : 'w-full';
-    $config = \Illuminate\Support\Js::from(['value' => $text, 'disabled' => $disabled, 'filter' => $filterOption !== false && $filterOption !== 'false']);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $text, 'disabled' => $disabled, 'filter' => $filterOption !== false && $filterOption !== 'false']);
     $stagger = 'expressive:animate-fade-in expressive:[animation-duration:120ms] expressive:[animation-delay:calc(var(--i)*15ms)]';
 @endphp
 <span {{ $attributes->filter(fn ($v, $k) => $k === 'class' || $k === 'style' || str_starts_with($k, 'x-') || str_starts_with($k, '@'))->class(['i-auto-complete relative inline-flex min-w-0 align-middle', Support::CONTROL_HEIGHT[$size], Support::FIELD_TEXT[$size], $widthDefault])->merge([

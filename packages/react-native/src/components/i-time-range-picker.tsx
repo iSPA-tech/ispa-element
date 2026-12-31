@@ -1,8 +1,8 @@
 import { formatDate } from '@ispa-tech/element-core/calendar'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { PickerSheet, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
+import { PickerSheet, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
@@ -75,10 +75,12 @@ export function ITimeRangePicker({
     setDraft({ pair: current, active: off[0] ? 1 : 0, now: new Date() })
     sheet.show()
   }
+  const wheels = useRef<WheelsRef>(null)
   const change = (next: Date) => setDraft((d) => ({ ...d, pair: d.active === 0 ? [next, d.pair[1]] : [d.pair[0], next] }))
   // OK takes what the columns show: first the start, which moves on to the end, then the end.
   const confirm = () => {
-    const next: Pair = active === 0 ? [shown, pair[1]] : [pair[0], shown]
+    const time = wheels.current?.settle() ?? shown
+    const next: Pair = active === 0 ? [time, pair[1]] : [pair[0], time]
     if (active === 0 && !off[1]) return setDraft({ ...draft, pair: next, active: 1 })
     const [start, end] = next
     if (!start || !end) return setDraft({ ...draft, pair: next, active: !start && !off[0] ? 0 : active })
@@ -86,6 +88,12 @@ export function ITimeRangePicker({
     sheet.close()
     setValue(sorted)
     onOk?.(sorted)
+  }
+
+  // An end that is left keeps the turn of its column.
+  const select = (end: End) => {
+    const time = wheels.current?.settle()
+    setDraft({ ...draft, active: end, pair: !time ? pair : active === 0 ? [time, pair[1]] : [pair[0], time] })
   }
 
   return (
@@ -121,8 +129,8 @@ export function ITimeRangePicker({
           </IButton>
         }
       >
-        <RangeTabs names={names} values={[show(pair[0]), show(pair[1])]} active={active} off={off} onSelect={(end) => setDraft({ ...draft, active: end })} />
-        <TimeWheels key={sheet.opening} {...spec} value={shown} onChange={change} />
+        <RangeTabs names={names} values={[show(pair[0]), show(pair[1])]} active={active} off={off} onSelect={select} />
+        <TimeWheels key={`${sheet.opening}-${active}`} ref={wheels} {...spec} value={shown} onChange={change} />
       </PickerSheet>
     </View>
   )

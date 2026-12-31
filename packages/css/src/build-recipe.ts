@@ -126,10 +126,15 @@ function localValue(decl: Declaration, name: string): string | undefined {
 const isBlock = (node: ChildNode): node is Rule | AtRule => node.type === 'rule' || (node.type === 'atrule' && node.nodes !== undefined)
 const condition = (node: Rule | AtRule) => (node.type === 'rule' ? node.selector : `@${node.name} ${node.params}`)
 
-/** Tailwind writes one nested block for each utility: blocks with the same condition become one, so that their variables are together. */
+/**
+ * Tailwind writes one nested block for each utility: blocks with the same condition become one, so that their variables are together. A variant
+ * that asks several containers repeats them in turn, so the same query is looked for among the queries before it too.
+ */
 function mergeBlocks(parent: Rule | AtRule): void {
+  const query = (node: ChildNode | undefined) => node?.type === 'atrule' && node.name === 'container'
   for (const node of [...(parent.nodes ?? [])]) {
-    const before = node.prev()
+    let before = node.prev()
+    if (query(node)) while (before && query(before) && condition(before as AtRule) !== condition(node as AtRule)) before = before.prev()
     if (isBlock(node) && before && isBlock(before) && condition(before) === condition(node)) {
       before.append(...node.nodes!)
       node.remove()
@@ -245,8 +250,9 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
     )
 
   // The margin around a block is the page's, and any class of the page may set it. In the layer of Tailwind's own reset even a utility
-  // wins over this rule, which is only for the margin a browser gives a bare button.
-  if (recipe.reset) root.append(postcss.parse(`@layer base { .${recipe.block} { margin: 0; } }`).nodes)
+  // wins over this rule, which is only for the margin a browser gives a bare button. It is a layer inside `base`, not `base` itself:
+  // Tailwind 3 takes `@layer base` for its own directive and refuses to build a file that has it without `@tailwind base`.
+  if (recipe.reset) root.append(postcss.parse(`@layer base.ispa { .${recipe.block} { margin: 0; } }`).nodes)
 
   return print(root.toString(), recipe.block)
 }
@@ -270,8 +276,38 @@ export async function buildTokensCss(): Promise<string> {
   return print(root.toString(), 'tokens')
 }
 
+/**
+ * The rules of one container query stand together at the end, each query where it came first. Without it a table would repeat every query for
+ * every part. `@supports` stays where it is: a rule after it, such as the one for reduced motion, may have to win over it.
+ */
+function gatherQueries(css: string): string {
+  const root = postcss.parse(css)
+  const gather = (parent: Root | AtRule): void => {
+    const first = new Map<string, AtRule>()
+    for (const node of [...(parent.nodes ?? [])]) {
+      if (node.type !== 'atrule' || node.name !== 'container') continue
+      const same = first.get(condition(node))
+      if (same) same.append(...node.nodes!)
+      else first.set(condition(node), node.clone())
+      node.remove()
+    }
+    for (const node of first.values()) {
+      gather(node)
+      // Utilities of one pseudo-element each bring its `content`.
+      node.walkRules((rule) => {
+        const seen = new Set<string>()
+        for (const decl of [...rule.nodes].reverse()) if (seen.has(String(decl))) decl.remove()
+          else seen.add(String(decl))
+      })
+      parent.append(node)
+    }
+  }
+  gather(root)
+  return root.toString()
+}
+
 function print(css: string, name: string): string {
   const pass = (code: string, minify: boolean) => transform({ filename: `${name}.css`, code: Buffer.from(code), minify, targets }).code.toString()
   // Minifying folds the calculations and the nesting; the second pass lays the result out to be read.
-  return `/* iSPA Element. MIT License. Generated from the component's recipe; do not edit. */\n${pass(pass(css, true), false).trim()}\n`
+  return `/* iSPA Element. MIT License. Generated from the component's recipe; do not edit. */\n${pass(gatherQueries(pass(css, true)), false).trim()}\n`
 }

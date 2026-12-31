@@ -20,7 +20,7 @@
     $needed = filter_var($required, FILTER_VALIDATE_BOOLEAN);
     $limit = (int) $maxlength;
     $edit = str_replace('{label}', $label, __('ispa-element::element.editable_text.edit'));
-    $config = \Illuminate\Support\Js::from(['value' => $text, 'required' => $needed, 'placeholder' => (string) $placeholder]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $text, 'required' => $needed, 'placeholder' => (string) $placeholder]);
     $labels = ['required' => __('ispa-element::element.editable_text.required'), 'saving' => __('ispa-element::element.editable_text.saving')];
 @endphp
 <div {{ $attributes->class('i-editable-text inline-flex max-w-full flex-col gap-1 data-[state=editing]:w-full data-[state=saving]:w-full') }} data-state="display" data-labels="{{ json_encode($labels, JSON_UNESCAPED_UNICODE) }}" x-data="ispaEditableText({{ $config }})" x-bind:data-state="state" x-bind:aria-busy="state === 'saving' ? 'true' : null" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:keydown.escape' => 'escape($event)']) }}>

@@ -103,7 +103,8 @@
    "accent":{"type":"boolean","default":false},
    "message":{"type":"string","default":""},
    "description":{"type":"string","default":""},
-   "showIcon":{"type":"boolean","default":true}
+   "showIcon":{"type":"boolean","default":true},
+   "headingLevel":{"type":"number","default":3}
   },
   "events":["update:modelValue","close"],
   "slots":["default","title","action"],

@@ -30,8 +30,8 @@ class ToggleButtonTest extends TestCase
         $this->assertSame('true', $root->getAttribute('aria-pressed'));
         $this->assertSame('true', $root->getAttribute('aria-busy'));
         $this->assertFalse($root->hasAttribute('disabled'));
-        $this->assertStringContainsString('\u0022pressed\u0022:true', $root->getAttribute('x-data'));
-        $this->assertStringContainsString('\u0022loading\u0022:true', $root->getAttribute('x-data'));
+        $this->assertStringContainsString("'pressed':true", $root->getAttribute('x-data'));
+        $this->assertStringContainsString("'loading':true", $root->getAttribute('x-data'));
     }
 
     public function test_no_count_means_no_count_part_and_an_unknown_icon_is_a_heart(): void

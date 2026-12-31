@@ -51,7 +51,7 @@
     $base = $query ? request()->url() : '';
     // With `query` a tab link loads the page again and the panel ids are new then, so it points at the root, whose id stays the same.
     $anchor = $query ? ($attributes->get('id') ?: 'ispa-tabs-'.\Illuminate\Support\Str::slug($query)) : null;
-    $config = \Illuminate\Support\Js::from(['value' => $active >= 0 ? $keys[$active] : null, 'keys' => $keys] + ($autoplay ? ['autoplay' => true, 'interval' => max(500, (int) $interval)] : []));
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $active >= 0 ? $keys[$active] : null, 'keys' => $keys] + ($autoplay ? ['autoplay' => true, 'interval' => max(500, (int) $interval)] : []));
     $timer = 'pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left animate-tab-timer bg-primary-ink';
     $pause = 'grid size-8 shrink-0 place-items-center rounded-full text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 @endphp

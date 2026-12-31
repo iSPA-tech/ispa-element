@@ -22,7 +22,7 @@
     $isLoading = filter_var($loading, FILTER_VALIDATE_BOOLEAN);
     $shape = is_string($icon) && isset($paths[$icon]) ? $icon : 'heart';
     $number = is_numeric($count) ? (int) $count : null;
-    $config = \Illuminate\Support\Js::from(['pressed' => $isPressed, 'count' => $number, 'loading' => $isLoading]);
+    $config = \IspaTech\Element\Blade\Js::from(['pressed' => $isPressed, 'count' => $number, 'loading' => $isLoading]);
     $dots = ['[--dx:0px] [--dy:-10px]', '[--dx:8.7px] [--dy:-5px]', '[--dx:8.7px] [--dy:5px]', '[--dx:0px] [--dy:10px]', '[--dx:-8.7px] [--dy:5px]', '[--dx:-8.7px] [--dy:-5px]'];
     $tone = $shape === 'heart' ? 'aria-pressed:text-danger-ink' : 'aria-pressed:text-primary-ink';
     // The listener of the page comes first, as it does under a name of its own.

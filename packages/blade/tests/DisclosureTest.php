@@ -148,9 +148,12 @@ class DisclosureTest extends TestCase
             // Without JavaScript the form is sent as it is: page 1.
             $this->assertSame(1, $page->length);
             $this->assertSame('1', $page->item(0)->getAttribute('value'));
-            $this->assertSame(1, preg_match("/JSON\\.parse\\('(.+?)'\\)\\[new FormData\\(\\\$el\\)\\.get\\('per_page'\\)\\] \\?\\? 1; \\\$el\\.requestSubmit\\(\\)/", $dom->query('//form')->item(0)->getAttribute('x-on:change'), $found));
+            $this->assertSame('send()', $dom->query('//form')->item(0)->getAttribute('x-on:change'));
+            $this->assertSame(1, preg_match('/^ispaPageSize\((.+)\)$/', $dom->query('//form')->item(0)->getAttribute('x-data'), $found));
+            $config = json_decode(str_replace("'", '"', $found[1]), true);
+            $this->assertSame('per_page', $config['param']);
 
-            return json_decode(str_replace('\\u0022', '"', $found[1]), true);
+            return $config['pages'];
         };
 
         $this->assertSame([10 => 5, 20 => 3, 50 => 1, 100 => 1], $form('/items?q=a&page=5', ':total="95" keep-on-resize="item"'));
@@ -163,9 +166,9 @@ class DisclosureTest extends TestCase
         $this->visit('/items?page=5');
         $rows = array_map(fn (int $id) => ['key' => $id], range(1, 95));
         $table = Blade::render('<x-ispa::table :columns="[]" :data-source="$rows" :pagination="[\'showSizeChanger\' => true, \'keepOnResize\' => \'item\']" />', ['rows' => $rows]);
-        $this->assertStringContainsString('$refs.page.value', $table);
+        $this->assertStringContainsString("'pages':{'10':5,'20':3,'50':1,'100':1}", $table);
         $this->visit('/items?page=5');
-        $this->assertStringNotContainsString('$refs.page', $this->render('<x-ispa::pagination :total="95" keep-on-resize="nonsense" />'));
+        $this->assertStringNotContainsString("'pages':{", $this->render('<x-ispa::pagination :total="95" keep-on-resize="nonsense" />'));
     }
 
     public function test_pagination_simple_mode_posts_the_typed_page(): void
@@ -241,7 +244,7 @@ class DisclosureTest extends TestCase
         // Not an accordion: no shared name (the panels stay independent). Alpine is still on the root, for the `change` event
         // a page listens to (the open keys).
         $plain = $this->render('<x-ispa::collapse><x-ispa::collapse-panel key="a" header="First">A</x-ispa::collapse-panel></x-ispa::collapse>');
-        $this->assertStringContainsString('u0022accordion\u0022:false', $this->root($plain)->getAttribute('x-data'));
+        $this->assertStringContainsString("'accordion':false", $this->root($plain)->getAttribute('x-data'));
         $this->assertFalse($this->dom($plain)->query('//details')->item(0)->hasAttribute('name'));
     }
 
@@ -308,8 +311,8 @@ class DisclosureTest extends TestCase
         $html = $this->tabs('autoplay :interval="3000"');
         $dom = $this->dom($html);
         $root = $this->root($html);
-        $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $root->getAttribute('x-data'));
-        $this->assertStringContainsString('\\u0022interval\\u0022:3000', $root->getAttribute('x-data'));
+        $this->assertStringContainsString("'autoplay':true", $root->getAttribute('x-data'));
+        $this->assertStringContainsString("'interval':3000", $root->getAttribute('x-data'));
 
         // The button is a sibling of the tab bar (the bar holds only tabs), and stays hidden until the script runs.
         $button = $dom->query('//button[@data-part="autoplay"]');

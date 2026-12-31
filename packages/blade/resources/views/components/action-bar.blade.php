@@ -17,7 +17,7 @@
     $n = is_numeric($count) ? (int) $count : 0;
     $selected = __('ispa-element::element.action_bar.selected');
     $text = $message !== '' ? $message : ($kind === 'bulk' ? str_replace('{n}', (string) $n, $selected) : __('ispa-element::element.action_bar.unsaved'));
-    $config = \Illuminate\Support\Js::from(['variant' => $kind]);
+    $config = \IspaTech\Element\Blade\Js::from(['variant' => $kind]);
 @endphp
 <div {{ $attributes->class('i-action-bar fixed inset-x-4 bottom-4 z-1000 mx-auto max-w-2xl pb-[env(safe-area-inset-bottom)] expressive:animate-pop-in') }} @unless ($shown) hidden inert @endunless data-variant="{{ $kind }}" @if ($message !== '' || $slot->isNotEmpty()) data-own-message @endif data-selected-label="{{ $selected }}" x-data="ispaActionBar({{ $config }})" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:ispa-action-bar.window' => 'update($event.detail)']) }}>
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-3 text-sm text-ink shadow-lg inset-ring inset-ring-border-strong">

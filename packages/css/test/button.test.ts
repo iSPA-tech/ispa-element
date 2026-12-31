@@ -38,7 +38,7 @@ describe('a block that is a native element', () => {
   it('leaves the margin around it to the page: its own rule is in the layer of the reset', () => {
     const margins = button.filter((rule) => rule.selector === '.ispa-button' && values([rule], 'margin').length)
     expect(margins).toHaveLength(1)
-    expect((margins[0]!.parent as AtRule).params).toBe('base')
+    expect((margins[0]!.parent as AtRule).params).toBe('base.ispa')
     // A part has no page around it.
     expect(values(input.filter((rule) => rule.selector === '.ispa-input__input'), 'margin')).toEqual(['0'])
   })

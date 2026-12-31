@@ -112,9 +112,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
@@ -168,7 +166,7 @@
   "keyboard":[{"keys":["Click"],"action":"clicking the label focuses the control"}],
   "aria":{"role":"group","attributes":["for","aria-live","aria-invalid","aria-required","aria-labelledby","aria-describedby"]},
   "adapter_notes":[
-   "In React there is no form: the page checks the value, for example with `validateValue` of `@ispa-tech/element-core`, which runs the same rules, and gives the message as `error`.",
+   "In React there is no form component: the hook [`useIspaForm`](form.md#react) checks the values with the same rules and gives the item its label, star and message. A page that checks its values itself gives the message as `error`.",
    "In Vue and React a required item sets `aria-required=\"true\"` on the control, where the role of the control allows it. A radio group and a segmented control (`radiogroup`) carry it on their root. A checkbox group and a chip group carry it nowhere: ARIA does not allow `aria-required` on `group`, and on a box it would say that this box must be ticked. So assistive technology is not told that such a group is required (the star is hidden from it); a page that has to say it writes it in the words of the group's name."
   ]
  },

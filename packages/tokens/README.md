@@ -53,12 +53,31 @@ Set the semantic names to the site's colours after the import. The primitives (`
 }
 ```
 
-Dark values go under `.dark, [data-theme="dark"]`.
+Dark values go under `.dark, [data-theme="dark"]`. The dark theme does not work them out from `--color-primary`: without values of your own a violet brand has the package's teal behind the text of a chosen row, a badge and a tag. Set these together, and check the contrast of `ink` on `soft`:
+
+```css
+.dark, [data-theme="dark"] {
+  --color-primary: #7c3aed;                      /* the fill of a button, with --color-on-primary on it */
+  --color-primary-ink: #c4b5fd;                  /* text in the brand colour */
+  --color-primary-soft: rgb(124 58 237 / 0.24);  /* the surface behind that text */
+  --color-primary-mark: #8b5cf6;                 /* a checked box, a slider, a spinner */
+  --color-focus: #a78bfa;                        /* the focus ring */
+}
+```
 
 ## Also in the file
 
 - One focus rule: `:focus-visible` gets a 2px outline in `--color-focus`.
 - A reduced-motion clamp: under `prefers-reduced-motion: reduce`, animations and transitions take 0.01ms.
+
+Both rules hold for the whole page, so a link or a button of the page itself gets the same ring. In a project that has pages or parts with styles of their own, `data-ispa-page-styles="off"` on such a part (or on `<body>`) keeps them out of it:
+
+```html
+<div data-ispa-page-styles="off">…the old part of the page…</div>
+```
+
+Do not put it around iSPA Element components: most of them take their focus ring from this rule. A page without Tailwind does not need it, because the files of `@ispa-tech/element-css` have no rule for the page.
+
 - The expressive motion preset: `data-motion="expressive"` on `<html>` or any ancestor gives longer durations and a spring for selection.
 
 ## License

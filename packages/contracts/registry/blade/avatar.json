@@ -10,7 +10,7 @@
  "use":"<x-ispa::avatar>",
  "states":{
   "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
-  "events":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
@@ -24,7 +24,7 @@
  "api":{
   "names_of":"blade",
   "available":true,
-  "sources":["packages/blade/resources/views/components/avatar.blade.php"],
+  "sources":["packages/blade/resources/views/components/avatar.blade.php","packages/alpine/src/avatar.ts"],
   "event_model":"dom",
   "props":["alt","shape","size","src"],
   "events":["error"],
@@ -38,7 +38,7 @@
  "signatures":{
   "doc":"What it does: Round or square picture of a person or an account, with the initials of `alt` (or a slot, or a person icon) in its place when there is no picture. How to use it: props src, alt, size, shape; slots default. A picture that fails to load gives way to the fallback (needs Alpine) and the avatar fires an `error` event. Footprint: fixed, 32px default, 24px small, 40px large, or the number of pixels. Vue twin: i-avatar.",
   "props":{"alt":{"default":"''"},"shape":{"default":"'circle'"},"size":{"default":"'default'"},"src":{"default":"''"}},
-  "events":{"error":{"calls":["new CustomEvent('error', { bubbles: true, detail: $event })","new Event('error')"]}},
+  "events":{"error":{"calls":["new CustomEvent('error', { bubbles: true, detail: event })","new Event('error')"]}},
   "slots":{"default":{}},
   "not_read":["exposed","props.type"]
  },

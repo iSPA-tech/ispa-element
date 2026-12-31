@@ -213,6 +213,32 @@
 }
 @custom-variant depth (&:where([data-look="expressive"], [data-look="expressive"] *));
 
+/*
+ * A table that fits its box (`stack` and `fold` of the table). The box of the table is a container whose name says at which width it changes, so
+ * one class works for every size. From the first to the last: a later one wins on the same cell.
+ */
+@custom-variant table-folded {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table-fold-lg (width < 62rem) { @slot; }
+    @container ispa-table-fold-md (width < 48rem) { @slot; }
+  }
+}
+@custom-variant table-fold-lg {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table (width < 62rem) { @slot; }
+  }
+}
+@custom-variant table-fold-md {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table (width < 48rem) { @slot; }
+  }
+}
+@custom-variant table-stacked {
+  @container ispa-table-stack-lg (width < 62rem) { @slot; }
+  @container ispa-table-stack-md (width < 48rem) { @slot; }
+  @container ispa-table-stack-sm (width < 36rem) { @slot; }
+}
+
 /* Expressive motion preset: set data-motion="expressive" on <html> or any ancestor. */
 [data-motion="expressive"] {
   --transition-duration-fast: 150ms;
@@ -271,10 +297,13 @@
   color-scheme: dark;
 }
 
-/* One focus rule for every component. */
+/*
+ * One focus rule for every component. It holds for the whole page, so that a link or a button of the page itself gets the same ring; a part of
+ * the page with styles of its own is left alone by data-ispa-page-styles="off" on it.
+ */
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  :focus-visible:not(:where([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *)) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *)), :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *))::before, :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *))::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 }

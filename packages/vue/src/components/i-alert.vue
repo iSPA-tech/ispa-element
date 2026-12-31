@@ -1,6 +1,6 @@
 <!--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
-  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action; events update:modelValue, close.
+  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon, headingLevel; slots default, title, action; events update:modelValue, close.
   Footprint: fluid, height 40px with a message only, 88px with a title and a description, no outer margin.
   Needs: none.
   Docs: https://element.ispa.tech/components/alert
@@ -29,6 +29,8 @@ const props = defineProps({
   description: { type: String, default: '' },
   /** False leaves the icon out. */
   showIcon: { type: Boolean, default: true },
+  /** The level of the title in the outline of the page, 1 to 6. The size does not change. */
+  headingLevel: { type: Number, default: 3 },
   /** @deprecated 0.x name of `variant`. */
   type: { type: String, default: undefined },
   /** @deprecated 0.x name of `dismissible`. */
@@ -107,9 +109,9 @@ function close(event: MouseEvent) {
         <path fill-rule="evenodd" clip-rule="evenodd" :d="STATUS_ICONS[variant] ?? STATUS_ICONS.default" />
       </svg>
       <div :class="classes.parts.body">
-        <h3 v-if="hasTitle" :class="classes.parts.title" data-part="title">
+        <component :is="`h${[1, 2, 3, 4, 5, 6].includes(headingLevel) ? headingLevel : 3}`" v-if="hasTitle" :class="classes.parts.title" data-part="title">
           <slot name="title">{{ heading }}</slot>
-        </h3>
+        </component>
         <div :class="classes.parts.message" data-part="message">
           <slot>{{ description || (hasTitle ? '' : message) }}</slot>
         </div>

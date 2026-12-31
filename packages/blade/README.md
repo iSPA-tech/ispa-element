@@ -38,6 +38,8 @@ Alpine.plugin(IspaAlpine)
 Alpine.start()
 ```
 
+Does the site send a Content Security Policy without `'unsafe-eval'`? Import Alpine from `@alpinejs/csp` instead: [A strict Content Security Policy](https://github.com/iSPA-tech/ispa-element/blob/main/packages/blade/docs/csp.md) has the policy that the components need and what your own expressions can hold.
+
 Update the Composer package and `@ispa-tech/element-alpine` together, to releases of the same day: the markup of one release is written for the script of that release.
 
 ## Set up the layout

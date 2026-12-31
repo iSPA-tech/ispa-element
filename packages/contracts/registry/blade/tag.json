@@ -10,7 +10,7 @@
  "use":"<x-ispa::tag>",
  "states":{
   "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
-  "events":{"state":"extracted"},
+  "events":{"state":"verified","by":"events"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
   "models":{"state":"extracted"},
@@ -24,7 +24,7 @@
  "api":{
   "names_of":"blade",
   "available":true,
-  "sources":["packages/blade/resources/views/components/tag.blade.php"],
+  "sources":["packages/blade/resources/views/components/tag.blade.php","packages/alpine/src/tag.ts"],
   "event_model":"dom",
   "props":["bordered","closable","color"],
   "events":["close"],
@@ -38,7 +38,7 @@
  "signatures":{
   "doc":"What it does: Small label for a category or a state, in a preset or a custom colour, with an optional close button. How to use it: props color, closable, bordered; slots default, icon. The close button fires a cancelable `close` event on the tag (`x-on:close=\"...\"`); the tag hides itself unless a listener calls `$event.preventDefault()`. Footprint: fixed, height 22px. Vue twin: i-tag.",
   "props":{"bordered":{"default":"true"},"closable":{"default":"false"},"color":{"default":"'default'"}},
-  "events":{"close":{"calls":["new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event })"]}},
+  "events":{"close":{"calls":["new CustomEvent('close', { bubbles: true, cancelable: true, detail: event })"]}},
   "slots":{"default":{},"icon":{}},
   "not_read":["exposed","props.type"]
  },

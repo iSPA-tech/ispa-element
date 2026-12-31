@@ -13,6 +13,7 @@ api:
     message: { type: string, default: '' }
     description: { type: string, default: '' }
     showIcon: { type: boolean, default: true }
+    headingLevel: { type: number, default: 3 }
   slots: [default, title, action]
   events: [update:modelValue, close]
 states: [idle, hidden]
@@ -52,6 +53,8 @@ with `false` and `close` with the click event. The alert also hides itself when 
 ## Content
 
 - `title` (or the `title` slot) is a short heading. It is rendered as text; 0.x rendered it as HTML.
+- The title is a level 3 heading. `headingLevel` (1 to 6, any other value is 3) puts it in the outline of the page: 2 for an alert right under
+  the title of the page. The size does not change.
 - The default slot is the message.
 - The icon follows the variant and is decorative. `showIcon` set to false leaves it out.
 - The `action` slot sits at the end of the alert, before the dismiss button: a link or a small button.

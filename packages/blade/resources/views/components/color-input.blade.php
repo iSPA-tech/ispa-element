@@ -49,7 +49,7 @@
     $errorId = $id.'-error';
     $contrastId = $id.'-contrast';
     $describedby = collect([$attributes->get('aria-describedby'), $background !== null ? $contrastId : null, $errorId, $field['describedby']])->filter()->implode(' ');
-    $config = \Illuminate\Support\Js::from(['strings' => $words, 'background' => $background ?? '']);
+    $config = \IspaTech\Element\Blade\Js::from(['strings' => $words, 'background' => $background ?? '']);
     $markOn = fn (string $hex) => Color::contrastRatio($hex, '#ffffff') >= Color::contrastRatio($hex, '#000000') ? 'text-white' : 'text-black';
     $check = 'M3.5 8.5l3 3 6-7';
 @endphp

@@ -1,6 +1,6 @@
 <!--
   What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.
-  How to use it: props modelValue, valueFormat, format, picker, disabledDate, showTime, allowClear, placeholder, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
+  How to use it: props modelValue, valueFormat, format, inputFormats, picker, disabledDate, showTime, allowClear, placeholder, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
   Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: none.
   Docs: https://element.ispa.tech/components/date-picker
@@ -26,6 +26,7 @@ const props = defineProps({
   modelValue: { type: [String, Number, Object] as PropType<string | number | object | null>, default: null },
   valueFormat: { type: String, default: '' },
   format: { type: String, default: '' },
+  inputFormats: { type: Array as PropType<string[]>, default: () => [] },
   picker: { type: String as PropType<Picker>, default: 'date' },
   disabledDate: { type: Function as PropType<((current: any) => boolean) | null>, default: null },
   showTime: { type: [Boolean, Object] as PropType<boolean | TimeConfig>, default: false },
@@ -183,7 +184,7 @@ function readText() {
   const raw = text.value.trim()
   // Emptied text clears the value (the keyboard and touch way to clear); without allowClear it goes back.
   if (raw === '') return props.allowClear && committed.value ? commit(null) : cancel()
-  const date = parse(raw, displayFormat.value, committed.value)
+  const date = parse(raw, displayFormat.value, committed.value, 'datepicker', props.picker === 'week' ? [] : props.inputFormats)
   if (typeof date === 'string') return void (problem.value = date)
   if (date.getTime() !== committed.value?.getTime()) return commit(date)
   problem.value = ''

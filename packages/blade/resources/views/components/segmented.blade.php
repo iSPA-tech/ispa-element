@@ -30,7 +30,7 @@
     $selected = $text($modelValue) === null ? false : array_search($text($modelValue), array_map($text, $values), true);
     // One tab stop: the chosen option, or the first enabled one when nothing is chosen.
     $tabStop = $selected !== false ? $selected : array_search(false, array_column($options, 'disabled'), true);
-    $config = \Illuminate\Support\Js::from(['value' => $selected === false ? null : $values[$selected], 'values' => $values]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $selected === false ? null : $values[$selected], 'values' => $values]);
 @endphp
 <div {{ $attributes->class('i-segmented relative inline-flex max-w-full overflow-x-auto rounded-lg bg-surface-sunken inset-ring inset-ring-border '.$sizeClass['track'])->merge([
     'role' => 'radiogroup',

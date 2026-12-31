@@ -603,7 +603,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('ispaButtonDone(', $html);
         $this->assertStringContainsString('Đã xong', $html);
         $data = html_entity_decode($this->root($html)->getAttribute('x-data'));
-        $this->assertStringContainsString('\u0022doneFor\u0022:1500', $data);
+        $this->assertStringContainsString("'doneFor':1500", $data);
         $this->assertStringContainsString('bg-success', $data);
         $this->assertStringContainsString('bg-primary', $data);
     }
@@ -696,5 +696,12 @@ class ComponentsTest extends TestCase
     {
         $this->assertStringContainsString('bg-danger-soft', $this->render('<x-ispa::badge type="danger">A</x-ispa::badge>'));
         $this->assertStringContainsString('bg-surface border-border-strong', $this->render('<x-ispa::badge variant="default" type="danger">A</x-ispa::badge>'));
+    }
+
+    public function test_alert_title_is_a_heading_of_the_level_that_the_page_asks_for(): void
+    {
+        foreach (['' => 'h3', 'heading-level="2"' => 'h2', ':heading-level="9"' => 'h3'] as $attribute => $tag) {
+            $this->assertMatchesRegularExpression("~<{$tag} [^>]*data-part=\"title\">T</{$tag}>~", $this->render("<x-ispa::alert title=\"T\" {$attribute}>x</x-ispa::alert>"));
+        }
     }
 }

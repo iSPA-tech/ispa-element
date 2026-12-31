@@ -5,14 +5,14 @@
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/select
  */
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe, isImeKey, createComposition } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe, isImeKey, createComposition, labelText } from '@ispa-tech/element-core'
 import {
   forwardRef, useContext, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref, type RefAttributes,
 } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useFormReset } from '../field'
-import { setsWidth } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 
 export type ISelectValue = string | number
 export interface ISelectOption<V extends ISelectValue = ISelectValue> {
@@ -398,7 +398,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
         popover="manual"
         aria-multiselectable={multiple || undefined}
         aria-labelledby={labelledBy}
-        aria-label={labelledBy ? undefined : (rest['aria-label'] ?? (placeholder || t('ispa.select.options', 'Options')))}
+        aria-label={labelledBy ? undefined : (rest['aria-label'] ?? labelText(input.current) ?? (placeholder || t('ispa.select.options', 'Options')))}
         // The list never takes the focus from the field.
         onMouseDown={(event) => event.preventDefault()}
       >

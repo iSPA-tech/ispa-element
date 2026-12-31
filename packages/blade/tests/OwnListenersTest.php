@@ -22,7 +22,6 @@ class OwnListenersTest extends TestCase
             'textarea' => ['<x-ispa::textarea name="q" show-count %s />', ['input' => 'text = $event.target.value']],
             'action-bar' => ['<x-ispa::action-bar %s />', ['ispa-action-bar.window' => 'update($event.detail)']],
             'back-to-top' => ['<x-ispa::back-to-top %s />', ['click' => 'go()']],
-            'checkbox' => ['<x-ispa::checkbox name="all" indeterminate %s>All</x-ispa::checkbox>', ['change' => '$el.indeterminate = false']],
             'chip-group' => ['<x-ispa::chip-group name="topic" label="Topic" auto-submit :options="[[\'value\' => \'a\', \'label\' => \'A\']]" %s />', ['change' => 'requestSubmit()']],
             'command-palette' => ['<x-ispa::command-palette :items="[]" %s />', ['ispa-command-palette.window' => 'toggle($event.detail)']],
             'editable-text' => ['<x-ispa::editable-text model-value="A" label="Name" %s />', ['keydown.escape' => 'escape($event)']],
@@ -68,7 +67,7 @@ class OwnListenersTest extends TestCase
 
     public function test_x_init_of_the_page_stands_beside_the_one_of_the_component(): void
     {
-        foreach (['<x-ispa::checkbox name="a" indeterminate x-init="page()">A</x-ispa::checkbox>' => 'indeterminate = true', '<x-ispa::command-palette :items="[]" open x-init="page()" />' => 'open()', '<x-ispa::announcement-pill href="/a" x-init="page()">A</x-ispa::announcement-pill>' => 'ResizeObserver'] as $tag => $own) {
+        foreach (['<x-ispa::checkbox name="a" indeterminate x-init="page()">A</x-ispa::checkbox>' => '$ispaMixed($el)', '<x-ispa::command-palette :items="[]" open x-init="page()" />' => 'open()'] as $tag => $own) {
             $html = str_replace('&#039;', "'", $this->render($tag));
             $this->assertStringContainsString('x-init="page()"', $html);
             $this->assertMatchesRegularExpression('/ x-init\.="[^"]*'.preg_quote($own, '/').'/', $html, $tag);

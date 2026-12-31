@@ -232,7 +232,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: modelValue, okButtonProps, confirmLoading, destroyOnClose, fullscreen, wrapClassName, bodyStyle.",
+          "Contract props with no name of their own in this adapter: modelValue, okButtonProps, confirmLoading, fullscreen, wrapClassName, bodyStyle.",
           "Contract events with no name of their own in this adapter: afterClose, update:modelValue."
         ],
         "maintainers": []
@@ -417,7 +417,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable.",
+          "Contract props with no name of their own in this adapter: scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, caption, stack.",
           "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys.",
           "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender."
         ],
@@ -428,7 +428,7 @@
         "compatibility": "partial",
         "release": "beta",
         "differences": [
-          "Contract props with no name of their own in this adapter: pagination, loading, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable.",
+          "Contract props with no name of their own in this adapter: pagination, loading, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, caption, stack.",
           "Contract slots with no name of their own in this adapter: bodyCell, headerCell, expandedRowRender.",
           "Contract events with no name of their own in this adapter: expand, expandedRowsChange, update:expandedRowKeys."
         ],

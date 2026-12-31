@@ -19,7 +19,7 @@
     $perView = (int) $perView;
     $widths = '[&>*]:basis-full'.($perView === 2 ? ' sm:[&>*]:basis-1/2' : ($perView === 3 ? ' sm:[&>*]:basis-1/2 lg:[&>*]:basis-1/3' : ''));
     $ratio = preg_match('/^[0-9.]+\s*\/\s*[0-9.]+$/', (string) $aspect) ? trim((string) $aspect) : '';
-    $config = \Illuminate\Support\Js::from(['loop' => (bool) $loop, 'autoplay' => (bool) $autoplay, 'interval' => max(500, (int) $interval), 'start' => max(0, (int) $modelValue)]);
+    $config = \IspaTech\Element\Blade\Js::from(['loop' => (bool) $loop, 'autoplay' => (bool) $autoplay, 'interval' => max(500, (int) $interval), 'start' => max(0, (int) $modelValue)]);
     $arrow = 'absolute top-1/2 z-10 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40';
 @endphp
 <div {{ $attributes->class('i-carousel relative') }} role="region" aria-roledescription="carousel" @if ($label !== '') aria-label="{{ $label }}" @endif x-data="ispaCarousel({{ $config }})" data-slide-label="{{ __('ispa-element::element.carousel.slide') }}" data-go-label="{{ __('ispa-element::element.carousel.go') }}" data-pause-label="{{ __('ispa-element::element.carousel.pause') }}" data-play-label="{{ __('ispa-element::element.carousel.play') }}">

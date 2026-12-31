@@ -10,7 +10,8 @@ import { bemClasses, formatDate, pickerRecipe, readPickerText, timePickerRecipe,
 import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
-import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { PickerShell } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 import { TimePanel } from '../pickers/time-panel'
 import { usePickerDraft } from '../pickers/use-picker-draft'
 

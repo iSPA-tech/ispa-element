@@ -16,6 +16,8 @@
     variant?: string
     /** A heading. It makes the box and the icon larger. */
     title?: string | Snippet
+    /** The level of the title in the outline of the page. Default 3. */
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
     /** Left border in the colour of the variant. */
     accent?: boolean
     /** False leaves the icon out. */
@@ -28,7 +30,7 @@
     open?: boolean
     ondismiss?: () => void
   }
-  let { variant, title, accent, showIcon = true, action, dismissible, open = $bindable(true), ondismiss, class: className, children, ...rest }: Props = $props()
+  let { variant, title, headingLevel = 3, accent, showIcon = true, action, dismissible, open = $bindable(true), ondismiss, class: className, children, ...rest }: Props = $props()
   const text = getTexts()
   const tone = $derived(recipeValue(alertRecipe, 'tone', variant === 'error' ? 'danger' : variant))
   const rich = $derived(Boolean(title))
@@ -51,7 +53,7 @@
     <div class={parts.row}>
       {#if showIcon}<svg class={parts.icon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={STATUS_ICONS[tone] ?? STATUS_ICONS.default} /></svg>{/if}
       <div class={parts.body}>
-        {#if title}<h3 class={parts.title}>{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}</h3>{/if}
+        {#if title}<svelte:element this={`h${headingLevel}`} class={parts.title}>{#if typeof title === 'string'}{title}{:else}{@render title()}{/if}</svelte:element>{/if}
         <div class={parts.message}>{@render children?.()}</div>
       </div>
       {#if action}<div class={parts.action}>{@render action()}</div>{/if}

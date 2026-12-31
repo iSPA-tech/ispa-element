@@ -54,7 +54,7 @@ return [
     'attention' => ['title' => 'Needs attention', 'open' => 'Handle'],
     'input' => ['clear' => 'Clear', 'show_password' => 'Show password', 'hide_password' => 'Hide password', 'search' => 'Search', 'email_suggest' => 'Did you mean {email}?'],
     'input_number' => ['increase' => 'Increase', 'decrease' => 'Decrease'],
-    'select' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove'],
+    'select' => ['empty' => 'No data', 'clear' => 'Clear', 'remove' => 'Remove', 'loading' => 'Loading…', 'error' => 'The options could not be loaded. Press Enter or click here to try again.', 'short' => 'Type at least :count character|Type at least :count characters'],
     'rate' => ['value' => ':value of :count stars'],
     'form' => ['required' => 'Please enter :label', 'invalid' => ':label is not valid', 'error_summary' => 'Please fix these fields'],
     'popconfirm' => ['ok' => 'OK', 'cancel' => 'Cancel'],

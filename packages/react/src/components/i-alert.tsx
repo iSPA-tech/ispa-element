@@ -15,6 +15,8 @@ export interface IAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   variant?: string
   /** A heading. It makes the box and the icon larger. */
   title?: ReactNode
+  /** The level of the title in the outline of the page. Default 3. The size does not change. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   /** Left border in the colour of the variant. */
   accent?: boolean
   /** False leaves the icon out. */
@@ -28,13 +30,14 @@ export interface IAlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   onDismiss?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
-export function IAlert({ variant, title, accent, showIcon = true, action, dismissible, open, onDismiss, className, children, ...rest }: IAlertProps) {
+export function IAlert({ variant, title, headingLevel = 3, accent, showIcon = true, action, dismissible, open, onDismiss, className, children, ...rest }: IAlertProps) {
   const { t } = useIspaConfig()
   const [dismissed, setDismissed] = useState(false)
   if (!(open ?? !dismissed)) return null
 
   const tone = recipeValue(alertRecipe, 'tone', variant === 'error' ? 'danger' : variant)
   const rich = Boolean(title)
+  const Heading = `h${headingLevel}` as const
   const { root, parts } = bemClasses(alertRecipe, {
     tone,
     layout: rich ? 'rich' : 'plain',
@@ -54,9 +57,9 @@ export function IAlert({ variant, title, accent, showIcon = true, action, dismis
         )}
         <div className={parts.body}>
           {rich && (
-            <h3 className={parts.title} data-part="title">
+            <Heading className={parts.title} data-part="title">
               {title}
-            </h3>
+            </Heading>
           )}
           <div className={parts.message} data-part="message">
             {children}

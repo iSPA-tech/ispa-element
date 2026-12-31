@@ -127,7 +127,7 @@
         @if ($changer)
             <li data-part="size-changer">
                 {{-- A GET form: the size posts under `size-param`, the other params ride along, and the page only with `keepOnResize`. Alpine submits on change; with no JavaScript the button inside <noscript> does. --}}
-                <form method="get" action="{{ request()->url() }}" class="m-0 inline-flex items-center gap-2" x-data x-on:change="@if ($pageOfSize)$refs.page.value = {{ \Illuminate\Support\Js::from($pageOfSize) }}[new FormData($el).get({{ \Illuminate\Support\Js::from($sizeParam) }})] ?? 1; @endif$el.requestSubmit()">
+                <form method="get" action="{{ request()->url() }}" class="m-0 inline-flex items-center gap-2" x-data="ispaPageSize({{ \IspaTech\Element\Blade\Js::from(['param' => $sizeParam, 'pages' => $pageOfSize ? (object) $pageOfSize : null]) }})" x-on:change="send()">
                     @if ($pageOfSize)
                         <input type="hidden" name="{{ $param }}" value="1" x-ref="page">
                     @endif

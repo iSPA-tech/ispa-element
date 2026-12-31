@@ -32,7 +32,7 @@
     $pageClass = (string) $attributes->get('class');
     $chip = $look === 'chip';
     $limit = max(0, (int) $max);
-    $maxConfig = \Illuminate\Support\Js::from(['max' => $limit, 'text' => str_replace('{max}', (string) $limit, __('ispa-element::element.checkbox_group.max'))]);
+    $maxConfig = \IspaTech\Element\Blade\Js::from(['max' => $limit, 'text' => str_replace('{max}', (string) $limit, __('ispa-element::element.checkbox_group.max'))]);
     $display = preg_match('/(?:^|\s)!?(?:flex|grid|block|inline-block|inline-grid|inline|contents|hidden|table)(?=\s|$)/', $pageClass) ? '' : 'inline-flex';
 @endphp
 <div {{ $attributes->except('aria-describedby')->class(['i-checkbox-group flex-wrap', $chip ? 'gap-2' : 'gap-x-4 gap-y-2', $display])->merge(['role' => 'group', 'data-look' => $look, 'aria-describedby' => $describedby]) }} @if ($limit > 0) x-data="ispaCheckboxGroup({{ $maxConfig }})" @endif>

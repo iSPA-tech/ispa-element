@@ -357,3 +357,28 @@ describe('what is shown is what is sent', () => {
     expect([seen.mock.calls, fields()[0]!.value]).toEqual([[['2026-12-20T00:00']], '2026-12-20'])
   })
 })
+
+describe('other formats that a person may type', () => {
+  const type = (field: HTMLInputElement, text: string) => {
+    fireEvent.change(field, { target: { value: text } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+  }
+  it('a date is taken and shown in the format of the field; a wrong one never sends the old value', () => {
+    mount(new Date(2026, 11, 10), (value, onChange) => <IDatePicker value={value} onChange={onChange} format="D MMM YYYY" inputFormats={['D/M/YYYY']} />)
+    type(fields()[0]!, '31/12/2026')
+    expect([fields()[0]!.value, iso(current as Date)]).toEqual(['31 Dec 2026', '2026-12-31T00:00'])
+    type(fields()[0]!, '31/11/2026')
+    press(save())
+    expect(send).not.toHaveBeenCalled()
+    expect(fields()[0]!.value).toBe('31/11/2026')
+    type(fields()[0]!, '30/11/2026')
+    press(save())
+    expect(send.mock.calls).toEqual([['2026-11-30T00:00']])
+  })
+  it('both ends of a range take them', () => {
+    mount([null, null], (value, onChange) => <IRangePicker value={value} onChange={onChange} format="D MMM YYYY" inputFormats={['D/M/YYYY']} />)
+    type(fields()[0]!, '1/2/2027')
+    type(fields()[1]!, '14/2/2027')
+    expect((current as Date[]).map(iso)).toEqual(['2027-02-01T00:00', '2027-02-14T00:00'])
+  })
+})

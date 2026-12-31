@@ -37,10 +37,12 @@ export interface IModalProps extends Omit<HTMLAttributes<HTMLDialogElement>, 'ti
   maskClosable?: boolean
   /** Escape asks to close. */
   keyboard?: boolean
+  /** Take the content away after the dialog has closed, so that it starts anew the next time. By default it is kept, with what was typed in it. */
+  destroyOnClose?: boolean
 }
 
 export function IModal({
-  open, onClose, onCancel, onOk, onAfterOpenChange, title, footer, okText, cancelText, okType = 'primary', width = 520, centered, closable = true, maskClosable = true, keyboard = true,
+  open, onClose, onCancel, onOk, onAfterOpenChange, title, footer, okText, cancelText, okType = 'primary', width = 520, centered, closable = true, maskClosable = true, keyboard = true, destroyOnClose = false,
   className, children, ...rest
 }: IModalProps) {
   const { t } = useIspaConfig()
@@ -48,8 +50,12 @@ export function IModal({
   const [busy, setBusy] = useState(false)
   // The dialog is built the first time it opens and kept. It is a portal, which a server cannot render, so it waits for the page.
   const [built, setBuilt] = useState(false)
+  // The content of a dialog with `destroyOnClose` stays until the dialog has closed: gone earlier, the panel would be empty for a moment.
+  const [content, setContent] = useState(false)
   useEffect(() => {
-    if (open) setBuilt(true)
+    if (!open) return
+    setBuilt(true)
+    setContent(true)
   }, [open])
 
   const cancel = () => {
@@ -70,7 +76,10 @@ export function IModal({
       keyboard: () => latest.current.keyboard,
       maskClosable: () => latest.current.maskClosable,
       requestClose: () => latest.current.cancel(),
-      changed: (now) => latest.current.onAfterOpenChange?.(now),
+      changed: (now) => {
+        setContent(now)
+        latest.current.onAfterOpenChange?.(now)
+      },
       settled: (fn) => void setTimeout(fn),
     })
     control.setDialog(dialog.current)
@@ -131,7 +140,7 @@ export function IModal({
                 </div>
               )}
               <div className={parts.body} data-part="body">
-                {children}
+                {(open || content || !destroyOnClose) && children}
               </div>
               {footer !== null && footer !== false && (
                 <div className={parts.footer} data-part="footer">

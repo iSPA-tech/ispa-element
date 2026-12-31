@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING, isImeKey, createComposition, plainText, readsSame } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING, isImeKey, createComposition, plainText, readsSame, labelText } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -664,7 +664,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         :class="[PANEL_POP, GLASS]"
         role="listbox"
         :aria-multiselectable="multiple ? 'true' : undefined"
-        :aria-label="(attrs['aria-label'] as string | undefined) ?? (placeholder || undefined)"
+        :aria-label="(attrs['aria-label'] as string | undefined) ?? labelText(input) ?? (placeholder || undefined)"
         @mousedown.prevent
         @scroll="scrollTop = ($event.target as HTMLElement).scrollTop"
       >

@@ -67,6 +67,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./table-fixed.vue')])
     createApp(page.default).mount(target)
   },
+  // A table that fits its box (`stack` and `fold`), in a box as wide as the test asks.
+  async 'vue-table-fit'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./table-fit.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-table-fit'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./table-fit.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
+  async 'react-form'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./react-form.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
   // A picker with an old value, for text that it cannot accept. `&locale=vi-VN` is the locale of the plugin.
   async 'vue-typed-date'() {
     const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./typed-date.vue')])

@@ -60,9 +60,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
@@ -95,7 +93,9 @@
    {"keys":["Escape"],"action":"in the field or on its buttons: close without saving and move the focus back to the pencil"}
   ],
   "aria":{"attributes":["aria-label","aria-invalid","aria-describedby","aria-busy","aria-disabled"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "React Native and Flutter: another `value` that arrives while the text is edited or saved is another record. The edit ends, the text is not saved, and the answer to the save that runs is dropped. The value that the edit began with, the text that was shown and the text that is typed are the same record. Give each record its own `key`."
+  ]
  },
  "deprecated":[],
  "dependencies":[

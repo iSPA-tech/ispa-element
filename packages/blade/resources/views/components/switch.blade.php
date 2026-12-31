@@ -67,7 +67,7 @@
     $id = \IspaTech\Element\Blade\Support::id('switch');
     $labelledBy = trim((filled($title) ? "{$id}-title " : '').($hasLabel ? "{$id}-label" : ''));
     // A value that is neither on nor off becomes a clean "off".
-    $config = \Illuminate\Support\Js::from(['value' => $checked ? $valueOn : $valueOff, 'on' => $valueOn, 'off' => $valueOff]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $checked ? $valueOn : $valueOff, 'on' => $valueOn, 'off' => $valueOff]);
     $describedby = $attributes->get('aria-describedby') ?? (filled($desc) ? "{$id}-desc" : null);
     $describedby = collect([$describedby, $field['describedby']])->filter()->implode(' ') ?: null;
     $knobOn = 'translate-x-5 rtl:-translate-x-5 forced-colors:bg-[HighlightText]';

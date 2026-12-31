@@ -55,8 +55,8 @@ Element inputs inside report changes and blur to the item, which runs its `chang
 item's status (red edge for `error`, `aria-invalid`). A switch, a slider, a rate, a chip group and an upload report too: a change
 when the value changes, a blur when the focus leaves the whole control. A switch does not report the value it normalises on mount.
 
-In React there is no form: the page checks the value, for example with `validateValue` of `@ispa-tech/element-core`, which
-runs the same rules, and gives the message as `error`.
+In React there is no form component: the hook [`useIspaForm`](form.md#react) checks the values with the same rules and gives the item its
+label, star and message. A page that checks its values itself gives the message as `error`.
 
 ## Name and message of the control
 

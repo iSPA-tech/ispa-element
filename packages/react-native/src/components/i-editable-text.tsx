@@ -12,7 +12,7 @@ import { textStyle } from '../theme/theme'
 import type { InputRef } from './i-input'
 
 export interface IEditableTextProps {
-  /** The text. A saved text stays shown until the app gives another one. */
+  /** The text. A saved text stays shown until the app gives another one, which also ends an edit: what was typed belongs to the text before. Give another record another `key`. */
   value?: string
   defaultValue?: string
   /** The new text was taken: at once, or when `onSave` succeeded. */
@@ -52,11 +52,17 @@ export const IEditableText = memo(function IEditableText({
   const [source, accept] = useValue(value, defaultValue, onChange)
   // What was saved stays shown although the app still gives the old value.
   const [text, setText] = useState({ source, shown: source })
-  if (text.source !== source) setText({ source, shown: source })
   const current = text.source === source ? text.shown : source
   const [draft, setDraft] = useState('')
   const [message, setMessage] = useState('')
   const [phaseState, setPhaseState] = useState<Phase>('display')
+  // The text of the app and the text on the screen when the edit began. An app that shows the new text early, takes it back when the save failed, or
+  // comes only now with what was saved before, still has the same record.
+  const [origin, setOrigin] = useState([source])
+  if (text.source !== source) {
+    setText({ source, shown: source })
+    if (phaseState !== 'display' && !origin.includes(source) && source !== draft.trim()) setPhaseState('display')
+  }
   // Events that run one after another (the return key, then the blur of the field that goes) see the phase before the next render.
   const phase = useRef<Phase>('display')
   const setPhase = (next: Phase) => {
@@ -64,6 +70,10 @@ export const IEditableText = memo(function IEditableText({
     setPhaseState(next)
   }
   if (readOnly && phaseState !== 'display') setPhaseState('display')
+  // Ended by the app: a save that is under way, and a blur that still waits, have nothing to answer to.
+  useEffect(() => {
+    if (phaseState === 'display') phase.current = 'display'
+  }, [phaseState])
   const shownPhase = readOnly ? 'display' : phaseState
 
   const input = useRef<InputRef>(null)
@@ -72,6 +82,8 @@ export const IEditableText = memo(function IEditableText({
   // The blur waits a moment: where a press on Save or Cancel takes the focus from the field first, it must not save.
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
   const held = useRef(false)
+  // The save that runs. An answer to an older one is dropped.
+  const save = useRef<object>(undefined)
   useEffect(
     () => () => {
       clearTimeout(leaving.current)
@@ -92,6 +104,7 @@ export const IEditableText = memo(function IEditableText({
   function start() {
     held.current = false
     setDraft(current)
+    setOrigin([source, current])
     setMessage('')
     setPhase('editing')
   }
@@ -129,10 +142,12 @@ export const IEditableText = memo(function IEditableText({
     }
     setMessage('')
     setPhase('saving')
+    const mine = {}
+    save.current = mine
     AccessibilityInfo.announceForAccessibility(t('ispa.editable-text.saving', 'Saving…'))
     // Somebody who went elsewhere while it saved is not pulled back.
     const answer = (problem: unknown) => {
-      if (phase.current !== 'saving') return
+      if (phase.current !== 'saving' || save.current !== mine) return
       if (typeof problem === 'string' && problem) return fail(problem)
       take(next, !fromBlur)
     }
