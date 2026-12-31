@@ -2,7 +2,7 @@ import { addDays, formatDate, startOfDay, type Picker } from '@ispa-tech/element
 import { memo, useRef, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
+import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, presetBlocked, Presets, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { icons } from '../foundation/icons'
 import { IIcon } from '../foundation/icon'
@@ -145,7 +145,7 @@ export const IDatePicker = memo(function IDatePicker({
           )
         }
       >
-        <Presets presets={presets} blocked={(date) => !validDate(date) || disabledDate?.(date) === true} onPick={commit} />
+        <Presets presets={presets} blocked={(date) => presetBlocked(picker, date, disabledDate)} onPick={commit} />
         <CalendarPanel
           key={`${sheet.opening}-${draft.jump}`}
           picker={picker}

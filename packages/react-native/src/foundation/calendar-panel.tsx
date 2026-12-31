@@ -61,6 +61,13 @@ export function PickerSheet({ open, onClose, title, start, end, children }: Pick
   )
 }
 
+/** Whether the calendar has no cell to choose for a preset: a month, quarter or year is asked for by its first day. */
+export function presetBlocked(picker: Picker, date: Date, disabledDate?: (date: Date) => boolean) {
+  if (!validDate(date)) return true
+  const month = picker === 'month' ? date.getMonth() : picker === 'quarter' ? quarterOf(date) * 3 - 3 : 0
+  return disabledDate?.(picker === 'date' || picker === 'week' ? new Date(date) : new Date(date.getFullYear(), month, 1)) === true
+}
+
 /** Quick choices above a picker. One that is `blocked` cannot be pressed. */
 export function Presets<T>({ presets, blocked, onPick }: { presets: Array<{ label: string; value: T }>; blocked: (value: T) => boolean; onPick: (value: T) => void }) {
   const { t } = useIspaConfig()

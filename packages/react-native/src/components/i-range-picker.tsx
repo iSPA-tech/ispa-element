@@ -2,7 +2,7 @@ import { compareDay, formatDate, startOfDay, type Picker } from '@ispa-tech/elem
 import { useRef, useState, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
+import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, presetBlocked, Presets, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
@@ -116,7 +116,7 @@ export function IRangePicker({
     const sorted = commit(start, end)
     onOk?.(sorted)
   }
-  const blocked = (preset: [Date, Date]) => preset.some((date) => !validDate(date) || disabledDate?.(date) === true)
+  const blocked = (preset: [Date, Date]) => preset.some((date) => presetBlocked(picker, date, disabledDate))
 
   return (
     <View style={[{ alignSelf: 'stretch' }, style]}>

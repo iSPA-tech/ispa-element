@@ -81,6 +81,8 @@ export const IEditableText = memo(function IEditableText({
   // The blur waits a moment: where a press on Save or Cancel takes the focus from the field first, it must not save.
   const leaving = useRef<ReturnType<typeof setTimeout>>(undefined)
   const held = useRef(false)
+  // The save that runs. An answer to an older one is dropped.
+  const save = useRef<object>(undefined)
   useEffect(
     () => () => {
       clearTimeout(leaving.current)
@@ -139,10 +141,12 @@ export const IEditableText = memo(function IEditableText({
     }
     setMessage('')
     setPhase('saving')
+    const mine = {}
+    save.current = mine
     AccessibilityInfo.announceForAccessibility(t('ispa.editable-text.saving', 'Saving…'))
     // Somebody who went elsewhere while it saved is not pulled back.
     const answer = (problem: unknown) => {
-      if (phase.current !== 'saving') return
+      if (phase.current !== 'saving' || save.current !== mine) return
       if (typeof problem === 'string' && problem) return fail(problem)
       take(next, !fromBlur)
     }

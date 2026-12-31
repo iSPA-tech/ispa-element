@@ -388,6 +388,15 @@ describe('a preset on a blocked day', () => {
     await press('Good')
     expect(change).toHaveBeenCalledTimes(2)
   })
+
+  it('of a month is asked for as in the calendar, by its first day', async () => {
+    const change = jest.fn()
+    await show(<IDatePicker label="Month" picker="month" disabledDate={(date) => date.getDate() !== 1 || date.getMonth() === 10} presets={[{ label: 'Bad', value: new Date(2026, 10, 15) }, { label: 'Good', value: day(0, 0, 15) }]} onChange={change} />)
+    await press('Month')
+    expect(button('Bad')).toBeDisabled()
+    await press('Good')
+    expect(change).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('IEditableText that gets another record', () => {
@@ -405,6 +414,25 @@ describe('IEditableText that gets another record', () => {
     expect(change).not.toHaveBeenCalled()
     expect(screen.getByText('Bob')).toBeTruthy()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('drops it also while the new one is saved', async () => {
+    const works = [later(), later()]
+    let turn = 0
+    const change = jest.fn()
+    const at = (value: string) => <IEditableText label="Name" value={value} onSave={() => works[turn++]!.promise} onChange={change} />
+    const view = await show(at('Anna'))
+    await press('Edit Name')
+    await fireEvent.changeText(field(), 'Anne')
+    await press('Save')
+    await view.rerender(at('Bob'))
+    await press('Edit Name')
+    await fireEvent.changeText(field(), 'Bobby')
+    await press('Save')
+    await works[0]!.done()
+    expect(change).not.toHaveBeenCalled()
+    await works[1]!.done()
+    expect(change.mock.calls).toEqual([['Bobby']])
   })
 
   it('does not save the text of the old one to the new one', async () => {
