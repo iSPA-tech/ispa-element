@@ -1,8 +1,9 @@
-import { useState, type ComponentRef, type ReactNode, type Ref } from 'react'
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { Pressable, View, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
 import { IconContext, IIcon } from './icon'
 import type { IspaIconData } from './icons'
+import { settleField } from './unsettled'
 
 /** What a ref of a `View` holds. */
 export type ViewRef = ComponentRef<typeof View>
@@ -28,17 +29,26 @@ export interface TouchProps extends Omit<PressableProps, 'children' | 'style' | 
  * The behaviour of everything that can be pressed, with a touch target of at least 48 by 48. The drawing inside fills the width and stands in
  * the middle of the height; a drawing of a fixed width sets `alignSelf: 'center'`.
  *
+ * A press settles the field that a person is typing into, before the handler runs, so that a Save button never sends an older value.
+ *
  * The role and the states for a screen reader are the caller's.
  */
-export function Touch({ ref, target, style, children, onFocus, onBlur, onHoverIn, onHoverOut, ...rest }: TouchProps) {
+export function Touch({ ref, target, style, children, onPress, onFocus, onBlur, onHoverIn, onHoverOut, ...rest }: TouchProps) {
   const { theme } = useIspaConfig()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const latest = useRef({ onPress, disabled: rest.disabled })
+  useEffect(() => void (latest.current = { onPress, disabled: rest.disabled }))
+  const press = (event: GestureResponderEvent) => {
+    // The handler of the next render knows the new value.
+    if (!settleField(() => !latest.current.disabled && latest.current.onPress?.(event))) onPress?.(event)
+  }
   const least = typeof target === 'object' ? target : { width: target ?? theme.tapTarget, height: target ?? theme.tapTarget }
   return (
     <Pressable
       ref={ref}
       {...rest}
+      onPress={onPress ? press : undefined}
       onFocus={(event) => (setFocused(true), onFocus?.(event))}
       onBlur={(event) => (setFocused(false), onBlur?.(event))}
       onHoverIn={(event) => (setHovered(true), onHoverIn?.(event))}
