@@ -11,10 +11,10 @@
     "test:browser": "playwright test --workers=2"
   },
   "dependencies": {
-    "@ispa-tech/element-core": "2026.12.26",
-    "@ispa-tech/element-css": "2026.12.26",
-    "@ispa-tech/element-react": "2026.12.26",
-    "@ispa-tech/element-tokens": "2026.12.26",
+    "@ispa-tech/element-core": "2026.12.27",
+    "@ispa-tech/element-css": "2026.12.27",
+    "@ispa-tech/element-react": "2026.12.27",
+    "@ispa-tech/element-tokens": "2026.12.27",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router": "^8.5.5"
