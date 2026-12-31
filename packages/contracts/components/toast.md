@@ -104,7 +104,7 @@ when the host appears.
   (read out as "2 times") and its timer starts over. Its close function closes the one message, and every
   `onClose` is called. A message with a `key`, a VNode as content, an `action` or the `loading` type is never counted
   onto another, and `merge: false` in the object form keeps a message on its own.
-- The timer of a message stops while the pointer is over it or the focus is inside it, and continues with the
+- The timer of a message stops while a mouse or a pen is over it or the focus is inside it, and continues with the
   time that was left. The two are independent (the pointer leaving does not restart it while the focus is inside), and a
   message replaced by key keeps them.
 - A message with an action stays at least 10 seconds (a longer duration is kept, `0` stays until dismissed), and it is

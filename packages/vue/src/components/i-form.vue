@@ -545,8 +545,8 @@ const inOrder = (list: FormFieldEntry[]) =>
   })
 const summary = computed(() => {
   if (!props.errorSummary || !failed.value) return []
-  return inOrder([...fields.values()].filter((entry) => entry.errors()[0]))
-    .map((entry) => ({ key: entry.path(), label: entry.label(), message: entry.errors()[0]!, href: `#${targetId(entry)}`, entry }))
+  return inOrder([...fields.values()].filter((entry) => entry.shown()[0]))
+    .map((entry) => ({ key: entry.path(), label: entry.label(), message: entry.shown()[0]!, href: `#${targetId(entry)}`, entry }))
 })
 
 /** A summary link: give the control an id if it has none, show it (open its panel or tab), then focus it. */

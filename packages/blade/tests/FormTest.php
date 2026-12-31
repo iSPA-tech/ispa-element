@@ -236,4 +236,16 @@ class FormTest extends TestCase
         $this->assertStringNotContainsString('aria-required', $html);
         $this->assertSame(3, $this->dom($html)->query('//*[@data-part="required"]')->length);
     }
+
+    public function test_the_help_slot_keeps_its_markup_and_a_text_is_escaped(): void
+    {
+        $slot = $this->render('<x-ispa::form-item label="Boat"><x-ispa::input name="boat" /><x-slot:help><span id="boat-error">Booked &amp; gone</span></x-slot:help></x-ispa::form-item>');
+        $this->assertSame('Booked & gone', $this->dom($slot)->query('//*[@data-part="help"]//span[@id="boat-error"]')->item(0)?->textContent);
+
+        $text = $this->render('<x-ispa::form-item label="Boat" help="<b>Booked</b>"><x-ispa::input name="boat" /></x-ispa::form-item>');
+        $this->assertStringContainsString('&lt;b&gt;Booked&lt;/b&gt;', $text);
+
+        $empty = $this->render('<x-ispa::form-item label="Boat"><x-ispa::input name="boat" /><x-slot:help></x-slot:help></x-ispa::form-item>');
+        $this->assertStringNotContainsString('data-part="help"', $empty);
+    }
 }

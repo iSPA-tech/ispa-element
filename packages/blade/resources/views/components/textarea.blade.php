@@ -39,7 +39,7 @@
     $id = Support::id('textarea');
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     // HTML drops a line break right after the opening tag, so a text that starts with one gets one more (in the markup below).
-    $alpine = $showCount ? array_filter(['x-on:input' => 'text = $event.target.value']) : [];
+    $alpine = Support::beside($attributes, ['x-on:input' => $showCount ? 'text = $event.target.value' : null])->getAttributes();
     // The text that is in the field: a browser that opens the page again puts it back and sends no event.
     $data = '{ init() { this.read(); this.$nextTick(() => this.read()) }, read() { this.text = this.$root.querySelector(\'textarea\').value }, text: \'\', limit: '.\Illuminate\Support\Js::from($limit).','
         .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit } }';

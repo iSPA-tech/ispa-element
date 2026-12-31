@@ -40,6 +40,8 @@ export type FormFieldEntry = {
   typing?: () => boolean
   /** What the item shows as its error now (empty when it passes). Read in a computed, it re-runs when the errors change. */
   errors: () => string[]
+  /** The same as the item draws it: while something is pressed it stays as it was. */
+  shown: () => string[]
   /** The name path joined with `-`. A string, so a page that writes the name as an array literal does not make a reader of it update on every render. */
   path: () => string
   /** The text of the item's label, or its name when it has none. */

@@ -35,3 +35,10 @@ export function trackPointer(el: HTMLElement): () => void {
     el.style.removeProperty('--y')
   }
 }
+
+/**
+ * @internal Not part of the public API: it is here for the adapters, and may change or go without a release note.
+ * Whether what enters or leaves an element can rest on it: a mouse or a pen. After a tap a browser sends the enter of a mouse that never leaves, so
+ * listen to `pointerenter` and `pointerleave`, which say that it was a finger.
+ */
+export const hovers = (event: { pointerType: string }): boolean => event.pointerType !== 'touch'

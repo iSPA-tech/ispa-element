@@ -59,8 +59,10 @@
         'aria-invalid' => $field['invalid'] ? 'true' : null,
         'aria-describedby' => $describedby,
         'x-data' => $allowClear ? '{ was: null }' : null,
-        'x-on:pointerdown' => $allowClear ? "was = \$event.target.closest('label')?.nextElementSibling?.checked ? \$event.target.closest('label').nextElementSibling : null" : null,
-        'x-on:click' => $allowClear ? "if (was && \$event.target === was) { was = null; \$root.querySelector('[data-zero]').click() }" : null,
+        ...Support::beside($attributes, [
+            'x-on:pointerdown' => $allowClear ? "was = \$event.target.closest('label')?.nextElementSibling?.checked ? \$event.target.closest('label').nextElementSibling : null" : null,
+            'x-on:click' => $allowClear ? "if (was && \$event.target === was) { was = null; \$root.querySelector('[data-zero]').click() }" : null,
+        ])->getAttributes(),
     ])) }}>
         {{-- No stars: the first radio, so a score of 0 posts too and the arrow keys can go back to it. --}}
         <input type="radio" class="sr-only" name="{{ $inputName }}" value="0" aria-label="{{ $label(0) }}" @checked($chosen == 0) data-zero />

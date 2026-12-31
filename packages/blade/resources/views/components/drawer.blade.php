@@ -49,11 +49,13 @@
     {{ $attributes->class(['i-drawer fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip bg-black/45 p-0 text-ink transition-[background-color] duration-base ease-standard starting:open:bg-transparent', $rootClassName])->merge([
         'id' => $id,
         'x-data' => "ispaDialog({$config})",
-        'x-on:cancel' => 'onCancel($event)',
-        'x-on:mousedown' => 'onMousedown($event)',
-        'x-on:click' => 'onClick($event)',
-        'x-on:ispa-dialog-open.window' => 'onRequest($event, true)',
-        'x-on:ispa-dialog-close.window' => 'onRequest($event, false)',
+        ...\IspaTech\Element\Blade\Support::beside($attributes, [
+            'x-on:cancel' => 'onCancel($event)',
+            'x-on:mousedown' => 'onMousedown($event)',
+            'x-on:click' => 'onClick($event)',
+            'x-on:ispa-dialog-open.window' => 'onRequest($event, true)',
+            'x-on:ispa-dialog-close.window' => 'onRequest($event, false)',
+        ])->getAttributes(),
     ]) }}
     data-part="root"
     @if ($hasTitle) aria-labelledby="{{ $titleId }}" @endif

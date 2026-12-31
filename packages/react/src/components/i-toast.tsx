@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/toast.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/toast
  */
-import { bemClasses, CLOSE_ICON, createAnnouncer, followTopDialog, raiseHost, readDuration, runToastAction, STATUS_ICONS, toastRecipe, type Toast } from '@ispa-tech/element-core'
+import { bemClasses, CLOSE_ICON, createAnnouncer, followTopDialog, hovers, raiseHost, readDuration, runToastAction, STATUS_ICONS, toastRecipe, type Toast } from '@ispa-tech/element-core'
 import { useEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIspaConfig } from '../config'
@@ -214,8 +214,8 @@ export function IToast({ className, ...rest }: IToastProps) {
               data-id={toast.id}
               data-variant={toast.variant}
               data-part="toast"
-              onMouseEnter={() => queue.pause(toast.id)}
-              onMouseLeave={() => queue.resume(toast.id)}
+              onPointerEnter={(event) => hovers(event) && queue.pause(toast.id)}
+              onPointerLeave={(event) => hovers(event) && queue.resume(toast.id)}
               onFocus={() => queue.pause(toast.id, 'focus')}
               onBlur={() => queue.resume(toast.id, 'focus')}
               onKeyDown={(event) => {

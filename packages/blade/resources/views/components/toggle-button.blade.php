@@ -25,8 +25,10 @@
     $config = \Illuminate\Support\Js::from(['pressed' => $isPressed, 'count' => $number, 'loading' => $isLoading]);
     $dots = ['[--dx:0px] [--dy:-10px]', '[--dx:8.7px] [--dy:-5px]', '[--dx:8.7px] [--dy:5px]', '[--dx:0px] [--dy:10px]', '[--dx:-8.7px] [--dy:5px]', '[--dx:-8.7px] [--dy:-5px]'];
     $tone = $shape === 'heart' ? 'aria-pressed:text-danger-ink' : 'aria-pressed:text-primary-ink';
+    // The listener of the page comes first, as it does under a name of its own.
+    $all = new \Illuminate\View\ComponentAttributeBag([...$attributes->class(['i-toggle-button group', $tone, 'cursor-progress opacity-70' => $isLoading])->getAttributes(), ...\IspaTech\Element\Blade\Support::beside($attributes, ['x-on:click' => 'toggle()'])->getAttributes()]);
 @endphp
-<x-ispa::button {{ $attributes->class(['i-toggle-button group', $tone, 'cursor-progress opacity-70' => $isLoading]) }} :size="$size" aria-pressed="{{ $isPressed ? 'true' : 'false' }}" :aria-busy="$isLoading ? 'true' : null" data-burst="false" x-data="ispaToggleButton({{ $config }})" x-bind:aria-pressed="pressed ? 'true' : 'false'" x-bind:aria-busy="loading ? 'true' : null" x-bind:data-burst="burst ? 'true' : 'false'" x-bind:class="{ 'cursor-progress opacity-70': loading }" x-on:click="toggle()">
+<x-ispa::button :attributes="$all" :size="$size" aria-pressed="{{ $isPressed ? 'true' : 'false' }}" :aria-busy="$isLoading ? 'true' : null" data-burst="false" x-data="ispaToggleButton({{ $config }})" x-bind:aria-pressed="pressed ? 'true' : 'false'" x-bind:aria-busy="loading ? 'true' : null" x-bind:data-burst="burst ? 'true' : 'false'" x-bind:class="{ 'cursor-progress opacity-70': loading }">
     <x-slot:icon>
         <span class="relative grid size-4 place-items-center" aria-hidden="true" data-part="icon">
             <svg class="size-4 fill-transparent group-aria-pressed:fill-current expressive:motion-safe:group-data-[burst=true]:animate-toggle-pop" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="{{ $paths[$shape] }}" /></svg>

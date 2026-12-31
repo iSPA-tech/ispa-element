@@ -1,6 +1,6 @@
-# Forms in Laravel: send once, many forms on a page, a form in a table row
+# Forms in Laravel: send once, many forms on a page, a form in a table row, and what comes up around a form
 
-The examples come from a small application in this package that the tests run: `tests/Laravel/ReviewController.php`, `tests/Laravel/routes.php` and `tests/Laravel/views/reviews.blade.php`. To see it in a browser, run this from the repository root and open `http://127.0.0.1:8010/reviews`:
+The examples come from a small application in this package that the tests run: `tests/Laravel/ReviewController.php`, `tests/Laravel/routes.php` and the views `reviews` and `recipes` in `tests/Laravel/views`. To see it in a browser, run this from the repository root and open `http://127.0.0.1:8010/reviews` or `/recipes`:
 
 ```bash
 pnpm --filter @ispa-tech/element-alpine build
@@ -141,3 +141,98 @@ An error that the server wrote beside a field stays there until the next request
 ## Limits of a number that the server has to report
 
 `<x-ispa::input-number :min="1" :max="12">` corrects what was typed when the field is left: 40 becomes 12, and the server never sees 40. When the person should read why 40 is refused, leave `min` and `max` out, say the limits in the `extra` line of the form item, and let the server validate.
+
+## The error of another name
+
+A field reads the error of its own name. Laravel can give an error under a name that no field posts: a rule for the whole booking says `boat`, and the control posts `boat_id`. The simplest way is on the server: put the error under the name that is posted, as in `ValidationException::withMessages(['boat_id' => '...'])` or `$validator->errors()->add('boat_id', '...')`.
+
+Where that name has to stay, give it to the form item, which then shows the message and brings it into the error summary. The control has another name and does not know of the error, so tie the two by hand: `status` marks the control, `aria-describedby` names the message, and the slot `help` holds the message under an id of your own:
+
+```blade
+<x-ispa::form-item name="boat" label="Boat">
+    <x-ispa::input name="boat_id" :status="$errors->has('boat') ? 'error' : ''" :aria-describedby="$errors->has('boat') ? 'boat-error' : null" />
+    @error('boat')
+        <x-slot:help><span id="boat-error">{{ $message }}</span></x-slot:help>
+    @enderror
+</x-ispa::form-item>
+```
+
+- `$errors` knows nothing of a `form-key`. In a form that has one, ask first, in all three places: `Support::refused('book-12') && $errors->has('boat')`.
+- `Support::errorId()` gives the ids that the components use between themselves. Do not build on it.
+
+## A switch that saves at once
+
+Bind the switch with `x-model`, and send in `change`. The page keeps two values: what the switch shows and what is stored. One request goes out at a time. Whoever presses again meanwhile gets the last state saved, and after a refusal the switch goes back to what is stored:
+
+```blade
+<div
+    x-data="{
+        isShared: @js($list->shared),
+        stored: @js($list->shared),
+        saving: false,
+        failed: false,
+        async save() {
+            if (this.saving) return
+            this.saving = true
+            this.failed = false
+            while (this.isShared !== this.stored) {
+                const wanted = this.isShared
+                const answer = await fetch('/lists/{{ $list->id }}/shared', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ shared: wanted }),
+                }).catch(() => null)
+                if (answer?.ok) {
+                    this.stored = wanted
+                } else {
+                    this.isShared = this.stored
+                    this.failed = true
+                }
+            }
+            this.saving = false
+        },
+    }"
+>
+    <x-ispa::switch title="Shared with the team" x-model="isShared" x-on:change="isShared = $event.detail; save()" />
+    <p role="status" x-text="failed ? 'This was not saved. The switch shows what is stored.' : ''"></p>
+</div>
+```
+
+- `change` comes a moment before `x-model` has the value, so take it from `$event.detail`.
+- The name in the page (`isShared`) must not be `value`, which is the name inside the switch.
+- Do not set `loading` or `disabled` while it saves: the switch would lose the next press.
+- `title` names the switch. Without it give an `aria-label`.
+
+## A message after a redirect
+
+```blade
+@if (session('status'))
+    <x-ispa::alert variant="success" dismissible>{{ session('status') }}</x-ispa::alert>
+@endif
+```
+
+This is for `->with('status', 'Saved.')`. An alert that comes with the page stays until it is dismissed, but most screen readers do not read it out by themselves. The toast of the layout in the [README](../README.md#set-up-the-layout) is read out and goes away after a while. Use one of the two for a message, not both.
+
+## A date that cannot be read
+
+Text that is no date, or a day that is not allowed, stays in the date picker with the reason under it, and the form is not sent. So the server never sees such a text, and its own message for it does not show. The rule on the server is needed all the same: without JavaScript the field posts what was typed. When the server should get exactly what the person wrote, use `<x-ispa::input>`.
+
+## Cancel while the form is on its way
+
+With `$event.detail.wait(promise)` the dialog cannot be closed until the answer is there. A dialog that sends a form with `ok-form` can: Cancel and Escape close it, the request goes on, and the page that answers replaces this one all the same. Cancel does not undo what the server has received. To keep the dialog open until then, use `send-once` and look for its mark:
+
+```blade
+<x-ispa::modal id="rename" title="Rename the list" ok-form="rename-form" x-on:ispa-cancel="if (document.getElementById('rename-form').hasAttribute('data-sending')) $event.preventDefault()">
+    <x-ispa::form id="rename-form" method="post" action="/lists/7/name" layout="vertical" send-once>
+        <x-ispa::form-item name="name" label="Name">
+            <x-ispa::input name="name" />
+        </x-ispa::form-item>
+    </x-ispa::form>
+</x-ispa::modal>
+```
+
+A drawer raises `ispa-close` in the place of `ispa-cancel`.
+
+## A choice from many records
+
+`<x-ispa::select name="boat_id" show-search :options="$boats" />` posts the id and filters in the browser. All the options are in the page, so it suits lists of some hundred. Blade has no field that asks the server while the person types and posts an id: `auto-complete` posts the text, and its suggestions come with the page. For a list that is too long for the page, search on a page of its own, with a GET form and a table, and put the button that chooses into the row.
