@@ -1,9 +1,7 @@
-// The fold of the side menu, for `x-data="adminShell"`. In resources/js/app.js, before Alpine starts:
-// Alpine.data('adminShell', adminShell)
-// A component of its own, so that the page also works under a Content-Security-Policy that forbids `eval`.
+// The script of the comment in admin-shell.blade.php, for the preview. tests/blade.spec.ts compares the two.
 const KEY = 'admin-sidebar'
 
-export default function adminShell() {
+function adminShell() {
   return {
     collapsed: false,
     init() {
@@ -30,3 +28,5 @@ export default function adminShell() {
     },
   }
 }
+
+export default adminShell

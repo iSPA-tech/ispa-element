@@ -1223,8 +1223,7 @@
     },
     "blade": {
      "files": [
-      "blade/admin-shell.blade.php",
-      "blade/admin-shell.js"
+      "blade/admin-shell.blade.php"
      ],
      "components": [
       "breadcrumb",

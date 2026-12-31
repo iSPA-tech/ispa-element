@@ -8,6 +8,41 @@
     </x-admin-shell>
 
     `items` is a list of ['key' => ..., 'label' => ..., 'href' => ...]; the first one is the home page.
+
+    The fold of the side menu needs this in resources/js/app.js, before Alpine starts. It is a component of its own, so that the page
+    also works under a Content-Security-Policy that forbids `eval`.
+
+const KEY = 'admin-sidebar'
+
+function adminShell() {
+  return {
+    collapsed: false,
+    init() {
+      // Remembered on this device. A private window can refuse storage: the menu then starts open.
+      try {
+        this.collapsed = localStorage.getItem(KEY) === 'closed'
+      } catch {}
+    },
+    get expanded() {
+      return !this.collapsed
+    },
+    get label() {
+      return this.collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+    },
+    fold() {
+      this.collapsed = !this.collapsed
+      try {
+        localStorage.setItem(KEY, this.collapsed ? 'closed' : 'open')
+      } catch {}
+    },
+    /** A window made wide closes the drawer of the narrow one. */
+    widened() {
+      if (window.innerWidth >= 1024) this.$dispatch('ispa-dialog-close', { id: 'menu-drawer' })
+    },
+  }
+}
+
+Alpine.data('adminShell', adminShell)
 --}}
 @props(['items', 'current', 'appName' => 'Acme Admin'])
 @php
@@ -16,7 +51,7 @@
     $trail = $page['key'] === $home['key'] ? [['label' => $home['label']]] : [['label' => $home['label'], 'href' => $home['href']], ['label' => $page['label']]];
     $link = 'block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-hover aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold';
 @endphp
-{{-- `adminShell` is in admin-shell.js beside this file. --}}
+{{-- `adminShell` is the script above. --}}
 <div class="min-h-dvh bg-bg text-ink" x-data="adminShell" x-on:resize.window="widened">
     <a href="#content" class="sr-only rounded-md bg-surface focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10 focus:px-3 focus:py-2">
         Skip to content

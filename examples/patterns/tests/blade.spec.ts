@@ -1,6 +1,7 @@
 // The Blade patterns: server-rendered HTML with the Alpine plugin. Form posts are caught and counted.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const open = async (page: Page, name: string, query = '') => {
   const errors: string[] = []
@@ -276,4 +277,10 @@ test('unsaved-changes', async ({ page }) => {
   await open(page, 'unsaved-changes-refused')
   await expect(page.getByText('Unsaved changes')).toBeVisible()
   await axe(page)
+})
+
+test('the preview runs the script that the Blade shell tells a developer to copy', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const code = read('../src/admin-shell.js').split('\n').slice(1).join('\n').replace('export default adminShell', "Alpine.data('adminShell', adminShell)")
+  expect(read('../../../agent-skills/shared/patterns/responsive-admin-page/blade/admin-shell.blade.php')).toContain(code.trim())
 })

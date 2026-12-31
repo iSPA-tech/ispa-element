@@ -13,7 +13,7 @@ group: Navigation
 
 - Props: `items`, a list of `{ key, label, href, actions? }`, the first one the home page; `start`, the key of the first page; `appName`.
 - Vue: the content is the default slot (`{ page }`), a button of the page raises `action`. React: `children(page)` and `onAction`.
-- Blade: `items`, `current`, the content as the slot and the buttons as the `actions` slot. It needs the Alpine plugin and `Alpine.data('adminShell', adminShell)` from `admin-shell.js`.
+- Blade: `items`, `current`, the content as the slot and the buttons as the `actions` slot. It needs the Alpine plugin and `Alpine.data('adminShell', adminShell)` with the script in the comment of the Blade file.
 - The current page is kept here so that the file runs alone: take it from your router instead and put your page in place of the line of text.
 
 ## Behaviour
