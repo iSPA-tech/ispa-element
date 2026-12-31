@@ -18,7 +18,7 @@
   "file":"packages/contracts/components/form.md",
   "published":"components/form.md",
   "status":"beta",
-  "sections":["Methods","Submit","Errors from a server","Ways to submit","Values that the browser puts in","Error summary","Blade","Rules"],
+  "sections":["Methods","Submit","Errors from a server","Ways to submit","Values that the browser puts in","Error summary","React","Blade","Rules"],
   "summary":"A form that validates its i-form-item fields against rules, with horizontal, vertical and inline layouts and validation methods.",
   "props":{
    "model":{"type":"object"},
@@ -45,7 +45,8 @@
   "adapter_notes":[
    "**The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React and Vue with only `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.",
    "**The page holds the value** (`v-model`, `x-model`, `value` in React): the page's value is written back into the field. To keep what was typed, the page stores its own draft.",
-   "Vue and a React `value` do not read what stands in a field before their script has started: an early autofill in HTML of a server is lost. Give a login form in React `defaultValue`, and let the script draw it in Vue."
+   "Vue and a React `value` do not read what stands in a field before their script has started: an early autofill in HTML of a server is lost. Give a login form in React `defaultValue`, and let the script draw it in Vue.",
+   "React has a hook in place of the component. It holds the values, runs the rules, keeps the messages at their fields and sends once; it draws nothing. The page writes a native `<form>` with its own items and controls, and hands requests to whatever library it uses. What the sections above say about Vue is not true for it; this section is all there is."
   ]
  },
  "deprecated":[],

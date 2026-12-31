@@ -178,7 +178,7 @@ describe('what a package exports beside its components', () => {
   // Not of one component: the plugin, the settings, the texts.
   const GENERAL: Record<string, string[]> = {
     vue: ['IspaElement', 'default', 'ISPA_ELEMENT_CONFIG', 'useIspaConfig', 'textsOf', 'useFormField', 'FORM', 'FORM_ITEM', 'CONTROL_HEIGHT_PX', 'IspaElementResolver', 'applyTheme', 'readTheme'],
-    react: ['IspaProvider', 'useIspaConfig', 'applyTheme', 'readTheme'],
+    react: ['IspaProvider', 'useIspaConfig', 'applyTheme', 'readTheme', 'useIspaForm'],
     svelte: ['getTexts', 'setTexts'],
     astro: [],
   }

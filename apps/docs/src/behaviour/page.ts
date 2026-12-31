@@ -76,6 +76,10 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./table-fit.tsx')])
     createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
   },
+  async 'react-form'() {
+    const [{ createElement, StrictMode }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./react-form.tsx')])
+    createRoot(target).render(createElement(StrictMode, null, createElement(page.default)))
+  },
   // A picker with an old value, for text that it cannot accept. `&locale=vi-VN` is the locale of the plugin.
   async 'vue-typed-date'() {
     const [{ createApp }, { IspaElement }, page] = await Promise.all([import('vue'), import('@ispa-tech/element-vue'), import('./typed-date.vue')])

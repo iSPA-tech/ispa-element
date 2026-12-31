@@ -15,7 +15,7 @@ const lower = (name) => name[0].toLowerCase() + name.slice(1)
 /** Exports of a package that belong to no single component. A new one is a decision: here, or in the entry of a component. */
 const GENERAL = {
   vue: ['IspaElement', 'default', 'ISPA_ELEMENT_CONFIG', 'useIspaConfig', 'textsOf', 'useFormField', 'FORM', 'FORM_ITEM', 'CONTROL_HEIGHT_PX', 'IspaElementResolver'],
-  react: ['IspaProvider', 'useIspaConfig'],
+  react: ['IspaProvider', 'useIspaConfig', 'useIspaForm'],
   svelte: ['getTexts', 'setTexts'],
 }
 /** How each group was compared; the registry repeats these names in `states.*.by`. */
