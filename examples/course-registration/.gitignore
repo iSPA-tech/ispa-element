@@ -7,7 +7,7 @@ playwright-report/
 .env
 .env.*
 !.env.example
-# The lock file is part of this starter, whatever a parent folder ignores.
+# The lock file is part of this example, whatever a parent folder ignores.
 !composer.lock
 *.log
 .phpunit.result.cache

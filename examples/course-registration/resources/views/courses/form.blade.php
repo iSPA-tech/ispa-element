@@ -28,7 +28,7 @@
             <x-ispa::form-item name="room" label="Room" required class="mb-6!">
                 <x-ispa::select name="room" :model-value="$course->room" :options="config('centre.rooms')" placeholder="Choose a room" required />
             </x-ispa::form-item>
-            <x-ispa::form-item name="starts_on" label="First date" required class="mb-2!">
+            <x-ispa::form-item name="starts_on" label="First date" required class="mb-6! sm:mb-2!">
                 <x-ispa::date-picker name="starts_on" class="w-full" format="DD/MM/YYYY" value-format="YYYY-MM-DD" placeholder="DD/MM/YYYY" :model-value="$course->starts_on?->toDateString()" x-model="first" />
             </x-ispa::form-item>
             <x-ispa::form-item name="ends_on" label="Last date" required class="mb-2!">

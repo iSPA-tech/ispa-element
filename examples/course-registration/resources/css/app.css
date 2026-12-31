@@ -51,6 +51,7 @@
 @media (pointer: coarse) {
   :is(button, a).h-8,
   .i-input,
+  .i-input-number,
   .i-select,
   .i-picker {
     min-height: 2.75rem;
