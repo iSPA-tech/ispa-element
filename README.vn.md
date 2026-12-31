@@ -82,7 +82,7 @@ Import component theo tên giúp bundle nhỏ. `app.use(IspaElement)` đăng ký
 - **Được kiểm thử theo chính các contract đó.** Trước mỗi bản phát hành, mọi adapter web chạy cùng một bộ kiểm tra trên trình duyệt về bàn phím, focus, khả năng truy cập và hiển thị.
 - **Ưu tiên màn hình quản trị.** Bảng, form, bộ lọc, hộp thoại và thông báo là nhóm component được đầu tư nhiều nhất, ở kích thước mà trang quản trị thực tế sử dụng.
 - **Ví dụ chạy được.** Trang của từng component trong tài liệu có ví dụ chạy trực tiếp, và các ví dụ trong kho mã này cài package đã phát hành.
-- **Tài liệu tiếng Anh và tiếng Việt, giấy phép MIT.**
+- **Tài liệu tiếng Anh, tiếng Việt và tiếng Tây Ban Nha, giấy phép MIT.**
 
 ## Chọn package
 
