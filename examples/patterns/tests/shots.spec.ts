@@ -77,6 +77,16 @@ async function wrongPassword(page: Page) {
   await page.getByRole('button', { name: 'Change password' }).click()
 }
 
+async function uploadOne(page: Page) {
+  for (const name of ['contract-2026.pdf', 'photo.png']) {
+    const chooser = page.waitForEvent('filechooser')
+    await page.getByRole('button', { name: 'Choose files' }).click()
+    await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(10) })
+    if (name === 'photo.png') await page.evaluate(() => void ((window as any).fake.delay.upload = 5000))
+    await page.waitForTimeout(500)
+  }
+}
+
 // The patterns of 2026.12: `[label, address, act]`.
 const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['vue / responsive-admin-page', 'vue.html?pattern=responsive-admin-page', people],
@@ -93,6 +103,8 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['react / account-settings', 'react.html?pattern=account-settings', wrongPassword],
   ['vue / activity-list', 'vue.html?pattern=activity-list'],
   ['react / activity-list', 'react.html?pattern=activity-list', (page) => page.getByRole('button', { name: 'Show as table' }).click()],
+  ['vue / file-upload', 'vue.html?pattern=file-upload', uploadOne],
+  ['react / file-upload', 'react.html?pattern=file-upload', uploadOne],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],
@@ -145,7 +157,6 @@ for (const [prefix, patterns] of [['contact', work], ['contact-new', added]] as 
         await page.setViewportSize({ width, height: width === 390 ? 640 : 720 })
         for (const adapter of ['vue', 'react']) {
           for (const [pattern, act] of Object.entries(patterns)) {
-            if (adapter === 'react' && pattern === 'file-upload') continue
             await page.goto(`/${adapter}.html?pattern=${pattern}${query[pattern] ?? ''}${dark ? '&dark' : ''}`)
             await page.waitForTimeout(400)
             await act(page)

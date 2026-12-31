@@ -666,10 +666,19 @@
       "button",
       "upload"
      ]
+    },
+    "react": {
+     "files": [
+      "react/FileUploadList.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.25 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
   },

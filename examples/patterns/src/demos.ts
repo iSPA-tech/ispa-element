@@ -119,7 +119,24 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
-  'file-upload': { vue: 'FileUploadList.vue', props: () => [{ action: '/upload' }] },
+  'file-upload': {
+    vue: 'FileUploadList.vue',
+    react: 'FileUploadList.tsx',
+    // Nothing leaves the browser: the fake counts to 100. `?upload=address` uses the upload of the pattern itself.
+    props: () => [
+      new URLSearchParams(location.search).has('upload')
+        ? { action: '/upload' }
+        : {
+            send: async (file: File, progress: (percent: number) => void, signal: AbortSignal) => {
+              await sleepy('upload', file.name, () => null)
+              for (let percent = 25; percent <= 100 && !signal.aborted; percent += 25) {
+                progress(percent)
+                await new Promise((resolve) => setTimeout(resolve, 60))
+              }
+            },
+          },
+    ],
+  },
   'editable-cell': {
     vue: 'EditableTable.vue',
     react: 'EditableTable.tsx',

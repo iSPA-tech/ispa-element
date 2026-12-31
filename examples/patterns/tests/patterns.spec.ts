@@ -219,6 +219,34 @@ for (const adapter of ['vue', 'react']) {
       await axe(page)
       expect(errors).toEqual([])
     })
+    test('file-upload with your own client', async ({ page }) => {
+      const errors = await open(page, adapter, 'file-upload')
+      const choose = async (name: string, size = 10) => {
+        const chooser = page.waitForEvent('filechooser')
+        await page.getByRole('button', { name: 'Choose files' }).press('Enter')
+        await (await chooser).setFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(size) })
+      }
+      await axe(page)
+      await choose('notes.pdf')
+      await expect(page.getByText('Uploading. Keep this page open.')).toBeVisible()
+      await expect(page.getByText('1 uploaded')).toBeVisible()
+      await choose('big.pdf', 3 * 1024 * 1024)
+      await expect(page.getByText('big.pdf is larger than 2 MB', { exact: false })).toBeVisible()
+      expect(await calls(page, 'upload')).toEqual(['notes.pdf'])
+      await failNext(page, 'upload')
+      await choose('broken.png')
+      const row = page.getByRole('listitem').filter({ hasText: 'broken.png' })
+      if (adapter === 'react') {
+        await expect(row).toContainText('Not uploaded')
+        await axe(page)
+        await row.getByRole('button', { name: 'Retry broken.png' }).press('Enter')
+        await expect(page.getByText('2 uploaded')).toBeVisible()
+      } else await expect(row).toHaveAttribute('data-status', 'error')
+      await axe(page)
+      await page.getByRole('button', { name: 'Remove broken.png' }).click()
+      await expect(page.getByText('broken.png', { exact: true })).toHaveCount(0)
+      expect(errors).toEqual([])
+    })
     test('create-edit-dialog', async ({ page }) => {
       const errors = await open(page, adapter, 'create-edit-dialog')
       const trigger = page.getByRole('button', { name: 'Edit Ada Sample' })
@@ -1203,7 +1231,7 @@ test.describe('vue only', () => {
       await new Promise((resolve) => setTimeout(resolve, 300))
       await route.fulfill({ status, contentType: 'application/json', body: '{}' })
     })
-    const errors = await open(page, 'vue', 'file-upload')
+    const errors = await open(page, 'vue', 'file-upload', '&upload=address')
     await expect(page.getByRole('button', { name: 'Choose files' })).toBeVisible()
     await axe(page)
     const choose = async (name: string, size = 10) => {
