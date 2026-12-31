@@ -954,19 +954,25 @@
   },
   {
    "id": "responsive-admin-page",
-   "title": "Admin page whose menu becomes a drawer",
-   "summary": "Skip link, side menu or drawer by width, page heading and focus.",
+   "title": "Application shell for an admin page",
+   "summary": "Folding side menu or drawer, breadcrumb, page heading with actions, skip link and focus.",
    "en": [
     "responsive admin layout",
     "app shell",
+    "application shell",
     "sidebar navigation",
+    "collapsible sidebar",
+    "breadcrumb and page heading",
+    "action toolbar",
     "hamburger menu drawer",
     "mobile navigation",
     "skip link"
    ],
    "vi": [
     "bố cục trang quản trị",
+    "khung ứng dụng",
     "menu bên trái",
+    "thu gọn menu",
     "menu trên điện thoại",
     "khung trang quản trị",
     "thanh điều hướng thu gọn"
@@ -977,6 +983,7 @@
       "vue/AdminPage.vue"
      ],
      "components": [
+      "breadcrumb",
       "button",
       "drawer"
      ]
@@ -986,14 +993,23 @@
       "react/AdminPage.tsx"
      ],
      "components": [
+      "breadcrumb",
+      "button",
+      "drawer"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/admin-shell.blade.php"
+     ],
+     "components": [
+      "breadcrumb",
       "button",
       "drawer"
      ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "responsive-table",

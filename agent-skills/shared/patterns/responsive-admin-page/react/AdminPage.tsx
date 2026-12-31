@@ -1,19 +1,57 @@
-// The frame of an admin page: a side menu that becomes a drawer on narrow screens, a skip link and a focused heading.
-import { IButton, IDrawer } from '@ispa-tech/element-react'
-import { useEffect, useRef, useState } from 'react'
+// The frame of an admin page: a side menu that folds away (a drawer on narrow screens), breadcrumb, page heading with its actions,
+// a skip link and focus on the heading after a choice.
+import { IBreadcrumb, IButton, IDrawer } from '@ispa-tech/element-react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
-type Item = { key: string; label: string; href: string }
+/** `actions` are the buttons of the page, the first one primary. */
+type Item = { key: string; label: string; href: string; actions?: string[] }
 
 const link =
   'block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-hover aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold'
 
-export default function AdminPage({ items, start }: { items: Item[]; start: string }) {
+// Remembered on this device. A private window can refuse storage: the menu then starts open.
+const KEY = 'admin-sidebar'
+const stored = () => {
+  try {
+    return localStorage.getItem(KEY) === 'closed'
+  } catch {
+    return false
+  }
+}
+
+type Props = {
+  items: Item[]
+  start: string
+  appName?: string
+  onAction?: (page: string, action: string) => void
+  children?: (page: Item) => ReactNode
+}
+
+export default function AdminPage({ items, start, appName = 'Acme Admin', onAction, children }: Props) {
   const [current, setCurrent] = useState(start)
   const [open, setOpen] = useState(false)
   const content = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const chosen = useRef(false)
-  const title = items.find((i) => i.key === current)?.label
+  const [collapsed, setCollapsed] = useState(stored)
+  const page = items.find((i) => i.key === current) ?? items[0]!
+  const home = items[0]!
+  // Home, then this page. Deeper pages add their parents here.
+  const trail = page === home ? [{ label: home.label }] : [{ label: home.label, href: home.href }, { label: page.label }]
+
+  function fold() {
+    setCollapsed(!collapsed)
+    try {
+      localStorage.setItem(KEY, collapsed ? 'open' : 'closed')
+    } catch {}
+  }
+
+  /** A crumb is an ordinary link: keep the current page in step with it. */
+  function followed(event: MouseEvent) {
+    const href = (event.target as Element).closest('a')?.getAttribute('href')
+    const item = items.find((i) => i.href === href)
+    if (item) choose(item)
+  }
 
   function choose(item: Item) {
     setCurrent(item.key)
@@ -57,17 +95,38 @@ export default function AdminPage({ items, start }: { items: Item[]; start: stri
         <IButton className="lg:hidden" aria-expanded={open} onClick={() => setOpen(true)}>
           Menu
         </IButton>
-        <span className="font-semibold">Acme Admin</span>
+        <span className="hidden lg:block">
+          <IButton aria-expanded={!collapsed} aria-controls="sidebar" onClick={fold}>
+            {collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          </IButton>
+        </span>
+        <span className="font-semibold">{appName}</span>
       </header>
       <div className="flex">
-        <nav aria-label="Main" className="hidden w-60 shrink-0 border-e border-border p-3 lg:block">
+        <nav id="sidebar" aria-label="Main" hidden={collapsed} className="hidden w-56 shrink-0 border-e border-border p-3 lg:block">
           {menu}
         </nav>
         <main id="content" ref={content} tabIndex={-1} className="min-w-0 flex-1 p-4">
-          <h1 ref={heading} tabIndex={-1} className="rounded-md text-xl font-semibold">
-            {title}
-          </h1>
-          <p className="mt-2 text-sm text-ink-muted">The content of {title} goes here.</p>
+          {trail.length > 1 && (
+            <div className="mb-2" onClick={followed}>
+              <IBreadcrumb items={trail} />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 ref={heading} tabIndex={-1} className="rounded-md text-xl font-semibold">
+              {page.label}
+            </h1>
+            {page.actions?.length ? (
+              <div role="group" aria-label="Page actions" className="flex flex-wrap gap-2">
+                {page.actions.map((action, i) => (
+                  <IButton key={action} variant={i ? 'default' : 'primary'} onClick={() => onAction?.(page.key, action)}>
+                    {action}
+                  </IButton>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="mt-4">{children ? children(page) : <p className="text-sm text-ink-muted">The content of {page.label} goes here.</p>}</div>
         </main>
       </div>
       <IDrawer

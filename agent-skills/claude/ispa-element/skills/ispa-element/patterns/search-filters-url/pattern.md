@@ -6,6 +6,7 @@ vi: [tìm kiếm và lọc, bộ lọc danh sách, lưu bộ lọc trên địa 
 vue: [alert, button, empty, input, select, spin]
 react: [alert, button, empty, input, select, spin]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

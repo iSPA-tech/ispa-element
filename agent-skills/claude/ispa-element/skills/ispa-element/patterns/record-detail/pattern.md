@@ -6,6 +6,7 @@ vi: [xem chi tiết bản ghi, chi tiết dòng trong bảng, danh sách và chi
 vue: [alert, button, form, form-item, input, modal, popconfirm, table]
 react: [alert, button, form-item, input, modal, popconfirm, table]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

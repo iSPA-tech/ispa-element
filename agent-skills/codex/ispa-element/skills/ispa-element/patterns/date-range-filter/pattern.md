@@ -6,6 +6,7 @@ vi: [lọc theo khoảng ngày, chọn khoảng ngày, từ ngày đến ngày]
 vue: [alert, button, empty, range-picker, spin]
 react: [alert, button, empty, range-picker, spin]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Dashboard
 ---
 
 ## Dependencies

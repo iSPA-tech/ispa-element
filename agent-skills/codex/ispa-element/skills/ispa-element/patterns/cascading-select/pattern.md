@@ -6,6 +6,7 @@ vi: [chọn phụ thuộc, chọn tỉnh thành quận huyện, danh sách phụ
 vue: [button, select]
 react: [button, select]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Forms
 ---
 
 ## Dependencies

@@ -5,6 +5,11 @@ let rows: Person[] = structuredClone(people)
 const sleepy = <T>(name: string, args: unknown, answer: () => T) => request(name, args, answer)
 const first = (n: number) => rows.slice(0, n)
 
+/** What a pattern that frames a page gets as its content: rows for a small table. */
+export const content: Record<string, string[][]> = {
+  'responsive-admin-page': people.slice(0, 8).map((p) => [p.name, p.status, p.joined]),
+}
+
 const demos: Record<string, { vue: string; react?: string; props: () => object[] }> = {
   'create-edit-dialog': {
     vue: 'PeopleEditor.vue',
@@ -212,7 +217,12 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     react: 'AdminPage.tsx',
     props: () => [
       {
-        items: ['Overview', 'People', 'Settings'].map((label) => ({ key: label.toLowerCase(), label, href: `#/${label.toLowerCase()}` })),
+        items: [['Overview'], ['People', 'New person', 'Export'], ['Settings', 'Save changes']].map(([label, ...actions]) => ({
+          key: label!.toLowerCase(),
+          label: label!,
+          href: `#/${label!.toLowerCase()}`,
+          actions,
+        })),
         start: 'overview',
       },
     ],
@@ -274,5 +284,5 @@ export function demo(adapter: 'vue' | 'react') {
   const other = new URLSearchParams(location.search).get('file')
   const file = other ? `${other}.${adapter === 'vue' ? 'vue' : 'tsx'}` : found?.[adapter]
   if (!file) throw new Error(`no ${adapter} demo for "${id}"`)
-  return { file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
+  return { rows: content[id], file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
 }

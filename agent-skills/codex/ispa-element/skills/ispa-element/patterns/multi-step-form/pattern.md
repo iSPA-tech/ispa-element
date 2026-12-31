@@ -6,6 +6,7 @@ vi: [form nhiều bước, biểu mẫu nhiều bước, trình hướng dẫn t
 vue: [alert, button, form, form-item, input, radio-group, steps]
 react: [alert, button, form-item, input, radio-group, steps]
 no_blade: No Blade version was written: a Blade wizard keeps its steps in the session, which this example does not run.
+group: Forms
 ---
 
 ## Dependencies

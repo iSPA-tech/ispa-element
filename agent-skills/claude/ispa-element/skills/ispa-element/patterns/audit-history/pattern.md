@@ -6,6 +6,7 @@ vi: [lịch sử thay đổi, nhật ký hoạt động, ai đã sửa gì, nh�
 vue: [alert, button, empty, skeleton, timeline, timeline-item]
 react: [alert, button, empty, skeleton, timeline, timeline-item]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

@@ -6,6 +6,7 @@ vi: [xác nhận xóa, hỏi lại trước khi xóa, xóa có xác nhận]
 vue: [alert, button, empty, popconfirm]
 react: [alert, button, empty, popconfirm]
 blade: [button, form, popconfirm]
+group: User interaction
 ---
 
 ## Dependencies

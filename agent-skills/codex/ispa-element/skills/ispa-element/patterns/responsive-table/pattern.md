@@ -6,6 +6,7 @@ vi: [bảng trên điện thoại, bảng responsive, bảng dạng thẻ, cuộ
 vue: [button, table, tag]
 react: [button, table, tag]
 blade: [button, table, tag]
+group: Data management
 ---
 
 ## Dependencies

@@ -55,6 +55,52 @@ const added: typeof work = {
 const query: Record<string, string> = { 'list-states': '&down=load', 'dashboard-statistics': '&down=figure-blocked' }
 const blade = ['status-badge', 'login-failed', 'confirm-delete', 'server-pagination', 'server-pagination-past', 'server-errors']
 
+async function people(page: Page) {
+  if (page.viewportSize()!.width < 1024) await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('link', { name: 'People' }).click()
+}
+
+// The patterns of 2026.12: `[label, address, act]`.
+const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
+  ['vue / responsive-admin-page', 'vue.html?pattern=responsive-admin-page', people],
+  ['react / responsive-admin-page', 'react.html?pattern=responsive-admin-page', people],
+  ['blade / responsive-admin-page', 'public-blade/responsive-admin-page.html?'],
+  ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
+    await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
+  }],
+]
+for (const width of [390, 1280]) {
+  for (const dark of [false, true]) {
+    test(`contact-v46-${width}${dark ? '-dark' : ''}`, async ({ page, context }) => {
+      test.skip(!folder, 'screenshots are taken on demand')
+      test.setTimeout(180_000)
+      const shots: { name: string; data: string }[] = []
+      await page.setViewportSize({ width, height: width === 390 ? 640 : 640 })
+      for (const [name, address, act] of v46.filter(([name]) => !process.env.ONLY || name.includes(process.env.ONLY))) {
+        await page.goto(`/${address}${dark ? '&dark' : ''}`)
+        await page.evaluate(() => localStorage.clear())
+        await page.reload()
+        await page.waitForTimeout(400)
+        await act?.(page)
+        await page.waitForTimeout(500)
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect.soft(overflow, `${name} at ${width}`).toBeLessThanOrEqual(0)
+        shots.push({ name, data: (await page.screenshot()).toString('base64') })
+      }
+      const sheet = await context.newPage()
+      const columns = width === 390 ? 4 : 2
+      const cell = width === 390 ? 390 : 800
+      await sheet.setViewportSize({ width: columns * cell, height: 600 })
+      await sheet.setContent(
+        `<body style="margin:0;background:#888;font:14px sans-serif;display:grid;grid-template-columns:repeat(${columns},${cell}px)">${shots
+          .map((s) => `<figure style="margin:0;border:1px solid #888;background:#fff"><figcaption style="background:#222;color:#fff;padding:4px 8px">${s.name}</figcaption><img style="display:block;width:100%" src="data:image/png;base64,${s.data}"></figure>`)
+          .join('')}</body>`,
+      )
+      await sheet.screenshot({ path: `${folder}/${process.env.ONLY ? `${process.env.ONLY}-` : ''}v46-${width}${dark ? '-dark' : ''}.jpg`, fullPage: true, type: 'jpeg', quality: 70 })
+    })
+  }
+}
+
 test.skip(!folder, 'screenshots are taken on demand')
 for (const [prefix, patterns] of [['contact', work], ['contact-new', added]] as const) {
   for (const width of [390, 1280]) {

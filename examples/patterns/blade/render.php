@@ -25,7 +25,7 @@ $people = array_map(fn (int $i) => ['name' => "Person {$i}", 'email' => "person{
 // the server rendered them, without behaviour (`build/catalog.mjs` says `live: false`).
 $static = json_decode(file_get_contents($root.'/build/static-blade.json'), true);
 
-$page = function (string $name, string $blade, array $data = [], array $errors = [], array $old = [], string $url = '/') use ($app, $root, $static): void {
+$page = function (string $name, string $blade, array $data = [], array $errors = [], array $old = [], string $url = '/', bool $frame = false) use ($app, $root, $static): void {
     $request = Request::create($url);
     $session = $app['session']->driver('array');
     $session->start();
@@ -36,6 +36,8 @@ $page = function (string $name, string $blade, array $data = [], array $errors =
     $body = Blade::render($blade, $data);
     $strings = Blade::render('<x-ispa::strings />');
     $mode = in_array(preg_replace('/-(failed|refused)$/', '', $name), $static, true) ? ' data-static' : '';
+    // A pattern that is the whole page has its own `main`.
+    [$open, $close] = $frame ? ['', ''] : ['<main class="mx-auto max-w-3xl p-4">', '</main>'];
     file_put_contents($root."/public-blade/{$name}.html", <<<HTML
     <!doctype html>
     <html lang="en"{$mode}>
@@ -46,9 +48,9 @@ $page = function (string $name, string $blade, array $data = [], array $errors =
         <script type="module" src="/src/blade-main.ts"></script>
       </head>
       <body class="bg-bg text-ink">
-        <main class="mx-auto max-w-3xl p-4">
+    {$open}
     {$body}
-        </main>
+    {$close}
     {$strings}
       </body>
     </html>
@@ -75,5 +77,8 @@ $dialogs = '<h1>People</h1><x-person-dialog action="/people" />@foreach ($people
 $two = ['people' => [['id' => 1, 'name' => 'Ada Sample', 'email' => 'ada@example.test'], ['id' => 2, 'name' => 'Briar Sample', 'email' => 'briar@example.test']]];
 $page('create-edit-dialog', $dialogs, $two);
 $page('create-edit-dialog-refused', $dialogs, $two, errors: ['email' => ['This email is already used.'], 'plan' => ['Your plan is full.']], old: ['_ispa_form' => 'person-2', 'name' => 'Briar Changed', 'email' => 'taken@example.test']);
+
+$menu = array_map(fn (string $label) => ['key' => strtolower($label), 'label' => $label, 'href' => '/public-blade/responsive-admin-page.html#'.strtolower($label)], ['Overview', 'People', 'Settings']);
+$page('responsive-admin-page', '<x-admin-shell :items="$menu" current="people"><x-slot:actions><x-ispa::button variant="primary">New person</x-ispa::button><x-ispa::button>Export</x-ispa::button></x-slot:actions><table class="w-full text-sm"><tbody>@foreach ($rows as $row)<tr class="border-b border-border"><td class="py-2 pe-3">{{ $row["name"] }}</td><td class="py-2 pe-3">{{ $row["status"] }}</td><td class="py-2 whitespace-nowrap">{{ $row["joined"] }}</td></tr>@endforeach</tbody></table></x-admin-shell>', ['menu' => $menu, 'rows' => $rows], frame: true);
 
 echo "rendered\n";

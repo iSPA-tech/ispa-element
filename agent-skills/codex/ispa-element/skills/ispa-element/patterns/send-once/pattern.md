@@ -3,6 +3,7 @@ title: Stop a form from being sent twice
 summary: Send-once in Blade, a busy button in Vue and React.
 en: [send once, double submit, submit twice, double click submit, prevent duplicate submit, busy state while saving, idempotency, form must not submit twice]
 vi: [gửi hai lần, chặn gửi hai lần, bấm lưu hai lần, gửi trùng, nhấn đúp nút gửi]
+group: Forms
 ---
 
 ## Dependencies

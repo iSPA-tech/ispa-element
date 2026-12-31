@@ -6,6 +6,7 @@ vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắ
 vue: [alert, button, date-picker, form, form-item, range-picker]
 no_react: React has no form component. From 2026.12.25 its pickers keep refused text and stop the submit themselves; check other rules in your form code.
 no_blade: No Blade version was written: check the dates with the rules of the Laravel request.
+group: Forms
 ---
 
 ## Dependencies

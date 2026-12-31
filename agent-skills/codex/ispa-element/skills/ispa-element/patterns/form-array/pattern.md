@@ -6,6 +6,7 @@ vi: [danh sách dòng trong form, thêm xoá dòng, trường lặp lại, biể
 vue: [button, form, form-item, input]
 react: [alert, button, form-item, input]
 no_blade: No Blade version was written: rows that are added and moved need state in the page.
+group: Forms
 ---
 
 ## Dependencies

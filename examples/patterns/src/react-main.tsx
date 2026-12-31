@@ -5,14 +5,27 @@ import './setup'
 import './react.css'
 
 const files = import.meta.glob('../../../agent-skills/shared/patterns/*/react/*.tsx', { eager: true, import: 'default' })
-const { file, props } = demo('react')
+const { file, props, rows } = demo('react')
+const sample = rows && (() => (
+  <table className="w-full text-sm">
+    <tbody>
+      {rows.map((row) => (
+        <tr key={row[0]} className="border-b border-border">
+          {row.map((cell) => (
+            <td key={cell} className="py-2 pe-3">{cell}</td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+))
 const Pattern = files[file] as ComponentType<any>
 
 createRoot(document.getElementById('app')!).render(
   <StrictMode>
     <div className="flex flex-col gap-4">
       {props.map((each, i) => (
-        <Pattern key={i} {...each} />
+        <Pattern key={i} {...each}>{sample}</Pattern>
       ))}
     </div>
   </StrictMode>,

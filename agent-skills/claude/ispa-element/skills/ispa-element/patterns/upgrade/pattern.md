@@ -3,6 +3,7 @@ title: Move a project to another version of the library
 summary: One tool sets every package to one exact number; you install and test.
 en: [upgrade, upgrade version, from 2026 to 2027, update the library, version mismatch, caret range does not reach the new year]
 vi: [nâng cấp, nâng cấp phiên bản, từ 2026 sang 2027, cập nhật thư viện, lệch phiên bản]
+group: User interaction
 ---
 
 ## Dependencies

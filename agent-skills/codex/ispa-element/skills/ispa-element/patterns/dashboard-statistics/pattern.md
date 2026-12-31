@@ -6,6 +6,7 @@ vi: [thống kê tổng quan, số liệu trang chủ quản trị, thẻ chỉ 
 vue: [button, stat-tile]
 react: [button, stat-tile]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Dashboard
 ---
 
 ## Dependencies

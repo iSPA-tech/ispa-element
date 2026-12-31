@@ -6,6 +6,7 @@ vi: [lỗi từ máy chủ, lỗi kiểm tra dữ liệu, hiển thị lỗi 422
 vue: [alert, button, form, form-item, input]
 react: [alert, button, form-item, input]
 blade: [alert, button, form, form-item, input]
+group: Forms
 ---
 
 ## Dependencies

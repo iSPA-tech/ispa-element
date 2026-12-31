@@ -3,6 +3,7 @@
 @import "@ispa-tech/element-tokens";
 @import "@ispa-tech/element-tokens/dark-variant.css";
 @import "@ispa-tech/element-css/alert.css" layer(components);
+@import "@ispa-tech/element-css/breadcrumb.css" layer(components);
 @import "@ispa-tech/element-css/button.css" layer(components);
 @import "@ispa-tech/element-css/checkbox.css" layer(components);
 @import "@ispa-tech/element-css/checkbox-group.css" layer(components);

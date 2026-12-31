@@ -6,6 +6,7 @@ vi: [ma trận phân quyền, phân quyền theo vai trò, bảng quyền, chọ
 vue: [alert, button, checkbox]
 react: [alert, button, checkbox]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

@@ -6,6 +6,7 @@ vi: [thêm sửa bản ghi, hộp thoại sửa, form trong hộp thoại, chưa
 vue: [alert, button, form, form-item, input, modal, spin]
 react: [alert, button, form-item, input, modal, spin]
 blade: [alert, button, form, form-item, input, modal]
+group: Forms
 ---
 
 ## Dependencies

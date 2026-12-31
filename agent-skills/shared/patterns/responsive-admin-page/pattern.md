@@ -1,32 +1,41 @@
 ---
-title: Admin page whose menu becomes a drawer
-summary: Skip link, side menu or drawer by width, page heading and focus.
-en: [responsive admin layout, app shell, sidebar navigation, hamburger menu drawer, mobile navigation, skip link]
-vi: [bố cục trang quản trị, menu bên trái, menu trên điện thoại, khung trang quản trị, thanh điều hướng thu gọn]
-vue: [button, drawer]
-react: [button, drawer]
-no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+title: Application shell for an admin page
+summary: Folding side menu or drawer, breadcrumb, page heading with actions, skip link and focus.
+en: [responsive admin layout, app shell, application shell, sidebar navigation, collapsible sidebar, breadcrumb and page heading, action toolbar, hamburger menu drawer, mobile navigation, skip link]
+vi: [bố cục trang quản trị, khung ứng dụng, menu bên trái, thu gọn menu, menu trên điện thoại, khung trang quản trị, thanh điều hướng thu gọn]
+vue: [breadcrumb, button, drawer]
+react: [breadcrumb, button, drawer]
+blade: [breadcrumb, button, drawer]
 group: Navigation
 ---
 
 ## Dependencies
 
-- Props: `items`, a list of `{ key, label, href }`, and `start`, the key of the first page.
+- Props: `items`, a list of `{ key, label, href, actions? }`, the first one the home page; `start`, the key of the first page; `appName`.
+- Vue: the content is the default slot (`{ page }`), a button of the page raises `action`. React: `children(page)` and `onAction`.
+- Blade: `items`, `current`, the content as the slot and the buttons as the `actions` slot. It needs the Alpine plugin.
 - The current page is kept here so that the file runs alone: take it from your router instead and put your page in place of the line of text.
-- Vue has `IMenu`; React has none, so both use a native list of links.
 
 ## Behaviour
 
-- From 1024 px the menu is at the side. Below that a Menu button opens it in a drawer.
+- From 1024 px the menu is at the side and can be folded away; the choice is remembered on the device. Below that a Menu button opens it in a drawer.
 - Choosing a page closes the drawer and moves the focus to the page heading. A window made wide closes the drawer.
+- The breadcrumb is the home page and this page, and the home page has none. The actions of the page stand beside the heading and wrap below it on a phone.
 
 ## Accessibility
 
-- The first Tab is "Skip to content". One `main`, one `h1`, the menu is a `nav` with a name, the current page has `aria-current`.
-- Closing the drawer without a choice returns the focus to the Menu button.
+- The first Tab is "Skip to content". One `main`, one `h1`, the menus are `nav` elements with a name, the current page has `aria-current`.
+- The fold button says what it will do and has `aria-expanded`. Closing the drawer without a choice returns the focus to the Menu button.
+- The actions are a named group, not an ARIA toolbar: each button stays in the Tab order.
 
 ## Common mistakes
 
 - Hiding the side menu with CSS and leaving no other way to it on a phone.
 - A skip link that changes the address of a hash router.
 - Returning the focus to the Menu button after a page was chosen.
+- Folding the menu into a rail of letters or unnamed icons: nobody can read it.
+
+## Known limits
+
+- One level of menu. A second level needs its own list and a longer breadcrumb.
+- Blade: every choice is a full page request, so the focus starts at the top of the new page.
