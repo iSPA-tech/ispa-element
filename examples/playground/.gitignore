@@ -1,0 +1,9 @@
+node_modules/
+vendor/
+dist/
+src/generated/
+tests/generated/
+test-results/
+playwright-report/
+.tmp/
+public/
