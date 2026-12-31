@@ -1,4 +1,6 @@
 import IspaAlpine from '@ispa-tech/element-alpine'
+// @ts-expect-error a plain script without types
+import adminShell from '../../../agent-skills/shared/patterns/responsive-admin-page/blade/admin-shell.js'
 import './blade.css'
 
 if (new URLSearchParams(location.search).has('dark')) document.documentElement.classList.add('dark')
@@ -30,5 +32,6 @@ if (import.meta.env.PROD && document.documentElement.hasAttribute('data-static')
   document.querySelector('main')?.prepend(note)
 } else {
   Alpine.plugin(IspaAlpine)
+  Alpine.data('adminShell', adminShell)
   Alpine.start()
 }

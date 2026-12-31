@@ -120,12 +120,12 @@ onBeforeUnmount(() => {
       <IProgress :percent="job?.percent ?? 0" :show-info="false" aria-label="Export progress" />
       <div class="flex items-center justify-between gap-3 text-sm">
         <span>{{ lost ? 'Cannot reach the server. Trying again.' : cancelling ? 'Cancelling' : `${job?.percent ?? 0}% done. You can leave this page.` }}</span>
-        <IButton variant="link" :loading="cancelling" @click="stop">Cancel export</IButton>
+        <IButton variant="link" class="dark:hover:text-primary-ink" :loading="cancelling" @click="stop">Cancel export</IButton>
       </div>
     </div>
     <div role="status" class="text-sm">
       <p v-if="job?.state === 'done'">
-        Export ready. <a v-if="job.url" :href="job.url" class="text-primary underline">Download</a>
+        Export ready. <a v-if="job.url" :href="job.url" class="text-primary-ink underline">Download</a>
       </p>
       <p v-else-if="job?.state === 'cancelled'">Export cancelled. Nothing was written.</p>
       <p v-else-if="job?.state === 'failed'">Export failed. {{ job.message }}</p>

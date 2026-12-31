@@ -79,7 +79,7 @@ export default function ActivityOverview({ load }: Props) {
             <figure className="flex flex-col gap-2">
               <figcaption className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">Entries per day</span>
-                <IButton variant="link" aria-pressed={table} onClick={() => setTable(!table)}>
+                <IButton variant="link" className="dark:hover:text-primary-ink" aria-pressed={table} onClick={() => setTable(!table)}>
                   Show as table
                 </IButton>
               </figcaption>

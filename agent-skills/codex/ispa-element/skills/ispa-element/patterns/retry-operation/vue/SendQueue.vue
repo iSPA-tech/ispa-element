@@ -78,7 +78,7 @@ async function deliver(row: Row) {
         >
           Sent
         </span>
-        <IButton v-else variant="link" :loading="states[row.id]?.status === 'sending'" :aria-label="`${states[row.id]?.status === 'failed' ? 'Retry' : 'Send'} ${row.label}`" @click="deliver(row)">
+        <IButton v-else variant="link" class="dark:hover:text-primary-ink" :loading="states[row.id]?.status === 'sending'" :aria-label="`${states[row.id]?.status === 'failed' ? 'Retry' : 'Send'} ${row.label}`" @click="deliver(row)">
           {{ states[row.id]?.status === 'failed' ? 'Retry' : 'Send' }}
         </IButton>
         <p v-if="states[row.id]?.status === 'failed'" class="w-full text-ink-muted">{{ states[row.id]!.reason }}</p>

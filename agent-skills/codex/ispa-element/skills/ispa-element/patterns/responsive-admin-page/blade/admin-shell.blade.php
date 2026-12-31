@@ -16,23 +16,15 @@
     $trail = $page['key'] === $home['key'] ? [['label' => $home['label']]] : [['label' => $home['label'], 'href' => $home['href']], ['label' => $page['label']]];
     $link = 'block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface-hover aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold';
 @endphp
-{{-- The choice is remembered on this device. --}}
-<div
-    class="min-h-dvh bg-bg text-ink"
-    x-data="{ collapsed: localStorage.getItem('admin-sidebar') === 'closed' }"
-    x-on:resize.window="window.innerWidth >= 1024 && $dispatch('ispa-dialog-close', { id: 'menu-drawer' })"
->
+{{-- `adminShell` is in admin-shell.js beside this file. --}}
+<div class="min-h-dvh bg-bg text-ink" x-data="adminShell" x-on:resize.window="widened">
     <a href="#content" class="sr-only rounded-md bg-surface focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10 focus:px-3 focus:py-2">
         Skip to content
     </a>
     <header class="flex items-center gap-3 border-b border-border bg-surface p-3">
         <x-ispa::button class="lg:hidden" x-on:click="$dispatch('ispa-dialog-open', { id: 'menu-drawer' })">Menu</x-ispa::button>
         <span class="hidden lg:block">
-            <x-ispa::button
-                aria-controls="sidebar"
-                x-bind:aria-expanded="!collapsed"
-                x-on:click="collapsed = !collapsed; localStorage.setItem('admin-sidebar', collapsed ? 'closed' : 'open')"
-            ><span x-text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">Collapse sidebar</span></x-ispa::button>
+            <x-ispa::button aria-controls="sidebar" x-bind:aria-expanded="expanded" x-on:click="fold"><span x-text="label">Collapse sidebar</span></x-ispa::button>
         </span>
         <span class="font-semibold">{{ $appName }}</span>
     </header>

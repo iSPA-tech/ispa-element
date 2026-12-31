@@ -110,7 +110,7 @@ export default function SendQueue({ load, send }: Props) {
                       Sent
                     </span>
                   ) : (
-                    <IButton variant="link" loading={state?.status === 'sending'} aria-label={`${word} ${row.label}`} onClick={() => void deliver(row)}>
+                    <IButton variant="link" className="dark:hover:text-primary-ink" loading={state?.status === 'sending'} aria-label={`${word} ${row.label}`} onClick={() => void deliver(row)}>
                       {word}
                     </IButton>
                   )}

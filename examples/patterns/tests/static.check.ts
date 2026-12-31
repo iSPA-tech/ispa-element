@@ -28,3 +28,17 @@ test('a static Blade preview says that it is one', async ({ page }) => {
   await page.goto('public-blade/login.html')
   await expect(page.getByText('Static preview')).toBeVisible()
 })
+
+test('the Blade application shell works under the policy', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page.goto('public-blade/responsive-admin-page.html')
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeHidden()
+})

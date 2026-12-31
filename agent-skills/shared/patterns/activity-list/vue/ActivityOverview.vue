@@ -75,7 +75,7 @@ onBeforeUnmount(() => controller?.abort())
         <figure class="flex flex-col gap-2">
           <figcaption class="flex items-center justify-between gap-2">
             <span class="text-sm font-semibold">Entries per day</span>
-            <IButton variant="link" :aria-pressed="table" @click="table = !table">Show as table</IButton>
+            <IButton variant="link" class="dark:hover:text-primary-ink" :aria-pressed="table" @click="table = !table">Show as table</IButton>
           </figcaption>
           <table v-if="table" class="w-full max-w-xs text-sm">
             <thead>

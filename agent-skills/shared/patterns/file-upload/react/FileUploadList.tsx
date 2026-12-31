@@ -105,13 +105,13 @@ export default function FileUploadList({ action = '', send, maxMegabytes = 2, ma
             <li key={item.uid} className="flex flex-col gap-1 py-2 text-sm">
               <div className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 wrap-break-word">{item.file.name}</span>
-                <span className={item.status === 'error' ? 'text-danger' : 'text-ink-muted'}>{words[item.status]}</span>
+                <span className={item.status === 'error' ? 'text-danger-ink' : 'text-ink-muted'}>{words[item.status]}</span>
                 {item.status === 'error' && (
-                  <IButton variant="link" aria-label={`Retry ${item.file.name}`} onClick={() => upload(item)}>
+                  <IButton variant="link" className="dark:hover:text-primary-ink" aria-label={`Retry ${item.file.name}`} onClick={() => upload(item)}>
                     Retry
                   </IButton>
                 )}
-                <IButton variant="link" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item.uid)}>
+                <IButton variant="link" className="dark:hover:text-primary-ink" aria-label={`Remove ${item.file.name}`} onClick={() => remove(item.uid)}>
                   Remove
                 </IButton>
               </div>

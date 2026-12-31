@@ -120,7 +120,7 @@ export default function ExportJob({ start, status, cancel, storageKey = 'export-
           <IProgress percent={job?.percent ?? 0} showInfo={false} aria-label="Export progress" />
           <div className="flex items-center justify-between gap-3 text-sm">
             <span>{lost ? 'Cannot reach the server. Trying again.' : cancelling ? 'Cancelling' : `${job?.percent ?? 0}% done. You can leave this page.`}</span>
-            <IButton variant="link" loading={cancelling} onClick={() => void stop()}>
+            <IButton variant="link" className="dark:hover:text-primary-ink" loading={cancelling} onClick={() => void stop()}>
               Cancel export
             </IButton>
           </div>
@@ -131,7 +131,7 @@ export default function ExportJob({ start, status, cancel, storageKey = 'export-
           <p>
             Export ready.{' '}
             {job.url && (
-              <a href={job.url} className="text-primary underline">
+              <a href={job.url} className="text-primary-ink underline">
                 Download
               </a>
             )}
