@@ -10,6 +10,7 @@ on:
       - 'examples/form-validation-vue/**'
       - 'examples/library-management/**'
       - 'examples/patterns/**'
+      - 'examples/playground/**'
       - 'examples/project-tasks/**'
       - 'agent-skills/shared/patterns/**'
       - '.github/workflows/examples.yml'
@@ -33,6 +34,7 @@ jobs:
           - { project: form-validation-vue, test: npm run test:browser }
           - { project: library-management, test: npm test && npm run test:browser }
           - { project: patterns, test: npm test && DARK=1 npm test }
+          - { project: playground, test: npm test }
           - { project: project-tasks, test: npm test && npm run test:browser }
     defaults:
       run:
@@ -46,13 +48,13 @@ jobs:
           cache-dependency-path: examples/${{ matrix.project }}/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # The Blade pages of the patterns are rendered by the published Blade package.
-      - if: matrix.project == 'patterns'
+      # The Blade pages of the patterns and of the playground are rendered by the published Blade package.
+      - if: matrix.project == 'patterns' || matrix.project == 'playground'
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: intl
-      - if: matrix.project == 'patterns'
+      - if: matrix.project == 'patterns' || matrix.project == 'playground'
         run: composer install --no-interaction --no-progress
       - run: npm run build
       - run: ${{ matrix.test }}
