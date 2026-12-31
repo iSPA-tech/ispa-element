@@ -29,7 +29,7 @@ export class FieldError extends Error {
 
 export const PAGE_SIZE = 10
 /** A column of the board shows this many cards; the list has the rest. */
-export const COLUMN_SIZE = 12
+export const COLUMN_SIZE = 10
 
 export interface TaskRow extends Task {
   ref: string

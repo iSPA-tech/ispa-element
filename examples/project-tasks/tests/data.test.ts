@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { COLUMN_SIZE, createApi, FieldError, ServerError, StaleError, type TaskQuery } from '../src/data/api'
 import { seed } from '../src/data/seed'
-import { load, STORAGE_KEY, STORAGE_VERSION } from '../src/data/store'
+import { load, STORAGE_VERSION } from '../src/data/store'
 import { addDays, setClock, today } from '../src/domain/dates'
 import { isOpen, KEY_PATTERN, projectConflicts, projectRefusals, taskRefusals } from '../src/domain/rules'
 import type { TaskInput } from '../src/domain/types'
