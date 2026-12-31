@@ -190,6 +190,63 @@ describe('a validate() that is no submit, while somebody types', () => {
     expect(f.model.color).toBe('#abcdef')
   })
 
+  // Whoever saves after `await validate()` would save the value before.
+  const UNFINISHED = 'Finish typing in this field first'
+  it.each([
+    ['<IInputNumber v-model="model.x" name="x" :max="10" />', 5, '99', 10],
+    ['<IInputNumber v-model="model.x" name="x" :max="10" />', 5, 'abc', 5],
+    ['<IColorInput v-model="model.x" name="x" />', '#112233', '#abcdef', '#abcdef'],
+  ])('refuses to give the value before for text that is another one: %s, %s, then %s', async (field, before, text, after) => {
+    for (const named of [true, false]) {
+      const form = ref<{ validate: (names?: string[]) => Promise<unknown> }>()
+      const f = setup(place(named, field), { form })
+      f.model.x = before
+      await flushPromises()
+      await f.type('x', text)
+      await expect(form.value!.validate()).rejects.toMatchObject({ outOfDate: false, errorFields: [{ name: named ? ['x'] : [], errors: [UNFINISHED] }] })
+      expect([f.box('x').element.value, f.model.x]).toEqual([text, before])
+      if (named) await expect(form.value!.validate(['x'])).rejects.toMatchObject({ errorFields: [{ name: ['x'] }] })
+      f.box('x').element.blur()
+      await flushPromises()
+      await expect(form.value!.validate()).resolves.toBeDefined()
+      expect(f.model.x).toBe(after)
+    }
+  })
+
+  it.each([[':precision="2"', 19.999], [':min="1"', 0]])('gives the value of the page back that nobody has touched: %s, %s', async (limit, copies) => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(true, `<IInputNumber v-model="model.x" name="x" ${limit} />`), { form })
+    f.model.x = copies
+    await flushPromises()
+    f.box('x').element.focus()
+    await flushPromises()
+    await expect(form.value!.validate()).resolves.toMatchObject({ x: copies })
+  })
+
+  it.each([['7', 7], ['7.', 7], ['7.00', 7], ['', null]])('gives the number that the text "%s" is already', async (text, copies) => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup(place(true, '<IInputNumber v-model="model.x" name="x" :max="10" />'), { form })
+    f.model.x = 5
+    await flushPromises()
+    await f.type('x', text)
+    await expect(form.value!.validate()).resolves.toMatchObject({ x: copies })
+    expect(f.box('x').element.value).toBe(text)
+  })
+
+  it('names a field once that a rule refuses too, and asks no field that the page disabled', async () => {
+    const form = ref<{ validate: () => Promise<unknown> }>()
+    const f = setup('<IForm ref="form" :model="model"><IFormItem name="x" :rules="[{ required: true, message: \'Needed\' }]"><IInputNumber v-model="model.x" name="x" :max="10" :disabled="model.off" /></IFormItem></IForm>', { form })
+    f.model.x = null
+    f.model.off = false
+    await flushPromises()
+    await f.type('x', '99')
+    await expect(form.value!.validate()).rejects.toMatchObject({ errorFields: [{ name: ['x'], errors: ['Needed'] }] })
+    f.model.x = 4
+    f.model.off = true
+    await flushPromises()
+    await expect(form.value!.validate()).resolves.toMatchObject({ x: 4 })
+  })
+
   it('leaves a tag as it is typed, and a submit takes it', async () => {
     const form = ref<{ validate: () => Promise<unknown> }>()
     const f = setup('<IForm ref="form" :model="model" @finish="finish"><IFormItem name="tags"><ISelect v-model="model.tags" mode="tags" /></IFormItem></IForm>', { form })
@@ -197,7 +254,7 @@ describe('a validate() that is no submit, while somebody types', () => {
     const box = f.w.get<HTMLInputElement>('input')
     box.element.focus()
     await box.setValue('ne')
-    await form.value!.validate()
+    await expect(form.value!.validate()).rejects.toMatchObject({ outOfDate: false, errorFields: [{ name: ['tags'], errors: [UNFINISHED] }] })
     expect([box.element.value, f.model.tags]).toEqual(['ne', []])
     await box.setValue('new')
     await f.submit()

@@ -217,6 +217,26 @@ class TreeTest extends TestCase
         $this->assertSame([], $posted('name="rights" load-url="/api/rights"'));
     }
 
+    public function test_parent_keys_make_the_parent_of_a_key_that_loads_later_half_checked(): void
+    {
+        $tree = fn (string $more) => $this->dom($this->render('<x-ispa::tree :tree-data="$data" :checked-keys="[\'9\', \'old\']" checkable load-url="/x" '.$more.' />', ['data' => [['key' => 1, 'title' => 'Books'], ['key' => 2, 'title' => 'Pages']]]));
+        // Books (1) > a group that is not loaded either (5) > the saved right (9). Only the way of the saved keys goes to the page.
+        $dom = $tree('name="rights" :parent-keys="collect([1 => null, 5 => 1, 9 => 5, 77 => 2])"');
+        $root = $dom->query('//*[@role="tree"]')->item(0);
+        $this->assertSame('mixed', $this->item($dom, '1')->getAttribute('aria-checked'));
+        $this->assertSame('false', $this->item($dom, '2')->getAttribute('aria-checked'));
+        $this->assertSame('1', $root->getAttribute('data-unplaced'));
+        $this->assertStringContainsString('parentKeys', $root->getAttribute('x-data'));
+        $this->assertStringNotContainsString('77', $root->getAttribute('x-data'));
+        $dom = $tree('name="rights"');
+        $this->assertSame('false', $this->item($dom, '1')->getAttribute('aria-checked'));
+        $this->assertSame('2', $dom->query('//*[@role="tree"]')->item(0)->getAttribute('data-unplaced'));
+        // Without a name nothing is posted, but the keys are there for the `check` event.
+        $dom = $tree('');
+        $this->assertSame(2, $dom->query('//input[@data-part="unloaded"][not(@name)]')->length);
+        $this->assertSame(0, $dom->query('//noscript')->length);
+    }
+
     public function test_the_switcher_carries_the_expand_and_collapse_names(): void
     {
         $dom = $this->dom($this->tree());

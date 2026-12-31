@@ -12,7 +12,7 @@
   "vue":{
    "package":"@ispa-tech/element-vue",
    "setup":{
-    "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+    "install":["npm install --save-exact @ispa-tech/element-vue @ispa-tech/element-tokens dayjs"],
     "code":[
      "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
     ],
@@ -23,7 +23,7 @@
   "react":{
    "package":"@ispa-tech/element-react",
    "setup":{
-    "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+    "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
     "code":[
      "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
     ],
@@ -65,7 +65,10 @@
   "blade":{
    "package":"ispa-tech/element-blade",
    "setup":{
-    "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+    "install":[
+     "composer require ispa-tech/element-blade:<version>",
+     "npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>"
+    ],
     "code":[
      "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
      "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"

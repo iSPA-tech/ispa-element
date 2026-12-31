@@ -206,7 +206,7 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
   "code":[
    "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
   ],
@@ -295,6 +295,8 @@
    ]
   },
   "adapter_notes":[
+   "`search` (`onSearch` in React) does not follow each step. It carries the text when the composition ends, at once, or when the text has stayed the same for 400 ms in the middle of it. Each text comes once. On Android most keyboards compose every word, also in English: a person who types `heron` and waits gets results.",
+   "In Vue and Blade the marks count: `dang` does not find \"Đặng\". React, HTML, Svelte and Astro find it. A `filterOption` function can decide otherwise.",
    "React: `onSearch` tells what is typed and erased. There is no event for opening and closing, and the clear button and a choice empty the text without `onSearch`; in Vue the clear button sends `search` with an empty text. A page that wants the full list back after a choice loads it in `onChange`."
   ]
  },

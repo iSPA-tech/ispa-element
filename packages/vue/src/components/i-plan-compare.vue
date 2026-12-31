@@ -9,6 +9,7 @@
 import { safeHref } from '@ispa-tech/element-core'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useIspaConfig } from '../config'
+import { useRestored, useRestoredBoxes } from '../form-restored'
 
 defineOptions({ name: 'IPlanCompare' })
 
@@ -42,6 +43,8 @@ const text = (key: string, fallback: string) => config.t(`ispa.plan-compare.${ke
 const differences = ref(props.differencesOnly)
 watch(() => props.differencesOnly, (value) => (differences.value = value))
 const count = ref<number | null>(props.seats)
+useRestoredBoxes((input) => (input.type === 'checkbox' ? differences.value : undefined))
+useRestored()
 watch(() => props.seats, (value) => (count.value = value))
 
 const hasId = (item: { id: unknown } | null | undefined) => !!item && (typeof item.id === 'string' || typeof item.id === 'number')

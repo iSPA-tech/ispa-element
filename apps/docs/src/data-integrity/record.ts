@@ -13,8 +13,8 @@ export const modelIs = (fn: () => unknown): void => void (read = fn)
 /** Hands the values to the server of the test. The test decides when it answers, and what. */
 export const send = (values: unknown): Promise<Response> => fetch(SENT, { method: 'POST', body: JSON.stringify(values) })
 
-// Last of all listeners, so `stopped` says whether a component or the page held the browser back.
-addEventListener('submit', (event) => {
+// Last of all listeners, so `stopped` says whether a component or the page held the browser back. A server that renders the page has no such function.
+globalThis.addEventListener?.('submit', (event) => {
   const form = event.target as HTMLFormElement
   submits.push({
     form: form.getAttribute('aria-label') ?? '',
@@ -24,4 +24,4 @@ addEventListener('submit', (event) => {
     stopped: event.defaultPrevented,
   })
 })
-Object.assign(window, { di: { submits: () => submits, model: () => copy(read()) } })
+Object.assign(globalThis, { di: { submits: () => submits, model: () => copy(read()) } })

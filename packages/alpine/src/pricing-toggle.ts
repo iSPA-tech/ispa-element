@@ -1,7 +1,7 @@
 // Ported from Lucian UX/UI Prompt #056 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#056
 // Port: the element script as an Alpine data component on the element core; the billing switch is ispaSegmented and
 // the prices are x-ispa-count in odometer mode.
-import { moveIndicator, observeIndicator, type IndicatorBox } from '@ispa-tech/element-core'
+import { moveIndicator, observeIndicator, onRestored, type IndicatorBox } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Cycle = 'monthly' | 'yearly'
@@ -32,6 +32,7 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
   let root: HTMLElement | null = null
   let highlight: HTMLElement | null = null
   let stopObserving: (() => void) | null = null
+  let stopRestored: (() => void) | null = null
   let readyFrame = 0
   // Where the highlight was last put: the start of the next move.
   let last: IndicatorBox | null = null
@@ -63,6 +64,9 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
       stopObserving = observeIndicator(root, () => root?.querySelectorAll<HTMLElement>('[data-part="plan"]')[this.plan] ?? null, () => this.place())
       // The first placement has no transition; later moves do.
       if (typeof requestAnimationFrame === 'function') readyFrame = requestAnimationFrame(() => highlight?.setAttribute('data-ready', ''))
+
+      // A browser that opens the page again chooses a radio, and the prices would still be those of the plan here.
+      stopRestored = onRestored(root, (changed) => (changed as HTMLInputElement[]).forEach((radio) => radio.matches('[data-part="plan"] input[type="radio"]') && (radio.checked = Number(radio.value) === this.plan)))
 
       this.$watch('plan', () => {
         this.moved = true
@@ -105,6 +109,7 @@ export function ispaPricingToggle(options: PricingToggleOptions = {}) {
       }
       stopObserving?.()
       stopObserving = null
+      stopRestored?.()
       root = highlight = null
     },
   }

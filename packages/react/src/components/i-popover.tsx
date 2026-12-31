@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/popover.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/popover
  */
-import { anchorTo, bemClasses, isUnderDialog, ownPanel, popoverRecipe, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, isUnderDialog, ownPanel, popoverRecipe, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
@@ -90,7 +90,7 @@ export function IPopover({ children, title, content, placement = 'top', trigger 
     }
     const onKey = (event: KeyboardEvent) => {
       // A dialog over the panel is the layer on top: the key is for it.
-      if (event.key !== 'Escape' || (panel.current && isUnderDialog(panel.current, event))) return
+      if (event.key !== 'Escape' || isImeKey(event) || (panel.current && isUnderDialog(panel.current, event))) return
       event.preventDefault()
       event.stopPropagation()
       // The focus goes back only when it was here: a panel opened by the pointer must not take it from another field.

@@ -6,10 +6,11 @@
   Docs: https://element.ispa.tech/components/textarea
 -->
 <script setup lang="ts">
-import { recipeClasses, textareaRecipe } from '@ispa-tech/element-core'
+import { recipeClasses, textareaRecipe, isImeKey, createComposition } from '@ispa-tech/element-core'
 import { computed, nextTick, onMounted, ref, useAttrs, watch, type PropType } from 'vue'
 import { FIELD_DISABLED, fieldWidth } from '../control-size'
 import { useFormField } from '../form-field'
+import { useRestoredText } from '../form-restored'
 import { countGraphemes } from '../text'
 
 // class and style go to the root; every other attribute, listeners included, goes to the textarea.
@@ -39,6 +40,7 @@ const field = useFormField()
 
 const textarea = ref<HTMLTextAreaElement | null>(null)
 const text = ref(String(props.modelValue ?? props.defaultValue ?? ''))
+useRestoredText(props, () => textarea.value, (typed) => (text.value = typed))
 // The height is written to the element, not bound: a measure clears it, and a binding with an unchanged value would not
 // write it back.
 let sized = false
@@ -95,7 +97,7 @@ watch(
 watch([text, () => props.autoSize], () => nextTick(resize))
 onMounted(resize)
 
-let composing = false
+const composition = createComposition()
 function commit(event: Event) {
   const value = (event.target as HTMLTextAreaElement).value
   text.value = value
@@ -106,17 +108,19 @@ function commit(event: Event) {
 }
 function onInput(event: Event) {
   // The text is held back, but kept: a render in the middle of a composition must not put the old text back.
-  if (composing) text.value = (event.target as HTMLTextAreaElement).value
+  if (composition.holds(event)) text.value = (event.target as HTMLTextAreaElement).value
   else commit(event)
 }
 function onCompositionEnd(event: Event) {
-  composing = false
+  composition.end()
   commit(event)
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.isComposing && !composing) emit('pressEnter', event)
+  if (event.key === 'Enter' && !isImeKey(event) && !composition.on) emit('pressEnter', event)
 }
 function onBlur(event: FocusEvent) {
+  // Left without an end: the text counts as it is.
+  if (composition.end()) commit(event)
   emit('blur', event)
   field.onFieldBlur()
 }
@@ -143,7 +147,7 @@ defineExpose({ focus: () => textarea.value?.focus(), blur: () => textarea.value?
         :aria-required="($attrs['aria-required'] as 'true' | 'false' | undefined) ?? field.required()"
         :aria-describedby="field.describedBy(attrs['aria-describedby'])"
         @input="onInput"
-        @compositionstart="composing = true"
+        @compositionstart="composition.start"
         @compositionend="onCompositionEnd"
         @keydown="onKeydown"
         @focus="emit('focus', $event)"

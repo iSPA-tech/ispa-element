@@ -199,7 +199,10 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "install":[
+   "composer require ispa-tech/element-blade:<version>",
+   "npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>"
+  ],
   "code":[
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
    "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
@@ -267,7 +270,7 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "**In any other form, and in every form of the other packages**, the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, or a choice that **OK** has not confirmed, Vue, and Blade with `x-model`, stop the submit once and make it again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` sends the form as it is, and `form.submit()` in a script asks nobody.",
+   "**In any other form, and in every form of the other packages**, the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, or a choice that **OK** has not confirmed, Vue, and Blade with `x-model`, stop the submit once and make it again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` skips this check and sends the form as it is; its `submit` event still comes, so a handler of the page can stop it. `form.submit()` in a script raises no event, and nothing can stop it. In both cases the server has to check the date.",
    "**The old value is not in the form data** while HTML, Astro, Svelte, Alpine and Blade refuse a text: the native inputs lose their `name`, and the hidden inputs of Blade are disabled, until the refusal ends. A React picker with a `name` posts the text that it shows, never the old one, and a page that sends its own state does so from `onSubmit`, which does not run.",
    "**Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`.",
    "**Text that the server wrote back** (Blade, `old()`) and that is no date is typed text: it stays, and the form is not sent with an empty value in its place."

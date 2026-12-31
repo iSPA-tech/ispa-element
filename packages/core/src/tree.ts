@@ -19,6 +19,9 @@ export type TreeNode = {
   disabled: boolean
 }
 
+/** The parent of a key, for keys whose node is not loaded: `{ 'books.write': 'books' }`. Parents that are not loaded either need an entry of their own. */
+export type TreeParents = Readonly<Record<string, TreeKey | null | undefined>>
+
 export type TreeRow = { node: TreeNode; level: number; posInSet: number; setSize: number }
 
 export function buildTree(data: unknown[], names: TreeFieldNames = {}, parent: TreeNode | null = null): TreeNode[] {
@@ -69,15 +72,40 @@ export function allExpandableKeys(roots: TreeNode[]): TreeKey[] {
   return keys
 }
 
+/**
+ * The keys of `keys` that have no node in the tree (not loaded yet, left out by the page, or deleted), each with the nearest node above it that the tree
+ * has. Null when `parents` does not lead to one: nothing can tell under which node such a key stands.
+ */
+export function unloadedKeys(roots: TreeNode[], keys: readonly TreeKey[], parents: TreeParents = {}): Map<TreeKey, TreeNode | null> {
+  const known = new Set<TreeKey>()
+  const byName = new Map<string, TreeNode>()
+  const walk = (list: TreeNode[]) => list.forEach((n) => (known.add(n.key), byName.set(String(n.key), n), walk(n.children)))
+  walk(roots)
+  const places = new Map<TreeKey, TreeNode | null>()
+  for (const key of keys) {
+    if (known.has(key)) continue
+    const seen = new Set<string>()
+    let at = String(key)
+    let node: TreeNode | null = null
+    while (!node && !seen.has(at) && Object.hasOwn(parents, at)) {
+      seen.add(at)
+      at = String(parents[at])
+      node = byName.get(at) ?? null
+    }
+    places.set(key, node)
+  }
+  return places
+}
+
 /** The nodes with no children that a click on `node` reaches: a disabled node, and everything under it, keeps its state. */
 const reachableLeaves = (node: TreeNode): TreeNode[] =>
   node.children.length ? node.children.filter((c) => !c.disabled).flatMap(reachableLeaves) : [node]
 
 /**
  * Checked and half checked keys for the keys the page holds. A parent key stands for everything under it, and a
- * parent is checked when all its children are (`checkStrictly` off).
+ * parent is checked when all its children are. With `parents`, a node is half checked too when a checked key that is not loaded stands under it.
  */
-export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checked: Set<TreeKey>; half: Set<TreeKey> } {
+export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[], parents?: TreeParents): { checked: Set<TreeKey>; half: Set<TreeKey> } {
   const given = new Set(keys)
   const checked = new Set<TreeKey>()
   const half = new Set<TreeKey>()
@@ -89,6 +117,7 @@ export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checke
     }
   }
   mark(roots, false)
+  if (parents) for (const node of unloadedKeys(roots, keys, parents).values()) if (node) half.add(node.key)
   // Bottom up: a parent is checked when all its children are, half when only some are.
   const settle = (n: TreeNode): void => {
     if (!n.children.length) return
@@ -105,9 +134,9 @@ export function checkInfo(roots: TreeNode[], keys: readonly TreeKey[]): { checke
  * The checked keys after `node` is checked or unchecked, in tree order. A parent passes the click to everything under it except disabled
  * nodes, which keep their state, and follows its children: it is checked when all of them are. A click checks as long as one node it
  * reaches is unchecked, so a parent with a disabled child still turns on and off. A key that is not in the tree (its node is not loaded yet)
- * stays, first in the list.
+ * stays, first in the list, unless `parents` says that it stands under the node that is unchecked.
  */
-export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: TreeNode): TreeKey[] {
+export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: TreeNode, parents?: TreeParents): TreeKey[] {
   const { checked } = checkInfo(roots, keys)
   const leaves = reachableLeaves(node)
   const turnOn = leaves.some((n) => !checked.has(n.key))
@@ -123,17 +152,22 @@ export function toggleCheck(roots: TreeNode[], keys: readonly TreeKey[], node: T
     else checked.delete(n.key)
   }
   roots.forEach(settle)
-  const known = new Set<TreeKey>()
   const out: TreeKey[] = []
   const walk = (list: TreeNode[]) => {
     for (const n of list) {
-      known.add(n.key)
       if (checked.has(n.key)) out.push(n.key)
       walk(n.children)
     }
   }
   walk(roots)
-  return [...keys.filter((key) => !known.has(key)), ...out]
+  const places = unloadedKeys(roots, keys, parents)
+  const cleared = (key: TreeKey) => {
+    if (turnOn || !leaves.length) return false
+    let at = places.get(key) ?? null
+    while (at && at !== node && !at.disabled) at = at.parent
+    return at === node
+  }
+  return [...keys.filter((key) => places.has(key) && !cleared(key)), ...out]
 }
 
 /**

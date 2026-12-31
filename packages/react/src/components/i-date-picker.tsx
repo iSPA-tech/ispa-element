@@ -6,7 +6,7 @@
  * with `showTime` also picker-time.css and picker-option.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/date-picker
  */
-import { addDays, bemClasses, datePickerRecipe, formatDate, pickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, bemClasses, datePickerRecipe, formatDate, pickerRecipe, readPickerText, startOfDay, weekStartOf, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
@@ -144,7 +144,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (disabled || event.nativeEvent.isComposing) return
+    if (disabled || isImeKey(event.nativeEvent)) return
     if (event.key === 'ArrowDown' && !event.altKey) {
       event.preventDefault()
       setOpen(true)

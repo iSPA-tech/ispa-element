@@ -172,6 +172,11 @@ describe('ITable', () => {
     expect(document.querySelector<HTMLElement>('table')!.style.getPropertyValue('width')).toBe('900px')
     expect(document.querySelector('[data-part="scroll"]')!.className).toContain('overflow-x-auto')
 
+    // A control that gets the focus is scrolled clear of the fixed columns.
+    const padded = document.querySelector<HTMLElement>('[data-part="scroll"]')!.style
+    expect([padded.getPropertyValue('--i-table-fixed-left'), padded.getPropertyValue('--i-table-fixed-right')]).toEqual(['200px', '90px'])
+    expect(document.querySelector('[data-part="scroll"]')!.className).toMatch(/scroll-pl-\(--i-table-fixed-left\).*scroll-pr-\(--i-table-fixed-right\)/)
+
     // Scrolled: the shadow shows on the last left column.
     const scroller = document.querySelector<HTMLElement>('[data-part="scroll"]')!
     Object.defineProperty(scroller, 'scrollLeft', { value: 40, configurable: true })

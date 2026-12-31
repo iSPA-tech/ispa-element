@@ -6,11 +6,12 @@
   Docs: https://element.ispa.tech/components/input-number
 -->
 <script setup lang="ts">
-import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
+import { inputNumberRecipe, parseNumberText, plainNumber, recipeClasses, settledNumber, stepNumber, toNumberValue, typedNumber, isImeKey } from '@ispa-tech/element-core'
 import { computed, ref, useAttrs, useSlots, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { controlSize, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
+import { useRestored } from '../form-restored'
 import { useHeldText } from '../pickers/use-held-text'
 
 // class and style go to the root; every other attribute, listeners included, goes to the input.
@@ -66,6 +67,7 @@ const parse = (textValue: string) => parseNumberText(textValue, props.parser)
 
 const current = ref<number | null>(toNumberValue(props.modelValue))
 const text = ref(display(current.value))
+useRestored()
 
 watch(
   () => props.modelValue,
@@ -143,7 +145,9 @@ useHeldText({
   unread,
   // Only the field that has the focus is unread.
   settle: () => unread() && settle(),
-  keepsTyping: true,
+  // The text "7." is the 7 already, and a text that is no number stands for none. What the control wrote itself is no typing, also for a value of the
+  // page that the limits do not allow.
+  keepsTyping: () => text.value !== display(current.value) && (current.value === null || text.value !== plain(current.value)) && (settledNumber(text.value, current.value, limits.value, props.parser) !== current.value || (text.value.trim() !== '' && parse(text.value) === null)),
   cancel: () => (text.value = display(current.value)),
   reset: () => {
     current.value = toNumberValue(props.modelValue)
@@ -176,7 +180,7 @@ function stepBy(direction: 1 | -1, factor = 1) {
   emit('step', next, { offset, type: direction === 1 ? 'up' : 'down' })
 }
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && !event.isComposing) {
+  if (event.key === 'Enter' && !isImeKey(event)) {
     settle()
     emit('pressEnter', event)
     return

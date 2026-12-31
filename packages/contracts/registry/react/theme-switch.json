@@ -42,15 +42,23 @@
    "variant":{"type":"string","doc":"`segmented` (Light, Dark, System) or `toggle` (one button for light and dark)."}
   },
   "events":{"onChange":{"type":"(choice: ThemeChoice) => void","doc":"The person chose another theme. It is applied and remembered already."}},
+  "functions":{
+   "applyTheme":{
+    "type":"(choice: ThemeChoice) => void",
+    "doc":"Put the resolved theme on `<html data-theme>` and remember the choice. The choice is written only when it differs from what is stored, so `applyTheme(readTheme())` at start-up writes nothing. Blocked storage is ignored."
+   },
+   "readTheme":{"type":"() => ThemeChoice","doc":"The visitor's choice from `localStorage['ispa.theme']`; `system` when nothing valid is stored or storage is blocked."}
+  },
   "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
   "importable":{"ThemeChoice":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
+ "exports":[{"name":"applyTheme","kind":"function","unverified":true},{"name":"IThemeSwitch","kind":"component"},{"name":"readTheme","kind":"function","unverified":true}],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
   "code":[
    "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
   ],
@@ -88,7 +96,7 @@
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
   "adapter_notes":[
    "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
-   "React: the same two functions in the app entry, before `render`. A page that a server draws needs a script in `<head>` instead."
+   "React: the same two functions from `@ispa-tech/element-react` in the app entry, before `render`. A page that a server draws needs a script in `<head>` instead."
   ]
  },
  "deprecated":[],

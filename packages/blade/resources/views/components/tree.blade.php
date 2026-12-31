@@ -1,13 +1,15 @@
 {{--
   What it does: Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.
   How to use it: props treeData, fieldNames, blockNode, showLine, defaultExpandAll, defaultExpandedKeys, expandedKeys,
-  selectedKeys, checkedKeys, checkable, name, loadUrl; slot empty (shown while there are no nodes; the text "No data" without it). `treeData` is a list of
+  selectedKeys, checkedKeys, checkable, name, loadUrl, parentKeys; slot empty (shown while there are no nodes; the text "No data" without it). `treeData` is a list of
   ['key' => ..., 'title' => ..., 'children' => [...], 'isLeaf' => ..., 'disabled' => ...] (`fieldNames` renames them).
   The server writes the final state: open nodes, `aria-selected`, `aria-checked` (`mixed` for a parent with some children
   checked) and, with `name`, one hidden `name[]` input per node that posts when the node is checked, and one
   per checked key whose node comes later with `load-url`. Alpine (`ispaTree`)
   adds opening and closing, the WAI-ARIA treeview keys, checking (the hidden inputs follow) and the children that load
   from `load-url` (GET `?key=<node key>`, a JSON list of child nodes).
+  `parentKeys` names the parent of each checked key that loads later (`$rights->pluck('parent_id', 'id')`): with it the parent shows as half checked and
+  unchecking it takes the key away. `data-unplaced` on the tree counts the checked keys whose parent is not known; these stay whatever is unchecked.
   Footprint: fluid, height rows of 24px, 32px with block nodes.
   Vue twin: i-tree. The Vue `loadData` function and `title` slot cannot cross from Blade: `load-url` and the node's
   `title` string replace them.
@@ -25,6 +27,7 @@
     'checkable' => false,
     'name' => null,
     'loadUrl' => null,
+    'parentKeys' => null,
     'empty' => null,
 ])
 @php
@@ -81,6 +84,33 @@
         }
     };
     $mark($nodes, false);
+    // Checked keys whose nodes load later: `under` names the nearest node above each, as far as `parentKeys` says, and `chains` is what Alpine needs of it.
+    $known = [];
+    $index = function (array $list) use (&$index, &$known): void {
+        foreach ($list as $node) {
+            $known[$node['key']] = true;
+            $index($node['children']);
+        }
+    };
+    $index($nodes);
+    $parents = collect($parentKeys ?? [])->filter(fn ($parent) => filled($parent))->map(fn ($parent) => (string) $parent)->all();
+    $later = $checkable && filled($loadUrl) ? array_values(array_unique(array_filter($given, fn ($key) => ! isset($known[$key])))) : [];
+    $under = [];
+    $chains = [];
+    foreach ($later as $key) {
+        $at = $key;
+        $seen = [];
+        while (isset($parents[$at]) && ! isset($seen[$at])) {
+            $seen[$at] = true;
+            $chains[$at] = $parents[$at];
+            $at = $parents[$at];
+            if (isset($known[$at])) {
+                $under[$key] = $at;
+                $half[$at] = true;
+                break;
+            }
+        }
+    }
     $settle = function (array $node) use (&$settle, &$checked, &$half): void {
         if ($node['children'] === []) {
             return;
@@ -162,28 +192,33 @@
     // `loadUrl` is last and always there (empty when unused), so the JSON never ends in two closing braces in a row.
     $config = \Illuminate\Support\Js::from([
         'fieldNames' => $names,
+        ...($chains === [] ? [] : ['parentKeys' => (object) $chains]),
         'loadUrl' => filled($loadUrl) ? (string) $loadUrl : '',
     ]);
     $showLines = $showLine !== false;
 
     // A checked key whose node loads later is posted by an input of its own, which Alpine takes away when the node is there. The input is disabled until
     // Alpine knows it: a script from before it would go on to post a key that was unticked. Without scripts, and without nodes, nothing can be unticked.
-    $unloaded = $checkable && filled($postName) && filled($loadUrl) ? array_values(array_unique(array_diff($given, array_column($rows, 'key')))) : [];
+    // Without a `name` it posts nothing, and the key is still in the list of the `check` event.
+    $unplaced = count($later) - count($under);
 @endphp
 {{-- A tree role without tree items is an error for a screen reader, so the text stands alone. --}}
 @if ($nodes === [])
-<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}@foreach ($unloaded as $key)<input type="hidden" name="{{ $postName }}" value="{{ $key }}">@endforeach</div>
+<div {{ $attributes->class('i-tree px-1 py-2 text-sm text-ink-muted')->merge(['id' => $id]) }} data-part="empty">{{ filled((string) $empty) ? $empty : __('ispa-element::element.tree.empty') }}@foreach (filled($postName) ? $later : [] as $key)<input type="hidden" name="{{ $postName }}" value="{{ $key }}">@endforeach</div>
 @else
 <div {{ $attributes->class('i-tree')->merge([
     'id' => $id,
     'role' => 'tree',
     'data-block' => $blockNode ? 'true' : null,
     'aria-multiselectable' => null,
+    'data-unplaced' => $unplaced ?: null,
     'x-data' => "ispaTree({$config})",
 ]) }}>
-@foreach ($unloaded as $key)
-<input type="hidden" name="{{ $postName }}" value="{{ $key }}" data-part="unloaded" disabled>
+@foreach ($later as $key)
+<input type="hidden" @if (filled($postName)) name="{{ $postName }}" @endif value="{{ $key }}" data-part="unloaded" disabled>
+@if (filled($postName))
 <noscript><input type="hidden" name="{{ $postName }}" value="{{ $key }}"></noscript>
+@endif
 @endforeach
 @foreach ($rows as $row)
 @for ($i = 0; $i < $row['close']; $i++)

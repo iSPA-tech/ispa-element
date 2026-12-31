@@ -22,6 +22,7 @@
   import '@ispa-tech/element-css/radio-card.css'
   import { bemClasses, radioCardRecipe, radioGroupRecipe, radioRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
+  import { restored } from '../behaviour.svelte.ts'
 
   /** `required` and the two messages of `IForm` go to the radios; every other attribute goes to the group. */
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'onchange'> {
@@ -52,9 +53,14 @@
   const dot = bemClasses(radioRecipe)
   const data = (option: IRadioOption) => Object.fromEntries(Object.entries(option).filter(([key]) => key.startsWith('data-')))
   const shared = $derived({ name, required, 'data-value-missing': missing, 'data-message': message })
+  let box = $state<HTMLDivElement>()
+  restored(() => box, () => value, (changed) => {
+    const chosen = changed.find((input) => input.checked)
+    if (chosen) value = options.find((option) => String(option.value) === chosen.value)?.value
+  })
 </script>
 
-<div role="radiogroup" {...rest} class={[group.root, className]} style={cards ? [`--cols: ${cols}`, style].filter(Boolean).join('; ') : style}>
+<div role="radiogroup" {...rest} class={[group.root, className]} bind:this={box} style={cards ? [`--cols: ${cols}`, style].filter(Boolean).join('; ') : style}>
   {#each options as option (option.value)}
     <label class={cards ? card.root : dot.root}>
       <input

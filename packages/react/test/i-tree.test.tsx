@@ -242,4 +242,21 @@ describe('ITree', () => {
     expect(empty()).toBeNull()
     expect(keys()).toEqual(['a', 'b', 'c'])
   })
+
+  it('parentKeys: a saved key under a node that is not loaded makes it half checked, and goes when it is cleared; the others are told', async () => {
+    const nodes = [{ key: 'books', title: 'Books' }, { key: 'pages', title: 'Pages', isLeaf: true }]
+    const parents = { write: 'books' }
+    const heard = vi.fn()
+    function Page() {
+      const [checked, setChecked] = useState<Array<string | number>>(['write', 'old'])
+      return <ITree treeData={nodes} checkable loadData={() => {}} parentKeys={parents} checkedKeys={checked} onCheck={(next, info) => (heard(next, info.unplacedKeys), setChecked(next))} />
+    }
+    render(<Page />)
+    expect(item('books').getAttribute('aria-checked')).toBe('mixed')
+    expect(document.querySelector('[role="tree"]')!.getAttribute('data-unplaced')).toBe('1')
+    await click(part('books', 'checkbox'))
+    expect(heard).toHaveBeenLastCalledWith(['write', 'old', 'books'], ['old'])
+    await click(part('books', 'checkbox'))
+    expect(heard).toHaveBeenLastCalledWith(['old'], ['old'])
+  })
 })

@@ -95,6 +95,49 @@ for (const adapter of ['vue', 'react']) {
     })
   }
 
+  // Without the text of the answer nobody can tell an old answer from a new one. What holds in every page: Enter takes nothing that was listed before the text.
+  for (const signal of ['none', 'loading', 'query']) {
+    test(`${adapter} ${signal}: after a failed request Enter chooses nothing, and the retry is offered`, async ({ page }) => {
+      await open(page, adapter, signal)
+      await searchAThenB(page)
+      await fail(page)
+      await field(page).press('Enter')
+      await expect(value(page)).toHaveText('null')
+      await field(page).fill('bo')
+      await answer(page, 'bo')
+      await expect.poll(() => active(page)).toBe('Bob')
+    })
+
+    test(`${adapter} ${signal}: a Vietnamese name with spaces is asked for and chosen, and a space at the end is no other text`, async ({ page }) => {
+      await open(page, adapter, signal)
+      await field(page).fill('đặng thị')
+      await answer(page, 'đặng thị')
+      await expect.poll(() => active(page)).toBe('Đặng Thị Ngọc Hân')
+      await field(page).fill('đặng thị ')
+      expect(await asked(page)).toEqual(['đặng thị', 'đặng thị '])
+      if (signal !== 'loading') await expect.poll(() => active(page)).toBe('Đặng Thị Ngọc Hân')
+      await answer(page, 'đặng thị ')
+      await field(page).press('Enter')
+      await expect(value(page)).toHaveText('"đặng thị ngọc hân"')
+    })
+
+    test(`${adapter} ${signal}: an answer after the field has left the page does nothing`, async ({ page }) => {
+      await open(page, adapter, signal)
+      await field(page).fill('an')
+      await page.evaluate(() => (window as unknown as SearchWindow).leave())
+      await expect(field(page)).toHaveCount(0)
+      await answer(page, 'an')
+      await expect(page.getByRole('option')).toHaveCount(0)
+    })
+  }
+
+  test(`${adapter} query: a server that gives the text back with its marks put together has answered`, async ({ page }) => {
+    await open(page, adapter, 'query')
+    await field(page).fill('đặng'.normalize('NFD'))
+    await answer(page, 'đặng')
+    await expect.poll(() => active(page)).toBe('Đặng Thị Ngọc Hân')
+  })
+
   test(`${adapter} none: an arrow and Enter still choose, so a page that gives no signal can be used`, async ({ page }) => {
     await open(page, adapter, 'none')
     await field(page).fill('x')

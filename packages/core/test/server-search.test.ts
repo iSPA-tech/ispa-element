@@ -9,6 +9,11 @@ describe('isOldAnswer', () => {
     expect(isOldAnswer({ optionsFor: 'b', typed: '', asked: '' })).toBe(true)
   })
 
+  it('takes an answer that a server gave back with its marks put together', () => {
+    const typed = 'Đặng Thị'.normalize('NFD')
+    expect(isOldAnswer({ optionsFor: 'Đặng Thị', typed, asked: typed })).toBe(false)
+  })
+
   it('takes the last search and the full list when the field emptied itself', () => {
     expect(isOldAnswer({ optionsFor: 'b', typed: '', asked: 'b' })).toBe(false)
     expect(isOldAnswer({ optionsFor: '', typed: '', asked: 'b' })).toBe(false)

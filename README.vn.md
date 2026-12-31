@@ -71,7 +71,7 @@ Import component theo tên giúp bundle nhỏ. `app.use(IspaElement)` đăng ký
 | Dự án của bạn | Cài đặt | Component | Hướng dẫn |
 | --- | --- | --- | --- |
 | Vue 3 | `npm install @ispa-tech/element-vue @ispa-tech/element-tokens` | Đủ mọi component | [Vue](https://element.ispa.tech/vi/getting-started/vue) |
-| Laravel Blade | `composer require ispa-tech/element-blade` và `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | Đủ, trừ chart, hộp thoại confirm và notification | [Blade](https://element.ispa.tech/vi/getting-started/blade) |
+| Laravel Blade | `composer require ispa-tech/element-blade` và `npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens` | Đủ, trừ chart. Hộp thoại confirm và notification không có thẻ Blade: dùng `$ispaConfirm`, `x-ispa-confirm` và `$ispaNotify` | [Blade](https://element.ispa.tech/vi/getting-started/blade) |
 | React, Next.js | `npm install @ispa-tech/element-react @ispa-tech/element-css` | Hơn 60 component thường dùng nhất | [React](https://element.ispa.tech/vi/getting-started/react) |
 | Trang không dùng framework | `npm install @ispa-tech/element-html`, hoặc nạp hai file từ CDN | Hơn 60 component thường dùng nhất | [HTML thuần](https://element.ispa.tech/vi/getting-started/html) |
 | Astro | `npm install @ispa-tech/element-astro` | Hơn 60 component thường dùng nhất | [Astro](https://element.ispa.tech/vi/getting-started/astro) |
@@ -91,6 +91,48 @@ Chỉ component Vue và Blade cần Tailwind CSS. Các package còn lại có s�
 Đây là component native; sheet, hộp thoại và vùng chạm được làm riêng cho điện thoại. Ứng dụng Ionic hoặc Capacitor dùng các package web ở trên.
 
 Mọi package có cùng số phiên bản dạng `YYYY.M.N`, gồm năm, tháng và thứ tự bản phát hành trong tháng. Hãy cập nhật chúng cùng lúc.
+
+Trong ứng dụng, hãy ghim đúng một phiên bản (`npm install --save-exact …`, `composer require ispa-tech/element-blade:VERSION`) và commit lockfile. Số phiên bản được đặt theo ngày tháng, không phải semantic version: khoảng `^` sẽ nhận mọi bản phát hành sau đó trong cùng năm, kể cả bản có thay đổi hành vi, và không nhận bản nào của năm sau.
+
+## Tương thích
+
+| Package | Yêu cầu |
+| --- | --- |
+| `element-vue` | Vue 3.5 trở lên, Tailwind CSS 4.2 trở lên; `dayjs` 1.11 cho các ô chọn ngày |
+| `element-blade` | PHP 8.3 có `ext-intl`, Laravel 12 hoặc 13, Tailwind CSS 4.2 trở lên, Alpine.js 3.13 trở lên |
+| `element-react` | React 18 trở lên |
+| `element-svelte` | Svelte 5.57 trở lên |
+| `element-astro` | Astro 5 trở lên |
+| `element-react-native` | React 19, React Native 0.81, `react-native-svg` 15, `react-native-safe-area-context` 5 trở lên |
+| `ispa_element` (Flutter) | Flutter 3.44 và Dart 3.12 trở lên |
+
+**Trình duyệt.** Các package có CSS dựng sẵn chạy trên Chrome 114, Firefox 128 và Safari 17 trở lên. Package Vue và Blade cần tối thiểu [các trình duyệt mà Tailwind CSS 4 hỗ trợ](https://tailwindcss.com/docs/compatibility). Kiểm thử trên trình duyệt của mỗi pull request chạy bằng Chromium. Firefox và WebKit không nằm trong bộ kiểm thử đó, và các component chưa được thử trên Safari cài trên máy, trên iOS hay với trình đọc màn hình như VoiceOver.
+
+## Dành cho coding agent
+
+`@ispa-tech/element-contracts` chứa contract và registry của component, đúng theo phiên bản bạn cài. Kho mã này cũng là marketplace của agent skill `ispa-element` cho Claude Code và Codex:
+
+```bash
+claude plugin marketplace add iSPA-tech/ispa-element
+claude plugin install ispa-element@ispa-element
+```
+
+Xem [Dùng iSPA Element với AI agent](https://element.ispa.tech/vi/guides/ai-agents).
+
+## Giới hạn đã biết
+
+- Component Vue được làm cho ứng dụng chạy trên trình duyệt. Việc render phía máy chủ, chẳng hạn bằng Nuxt, chưa được kiểm thử.
+- Blade không có chart. React, Astro, Svelte và HTML thuần có những component mà phần lớn trang web cần, không phải toàn bộ.
+- Package React không có component form tự kiểm tra dữ liệu.
+- `send-once` và nút ở trạng thái bận chặn được phần lớn thao tác gửi hai lần, nhưng không thay thế được idempotency: khi một yêu cầu trùng gây hậu quả, máy chủ vẫn phải từ chối yêu cầu đó.
+
+Các giới hạn khác của từng bản phát hành nằm trong [ghi chú nâng cấp](https://element.ispa.tech/vi/guides/upgrading).
+
+## Phát hành, nâng cấp và báo lỗi
+
+- [Các bản phát hành](https://github.com/iSPA-tech/ispa-element/releases), và file `CHANGELOG.md` trong thư mục của từng package.
+- [Ghi chú nâng cấp](https://element.ispa.tech/vi/guides/upgrading). Nếu chuyển từ Ant Design Vue: [`@ispa-tech/element-codemod`](packages/codemod/README.md).
+- [Báo lỗi](https://github.com/iSPA-tech/ispa-element/issues/new/choose) kèm ví dụ nhỏ tái hiện được lỗi. Nếu muốn sửa mã nguồn, hãy đọc [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Bản 0.x
 

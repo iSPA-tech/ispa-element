@@ -40,6 +40,24 @@ describe('a key that is not loaded yet', () => {
     expect(posted(form)).toEqual(['rights=a1', 'rights=b'])
   })
 
+  it('goes with its parent when `parentKeys` says so, and only then', async () => {
+    let given: unknown
+    const props = { items: [{ key: 'a', title: 'A', lazy: true }, { key: 'b', title: 'B' }], checkable: true, name: 'rights', checked: ['a1', 'old'], parentKeys: { a1: 'a' }, loadData: () => {}, oncheck: (keys: unknown) => (given = keys) }
+    const form = inForm(ITree, props)
+    // The script of the tag arrives after the component.
+    await customElements.whenDefined('ispa-tree')
+    const press = async () => {
+      form.querySelector<HTMLElement>('[role="treeitem"][data-key="a"] [data-part="checkbox"]')!.click()
+      await tick()
+    }
+    expect(form.querySelector('ispa-tree')!.getAttribute('data-unplaced')).toBe('1')
+    await press()
+    expect(given).toEqual(['a1', 'old', 'a'])
+    await press()
+    expect(given).toEqual(['old'])
+    expect(posted(form)).toEqual(['rights=old'])
+  })
+
   it('is posted by a tree whose nodes did not load at all', () => {
     expect(posted(inForm(ITree, { items: [], checkable: true, name: 'rights', checked: ['a1'] }))).toEqual(['rights=a1'])
   })

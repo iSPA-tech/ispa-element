@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/select.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/select
  */
-import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, CLOSE_ICON, createListbox, foldText, isOldAnswer, sameValues, selectRecipe, isImeKey, createComposition } from '@ispa-tech/element-core'
 import {
   forwardRef, useContext, useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactElement, type Ref, type RefAttributes,
 } from 'react'
@@ -87,6 +87,10 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(-1)
+  // While an input method composes, the text is shown and nothing found for the text before can be chosen, but the page is asked only at a pause: the
+  // text is not finished. `untold` is how it was before.
+  const [composition] = useState(createComposition)
+  const untold = useRef<{ text: string; asked: { text: string; options: unknown; values: V[] | null } } | null>(null)
   useFormReset(input, () => setOwn(listOf<V>(defaultValue)))
 
   const all: Array<Row<V>> = options.flatMap((item) => ('options' in item ? item.options.map((option) => ({ ...option, group: item })) : [item]))
@@ -140,8 +144,35 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
   function close() {
     setOpen(false)
     setQuery('')
+    untold.current = null
+    composition.forget()
     keys.reset()
   }
+  function type(text: string, holds: boolean) {
+    const before = untold.current
+    const dropped = !holds && before?.text === text
+    untold.current = holds ? (before ?? { text: query, asked }) : null
+    if (untold.current && untold.current.text !== text) composition.paused(() => tell.current(text))
+    else composition.forget()
+    // For a server a space is no other text. The end of a composition compares with the text before it: what came in between was for that one.
+    const told = !holds && before ? before : { text: query, asked }
+    const sameText = filterOption === false && text.trim() === told.text.trim()
+    setQuery(text)
+    rows.current = filter(text)
+    setOpen(true)
+    if (!sameText) keys.reset()
+    // What a server found for the text before is no match of this one: the effect below goes to the first option of the answer.
+    // A composition that was dropped goes back to the text before it, which can still wait for its answer.
+    const waits = dropped && (optionsFor === undefined || optionsFor === null) && before.asked.options === options
+    if (filterOption !== false || dropped) keys.setActive(filterOption === false && waits ? -1 : firstEnabled())
+    if (dropped) return setAsked(before.asked)
+    setAsked(sameText ? { ...told.asked, text } : { text, options, values: all.map((option) => option.value) })
+    if (!holds) onSearch?.(text)
+  }
+  // The page can have rendered again before the pause.
+  const tell = useRef<(text: string) => void>(() => {})
+  tell.current = (text) => type(text, false)
+  useEffect(() => composition.forget, [composition])
   function commit(next: V[]) {
     if (value === undefined) setOwn(next)
     if (props.multiple) props.onChange?.(next, next.map(entry))
@@ -154,6 +185,8 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
     if (multiple) {
       commit(chosen.includes(option.value) ? chosen.filter((item) => item !== option.value) : [...chosen, option.value])
       setQuery('')
+      untold.current = null
+      composition.forget()
       rows.current = all
       keys.reset()
       keys.setActive(all.findIndex((item) => item.value === option.value))
@@ -201,7 +234,7 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (event.nativeEvent.isComposing || disabled) return
+    if (isImeKey(event.nativeEvent) || disabled) return
     const { key } = event
     const typing = key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
     if (key === 'Escape' && open) {
@@ -309,18 +342,17 @@ function Select<V extends ISelectValue>(props: ISelectProps<V>, ref: Ref<HTMLInp
             // The input is empty beside the chosen text, so its description says what is chosen.
             aria-describedby={cx(field.aria['aria-describedby'], spoken)}
             onChange={(event) => {
-              if (!showSearch) return
-              const text = event.target.value
-              // For a server a space is no other text.
-              const sameText = filterOption === false && text.trim() === query.trim()
-              setQuery(text)
-              rows.current = filter(text)
-              setOpen(true)
-              if (!sameText) keys.reset()
-              // What a server found for the text before is no match of this one: the effect below goes to the first option of the answer.
-              if (filterOption !== false) keys.setActive(firstEnabled())
-              setAsked(sameText ? { ...asked, text } : { text, options, values: all.map((option) => option.value) })
-              onSearch?.(text)
+              if (showSearch) type(event.target.value, composition.holds(event.nativeEvent))
+            }}
+            onCompositionStart={(event) => {
+              composition.start()
+              rest.onCompositionStart?.(event)
+            }}
+            onCompositionEnd={(event) => {
+              composition.end()
+              // A choice has emptied the field by then.
+              if (untold.current) type(event.currentTarget.value, false)
+              rest.onCompositionEnd?.(event)
             }}
             onKeyDown={keyDown}
             onBlur={(event) => {

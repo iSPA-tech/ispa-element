@@ -25,10 +25,12 @@ tools.same = (query) => {
   loading.value = false
 }
 tools.fail = () => (loading.value = false)
+const here = ref(true)
+tools.leave = () => (here.value = false)
 </script>
 
 <template>
-  <form @submit.prevent="sent++">
+  <form v-if="here" @submit.prevent="sent++">
     <IAutoComplete v-if="kind === 'auto'" v-model="value as string" aria-label="Person" :options="options" :filter-option="false" :options-for="signal === 'query' ? answered : undefined" @search="search" />
     <ISelect
       v-else

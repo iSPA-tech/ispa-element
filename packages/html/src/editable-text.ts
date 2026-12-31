@@ -1,4 +1,4 @@
-import { bemClasses, editableTextRecipe, editOutcome } from '@ispa-tech/element-core'
+import { bemClasses, editableTextRecipe, editOutcome, isImeKey } from '@ispa-tech/element-core'
 import { announce, ask, draw, escapeText, idOf, IspaElement, textOf } from './base.ts'
 
 const PENCIL = 'M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z'
@@ -140,7 +140,7 @@ export class IspaEditableText extends IspaElement {
     // What is typed is a draft: the page hears of it when it is saved.
     for (const type of ['input', 'change']) on(this, type, (event) => event.isTrusted && event.stopPropagation(), true)
     on<KeyboardEvent>(this, 'keydown', (event) => {
-      if (event.isComposing || phase !== 'editing') return
+      if (isImeKey(event) || phase !== 'editing') return
       if (event.key === 'Enter' && event.target === input) commit()
       else if (event.key === 'Escape') {
         // Used up here only while there is an edit to undo.

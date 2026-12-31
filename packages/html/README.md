@@ -105,7 +105,7 @@ Every sample in `demo/` has the full markup.
 | `<ispa-form>` | A `<form>` | None. On a control: `data-value-missing="Enter your name"`, a name of `ValidityState`, or `data-message` for all of them. |
 | `<ispa-tabs>` | A `[role="tablist"]` and its panels | Method `select(index)` |
 | `<ispa-table>` | A table | On a header: `data-sort="number"`. On a cell whose text is not its value: `data-value`. |
-| `<ispa-tree>` | A nested `<ul>`, with a checkbox in each item for a tree with boxes | `block`, `lines`. On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`. |
+| `<ispa-tree>` | A nested `<ul>`, with a checkbox in each item for a tree with boxes | `block`, `lines`. On an item: `data-key`, `data-open`, `data-selected`, `data-disabled`, `data-lazy`. A checked key that is not loaded yet: `<input type="hidden" data-part="unloaded">` with its `name` and `value`, in the item it stands under. |
 | `<ispa-lightbox>` | Links to pictures, with the class `ispa-lightbox__thumbnail` | On a link: `data-caption` |
 | `<ispa-popconfirm>` | A button or a link | `question`, `description`, `ok-text`, `cancel-text`, `danger`, `placement`, `disabled` |
 | `<ispa-editable-text>` | A text `<input>` | `as` (`h1` to `h6`, `p`, `strong`) |

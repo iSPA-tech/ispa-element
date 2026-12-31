@@ -52,7 +52,10 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["composer require ispa-tech/element-blade","npm install alpinejs @ispa-tech/element-alpine @ispa-tech/element-tokens"],
+  "install":[
+   "composer require ispa-tech/element-blade:<version>",
+   "npm install --save-exact alpinejs @ispa-tech/element-alpine@<version> @ispa-tech/element-tokens@<version>"
+  ],
   "code":[
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@source \"../../vendor/ispa-tech/element-blade/resources/views\";\n@source \"../../node_modules/@ispa-tech/element-alpine/dist/classes.txt\";",
    "import Alpine from 'alpinejs'\nimport IspaAlpine from '@ispa-tech/element-alpine'\n\nAlpine.plugin(IspaAlpine)\nAlpine.start()"
@@ -67,7 +70,14 @@
    "url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/",
    "files":["apps/docs/src/blade/toast/action.blade.php","apps/docs/src/blade/toast/basic.blade.php"]
   },
-  "documentation":[],
+  "documentation":[
+   {
+    "package":"ispa-tech/element-blade",
+    "path":"README.md",
+    "language":"blade",
+    "code":"<head>\n    <x-ispa::theme-head />\n    @vite(['resources/css/app.css', 'resources/js/app.js'])\n</head>\n<body class=\"bg-bg text-ink\">\n    <x-ispa::theme-switch />\n    {{ $slot }}\n    <x-ispa::strings />\n    <x-ispa::toast />\n    @if (session('status'))\n        <div x-data x-init=\"$ispaToast.success(@js(session('status')))\"></div>\n    @endif\n</body>"
+   }
+  ],
   "missing":false
  },
  "contract":{

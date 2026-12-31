@@ -11,6 +11,7 @@
 import { moveIndicator, observeIndicator, type IndicatorBox } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
+import { useRestoredBoxes } from '../form-restored'
 import ICount from './i-count.vue'
 import IIcon from './i-icon.vue'
 import ISegmented from './i-segmented.vue'
@@ -57,6 +58,8 @@ const chosen = ref(props.plan)
 const billing = ref<Cycle>(props.cycle)
 watch(() => props.plan, (value) => (chosen.value = value))
 watch(() => props.cycle, (value) => (billing.value = value))
+// The segmented control of the billing cycle has radios of its own.
+useRestoredBoxes((input) => (input.name === (props.name || id) ? input.value === String(chosen.value) : undefined))
 const yearly = computed(() => billing.value === 'yearly')
 const selected = computed(() => props.plans[chosen.value] ?? null)
 // A whole price has no decimals, any other price has both (the rule of plan-compare). Two fixed objects, so i-count

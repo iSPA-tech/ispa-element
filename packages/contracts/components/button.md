@@ -144,7 +144,7 @@ The package never imports vue-router. It uses the `RouterLink` component the app
 A disabled and a loading button both set `aria-disabled="true"`, emit no `click`, follow no link and
 submit no form, also not through the Enter key in a field of the form. A loading submit button also stops the `submit`
 event of its own form, so the form is not sent again through another submit button or `requestSubmit()`. The click that
-switches `loading` on still submits. `form.submit()` raises no event and is not stopped. They differ in the focus:
+switches `loading` on still submits. A button with `formnovalidate` is stopped as well; `form.submit()` in a script raises no event and is not (the table "Ways to submit" in `form.md`). They differ in the focus:
 
 - `disabled`: it ignores the pointer. A native button also gets `disabled`, and a link gets `tabindex="-1"`, so neither takes the focus.
 - `loading`: no `disabled` and no `tabindex`. The person who pressed the button keeps the focus while the action runs, a

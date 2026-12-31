@@ -1,8 +1,8 @@
 ---
 title: Validate a date and a date range in a form
-summary: Required, not in the past, end after start, and typed text that is no date is never sent.
-en: [date validation, date field rules, invalid date, end date after start date, no past date, date picker in a form, unreadable date, typed date]
-vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắt đầu, không chọn ngày quá khứ, ràng buộc ngày tháng, ngày không đọc được, dữ liệu cũ]
+summary: Required, not past, end after start; text that is no date is never sent.
+en: [date validation, date field rules, invalid date, end date after start date, no past date, date picker in a form, unreadable date, typed date, date picker sends the old date, old date is saved]
+vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắt đầu, không chọn ngày quá khứ, ràng buộc ngày tháng, ngày không đọc được, dữ liệu cũ, date picker gửi ngày cũ, lưu nhầm ngày cũ]
 vue: [alert, button, date-picker, form, form-item, range-picker]
 no_react: React has no form component. From 2026.12.25 its pickers keep refused text and stop the submit themselves; check other rules in your form code.
 no_blade: No Blade version was written: check the dates with the rules of the Laravel request.
@@ -15,7 +15,7 @@ no_blade: No Blade version was written: check the dates with the rules of the La
 
 ## Behaviour
 
-- From 2026.12.25, in every web adapter a date or time that cannot be read stays in the field with the reason and stops the submit, also with `novalidate`. Without a form, watch `onTextError`, `ontexterror`, `ispa:text-error` or `text-error`. A button with `formnovalidate` and `form.submit()` are not stopped.
+- From 2026.12.25, in every web adapter a date or time that cannot be read stays in the field with the reason and stops the submit, also with `novalidate`. Without a form, watch `onTextError`, `ontexterror`, `ispa:text-error` or `text-error`. A button with `formnovalidate` skips this check but still raises `submit`, and the rules of a Vue form still run; `form.submit()` in a script skips everything.
 - The values are `YYYY-MM-DD` texts (`value-format`), so they are compared and sent as they are, without a time zone.
 - Text that is no date, a day that does not exist and a past day stay in the field with the reason. The model keeps the last accepted value, and nothing is sent.
 - `finish` gets `{ delivery: 'YYYY-MM-DD', stay: ['YYYY-MM-DD', 'YYYY-MM-DD'] }`.

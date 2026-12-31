@@ -6,9 +6,9 @@
  * Docs: https://element.ispa.tech/components/chip-group
  */
 import { bemClasses, chipGroupItemRecipe, chipGroupRecipe } from '@ispa-tech/element-core'
-import { useId, type ChangeEvent, type FieldsetHTMLAttributes } from 'react'
+import { useId, type ChangeEvent, type FieldsetHTMLAttributes, type Ref } from 'react'
 import { cx } from '../cx'
-import { useGroupField } from '../field'
+import { useForwarded, useGroupField, useRestoredBoxes } from '../field'
 
 export type IChipValue = string | number
 export interface IChipOption {
@@ -51,6 +51,9 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
   const look = bemClasses(chipGroupRecipe, { size, rows: wrap ? 'wrap' : 'scroll', 'label-hidden': hideLabel })
   const item = bemClasses(chipGroupItemRecipe, { size })
 
+  const [box, setBox] = useForwarded((rest as { ref?: Ref<HTMLFieldSetElement> }).ref ?? null)
+  useRestoredBoxes(box, (input) => isChecked(input.value))
+
   function change(option: IChipOption, event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     if (option.disabled) return
@@ -61,7 +64,7 @@ export function IChipGroup({ value = null, onChange, options = [], multiple = fa
 
   return (
     // The legend names the group, so the label of a form item does not.
-    <fieldset {...rest} {...field.aria} aria-labelledby={rest['aria-labelledby']} className={cx(look.root, className)} data-size={size ?? 'base'} data-wrap={wrap ? 'true' : 'false'}>
+    <fieldset {...rest} {...field.aria} ref={setBox} aria-labelledby={rest['aria-labelledby']} className={cx(look.root, className)} data-size={size ?? 'base'} data-wrap={wrap ? 'true' : 'false'}>
       <legend className={look.parts.legend} data-part="legend">
         {label}
       </legend>

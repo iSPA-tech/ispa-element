@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { IspaElement, useIspaConfig, type IspaElementOptions } from '../src/index.ts'
+import * as core from '@ispa-tech/element-core'
+import { applyTheme, IspaElement, readTheme, useIspaConfig, type IspaElementOptions } from '../src/index.ts'
 
 function probe(options?: IspaElementOptions) {
   let config!: ReturnType<typeof useIspaConfig>
@@ -35,5 +36,11 @@ describe('IspaElement plugin', () => {
     let config!: ReturnType<typeof useIspaConfig>
     mount(defineComponent({ setup() { config = useIspaConfig(); return () => h('div') } }))
     expect(config.locale()).toBe('en-US')
+  })
+})
+
+describe('the theme at start-up', () => {
+  it('is applied with the functions of the adapter, which are those of the core', () => {
+    expect([applyTheme, readTheme]).toEqual([core.applyTheme, core.readTheme])
   })
 })

@@ -89,9 +89,9 @@ The default slot is what opens the file dialog: a button, or, with `dragger`, th
 
 With an `action` the form posts the answer of the server for each finished file. While a file still goes up the form is refused: the reason
 stands under the list and names the files, and the focus goes to the button or the drop zone. The end of the upload, or removing the file, opens
-the way. Without a list (`:show-upload-list="false"`) a button beside the reason cancels the uploads. A closed panel or a tab around the upload opens to show the reason. `novalidate` on the form does not matter; a button with `formnovalidate` sends the form as it is, without the file. A file whose upload
+the way. Without a list (`:show-upload-list="false"`) a button beside the reason cancels the uploads. A closed panel or a tab around the upload opens to show the reason. `novalidate` on the form does not matter; a button with `formnovalidate` skips this check and sends the form without the file, with its `submit` event. A file whose upload
 failed does not hold the form: it stays in the list with its reason and is **not posted**, and so is one whose answer has no `path`, `url` or `id`.
-`form.submit()` in a script asks nothing and is not refused. In Vue the states are in `fileList`, and the page decides.
+`form.submit()` in a script raises no event at all, so nothing can refuse it. In Vue the states are in `fileList`, and the page decides.
 
 ## Without an action in Blade
 

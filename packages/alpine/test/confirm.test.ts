@@ -17,7 +17,7 @@ const button = (part: string) => dialog()!.querySelector<HTMLElement>(`[data-par
 const press = (key = 'Escape') => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 
 describe('confirmDialog', () => {
-  it('shows an alert dialog with the focus on OK, and resolves true on OK', async () => {
+  it('shows an alert dialog, with `danger` and the focus on Cancel, and resolves true on OK', async () => {
     const host = await mount('<button type="button" id="opener">Opener</button>')
     const opener = host.querySelector<HTMLElement>('#opener')!
     opener.focus()
@@ -31,7 +31,7 @@ describe('confirmDialog', () => {
     expect(button('ok').textContent).toBe('Delete')
     expect(button('cancel').textContent).toBe('Keep it')
     expect(button('ok').className).toContain('bg-danger')
-    expect(document.activeElement).toBe(button('ok'))
+    expect(document.activeElement).toBe(button('cancel'))
     button('ok').click()
     await expect(answer).resolves.toBe(true)
     expect(dialog()).toBeNull()
@@ -44,6 +44,7 @@ describe('confirmDialog', () => {
     await flush()
     expect(button('ok').textContent).toBe('OK')
     expect(button('cancel').textContent).toBe('Cancel')
+    expect(document.activeElement).toBe(button('ok'))
     button('cancel').click()
     await expect(first).resolves.toBe(false)
 

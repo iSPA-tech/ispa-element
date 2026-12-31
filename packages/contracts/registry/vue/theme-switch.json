@@ -17,7 +17,7 @@
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
   "mapping":{"state":"unknown","reason":"no mapping was written for this component"},
-  "example":{"state":"unknown","reason":"no example of this package is run by a test"}
+  "example":{"state":"verified","by":"tests"}
  },
  "checks":{
   "defaults":{"by":"runtime"},
@@ -48,25 +48,35 @@
    "variant":{"type":"string","default":"'segmented'","doc":"`segmented` (Light, Dark, System) or `toggle` (one button for light and dark)."}
   },
   "events":{"change":{"type":"(choice: ThemeChoice) => void"}},
+  "functions":{
+   "applyTheme":{
+    "type":"(choice: ThemeChoice) => void",
+    "doc":"Put the resolved theme on `<html data-theme>` and remember the choice. The choice is written only when it differs from what is stored, so `applyTheme(readTheme())` at start-up writes nothing. Blocked storage is ignored."
+   },
+   "readTheme":{"type":"() => ThemeChoice","doc":"The visitor's choice from `localStorage['ispa.theme']`; `system` when nothing valid is stored or storage is blocked."}
+  },
   "types":{"ThemeChoice":"'light' | 'dark' | 'system'"},
-  "importable":{"ThemeChoice":false},
+  "importable":{"ThemeChoice":true},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
- "exports":[{"name":"IThemeSwitch","kind":"component"}],
+ "exports":[{"name":"applyTheme","kind":"function","unverified":true},{"name":"IThemeSwitch","kind":"component"},{"name":"readTheme","kind":"function","unverified":true}],
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "install":["npm install --save-exact @ispa-tech/element-vue @ispa-tech/element-tokens dayjs"],
   "code":[
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],
   "peers":{"apexcharts":"*","dayjs":"^1.11.0","vue":">=3.5","vue-router":"*"},
   "source":["packages/vue/README.md"]
  },
- "example":null,
+ "example":{
+  "file":"packages/vue/test/examples/theme-switch.vue",
+  "code":"<script setup lang=\"ts\">\nimport { applyTheme, IThemeSwitch, readTheme } from '@ispa-tech/element-vue'\n\n// In an application this line stands in the entry, before `mount`, so a stored theme is there at once.\napplyTheme(readTheme())\n</script>\n\n<template>\n  <IThemeSwitch />\n</template>\n"
+ },
  "examples":{
-  "tested":null,
+  "tested":{"code":"example","in_package":false,"file":"packages/vue/test/examples/theme-switch.vue"},
   "gate":{"in_package":false,"url":"https://github.com/iSPA-tech/ispa-element/blob/<commit>/","files":["apps/docs/src/examples/theme-switch/basic.vue"]},
   "documentation":[],
   "missing":false
@@ -92,7 +102,7 @@
   "aria":{"role":"radiogroup","item_role":"radio","attributes":["aria-checked","aria-label","aria-pressed"]},
   "adapter_notes":[
    "Event `change` (Vue) carries the choice, and so does the prop `onChange` in React. Blade raises `change` on the root with the choice in `detail`.",
-   "Vue: call `applyTheme(readTheme())` (both from `@ispa-tech/element-core`) in the app entry, before `mount`."
+   "Vue: call `applyTheme(readTheme())` in the app entry, before `mount`. Both functions come from `@ispa-tech/element-vue`, from the release after 2026.12.25. In an earlier release, import them from `@ispa-tech/element-core` and add that package to your own dependencies at the same version."
   ]
  },
  "deprecated":[],

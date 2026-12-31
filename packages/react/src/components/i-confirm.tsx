@@ -5,7 +5,7 @@
  * Needs: from @ispa-tech/element-css: confirm.css, button.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/confirm
  */
-import { bemClasses, confirmRecipe, modalDialog, STATUS_ICONS } from '@ispa-tech/element-core'
+import { bemClasses, confirmRecipe, modalDialog, STATUS_ICONS, isImeKey, readsSame } from '@ispa-tech/element-core'
 import { useId, useRef, useState, useSyncExternalStore, type HTMLAttributes, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useIspaConfig } from '../config'
@@ -107,7 +107,7 @@ function Question({ entry: { id, config, busy }, ids, start, answer }: QuestionP
   const icon = type === 'error' ? 'danger' : type === 'info' || type === 'success' ? type : 'warning'
 
   const expected = config.confirmText?.trim() ?? ''
-  const off = config.okButtonProps?.disabled === true || (expected !== '' && typed.trim() !== expected)
+  const off = config.okButtonProps?.disabled === true || (expected !== '' && !readsSame(typed.trim(), expected))
   const ok = () => void (!off && answerOk(id))
   // One text with a place in it, because the words stand in another order in other languages.
   const [before, after] = t('ispa.confirm.type-to-confirm', 'Type {text} to confirm').split('{text}')
@@ -153,7 +153,7 @@ function Question({ entry: { id, config, busy }, ids, start, answer }: QuestionP
                 data-part="field"
                 onChange={(event) => setTyped(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+                  if (event.key !== 'Enter' || isImeKey(event.nativeEvent)) return
                   event.preventDefault()
                   ok()
                 }}

@@ -1,4 +1,4 @@
-import { addDays, afterPress, anchorTo, awaitsOtherEnd, bemClasses, CLOSE_ICON, createPickerDraft, datePickerRecipe, focusRefused, formatDate, holdSubmit, isUnderDialog, leavesWindow, markRefused, movePanelFocus, onPressOutside, parseDate, pickerPanelRecipe, pickerRecipe, readPickerText, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker } from '@ispa-tech/element-core'
+import { addDays, afterPress, anchorTo, awaitsOtherEnd, bemClasses, CLOSE_ICON, createPickerDraft, datePickerRecipe, focusRefused, formatDate, holdSubmit, isUnderDialog, leavesWindow, markRefused, movePanelFocus, onPressOutside, onRestored, parseDate, pickerPanelRecipe, pickerRecipe, readPickerText, secondOfDay, startOfDay, timeRangePickerRecipe, weekStartOf, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { announce, coverNative, draw, escapeText, idOf, IspaElement, mirror, MIRRORED, textOf } from './base.ts'
 import { createCalendar, type Pair } from './picker/calendar.ts'
 import { createTime } from './picker/time.ts'
@@ -411,6 +411,7 @@ export class IspaPicker extends IspaElement {
       }
     }
     const onKey = (event: KeyboardEvent) => {
+      if (isImeKey(event)) return
       const inside = panel!.el.contains(document.activeElement)
       if (event.key === 'Escape') {
         // A modal dialog over the panel takes the key: it closes first.
@@ -450,7 +451,7 @@ export class IspaPicker extends IspaElement {
         else draft.settle()
       }, { signal })
       input.addEventListener('keydown', (event) => {
-        if (event.isComposing || natives[i]!.disabled) return
+        if (isImeKey(event) || natives[i]!.disabled) return
         readTyping()
         if (event.key === 'ArrowDown' && !event.altKey) open(i, true)
         else if (event.key === 'Escape' && !panel && draft.ahead()) {
@@ -491,6 +492,7 @@ export class IspaPicker extends IspaElement {
     for (const native of natives) observer.observe(native, { attributes: true, attributeFilter: [...MIRRORED, 'name'] })
     this.#redraw = drawField
     drawField()
+    const stopRestored = onRestored(this, drawField)
 
     return () => {
       close()
@@ -500,6 +502,7 @@ export class IspaPicker extends IspaElement {
       if (told) tell('')
       observer.disconnect()
       events.abort()
+      stopRestored()
       for (const el of [clear, ...inputs, ...Object.values(lines)]) el.remove()
       room(false)
       withhold(false)

@@ -15,7 +15,7 @@
   import '@ispa-tech/element-css/segmented.css'
   import { bemClasses, segmentedRecipe } from '@ispa-tech/element-core'
   import type { HTMLAttributes } from 'svelte/elements'
-  import { behave, keepInStep, type Tag } from '../behaviour.svelte.ts'
+  import { behave, keepInStep, restored, type Tag } from '../behaviour.svelte.ts'
 
   /** Every other attribute goes to the group. */
   interface Props extends Omit<HTMLAttributes<HTMLElement>, 'onchange'> {
@@ -41,6 +41,10 @@
     seen()
     onchange?.(next)
   }
+  restored(() => tag, () => value, (changed) => {
+    const chosen = changed.find((input) => input.checked)
+    if (chosen) value = options.find((option) => String(option.value) === chosen.value)?.value
+  })
 </script>
 
 <!-- The tag puts its indicator before the labels: it is drawn again when the options change in number. -->

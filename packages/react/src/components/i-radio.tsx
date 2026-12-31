@@ -8,7 +8,7 @@
 import { bemClasses, radioCardRecipe, radioGroupRecipe, radioRecipe } from '@ispa-tech/element-core'
 import { forwardRef, useId, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cx } from '../cx'
-import { useField, useGroupField } from '../field'
+import { useField, useForwarded, useGroupField, useRestoredBoxes } from '../field'
 
 /** `className` and `style` go to the label; `ref` and every other attribute to the native radio. */
 export interface IRadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'className' | 'style'> {
@@ -23,9 +23,11 @@ export const IRadio = forwardRef(function IRadio({ children, className, style, .
   const { root, parts } = bemClasses(radioRecipe)
   // `aria-required` belongs to the group, not to one radio.
   const { 'aria-required': _, ...own } = aria
+  const [input, setInput] = useForwarded(ref)
+  useRestoredBoxes(input, () => rest.checked)
   return (
     <label className={cx(root, className)} style={style}>
-      <input {...rest} {...own} ref={ref} type="radio" className={parts.input} />
+      <input {...rest} {...own} ref={setInput} type="radio" className={parts.input} />
       {children !== undefined && (
         <span className={parts.label} data-part="label">
           {children}
@@ -64,6 +66,13 @@ export function IRadioGroup<V extends string | number = string>({
   const field = useGroupField(rest)
   const generated = useId()
   const cards = look === 'card'
+  const inputName = name || `ispa-radio-${generated}`
+  const [box, setBox] = useForwarded((rest as { ref?: Ref<HTMLDivElement> }).ref ?? null)
+  // A label, a description or an `extra` can hold controls of the page.
+  useRestoredBoxes(box, (input) => {
+    const own = value === undefined || input.type !== 'radio' || input.name !== inputName ? undefined : options.find((option) => String(option.value) === input.value)
+    return own && own.value === value
+  })
   const { root } = bemClasses(radioGroupRecipe, { layout: cards ? 'cards' : layout })
   const card = bemClasses(radioCardRecipe)
   const dot = bemClasses(radioRecipe)
@@ -74,6 +83,7 @@ export function IRadioGroup<V extends string | number = string>({
       aria-required={field.required}
       {...rest}
       {...field.aria}
+      ref={setBox}
       className={cx(root, className)}
       style={cards ? ({ '--cols': cols, ...style } as CSSProperties) : style}
     >
@@ -82,7 +92,7 @@ export function IRadioGroup<V extends string | number = string>({
           <input
             type="radio"
             className={classes}
-            name={name || `ispa-radio-${generated}`}
+            name={inputName}
             value={option.value}
             disabled={disabled || option.disabled}
             {...(value === undefined ? { defaultChecked: option.value === defaultValue } : { checked: option.value === value })}

@@ -119,7 +119,7 @@
    "note":"There is no event for Enter alone: look at the key in `onkeydown`.",
    "kind":"event",
    "name_kind":"event",
-   "evidence":[{"file":"packages/svelte/src/components/i-input.svelte","text":"if (event.key === 'Enter' && !event.isComposing) find()"}]
+   "evidence":[{"file":"packages/svelte/src/components/i-input.svelte","text":"if (event.key === 'Enter' && !isImeKey(event)) find()"}]
   },
   {
    "concept":"A search was asked for",

@@ -6,8 +6,8 @@
   Docs: https://element.ispa.tech/components/cascader
 -->
 <script setup lang="ts">
-import { buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderFieldNames, type CascaderNode } from '@ispa-tech/element-core'
-import { computed, nextTick, ref, useAttrs, useId, watch, type PropType } from 'vue'
+import { buildNodes, checkState, findNode, pathOf, searchNodes, toggleChecked, type CascaderFieldNames, type CascaderNode, isImeKey, createComposition } from '@ispa-tech/element-core'
+import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch, type PropType } from 'vue'
 import { useIspaConfig } from '../config'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { useFormField } from '../form-field'
@@ -90,12 +90,20 @@ function setOpen(next: boolean) {
     searchIndex.value = 0
   } else setQuery('')
 }
-function setQuery(text: string) {
-  if (text === query.value) return
+// While an input method composes, the text filters the list, but the page is asked only at a pause: it is not finished. This is the text before.
+const composition = createComposition()
+let untold: string | null = null
+function setQuery(text: string, holds = false) {
+  const before = untold
+  if (text === query.value && (before === null || holds)) return
+  if (text !== query.value) searchIndex.value = 0
+  untold = holds ? (before ?? query.value) : null
   query.value = text
-  searchIndex.value = 0
-  if (text !== '') emit('search', text)
+  if (holds && text !== untold) composition.paused(() => setQuery(text))
+  else composition.forget()
+  if (!holds && text !== '' && text !== before) emit('search', text)
 }
+onBeforeUnmount(composition.forget)
 const close = () => {
   setOpen(false)
   void nextTick(() => input.value?.focus())
@@ -158,7 +166,7 @@ function sibling(step: number | 'first' | 'last') {
   if (target) focusPath.value = [...focusPath.value.slice(0, Math.max(0, depth)), target.value]
 }
 function onKeydown(event: KeyboardEvent) {
-  if (off.value || event.isComposing) return
+  if (off.value || isImeKey(event)) return
   const key = event.key
   if (key === 'Backspace' && props.multiple && query.value === '' && chosen.value.length) {
     remove(chosen.value[chosen.value.length - 1]!)
@@ -205,6 +213,10 @@ function onKeydown(event: KeyboardEvent) {
 // Typing opens the menu.
 function onInput(event: Event) {
   setOpen(true)
+  setQuery((event.target as HTMLInputElement).value, composition.holds(event))
+}
+function onCompositionEnd(event: Event) {
+  composition.end()
   setQuery((event.target as HTMLInputElement).value)
 }
 function onFieldClick() {
@@ -213,6 +225,7 @@ function onFieldClick() {
   setOpen(!isOpen.value || searchable.value ? true : false)
 }
 function onBlur(event: FocusEvent) {
+  composition.forget()
   if ((event.relatedTarget as HTMLElement | null)?.closest('.i-picker-panel')) return
   emit('blur', event)
   field.onFieldBlur()
@@ -315,6 +328,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             :readonly="!searchable"
             :disabled="off"
             @input="onInput"
+            @compositionstart="composition.start"
+            @compositionend="onCompositionEnd"
             @keydown="onKeydown"
             @focus="emit('focus', $event)"
             @blur="onBlur"

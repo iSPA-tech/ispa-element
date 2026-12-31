@@ -1,4 +1,4 @@
-import { anchorTo, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { Base } from './base.ts'
 
 /** How long the pointer may be off the trigger and the hint, on its way from one to the other. */
@@ -64,7 +64,7 @@ export class IspaTooltip extends Base {
     const others = () => (described?.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && id !== panel.id)
     described?.setAttribute('aria-describedby', [...others(), panel.id].join(' '))
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.key !== 'Escape' || event.defaultPrevented || isImeKey(event)) return
       // Used up here, so a dialog around the trigger stays open: the next Escape is for the dialog.
       event.preventDefault()
       this.hide()

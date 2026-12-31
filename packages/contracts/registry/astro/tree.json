@@ -16,7 +16,7 @@
   "models":{"state":"not_applicable","reason":"a native control holds the value"},
   "import":{"state":"extracted"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 15 concepts, 15 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -33,7 +33,7 @@
   "available":true,
   "sources":["packages/astro/src/components/i-tree.astro"],
   "event_model":"dom",
-  "props":["block","checkable","checked","class","items","lines","name","open","selected"],
+  "props":["block","checkable","checked","class","items","lines","name","open","parentKeys","selected"],
   "events":["change","input","ispa:load","ispa:select","ispa:toggle"],
   "slots":["empty"],
   "inherited":[],
@@ -57,6 +57,7 @@
    "lines":{"type":"boolean","doc":"Lines that connect the levels."},
    "name":{"type":"string"},
    "open":{"type":"string[]","default":"[]","doc":"The keys of the nodes that are open, chosen and ticked at first."},
+   "parentKeys":{"type":"TreeParents","doc":"The parent of each ticked key whose node is not in `items`: with it, such a key goes when the parent is unticked."},
    "selected":{"type":"string[]","default":"[]"}
   },
   "events":{
@@ -77,8 +78,12 @@
   },
   "slots":{"empty":{}},
   "exposed":{"refresh":"() => void"},
-  "types":{"ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }"},
-  "importable":{"ITreeItem":false},
+  "types":{
+   "ITreeItem":"{ key: string; title?: string; children?: ITreeItem[]; disabled?: boolean; /** The children load when the node opens. */ lazy?: boolean; }",
+   "TreeKey":"string | number",
+   "TreeParents":"Readonly<Record<string, TreeKey | null | undefined>>"
+  },
+  "importable":{"ITreeItem":false,"TreeKey":false,"TreeParents":false},
   "uses":{"imports":["@ispa-tech/element-core","@ispa-tech/element-css"]},
   "not_read":["slots"]
  },
@@ -167,6 +172,15 @@
    "evidence":[{"file":"packages/html/README.md","text":"On `ispa:load` the page adds the `<ul>` to `item` and calls `refresh()`."}]
   },
   {
+   "concept":"The parents of checked keys that are not loaded",
+   "contract":"parentKeys",
+   "status":"equivalent",
+   "name":"parentKeys",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/astro/src/components/i-tree.astro","text":"parentKeys?: TreeParents"}]
+  },
+  {
    "concept":"Boxes",
    "contract":"checkable",
    "status":"equivalent",
@@ -236,7 +250,7 @@
   "file":"packages/contracts/components/tree.md",
   "published":"components/tree.md",
   "status":"beta",
-  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "sections":["Data","State","Loading","Checked keys that are not loaded","Keyboard","Lines and blocks","Expressive"],
   "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
   "props":{
    "treeData":{"type":"array","default":[]},
@@ -249,7 +263,8 @@
    "checkedKeys":{"type":"array","default":null},
    "checkable":{"type":"boolean","default":false},
    "selectable":{"type":"boolean","default":true},
-   "loadData":{"type":"function","default":null}
+   "loadData":{"type":"function","default":null},
+   "parentKeys":{"type":"object","default":null}
   },
   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
   "slots":["title","empty"],
@@ -279,7 +294,9 @@
     "aria-multiselectable"
    ]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "In the HTML package and what builds on it, such a key is `<input type=\"hidden\" data-part=\"unloaded\" name=\"rights\" value=\"books.write\">`, in the `<li>` of its parent, or directly in the tag when the parent is not known. The Svelte and Astro components write these from `parentKeys`. The page adds the box of the node without `checked`: the tree gives it the state of the input."
+  ]
  },
  "deprecated":[],
  "dependencies":[]

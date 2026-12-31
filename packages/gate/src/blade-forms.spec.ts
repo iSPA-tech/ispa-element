@@ -117,6 +117,23 @@ for (const [way, { act, buttons }] of Object.entries(ways)) {
   })
 }
 
+test('send-once counts a submit by a button with formnovalidate, and neither stops nor counts form.submit()', async ({ page }) => {
+  // In the same moment as the press: the first request replaces the page.
+  const both = (second: 'button' | 'script') =>
+    form(page, 'once').evaluate((el: HTMLFormElement, second) => {
+      const [publish, draft] = ['publish', 'draft'].map((value) => el.querySelector<HTMLButtonElement>(`button[value="${value}"]`)!)
+      publish!.formNoValidate = true
+      el.requestSubmit(publish)
+      setTimeout(() => (second === 'button' ? el.requestSubmit(draft) : HTMLFormElement.prototype.submit.call(el)), 120)
+    }, second)
+  await open(page)
+  await both('button')
+  expect(await requests(page)).toEqual(['once:publish'])
+  await open(page)
+  await both('script')
+  expect(await requests(page)).toEqual(['once:publish', 'once:'])
+})
+
 test('a refused field and a prevented submit do not hold the form, and one form does not hold another', async ({ page }) => {
   await open(page)
   const title = form(page, 'once').getByRole('textbox')
@@ -208,6 +225,23 @@ test('back from the cache of the browser the form can be sent again', async ({ b
   } finally {
     await browser.close()
   }
+})
+
+test('back without the cache of the browser the form has what was typed, and can be sent again, once', async ({ page }) => {
+  await open(page)
+  await form(page, 'once').getByRole('textbox').fill('Typed')
+  await press(page, 'once', 'Publish').click()
+  await expect(page.getByText('Sent')).toBeVisible()
+  await page.goBack()
+  await page.waitForFunction(() => 'Alpine' in window && document.readyState === 'complete')
+  await page.waitForTimeout(200)
+  await expect(form(page, 'once').getByRole('textbox')).toHaveValue('Typed')
+  await expect(form(page, 'once')).not.toHaveAttribute('data-sending')
+  const draft = await hit(page, press(page, 'once', 'Draft'))
+  await draft()
+  await pause(page)
+  await draft()
+  expect(await requests(page)).toEqual(['once:publish', 'once:draft'])
 })
 
 test('after a refused request only its row shows the error and the old input', async ({ page }) => {

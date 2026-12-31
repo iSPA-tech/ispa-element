@@ -16,7 +16,7 @@
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
   "comparison":{"state":"extracted","reason":"by spelling alone"},
-  "mapping":{"state":"partial","reason":"written by hand for 14 concepts, 14 of them shown; the quotes are looked up, the reading of them is not"},
+  "mapping":{"state":"partial","reason":"written by hand for 15 concepts, 15 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"unknown","reason":"no example of this package is run by a test"}
  },
  "checks":{
@@ -43,6 +43,7 @@
    "expandedKeys",
    "fieldNames",
    "loadData",
+   "parentKeys",
    "renderTitle",
    "selectedKeys",
    "showLine",
@@ -69,6 +70,7 @@
     "type":"(node: ITreeNodeInfo) => Promise<unknown> | void",
     "doc":"Called once when a node without children opens. The node closes again when the promise is rejected."
    },
+   "parentKeys":{"type":"TreeParents","doc":"The parent of each checked key whose node is not loaded: with it, such a key goes when the parent is unchecked."},
    "selectedKeys":{"type":"TreeKey[]","fallback":["selectedInner"]},
    "showLine":{"type":"boolean | { showLeafIcon?: boolean; }","default":"false"},
    "treeData":{"type":"unknown[]","default":"[]","doc":"`{ key, title, children, isLeaf, disabled }`. A change shows only with a new array."}
@@ -84,14 +86,15 @@
    "renderTitle":{"type":"(node: ITreeNodeInfo) => ReactNode"}
   },
   "types":{
-   "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
+   "ITreeCheckInfo":"{ checked: boolean; node: ITreeNodeInfo; checkedNodes: ITreeNodeInfo[]; /** The checked keys without a node, of which `parentKeys` does not say where they stand. They stay checked whatever is unchecked. */ unplacedKeys?: TreeKey[]; event: MouseEvent<HTMLSpanElement> | KeyboardEvent<HTMLDivElement>; }",
    "ITreeExpandInfo":"{ expanded: boolean; node: ITreeNodeInfo; }",
    "ITreeNodeInfo":"{ [field: string]: any; key: TreeKey; title: any; dataRef: any; expanded: boolean; selected: boolean; checked: boolean; loading: boolean; }",
    "ITreeSelectInfo":"{ selected: boolean; node: ITreeNodeInfo; selectedNodes: ITreeNodeInfo[]; event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>; }",
    "TreeFieldNames":"{ title?: string; key?: string; children?: string; }",
-   "TreeKey":"string | number"
+   "TreeKey":"string | number",
+   "TreeParents":"Readonly<Record<string, TreeKey | null | undefined>>"
   },
-  "importable":{"ITreeCheckInfo":true,"ITreeExpandInfo":true,"ITreeNodeInfo":true,"ITreeSelectInfo":true,"TreeFieldNames":false,"TreeKey":false},
+  "importable":{"ITreeCheckInfo":true,"ITreeExpandInfo":true,"ITreeNodeInfo":true,"ITreeSelectInfo":true,"TreeFieldNames":false,"TreeKey":false,"TreeParents":false},
   "uses":{"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -182,6 +185,15 @@
    ]
   },
   {
+   "concept":"The parents of checked keys that are not loaded",
+   "contract":"parentKeys",
+   "status":"equivalent",
+   "name":"parentKeys",
+   "kind":"prop",
+   "name_kind":"prop",
+   "evidence":[{"file":"packages/react/src/components/i-tree.tsx","text":"parentKeys?: TreeParents"}]
+  },
+  {
    "concept":"Boxes",
    "contract":"checkable",
    "status":"equivalent",
@@ -238,7 +250,7 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-react @ispa-tech/element-css"],
+  "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
   "code":[
    "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
   ],
@@ -257,7 +269,7 @@
   "file":"packages/contracts/components/tree.md",
   "published":"components/tree.md",
   "status":"beta",
-  "sections":["Data","State","Loading","Keyboard","Lines and blocks","Expressive"],
+  "sections":["Data","State","Loading","Checked keys that are not loaded","Keyboard","Lines and blocks","Expressive"],
   "summary":"Expandable list of nested nodes, with selection, optional checkboxes, connecting lines and children that load when a node opens.",
   "props":{
    "treeData":{"type":"array","default":[]},
@@ -270,7 +282,8 @@
    "checkedKeys":{"type":"array","default":null},
    "checkable":{"type":"boolean","default":false},
    "selectable":{"type":"boolean","default":true},
-   "loadData":{"type":"function","default":null}
+   "loadData":{"type":"function","default":null},
+   "parentKeys":{"type":"object","default":null}
   },
   "events":["update:expandedKeys","update:selectedKeys","update:checkedKeys","expand","select","check"],
   "slots":["title","empty"],
@@ -300,7 +313,9 @@
     "aria-multiselectable"
    ]
   },
-  "adapter_notes":[]
+  "adapter_notes":[
+   "`check(checkedKeys, { checked, node, checkedNodes })`: checking a parent checks every node under it; a parent is checked when all its children are, and half checked when only some are. A disabled node, and everything under it, keeps its state when a parent is clicked; such a parent stays half checked until the disabled node is checked too, and a second click clears the nodes the first one set. A checked key that is not in `treeData` (its node is not loaded yet) stays in the list, unless `parentKeys` says that it stands under the node that is cleared: see \"Checked keys that are not loaded\". `unplacedKeys` in the information are the checked keys of which nothing says where they stand (Vue, React). A key that the server has deleted never gets a node, and the person cannot take it away. When the server refuses such keys, drop them when everything is loaded: `checkedKeys = checkedKeys.filter((key) => allKeys.has(key))`."
+  ]
  },
  "deprecated":[],
  "dependencies":[

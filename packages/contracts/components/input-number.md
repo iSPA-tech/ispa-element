@@ -78,7 +78,7 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
 | React Native, Flutter | the same | the same | there is no form: the last value in range, not the text in the field |
 | Blade with Alpine | the same for `change` and `x-model` | the text becomes the nearest limit | the text as typed |
 | Blade without JavaScript | nothing | nothing | the text as typed: `min` and `max` are only announced |
-| Svelte, Astro, HTML | nothing | nothing | a native `type="number"`: the browser refuses the submit and says why, unless the form has `novalidate` |
+| Svelte, Astro, HTML | nothing | nothing | a native `type="number"`: the browser refuses the submit and says why, unless the form has `novalidate` or the button `formnovalidate` |
 
 - In the first three rows a value that the page gives outside the limits shows as it is, and is corrected as soon as the person goes through the field, also without typing.
 - To let a rule or the server say what is allowed, leave `min` and `max` out and give the limits to the rule. The step buttons and the arrow keys then have no limit either.

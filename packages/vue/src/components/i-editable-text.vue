@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
-import { editableTextRecipe, editOutcome, recipeClasses } from '@ispa-tech/element-core'
+import { editableTextRecipe, editOutcome, recipeClasses, isImeKey } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 
 defineOptions({ name: 'IEditableText' })
@@ -135,13 +135,13 @@ function cancel() {
 
 // Escape is taken only while there is an edit to cancel: otherwise the drawer or dialog around it gets the key.
 function onEscape(event: KeyboardEvent) {
-  if (state.value !== 'editing') return
+  if (state.value !== 'editing' || isImeKey(event)) return
   event.stopPropagation()
   cancel()
 }
 // Enter that confirms a character of an input method is not a save.
 function onEnter(event: KeyboardEvent) {
-  if (!event.isComposing) void commit()
+  if (!isImeKey(event)) void commit()
 }
 
 function onFocusout(event: FocusEvent) {

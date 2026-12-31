@@ -7,7 +7,7 @@
   import '@ispa-tech/element-css/textarea.css'
   import { bemClasses, textareaRecipe } from '@ispa-tech/element-core'
   import type { HTMLTextareaAttributes } from 'svelte/elements'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the textarea. */
   interface Props extends Omit<HTMLTextareaAttributes, 'value'> {
@@ -24,13 +24,15 @@
   // A line is 22px and the padding 10px.
   const height = (count: number) => `${count * 22 + 10}px`
   const limits = $derived([bounds.minRows && `min-height: ${height(bounds.minRows)}`, bounds.maxRows && `max-height: ${height(bounds.maxRows)}`].filter(Boolean).join('; '))
-  const length = $derived([...(value ?? '')].length)
+  const length = $derived([...new Intl.Segmenter().segment(value ?? '')].length)
   behave()
+  let area = $state<HTMLTextAreaElement>()
+  restored(() => area, () => value, () => (value = area!.value))
 </script>
 
 <span class={[look.root, className]} {style}>
   <span class={look.parts.field}>
-    <textarea aria-invalid={status === 'error' ? 'true' : undefined} {...rest} class={look.parts.input} rows={autoSize ? (bounds.minRows ?? 1) : rows} style={limits || undefined} bind:value></textarea>
+    <textarea aria-invalid={status === 'error' ? 'true' : undefined} {...rest} class={look.parts.input} rows={autoSize ? (bounds.minRows ?? 1) : rows} style={limits || undefined} bind:value bind:this={area}></textarea>
   </span>
   {#if showCount}<span class={look.parts.count}>{rest.maxlength ? `${length} / ${rest.maxlength}` : length}</span>{/if}
 </span>
