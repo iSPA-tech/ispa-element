@@ -10,6 +10,7 @@ on:
       - 'examples/form-validation-vue/**'
       - 'examples/library-management/**'
       - 'examples/patterns/**'
+      - 'examples/project-tasks/**'
       - 'agent-skills/shared/patterns/**'
       - '.github/workflows/examples.yml'
 
@@ -32,6 +33,7 @@ jobs:
           - { project: form-validation-vue, test: npm run test:browser }
           - { project: library-management, test: npm test && npm run test:browser }
           - { project: patterns, test: npm test && DARK=1 npm test }
+          - { project: project-tasks, test: npm test && npm run test:browser }
     defaults:
       run:
         working-directory: examples/${{ matrix.project }}
