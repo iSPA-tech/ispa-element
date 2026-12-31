@@ -308,6 +308,7 @@ describe('<ispa-picker>', () => {
     const { input } = make('<input type="date" value="2026-12-14">', `data-ispa-texts='{"ispa.datepicker.today": "Hôm nay"}'`)
     input.click()
     expect(document.querySelector('[data-part="month"]')!.textContent!.toLowerCase()).toContain('tháng')
+    expect(document.querySelector('[data-part="month"]')!.hasAttribute('aria-label')).toBe(false)
     expect(document.querySelector('[role="columnheader"]')!.getAttribute('aria-label')).toBe('Thứ Hai')
     button('Hôm nay').click()
     expect(input.value).toBe('2026-12-25')

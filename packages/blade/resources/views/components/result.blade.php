@@ -12,13 +12,13 @@
 @php
     // The HTTP codes have no illustration: 404 and 403 read as a warning, 500 as an error.
     $kinds = [
-        'success' => ['icon' => 'success', 'tone' => 'text-success'],
-        'error' => ['icon' => 'danger', 'tone' => 'text-danger'],
-        '500' => ['icon' => 'danger', 'tone' => 'text-danger'],
-        'warning' => ['icon' => 'warning', 'tone' => 'text-warning'],
-        '404' => ['icon' => 'warning', 'tone' => 'text-warning'],
-        '403' => ['icon' => 'warning', 'tone' => 'text-warning'],
-        'info' => ['icon' => 'info', 'tone' => 'text-info'],
+        'success' => ['icon' => 'success', 'tone' => 'text-success-mark'],
+        'error' => ['icon' => 'danger', 'tone' => 'text-danger-mark'],
+        '500' => ['icon' => 'danger', 'tone' => 'text-danger-mark'],
+        'warning' => ['icon' => 'warning', 'tone' => 'text-warning-mark'],
+        '404' => ['icon' => 'warning', 'tone' => 'text-warning-mark'],
+        '403' => ['icon' => 'warning', 'tone' => 'text-warning-mark'],
+        'info' => ['icon' => 'info', 'tone' => 'text-info-mark'],
     ];
     $kind = $kinds[(string) $status] ?? $kinds['info'];
 @endphp

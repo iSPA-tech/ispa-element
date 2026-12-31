@@ -62,7 +62,7 @@
     // Literal class names, so the Tailwind scanner finds them.
     $item = $size === 'xs' ? 'h-6 min-w-6 pointer-coarse:h-8 pointer-coarse:min-w-8' : 'h-8 min-w-8';
     $box = 'inline-flex shrink-0 items-center justify-center rounded-md px-1 text-sm leading-none no-underline transition-colors duration-fast ease-standard motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus '.$item;
-    $pageClass = fn (bool $active) => $box.' '.($active ? 'bg-surface text-primary-ink inset-ring inset-ring-primary' : 'text-ink hover:bg-surface-hover').' '.($disabled ? 'cursor-not-allowed' : 'cursor-pointer');
+    $pageClass = fn (bool $active) => $box.' '.($active ? 'bg-surface text-primary-ink inset-ring inset-ring-primary-mark' : 'text-ink hover:bg-surface-hover').' '.($disabled ? 'cursor-not-allowed' : 'cursor-pointer');
     $stepClass = fn (bool $enabled) => $box.' '.($enabled ? 'cursor-pointer text-ink hover:bg-surface-hover' : 'cursor-not-allowed text-ink-faint');
     $jumpLabel = fn (string $way) => $t('pagination.'.$way.($showLessItems ? '3' : '5'));
 @endphp

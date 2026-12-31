@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/toast
 -->
 <script setup lang="ts">
-import { createAnnouncer, runToastAction, type Toast } from '@ispa-tech/element-core'
+import { createAnnouncer, hovers, runToastAction, type Toast } from '@ispa-tech/element-core'
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch, type FunctionalComponent } from 'vue'
 import { useTopDialog } from '../composables/message-host'
 import { useIspaConfig } from '../config'
@@ -192,8 +192,8 @@ onBeforeUnmount(() => {
           :data-id="toast.id"
           :data-variant="toast.variant"
           data-part="toast"
-          @mouseenter="queue.pause(toast.id)"
-          @mouseleave="queue.resume(toast.id)"
+          @pointerenter="hovers($event) && queue.pause(toast.id)"
+          @pointerleave="hovers($event) && queue.resume(toast.id)"
           @focusin="queue.pause(toast.id, 'focus')"
           @focusout="queue.resume(toast.id, 'focus')"
           @keydown.esc.prevent="queue.dismiss(toast.id)"

@@ -1,11 +1,12 @@
 ---
 title: A form in several steps
-summary: Each step is checked, going back keeps values, one submit.
+summary: Checked steps, values kept, one submit.
 en: [multi step form, wizard, stepper form, onboarding, form in steps]
 vi: [form nhiều bước, biểu mẫu nhiều bước, trình hướng dẫn từng bước, đăng ký theo bước]
 vue: [alert, button, form, form-item, input, radio-group, steps]
 react: [alert, button, form-item, input, radio-group, steps]
 no_blade: No Blade version was written: a Blade wizard keeps its steps in the session, which this example does not run.
+group: Forms
 ---
 
 ## Dependencies

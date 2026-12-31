@@ -201,6 +201,12 @@
     "package":"ispa-tech/element-blade",
     "path":"README.md",
     "language":"blade",
+    "code":"<x-ispa::button native-type=\"submit\" x-data x-ispa-confirm.danger=\"{ title: 'Delete this post?', content: 'It cannot be restored.', okText: 'Delete' }\">Delete</x-ispa::button>"
+   },
+   {
+    "package":"ispa-tech/element-blade",
+    "path":"README.md",
+    "language":"blade",
     "code":"<x-ispa::alert variant=\"success\" title=\"Saved\" dismissible>Your changes are saved.</x-ispa::alert>\n\n<x-ispa::segmented model-value=\"week\" :options=\"$periods\" aria-label=\"Period\" x-model=\"period\" />\n\n<x-ispa::button variant=\"primary\" href=\"{{ route('posts.create') }}\">Write a post</x-ispa::button>"
    }
   ],

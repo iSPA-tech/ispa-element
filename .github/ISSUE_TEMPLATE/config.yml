@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://element.ispa.tech
+    about: Guides, components with live examples, troubleshooting and upgrade notes.
+  - name: Security vulnerability
+    url: https://github.com/iSPA-tech/ispa-element/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue.

@@ -3,24 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "blade": "php blade/render.php",
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "npm run blade && vue-tsc --noEmit && vite build",
     "typecheck": "vue-tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:static": "npm run build -- --base=/showcase/patterns/ && playwright test -c playwright.static.config.ts"
   },
   "dependencies": {
-    "@ispa-tech/element-css": "2026.12.25",
-    "@ispa-tech/element-react": "2026.12.25",
-    "@ispa-tech/element-tokens": "2026.12.25",
-    "@ispa-tech/element-vue": "2026.12.25",
+    "@ispa-tech/element-css": "2026.12.26",
+    "@ispa-tech/element-react": "2026.12.26",
+    "@ispa-tech/element-tokens": "2026.12.26",
+    "@ispa-tech/element-vue": "2026.12.26",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@alpinejs/csp": "^3.17.6",
     "@axe-core/playwright": "^4.10.0",
-    "@ispa-tech/element-alpine": "2026.12.25",
-    "@ispa-tech/element-contracts": "2026.12.25",
+    "@ispa-tech/element-alpine": "2026.12.26",
+    "@ispa-tech/element-contracts": "2026.12.26",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "^24.19.5",

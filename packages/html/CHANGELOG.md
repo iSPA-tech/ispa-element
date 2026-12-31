@@ -1,5 +1,11 @@
 # @ispa-tech/element-html
 
+## 2026.12.27
+
+### Patch Changes
+
+- 43acf51: The month and year buttons in the head of a calendar are named after what they show ("December", "2026"), and so is the grid below them. "Choose a month" and "Choose a year" are their description. In Vue, React, HTML and Blade.
+
 ## 2026.12.26
 
 ### Minor Changes

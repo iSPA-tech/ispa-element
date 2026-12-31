@@ -35,7 +35,7 @@ Optional files:
 | Curves | `--ease-standard`, `--ease-smooth`, `--ease-spring`, `--ease-selection` |
 | Durations | `--transition-duration-instant`, `-fast`, `-base`, `-slow`, `-slower`, `-slowest`; aliases `--duration-fast`, `--duration-base` |
 | Animations | `--animate-fade-in`, `--animate-slide-in`, `--animate-wiggle`, `--animate-shimmer` |
-| Component knobs | `--control-h` and `--control-h-xs/sm/md/lg` (the height of every form control), `--chart-*` |
+| Component knobs | `--control-h` and `--control-h-xs/sm/md/lg` (the height of the form controls; the Blade package has fixed heights and does not read them), `--chart-*` |
 
 `admin.css` is the one file that sets Tailwind names: `--font-sans`, `--font-mono`, `--shadow-xs`, `--shadow-md`, `--shadow-lg` and `--color-neutral-50` to `--color-neutral-950`. Import it only where the page should look like the iSPA admin.
 

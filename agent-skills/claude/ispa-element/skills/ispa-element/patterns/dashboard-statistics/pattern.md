@@ -1,11 +1,12 @@
 ---
 title: Dashboard figures that open a list
-summary: Each figure loads and fails on its own and links to its list.
+summary: Figures that load alone and open a list.
 en: [dashboard statistics, kpi cards, stat tiles, summary numbers, counts that link to a filtered list, admin dashboard]
 vi: [thống kê tổng quan, số liệu trang chủ quản trị, thẻ chỉ số, bảng điều khiển thống kê, số đếm dẫn đến danh sách]
 vue: [button, stat-tile]
 react: [button, stat-tile]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Dashboard
 ---
 
 ## Dependencies

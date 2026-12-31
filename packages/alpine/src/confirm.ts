@@ -93,7 +93,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       dialog.setAttribute('aria-describedby', content.id)
     }
     // With a text to type, OK waits for it; the focus then starts in the field.
-    const expected = (options.confirmText ?? '').trim()
+    const expected = String(options.confirmText ?? '').trim()
     let field: HTMLInputElement | null = null
     if (expected) {
       const wrap = part('div', CONFIRM_CLASSES.field, 'confirm-text')
@@ -173,28 +173,31 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
   })
 }
 
-const QUOTED = /^\s*['"`]/
+// What is evaluated at once: a string, an object, and what `Js::from([...])` of Laravel writes.
+const LITERAL = /^\s*(?:['"`]|\{[\s\S]*\}\s*$|JSON\.parse\()/
 const PATH = /^[A-Za-z_$][\w$]*(\.[\w$]+)*$/
 
 /**
  * `x-ispa-confirm="'Delete this post?'"` on a submit button or a link: the click asks first. Cancel stops the
  * click for good (nothing is submitted, no page opens); OK repeats the click, which then goes through. The expression
- * is a string expression; text that is not one (`x-ispa-confirm="Delete this post?"`) is used as the message as
- * it is. `.danger` makes OK red. Needs the `$ispaConfirm` dialog, which this directive shares.
+ * is a string, or an object with the options of `$ispaConfirm`: `{ title, content, okText, cancelText, danger, confirmText }`.
+ * Text that is no expression (`x-ispa-confirm="Delete this post?"`) is used as the message as it is. `.danger` makes OK red.
+ * Needs the `$ispaConfirm` dialog, which this directive shares.
  */
 export const confirmDirective: DirectiveCallback = (el, { expression, modifiers }, { evaluate, cleanup }) => {
   const danger = modifiers.includes('danger')
   let confirmed = false
   let asking = false
-  const message = (): string => {
+  const question = (): ConfirmOptions => {
     const source = expression.trim()
-    if (QUOTED.test(source) || PATH.test(source)) {
+    if (LITERAL.test(source) || PATH.test(source)) {
       // One word may be a name of the page's data or the message itself ("Delete"): `typeof` is safe for a name that does not exist.
-      const known = QUOTED.test(source) || evaluate(`typeof ${source.split('.')[0]!}`) !== 'undefined'
+      const known = LITERAL.test(source) || evaluate(`typeof ${source.split('.')[0]!}`) !== 'undefined'
       const value = known ? evaluate(source) : null
-      if (typeof value === 'string') return value
+      if (typeof value === 'string') return { content: value, danger }
+      if (typeof value === 'object' && value !== null) return { danger, ...value }
     }
-    return source
+    return { content: source, danger }
   }
   // Captured, so it runs before any other click handler of the element, which then runs only for the click that
   // was confirmed.
@@ -204,7 +207,7 @@ export const confirmDirective: DirectiveCallback = (el, { expression, modifiers 
     event.stopImmediatePropagation()
     if (asking) return
     asking = true
-    void confirmDialog({ content: message(), danger }).then((answer) => {
+    void confirmDialog(question()).then((answer) => {
       asking = false
       if (!answer) return
       confirmed = true

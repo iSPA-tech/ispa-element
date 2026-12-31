@@ -10,6 +10,9 @@ import { floatTarget } from '../overlays-float'
 import { anchorTo, recipeClasses, tooltipRecipe, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { computed, onBeforeUnmount, ref, useId, useSlots, watch, type PropType } from 'vue'
 import { useTriggerElement } from '../composables/trigger'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // The component renders no element around the trigger, so attributes go to the tooltip itself.
 defineOptions({ name: 'ITooltip', inheritAttrs: false })
@@ -106,7 +109,8 @@ function place() {
     document.removeEventListener('keydown', onEscape)
   }
 }
-watch([shown, () => props.placement], place, { flush: 'post' })
+// `onPage`: a tooltip that a server drew open has no panel to place before that.
+watch([shown, onPage, () => props.placement], place, { flush: 'post' })
 
 onBeforeUnmount(() => {
   clearTimers()
@@ -119,7 +123,7 @@ onBeforeUnmount(() => {
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport :to="floatTarget(trigger())">
+  <Teleport v-if="onPage" :to="floatTarget(trigger())">
     <!-- The pointer may rest on the tooltip: it stays open, so its text can be read and selected. -->
     <div
       v-if="shown"

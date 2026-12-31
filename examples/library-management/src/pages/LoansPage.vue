@@ -47,25 +47,25 @@ const nextSearch = () => {
 
   <section aria-label="Loan list" class="mt-3">
     <LoadError v-if="failed" class="mb-3" message="The loans did not load." @retry="reload()" />
-      <LoansTable
-        v-if="!failed || data"
-        :rows="data?.rows ?? []"
-        :loading="loading"
-        show-reader
-        :returned-view="view === 'returned'"
-        :when-empty="nextSearch"
-        @changed="reload({ quiet: true })"
-      >
-        <template #empty>
-          <i-empty v-if="query.q" title="No matching loans" :description="`Nothing in this view matches “${query.q}”.`">
-            <template #action><i-button @click="apply({ q: '' })">Clear search</i-button></template>
-          </i-empty>
-          <i-empty v-else-if="view === 'overdue'" title="Nothing is overdue" description="Every open loan is within its due date." />
-          <i-empty v-else-if="view === 'due-today'" title="Nothing is due today" />
-          <i-empty v-else-if="view === 'returned'" title="No returns yet" />
-          <i-empty v-else title="No open loans" description="Lend a book and it appears here." />
-        </template>
-      </LoansTable>
+    <!-- The last answer stays in sight while the next one loads, under the headings of its own view. When that one fails, rows of another view would mislead. -->
+    <LoansTable
+      v-if="!failed || data?.view === view"
+      :rows="data?.rows ?? []"
+      :loading="loading"
+      :returned-view="data?.view === 'returned'"
+      :when-empty="nextSearch"
+      @changed="reload({ quiet: true })"
+    >
+      <template #empty>
+        <i-empty v-if="query.q" title="No matching loans" :description="`Nothing in this view matches “${query.q}”.`">
+          <template #action><i-button @click="apply({ q: '' })">Clear search</i-button></template>
+        </i-empty>
+        <i-empty v-else-if="view === 'overdue'" title="Nothing is overdue" description="Every open loan is within its due date." />
+        <i-empty v-else-if="view === 'due-today'" title="Nothing is due today" />
+        <i-empty v-else-if="view === 'returned'" title="No returns yet" />
+        <i-empty v-else title="No open loans" description="Lend a book and it appears here." />
+      </template>
+    </LoansTable>
     <div v-if="data && data.total > PAGE_SIZE" class="mt-4 flex justify-end">
       <i-pagination :model-value="query.page" :page-size="PAGE_SIZE" :total="data.total" :show-size-changer="false" @change="apply({ page: $event })" />
     </div>

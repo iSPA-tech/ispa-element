@@ -77,10 +77,11 @@
     // What the field takes from Alpine: its text for the count and the clear button, the type for the toggle, Enter for search.
     $alpine = array_filter([
         'x-ref' => $live ? 'input' : null,
-        'x-on:input' => $live ? 'text = $event.target.value' : null,
         ':type' => $live && $isPassword ? "visible ? 'text' : 'password'" : null,
+    ]) + Support::beside($attributes, [
+        'x-on:input' => $live ? 'text = $event.target.value' : null,
         'x-on:keydown.enter' => $isSearch ? '$event.isComposing || $event.keyCode === 229 || send($el, text)' : null,
-    ]);
+    ])->getAttributes();
 @endphp
 <span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => read())', 'x-on:pageshow.window' => 'setTimeout(() => read())'] : []) }} data-size="{{ $s }}">
     @if ($hasBefore)
@@ -138,7 +139,7 @@
     @if ($suggesting)
         {{-- The live region exists before the first suggestion, so a screen reader announces it when it arrives. --}}
         <span class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion" data-template="{{ __('ispa-element::element.input.email_suggest') }}" x-data="ispaEmailSuggest({{ \Illuminate\Support\Js::from(['domains' => $suggestDomains === null ? null : array_values(array_map('strval', (array) $suggestDomains))]) }})">
-            <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
+            <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
         </span>
     @endif
 </span>

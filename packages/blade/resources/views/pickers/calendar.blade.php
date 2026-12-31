@@ -30,8 +30,8 @@
                             <button type="button" class="{{ Pickers::HEAD }}" aria-label="{{ __('ispa-element::element.datepicker.previous_month') }}" data-part="prev-month"><svg class="{{ $arrow }}" {!! $svg !!}><path d="M12 5l-5 5 5 5" /></svg></button>
                         </span>
                         <span id="{{ $panelId }}-head" class="flex min-w-0 flex-1 basis-32 items-center justify-center @max-[16rem]:order-last @max-[16rem]:basis-full" aria-live="polite" data-part="head">
-                            <button type="button" class="{{ Pickers::LABEL }}" aria-label="{{ __('ispa-element::element.datepicker.choose_month') }}" data-part="month"></button>
-                            <button type="button" class="{{ Pickers::LABEL }}" aria-label="{{ __('ispa-element::element.datepicker.choose_year') }}" data-part="year"></button>
+                            <button type="button" class="{{ Pickers::LABEL }}" title="{{ __('ispa-element::element.datepicker.choose_month') }}" data-part="month"></button>
+                            <button type="button" class="{{ Pickers::LABEL }}" title="{{ __('ispa-element::element.datepicker.choose_year') }}" data-part="year"></button>
                             <span class="px-2 py-1 text-sm font-semibold text-ink" data-part="decade" hidden></span>
                         </span>
                         <span class="flex">

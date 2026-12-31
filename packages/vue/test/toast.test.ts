@@ -174,11 +174,11 @@ describe('message and IToast', () => {
     await flushPromises()
     const toast = toasts(w)[0]!
     vi.advanceTimersByTime(2000)
-    await toast.trigger('mouseenter')
+    await toast.trigger('pointerenter')
     vi.advanceTimersByTime(60_000)
     await flushPromises()
     expect(texts(w)).toEqual(['Read me'])
-    await toast.trigger('mouseleave')
+    await toast.trigger('pointerleave')
     await toast.trigger('focusin')
     vi.advanceTimersByTime(60_000)
     await flushPromises()

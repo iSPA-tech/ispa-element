@@ -75,3 +75,29 @@ describe('a dialog over a modal', () => {
     expect(asked).toEqual(['a'])
   })
 })
+
+describe('a dialog that the server rendered open', () => {
+  const page = (fields: string) => mount(`<dialog id="a" open x-data="ispaDialog()"><button type="button">Close</button>${fields}</dialog>`)
+
+  it('begins at the first field that was refused, and passes over one that cannot take the focus', async () => {
+    await page('<input id="name"><input type="hidden" aria-invalid="true"><input id="code" aria-invalid="true"><input id="price" aria-invalid="true">')
+    expect(document.activeElement).toBe(byId('code'))
+  })
+
+  it('goes to the control inside a refused group: the chosen one, or else the first that can be used', async () => {
+    const group = (checked: string) => `<div role="radiogroup" aria-invalid="true"><input type="radio" name="g" id="off" disabled><input type="radio" name="g" id="one"><input type="radio" name="g" id="two" ${checked}></div><input id="later" aria-invalid="true">`
+    await mount(modal('a', group('')).replace('<dialog', '<dialog open'))
+    expect(document.activeElement).toBe(byId('one'))
+    document.body.innerHTML = ''
+    await mount(modal('b', group('checked')).replace('<dialog', '<dialog open'))
+    expect(document.activeElement).toBe(byId('two'))
+  })
+
+  it('leaves the focus to the page when no field was refused or a field asks for it', async () => {
+    await page('<input id="name">')
+    expect(document.activeElement).not.toBe(byId('name'))
+    document.body.innerHTML = ''
+    await page('<input id="name" autofocus><input id="code" aria-invalid="true">')
+    expect(document.activeElement).not.toBe(byId('code'))
+  })
+})

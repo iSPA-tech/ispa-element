@@ -3,6 +3,7 @@ title: Number field with a minimum and maximum
 summary: min and max replace a typed value without a message.
 en: [number input, input number limits, min max, value clamped, number changes after leaving the field]
 vi: [ô nhập số, giới hạn số, tự đổi số đã nhập, giá trị tối thiểu tối đa]
+group: Forms
 ---
 
 ## Dependencies

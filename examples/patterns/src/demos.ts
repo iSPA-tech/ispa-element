@@ -5,6 +5,16 @@ let rows: Person[] = structuredClone(people)
 const sleepy = <T>(name: string, args: unknown, answer: () => T) => request(name, args, answer)
 const first = (n: number) => rows.slice(0, n)
 
+/** Said above a demo, outside the pattern. */
+export const notes: Record<string, string> = {
+  'account-settings': 'Demo: there is no server and nothing is stored. The current password is “demo-password”.',
+}
+
+/** What a pattern that frames a page gets as its content: rows for a small table. */
+export const content: Record<string, string[][]> = {
+  'responsive-admin-page': people.slice(0, 8).map((p) => [p.name, p.status, p.joined]),
+}
+
 const demos: Record<string, { vue: string; react?: string; props: () => object[] }> = {
   'create-edit-dialog': {
     vue: 'PeopleEditor.vue',
@@ -109,7 +119,24 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
-  'file-upload': { vue: 'FileUploadList.vue', props: () => [{ action: '/upload' }] },
+  'file-upload': {
+    vue: 'FileUploadList.vue',
+    react: 'FileUploadList.tsx',
+    // Nothing leaves the browser: the fake counts to 100. `?upload=address` uses the upload of the pattern itself.
+    props: () => [
+      new URLSearchParams(location.search).has('upload')
+        ? { action: '/upload' }
+        : {
+            send: async (file: File, progress: (percent: number) => void, signal: AbortSignal) => {
+              await sleepy('upload', file.name, () => null)
+              for (let percent = 25; percent <= 100 && !signal.aborted; percent += 25) {
+                progress(percent)
+                await new Promise((resolve) => setTimeout(resolve, 60))
+              }
+            },
+          },
+    ],
+  },
   'editable-cell': {
     vue: 'EditableTable.vue',
     react: 'EditableTable.tsx',
@@ -212,7 +239,12 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     react: 'AdminPage.tsx',
     props: () => [
       {
-        items: ['Overview', 'People', 'Settings'].map((label) => ({ key: label.toLowerCase(), label, href: `#/${label.toLowerCase()}` })),
+        items: [['Overview'], ['People', 'New person', 'Export'], ['Settings', 'Save changes']].map(([label, ...actions]) => ({
+          key: label!.toLowerCase(),
+          label: label!,
+          href: `#/${label!.toLowerCase()}`,
+          actions,
+        })),
         start: 'overview',
       },
     ],
@@ -243,6 +275,93 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'activity-list': {
+    vue: 'ActivityOverview.vue',
+    react: 'ActivityOverview.tsx',
+    props: () => [
+      {
+        load: (range: { from: string | null; to: string | null }) =>
+          sleepy('activity', range, () => activity.filter((e) => (!range.from || e.at.slice(0, 10) >= range.from) && (!range.to || e.at.slice(0, 10) <= range.to))),
+      },
+    ],
+  },
+  'account-settings': {
+    vue: 'AccountSettings.vue',
+    react: 'AccountSettings.tsx',
+    props: () => [
+      {
+        load: () => sleepy('load', null, () => ({ name: 'Ada Sample', email: 'ada@example.test', language: 'en', digest: true })),
+        saveProfile: (values: { email: string }) => {
+          if (values.email.startsWith('taken@')) fake.fail.profile = { errors: { email: ['This email is already used.'] } }
+          return sleepy('profile', values, () => null)
+        },
+        savePreferences: (values: object) => sleepy('preferences', values, () => null),
+        // The fake server knows one password and keeps nothing.
+        changePassword: (values: { current_password: string }) => {
+          if (values.current_password !== 'demo-password') fake.fail.password = { errors: { current_password: ['This is not your current password.'] } }
+          return sleepy('password', values, () => null)
+        },
+      },
+    ],
+  },
+  'background-progress': {
+    vue: 'ExportJob.vue',
+    react: 'ExportJob.tsx',
+    // The job lives in storage, as on a server: it goes on while the page is closed. `?job=800` makes it take 800 ms.
+    props: () => {
+      const length = Number(new URLSearchParams(location.search).get('job') ?? 12_000)
+      const read = () => JSON.parse(localStorage.getItem('fake-job') ?? 'null') as { id: string; at: number; cancelled?: boolean } | null
+      return [
+        {
+          interval: 250,
+          start: () =>
+            sleepy('start', null, () => {
+              const job = { id: `job-${Date.now()}`, at: Date.now() }
+              localStorage.setItem('fake-job', JSON.stringify(job))
+              return { id: job.id }
+            }),
+          status: (id: string) =>
+            sleepy('status', id, () => {
+              const job = read()
+              if (job?.id !== id) return null
+              const percent = Math.min(100, Math.floor(((Date.now() - job.at) / length) * 100))
+              if (job.cancelled) return { state: 'cancelled', percent }
+              return percent < 100 ? { state: 'running', percent } : { state: 'done', percent, url: '#/people.csv' }
+            }),
+          cancel: (id: string) => sleepy('cancel', id, () => localStorage.setItem('fake-job', JSON.stringify({ ...read(), cancelled: true }))),
+        },
+      ]
+    },
+  },
+  'no-access-and-error': {
+    vue: 'ErrorState.vue',
+    react: 'ErrorState.tsx',
+    // `?status=404` and `?status=500` show the other two.
+    props: () => {
+      const status = Number(new URLSearchParams(location.search).get('status') ?? 403)
+      return [{ status, home: '#/', ...(status === 500 && { reference: 'req-7f3a9c', retry: () => sleepy('retry', null, () => null) }) }]
+    },
+  },
+  'retry-operation': {
+    vue: 'SendQueue.vue',
+    react: 'SendQueue.tsx',
+    props: () => {
+      // The first attempt on the second invoice fails, so that there is something to repeat.
+      let refused = false
+      return [
+        {
+          load: () => sleepy('load', null, () => ['Ada Sample', 'Briar Sample', 'Cedar Sample', 'Dune Sample'].map((name, i) => ({ id: `INV-${1041 + i}`, label: `INV-${1041 + i}`, detail: name }))),
+          send: (id: string, key: string) => {
+            if (id === 'INV-1042' && !refused) {
+              refused = true
+              fake.fail.send = { message: 'The mail server did not answer.' }
+            }
+            return sleepy('send', { id, key }, () => null)
+          },
+        },
+      ]
+    },
+  },
   'record-detail': {
     vue: 'PeopleRecords.vue',
     react: 'PeopleRecords.tsx',
@@ -255,6 +374,18 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     ],
   },
 }
+
+/** Invented work of the last week, at noon UTC. */
+const activity = [
+  ['18', 'Ada Sample', 'invited Glen Sample'],
+  ['18', 'Briar Sample', 'changed the role of Elm Sample'],
+  ['19', 'Ada Sample', 'archived 3 records'],
+  ['21', 'Cedar Sample', 'exported the list of people'],
+  ['21', 'Ada Sample', 'edited Fern Sample'],
+  ['21', 'Briar Sample', 'edited Heath Sample'],
+  ['21', 'Cedar Sample', 'blocked an account'],
+  ['22', 'Ada Sample', 'created a record for Dune Sample'],
+].map(([day, who, action], i) => ({ id: i + 1, at: `2026-12-${day}T12:${String(10 + i)}:00Z`, who: who!, action: action! }))
 
 /** A name and an address that do not fit in a column. */
 const longPerson: Person = { ...people[2]!, name: 'Cedar Sample-Featherstonehaugh', email: 'cedar.sample-featherstonehaugh.of.the.northern.valleys@example.test' }
@@ -274,5 +405,5 @@ export function demo(adapter: 'vue' | 'react') {
   const other = new URLSearchParams(location.search).get('file')
   const file = other ? `${other}.${adapter === 'vue' ? 'vue' : 'tsx'}` : found?.[adapter]
   if (!file) throw new Error(`no ${adapter} demo for "${id}"`)
-  return { file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
+  return { note: notes[id], rows: content[id], file: `../../../agent-skills/shared/patterns/${id}/${adapter}/${file}`, props: found.props() }
 }

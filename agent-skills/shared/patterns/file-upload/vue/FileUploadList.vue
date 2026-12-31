@@ -1,11 +1,23 @@
 <script setup lang="ts">
 // Choose files, send them with progress, and refuse what the server would refuse before sending it.
 import { IAlert, IButton, IUpload } from '@ispa-tech/element-vue'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 type Files = NonNullable<InstanceType<typeof IUpload>['$props']['fileList']>
 
-const props = withDefaults(defineProps<{ action: string; maxMegabytes?: number; maxFiles?: number }>(), { maxMegabytes: 2, maxFiles: 3 })
+type Send = (file: File, progress: (percent: number) => void, signal: AbortSignal) => Promise<unknown>
+
+const props = withDefaults(
+  defineProps<{
+    /** The upload address. The component sends to it by itself. */
+    action?: string
+    /** Instead of `action`: your own client sends each file, with your headers. */
+    send?: Send
+    maxMegabytes?: number
+    maxFiles?: number
+  }>(),
+  { action: '', send: undefined, maxMegabytes: 2, maxFiles: 3 },
+)
 
 const files = ref<Files>([])
 const tooLarge = ref('')
@@ -20,6 +32,25 @@ function beforeUpload(file: File) {
   // A rejected promise keeps the file out of the list.
   return Promise.reject(new Error('too large'))
 }
+
+const running = new Map<string, AbortController>()
+const patch = (uid: string, changes: Partial<Files[number]>) => (files.value = files.value.map((file) => (file.uid === uid ? { ...file, ...changes } : file)))
+/** With `send` the component only lists the file: the upload and its states are done here. */
+function changed({ file }: { file: Files[number] }) {
+  if (!props.send || file.status || !file.originFileObj || running.has(file.uid)) return
+  const controller = new AbortController()
+  running.set(file.uid, controller)
+  patch(file.uid, { status: 'uploading', percent: 0 })
+  props
+    .send(file.originFileObj, (percent) => patch(file.uid, { percent }), controller.signal)
+    .then(
+      () => patch(file.uid, { status: 'done', percent: 100 }),
+      (error) => !controller.signal.aborted && patch(file.uid, { status: 'error', error }),
+    )
+    .finally(() => running.delete(file.uid))
+}
+const removed = (file: Files[number]) => running.get(file.uid)?.abort()
+onBeforeUnmount(() => running.forEach((controller) => controller.abort()))
 </script>
 
 <template>
@@ -32,6 +63,8 @@ function beforeUpload(file: File) {
       :max-count="maxFiles"
       multiple
       :before-upload="beforeUpload"
+      @change="changed"
+      @remove="removed"
     >
       <IButton aria-describedby="upload-help">Choose files</IButton>
     </IUpload>

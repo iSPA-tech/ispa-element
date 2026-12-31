@@ -1,0 +1,13 @@
+{
+    "name": "ispa/element-playground-example",
+    "description": "Renders the Blade previews of the playground with the released package.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ispa-tech/element-blade": "2026.12.26"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0"
+    }
+}

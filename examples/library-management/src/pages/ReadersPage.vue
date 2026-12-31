@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
-import { IButton, IEmpty, IPagination, ISelect, ITable, ITag, message, type TableColumn } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ISkeleton, ITable, ITag, type TableColumn } from '@ispa-tech/element-vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { api } from '../api'
 import LoadError from '../components/LoadError.vue'
@@ -13,6 +13,7 @@ import { PAGE_SIZE, type ReaderRow } from '../data/api'
 import { LOAN_LIMIT } from '../domain/rules'
 import { PlusIcon } from '../icons'
 import { keepFocus, rowButton } from '../keep-focus'
+import { done } from '../notify'
 import { useListQuery } from '../use-list-query'
 import { useLoader } from '../use-loader'
 
@@ -28,8 +29,8 @@ async function saved(reader: ReaderRow) {
   const added = editing.value === null
   const record = { id: reader.id, index: data.value?.rows.findIndex((row) => row.id === reader.id) ?? 0 }
   editing.value = undefined
-  if (added) message.success({ content: `Added ${reader.name}, card ${reader.card}`, action: { label: 'Open', onClick: () => void router.push(`/readers/${reader.id}`) } })
-  else message.success('Reader saved')
+  if (added) done(`Added ${reader.name}, card ${reader.card}`, { label: 'Open', onClick: () => void router.push(`/readers/${reader.id}`) })
+  else done('Reader saved')
   await reload({ quiet: true })
   // The edited reader may have moved, or no longer match the search.
   keepFocus(() => rowButton(region.value, record, 'Edit') ?? region.value)
@@ -69,23 +70,25 @@ const readerOf = (record: unknown) => record as ReaderRow
         :data-source="data?.rows ?? []"
         row-key="id"
         size="small"
-        :loading="loading"
+        :loading="loading && Boolean(data?.rows.length)"
         :pagination="false"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'reader'">
             <RouterLink :to="`/readers/${readerOf(record).id}`" class="font-medium text-primary-ink hover:underline wrap-anywhere">{{ readerOf(record).name }}</RouterLink>
-            <p class="text-sm text-ink-muted">{{ readerOf(record).card }}</p>
+            <p class="text-sm text-ink-muted wrap-anywhere">{{ readerOf(record).card }}<span class="xl:hidden"> · {{ readerOf(record).email }}</span></p>
             <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted md:hidden">
               <span>{{ readerOf(record).open }} of {{ LOAN_LIMIT }} on loan</span>
               <i-tag v-if="readerOf(record).overdue" color="error">{{ readerOf(record).overdue }} overdue</i-tag>
               <i-tag v-if="readerOf(record).status === 'blocked'" color="error">Blocked</i-tag>
+              <i-tag v-if="readerOf(record).open >= LOAN_LIMIT" color="warning">Limit reached</i-tag>
               <ReaderActions class="ml-auto" :reader="readerOf(record)" @edit="editing = readerOf(record).id" />
             </div>
           </template>
           <span v-else-if="column.key === 'open'" class="inline-flex flex-wrap items-center gap-2 tabular-nums">
             <span class="whitespace-nowrap">{{ readerOf(record).open }} of {{ LOAN_LIMIT }}</span>
             <i-tag v-if="readerOf(record).overdue" color="error">{{ readerOf(record).overdue }} overdue</i-tag>
+            <i-tag v-if="readerOf(record).open >= LOAN_LIMIT" color="warning">Limit reached</i-tag>
           </span>
           <template v-else-if="column.key === 'status'">
             <i-tag v-if="readerOf(record).status === 'blocked'" color="error">Blocked</i-tag>
@@ -94,7 +97,7 @@ const readerOf = (record: unknown) => record as ReaderRow
           <ReaderActions v-else-if="column.key === 'actions'" class="justify-end" :reader="readerOf(record)" @edit="editing = readerOf(record).id" />
         </template>
         <template #emptyText>
-          <div v-if="loading" class="py-8">Loading</div>
+          <i-skeleton v-if="loading" class="py-3" :rows="10" />
           <i-empty v-else-if="data?.all" title="No matching readers" description="Change the search or the filter.">
             <template #action><i-button @click="apply({ q: '', status: '' })">Clear filters</i-button></template>
           </i-empty>

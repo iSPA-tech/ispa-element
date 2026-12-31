@@ -1,11 +1,12 @@
 ---
 title: Filter by a date range
-summary: Filter a list by first and last day, sent as calendar days.
+summary: Filter a list by first and last day.
 en: [date range filter, filter by date, from to date, choose date range]
 vi: [lọc theo khoảng ngày, chọn khoảng ngày, từ ngày đến ngày]
 vue: [alert, button, empty, range-picker, spin]
 react: [alert, button, empty, range-picker, spin]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Dashboard
 ---
 
 ## Dependencies

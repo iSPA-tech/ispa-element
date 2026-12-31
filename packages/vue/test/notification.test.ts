@@ -104,7 +104,7 @@ describe('notification and INotification', () => {
     notification.info({ message: 'One', duration: 2 })
     notification.info({ message: 'Two', duration: 0 })
     await flushPromises()
-    await items(w)[0]!.trigger('mouseenter')
+    await items(w)[0]!.trigger('pointerenter')
     vi.advanceTimersByTime(10_000)
     await flushPromises()
     expect(titles(w)).toEqual(['One', 'Two'])

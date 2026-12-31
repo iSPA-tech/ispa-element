@@ -1,4 +1,4 @@
-import { suggestEmailDomain } from '@ispa-tech/element-core'
+import { afterPress, suggestEmailDomain } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 export type EmailSuggestOptions = {
@@ -35,8 +35,16 @@ export function ispaEmailSuggest(options: EmailSuggestOptions = {}) {
         after.textContent = email ? tail : ''
         message.hidden = !email
       }
-      const onBlur = () => show(suggestEmailDomain(input.value, options.domains ?? undefined) ?? '')
-      const onInput = () => show('')
+      // After the press that left the field: the line moves what stands under it, and a button there would miss its click.
+      let callOff = () => {}
+      const onBlur = () => {
+        callOff()
+        callOff = afterPress(() => show(suggestEmailDomain(input.value, options.domains ?? undefined) ?? ''))
+      }
+      const onInput = () => {
+        callOff()
+        show('')
+      }
       const onApply = () => {
         if (!current) return
         input.value = current
@@ -49,6 +57,7 @@ export function ispaEmailSuggest(options: EmailSuggestOptions = {}) {
       input.addEventListener('input', onInput)
       apply.addEventListener('click', onApply)
       stop = () => {
+        callOff()
         input.removeEventListener('blur', onBlur)
         input.removeEventListener('input', onInput)
         apply.removeEventListener('click', onApply)

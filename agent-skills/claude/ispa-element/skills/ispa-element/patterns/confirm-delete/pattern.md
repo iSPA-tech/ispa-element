@@ -1,11 +1,12 @@
 ---
 title: Confirm before deleting
-summary: A question beside the button; a failed delete stays open and says so.
+summary: Asks first; a failed delete stays open.
 en: [confirm delete, delete confirmation, are you sure before delete, destructive action]
 vi: [xác nhận xóa, hỏi lại trước khi xóa, xóa có xác nhận]
 vue: [alert, button, empty, popconfirm]
 react: [alert, button, empty, popconfirm]
 blade: [button, form, popconfirm]
+group: User interaction
 ---
 
 ## Dependencies

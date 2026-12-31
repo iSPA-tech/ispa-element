@@ -4,7 +4,7 @@
 
 iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng: Vue 3, Laravel Blade, React, Astro, Svelte, HTML thuần, Shopify, Mendix, React Native và Flutter. Mọi package dùng chung một bộ design token và contract mô tả hành vi, gồm trạng thái, thao tác bàn phím, ARIA và chuyển động. Nhờ vậy, một component trông và hoạt động giống nhau ở mọi nơi.
 
-**Tài liệu:** [element.ispa.tech](https://element.ispa.tech/vi), có tiếng Việt và [tiếng Anh](https://element.ispa.tech/en). Trang của từng component có ví dụ chạy trực tiếp, props, bảng phím và ARIA.
+**Tài liệu:** [element.ispa.tech](https://element.ispa.tech/vi), có tiếng Việt, [tiếng Anh](https://element.ispa.tech/en) và [tiếng Tây Ban Nha](https://element.ispa.tech/es). Trang của từng component có ví dụ chạy trực tiếp, props, bảng phím và ARIA.
 
 <p>
   <img src="examples/vue-admin-list/screenshots/list-desktop-vi.png" alt="Màn hình danh sách quản trị dựng bằng iSPA Element: thanh lọc, bảng người dùng có nhãn trạng thái và phân trang" width="72%">
@@ -14,6 +14,24 @@ iSPA Element là thư viện component mã nguồn mở cho nhiều nền tảng
 **Bản demo:** [examples-element.ispa.tech/demo/admin-list](https://examples-element.ispa.tech/demo/admin-list/?lang=vi)
 
 Màn hình trên là [`examples/vue-admin-list`](examples/vue-admin-list): bộ lọc, danh sách, form chỉnh sửa, xử lý khi yêu cầu chậm hoặc lỗi, có tiếng Anh và tiếng Việt, hiển thị tốt đến màn hình rộng 360px. Ví dụ dùng các package đã phát hành và không cần backend.
+
+## Bắt đầu một ứng dụng mới
+
+Kho [`iSPA-tech/element-starters`](https://github.com/iSPA-tech/element-starters) có sẵn một ứng dụng nhỏ nhưng đầy đủ cho từng nền tảng Vue, React và Laravel Blade: menu, danh sách có tìm kiếm và phân trang, form trong hộp thoại, kiểm tra dữ liệu nhập, trạng thái đang tải và lỗi, giao diện sáng và tối. Bạn chỉ cần sao chép thư mục phù hợp:
+
+```sh
+npx degit iSPA-tech/element-starters/vue my-app            # hoặc .../react, hoặc .../laravel-blade
+```
+
+## Xem các ứng dụng lớn hơn
+
+| Ứng dụng | Nền tảng | Nội dung |
+| --- | --- | --- |
+| [Quản lý thư viện](examples/library-management) ([bản chạy thử](https://element.ispa.tech/showcase/library)) | Vue | Mượn và trả sách: tìm kiếm trên máy chủ, hộp thoại, ngày tháng, quy tắc nghiệp vụ |
+| [Quản lý dự án và công việc](examples/project-tasks) | React | Danh sách và bảng công việc, bộ lọc lưu trong địa chỉ trang, hoàn tác |
+| [Đăng ký khóa học](examples/course-registration) | Laravel Blade, Alpine | Chỗ học và danh sách chờ, quy tắc được kiểm tra trên máy chủ trong transaction |
+
+Dữ liệu trong các ứng dụng này đều là dữ liệu giả lập.
 
 ## Chạy thử
 
@@ -64,7 +82,7 @@ Import component theo tên giúp bundle nhỏ. `app.use(IspaElement)` đăng ký
 - **Được kiểm thử theo chính các contract đó.** Trước mỗi bản phát hành, mọi adapter web chạy cùng một bộ kiểm tra trên trình duyệt về bàn phím, focus, khả năng truy cập và hiển thị.
 - **Ưu tiên màn hình quản trị.** Bảng, form, bộ lọc, hộp thoại và thông báo là nhóm component được đầu tư nhiều nhất, ở kích thước mà trang quản trị thực tế sử dụng.
 - **Ví dụ chạy được.** Trang của từng component trong tài liệu có ví dụ chạy trực tiếp, và các ví dụ trong kho mã này cài package đã phát hành.
-- **Tài liệu tiếng Anh và tiếng Việt, giấy phép MIT.**
+- **Tài liệu tiếng Anh, tiếng Việt và tiếng Tây Ban Nha, giấy phép MIT.**
 
 ## Chọn package
 
@@ -132,7 +150,7 @@ Các giới hạn khác của từng bản phát hành nằm trong [ghi chú nâ
 
 - [Các bản phát hành](https://github.com/iSPA-tech/ispa-element/releases), và file `CHANGELOG.md` trong thư mục của từng package.
 - [Ghi chú nâng cấp](https://element.ispa.tech/vi/guides/upgrading). Nếu chuyển từ Ant Design Vue: [`@ispa-tech/element-codemod`](packages/codemod/README.md).
-- [Báo lỗi](https://github.com/iSPA-tech/ispa-element/issues/new/choose) kèm ví dụ nhỏ tái hiện được lỗi. Nếu muốn sửa mã nguồn, hãy đọc [CONTRIBUTING.md](CONTRIBUTING.md).
+- [Báo lỗi](https://github.com/iSPA-tech/ispa-element/issues/new/choose) kèm ví dụ nhỏ tái hiện được lỗi. Nếu muốn sửa mã nguồn, hãy đọc [CONTRIBUTING.md](CONTRIBUTING.md). Lỗ hổng bảo mật vui lòng báo riêng theo hướng dẫn trong [SECURITY.md](SECURITY.md).
 
 ## Bản 0.x
 

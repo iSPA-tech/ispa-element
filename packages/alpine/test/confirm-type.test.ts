@@ -43,6 +43,13 @@ describe('confirmDialog with confirmText', () => {
     expect(ok().disabled).toBe(true)
   })
 
+  it('takes a number from the data of the page as the text to type', async () => {
+    await mount('')
+    void confirmDialog({ title: 'Delete order?', confirmText: 1042 as unknown as string })
+    await flush()
+    expect(dialog()!.querySelector('label strong')!.textContent).toBe('1042')
+  })
+
   it('enables OK only when the trimmed text matches exactly, and OK then resolves true', async () => {
     await mount('')
     const answer = confirmDialog({ title: 'Delete site?', confirmText: ' my-site ' })

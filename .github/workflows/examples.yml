@@ -7,9 +7,12 @@ on:
   pull_request:
     branches: [v2]
     paths:
+      - 'examples/course-registration/**'
       - 'examples/form-validation-vue/**'
       - 'examples/library-management/**'
       - 'examples/patterns/**'
+      - 'examples/playground/**'
+      - 'examples/project-tasks/**'
       - 'agent-skills/shared/patterns/**'
       - '.github/workflows/examples.yml'
 
@@ -32,6 +35,8 @@ jobs:
           - { project: form-validation-vue, test: npm run test:browser }
           - { project: library-management, test: npm test && npm run test:browser }
           - { project: patterns, test: npm test && DARK=1 npm test }
+          - { project: playground, test: npm test }
+          - { project: project-tasks, test: npm test && npm run test:browser }
     defaults:
       run:
         working-directory: examples/${{ matrix.project }}
@@ -44,13 +49,36 @@ jobs:
           cache-dependency-path: examples/${{ matrix.project }}/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # The Blade pages of the patterns are rendered by the published Blade package.
-      - if: matrix.project == 'patterns'
+      # The Blade pages of the patterns and of the playground are rendered by the published Blade package.
+      - if: matrix.project == 'patterns' || matrix.project == 'playground'
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: intl
-      - if: matrix.project == 'patterns'
+      - if: matrix.project == 'patterns' || matrix.project == 'playground'
         run: composer install --no-interaction --no-progress
       - run: npm run build
       - run: ${{ matrix.test }}
+
+  course-registration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/course-registration
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite, pcntl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: examples/course-registration/package-lock.json
+      - run: composer install --no-interaction --no-progress
+      - run: composer setup --no-interaction
+      - run: composer test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

@@ -24,7 +24,7 @@ The same as the Vue application, except the `outOfDate` case, which needs the Vu
 
 ## Library components used
 
-`IActionBar`, `IAlert`, `IBreadcrumb`, `IButton`, `ICard`, `IDrawer`, `IEmpty`, `IFormItem`, `IInput`, `IInputNumber`, `IModal`, `IPopconfirm`, `IResult`, `ISegmented`, `ISelect`, `ISkeleton`, `IStatStrip`, `IStatTile`, `ITable`, `ITag`, `ITextarea`, `ITimeline`, `ITimelineItem`. Layout is Tailwind utilities; the shell is ported from Tailwind Plus "Sidebar with header". There is no hand-written CSS.
+`IActionBar`, `IAlert`, `IBreadcrumb`, `IButton`, `ICard`, `IDrawer`, `IEmpty`, `IFormItem`, `IInput`, `IInputNumber`, `IModal`, `IPopconfirm`, `IResult`, `ISegmented`, `ISelect`, `ISkeleton`, `IStatStrip`, `IStatTile`, `ITable`, `ITag`, `ITextarea`, `ITimeline`, `ITimelineItem`. Layout, the shell included, is Tailwind utilities. There is no hand-written CSS.
 
 ## Written here because the React package lacks it
 

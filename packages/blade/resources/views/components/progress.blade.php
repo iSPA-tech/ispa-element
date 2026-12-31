@@ -14,11 +14,11 @@
 ])
 @php
     $tones = [
-        'primary' => ['bar' => 'bg-primary', 'ring' => 'stroke-primary'],
-        'success' => ['bar' => 'bg-success', 'ring' => 'stroke-success'],
-        'warning' => ['bar' => 'bg-warning', 'ring' => 'stroke-warning'],
-        'danger' => ['bar' => 'bg-danger', 'ring' => 'stroke-danger'],
-        'info' => ['bar' => 'bg-info', 'ring' => 'stroke-info'],
+        'primary' => ['bar' => 'bg-primary-mark', 'ring' => 'stroke-primary-mark'],
+        'success' => ['bar' => 'bg-success-mark', 'ring' => 'stroke-success-mark'],
+        'warning' => ['bar' => 'bg-warning-mark', 'ring' => 'stroke-warning-mark'],
+        'danger' => ['bar' => 'bg-danger-mark', 'ring' => 'stroke-danger-mark'],
+        'info' => ['bar' => 'bg-info-mark', 'ring' => 'stroke-info-mark'],
     ];
     $value = min(100, max(0, is_numeric($percent) ? (float) $percent : 0));
     $tone = $tones[$strokeColor] ?? match (true) {

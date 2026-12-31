@@ -18,7 +18,7 @@
     $status = match ($state) { 'saved' => $labels['saved'], 'error' => $labels['error'], default => '' };
     $hide = fn (string $s) => $state === $s ? '' : ' style="display: none"';
 @endphp
-<div {{ $attributes->class('i-save-status inline-flex min-h-6 items-center gap-1.5 text-sm text-ink-muted data-[state=error]:text-danger-ink') }} data-state="{{ $state }}" x-data="ispaSaveStatus({{ $config }})" data-labels="{{ json_encode($labels, JSON_UNESCAPED_UNICODE) }}" x-bind:data-state="state" x-on:ispa-save-status.window="update($event.detail)">
+<div {{ $attributes->class('i-save-status inline-flex min-h-6 items-center gap-1.5 text-sm text-ink-muted data-[state=error]:text-danger-ink') }} data-state="{{ $state }}" x-data="ispaSaveStatus({{ $config }})" data-labels="{{ json_encode($labels, JSON_UNESCAPED_UNICODE) }}" x-bind:data-state="state" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:ispa-save-status.window' => 'update($event.detail)']) }}>
     <svg class="size-4 animate-fade-in" aria-hidden="true" data-part="icon" viewBox="0 0 20 20" fill="none"{!! $hide('saving') !!} x-show="state === 'saving'">
         <g class="origin-center animate-spin motion-reduce:animate-none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-opacity=".25" stroke-width="2" /><path d="M17 10a7 7 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></g>
     </svg>

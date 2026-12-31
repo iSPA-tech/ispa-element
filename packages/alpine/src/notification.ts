@@ -1,4 +1,4 @@
-import { CLOSE_ICON, STATUS_ICONS, createAnnouncer, createToastQueue, type Toast, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
+import { CLOSE_ICON, STATUS_ICONS, createAnnouncer, createToastQueue, hovers, type Toast, type ToastQueue, type ToastVariant } from '@ispa-tech/element-core'
 import { followDialogs } from './message-host.ts'
 import { uiString } from './strings.ts'
 
@@ -105,8 +105,8 @@ function build(item: Item, queue: ToastQueue<Content>): HTMLElement {
   dismiss.addEventListener('click', () => queue.dismiss(item.id))
   el.append(text, dismiss)
   // The timer of a notification stops while the pointer or the focus is on it; Escape dismisses the one in focus.
-  el.addEventListener('mouseenter', () => queue.pause(item.id))
-  el.addEventListener('mouseleave', () => queue.resume(item.id))
+  el.addEventListener('pointerenter', (event) => hovers(event) && queue.pause(item.id))
+  el.addEventListener('pointerleave', (event) => hovers(event) && queue.resume(item.id))
   el.addEventListener('focusin', () => queue.pause(item.id, 'focus'))
   el.addEventListener('focusout', () => queue.resume(item.id, 'focus'))
   el.addEventListener('keydown', (event) => {

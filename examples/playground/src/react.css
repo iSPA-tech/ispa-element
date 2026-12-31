@@ -1,0 +1,4 @@
+/* Only the page around the preview. The component brings `@ispa-tech/element-css`, as in the code that is shown. */
+@import "tailwindcss";
+@import "@ispa-tech/element-tokens";
+@import "@ispa-tech/element-tokens/dark-variant.css";

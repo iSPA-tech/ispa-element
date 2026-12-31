@@ -6,7 +6,7 @@
   Vue twin: i-toast. Layout: bottom right from 640px, full width along the bottom on a phone; only the messages
   take pointer events. While a modal dialog is open the script moves the host into it and back. Without Alpine the host is empty and takes no space.
 --}}
-<div {{ $attributes->class('i-toast pointer-events-none fixed inset-x-0 top-auto bottom-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full')->merge(['x-data' => 'ispaToast()', 'x-on:focusin' => 'onFocusIn($event)']) }}>
+<div {{ $attributes->class('i-toast pointer-events-none fixed inset-x-0 top-auto bottom-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full')->merge(['x-data' => 'ispaToast()', ...\IspaTech\Element\Blade\Support::beside($attributes, ['x-on:focusin' => 'onFocusIn($event)'])->getAttributes()]) }}>
     {{-- The two live regions exist before any message, which is what makes a screen reader announce reliably. --}}
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer" x-text="polite"></div>
     <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer" x-text="assertive"></div>
@@ -18,8 +18,8 @@
                 :data-id="item.id"
                 :data-variant="item.variant"
                 data-part="toast"
-                x-on:mouseenter="pause(item.id)"
-                x-on:mouseleave="resume(item.id)"
+                x-on:pointerenter="$event.pointerType === 'touch' || pause(item.id)"
+                x-on:pointerleave="$event.pointerType === 'touch' || resume(item.id)"
                 x-on:focusin="pause(item.id, 'focus')"
                 x-on:focusout="resume(item.id, 'focus')"
                 x-on:keydown.escape.prevent="dismiss(item.id)"
@@ -35,7 +35,7 @@
                 <template x-if="item.variant !== 'loading'">
                     <svg
                         class="size-5 shrink-0"
-                        :class="{ 'text-info': item.variant === 'info', 'text-success': item.variant === 'success', 'text-warning': item.variant === 'warning', 'text-danger': item.variant === 'danger' }"
+                        :class="{ 'text-info-mark': item.variant === 'info', 'text-success-mark': item.variant === 'success', 'text-warning-mark': item.variant === 'warning', 'text-danger-mark': item.variant === 'danger' }"
                         viewBox="0 0 20 20"
                         fill="currentColor"
                         aria-hidden="true"
@@ -46,7 +46,7 @@
                 <template x-if="item.action">
                     <button
                         type="button"
-                        class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         data-part="action"
                         x-text="item.action.label"
                         x-on:click="act(item)"

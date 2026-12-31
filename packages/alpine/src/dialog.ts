@@ -51,6 +51,18 @@ export function lockBodyScroll(): () => void {
 
 type State = Magics & { isOpen: boolean; waiting: boolean; show: (loaded?: boolean) => void; hide: () => void; request: (name: string, source: Event | null) => void }
 
+/** The server sent the form back in an open dialog: begin at the first field that it refused. An `autofocus` of the page wins. */
+function toRefused(dialog: HTMLElement) {
+  if (dialog.querySelector('[autofocus]')) return
+  for (const field of dialog.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
+    // A refused group (radio, rate) takes no focus itself: the chosen control in it does, or else the first that can.
+    for (const target of [field, field.querySelector<HTMLElement>(':checked'), ...field.querySelectorAll<HTMLElement>('input, button, select, textarea, [tabindex]')]) {
+      target?.focus()
+      if (target && document.activeElement === target) return
+    }
+  }
+}
+
 /**
  * `x-data="ispaDialog({ event, keyboard, maskClosable })"` on the `<dialog>` of a modal or a drawer. It opens the
  * dialog with `showModal()` (the page behind is inert), locks the page scroll once, puts the dialog on the layer
@@ -143,6 +155,7 @@ export function ispaDialog(options: DialogOptions = {}) {
       if (!dialog || this.isOpen) return
       giveBack = keepFocus(dialog, loaded ? (named() ?? invoker(dialog)) : (invoker(dialog) ?? named()))
       dialog.showModal()
+      if (loaded) toRefused(dialog)
       leaveLayer = openLayer(dialog)
       // Escape arrives as a keydown first: the layer on top handles it, so a dropdown in a modal closes first.
       // With `keyboard: false` the key is still used up: left alone, the second press closes the dialog in the browser.

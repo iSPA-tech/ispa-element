@@ -18,11 +18,11 @@
 ])
 @php
     $statuses = [
-        'success' => 'bg-success',
-        'processing' => 'bg-info',
+        'success' => 'bg-success-mark',
+        'processing' => 'bg-info-mark',
         'default' => 'bg-ink-faint',
-        'error' => 'bg-danger',
-        'warning' => 'bg-warning',
+        'error' => 'bg-danger-mark',
+        'warning' => 'bg-warning-mark',
     ];
     $wraps = $slot->isNotEmpty();
     $corner = 'absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 ring-1 ring-surface';
@@ -56,7 +56,7 @@
     <span {{ $attributes->class('i-badge-count relative inline-flex align-middle') }}>
         {{ $slot }}
         @if ($dot)
-            <span @class(['size-1.5 rounded-full bg-danger', $corner => $wraps]) @if ($style && $wraps) style="{{ $style }}" @endif data-part="dot"></span>
+            <span @class(['size-1.5 rounded-full bg-danger-mark', $corner => $wraps]) @if ($style && $wraps) style="{{ $style }}" @endif data-part="dot"></span>
         @elseif ($label !== null)
             <span @class(['inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white tabular-nums', $corner => $wraps]) @if ($style) style="{{ $style }}" @endif data-part="count">{{ $label }}</span>
         @endif

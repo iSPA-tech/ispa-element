@@ -251,6 +251,7 @@
   "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
   "adapter_notes":[
    "Blade: a listener of `ispa-ok` can call `event.detail.wait(promise)`, and the same holds until the promise settles; OK raises no second `ispa-ok`. When it fulfils the dialog closes, or the form of `okForm` is sent; when it rejects the dialog stays open, nothing is sent, and OK can be pressed again. A dialog that the page closed meanwhile is left alone, also when it was opened again. Without `wait` the dialog closes at once, and a submit OK sends its form at once.",
+   "When it opens the browser moves the focus to the first control inside. Blade: a dialog that the server sends open again with refused fields begins at the first of them (`aria-invalid`), unless something in it has `autofocus`.",
    "`footer`: omitted, the footer is Cancel (default button) and OK (primary, spinning while `confirmLoading`), 8px apart, right aligned. `null` or `false` hides it (in Blade only `false`: `null` counts as left out); the `footer` slot replaces it."
   ]
  },

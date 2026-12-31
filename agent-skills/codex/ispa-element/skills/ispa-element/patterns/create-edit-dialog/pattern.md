@@ -1,11 +1,12 @@
 ---
 title: Create or edit a record in a dialog
-summary: One dialog to add and edit; asks before input is lost.
+summary: Add and edit; asks before input is lost.
 en: [create edit record, edit dialog, crud, create record, update record, unsaved changes, form in a modal, server errors in a dialog]
 vi: [thêm sửa bản ghi, hộp thoại sửa, form trong hộp thoại, chưa lưu, tạo mới và cập nhật]
 vue: [alert, button, form, form-item, input, modal, spin]
 react: [alert, button, form-item, input, modal, spin]
 blade: [alert, button, form, form-item, input, modal]
+group: Forms
 ---
 
 ## Dependencies
