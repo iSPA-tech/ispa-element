@@ -1,6 +1,6 @@
 # Form validation (Vue 3, iSPA Element)
 
-Ten small forms, one file for each case, with the published packages 2026.12.26. The value of a validator is `unknown`, and every example asks what it is before it uses it (`src/narrow.ts`).
+Ten small forms, one file for each case, with the published packages 2026.12.27. The value of a validator is `unknown`, and every example asks what it is before it uses it (`src/narrow.ts`).
 
 ```sh
 npm ci

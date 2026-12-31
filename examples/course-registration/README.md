@@ -14,7 +14,7 @@ The desk of a small training centre. The secretary has a parent on the telephone
 
 <img src="docs/mobile.png" width="260" alt="The page of today on a phone">
 
-Laravel 13, Blade, Alpine, SQLite and Tailwind CSS 4, with iSPA Element 2026.12.26 from Packagist and npm. No Livewire, no Vue, no React.
+Laravel 13, Blade, Alpine, SQLite and Tailwind CSS 4, with iSPA Element 2026.12.27 from Packagist and npm. No Livewire, no Vue, no React.
 
 ## Run it
 

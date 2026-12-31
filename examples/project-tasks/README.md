@@ -75,7 +75,7 @@ Dates are calendar days (`YYYY-MM-DD` text), and the arithmetic runs in UTC. "To
 
 ## Ways around the library
 
-What the application had to do itself with version 2026.12.26. Each place has a comment.
+What the application had to do itself with version 2026.12.27. Each place has a comment.
 
 | Where | Why |
 |---|---|
