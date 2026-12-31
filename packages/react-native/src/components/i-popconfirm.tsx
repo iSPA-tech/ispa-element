@@ -27,7 +27,7 @@ export interface IPopconfirmProps {
   /** Open or not. Left out, the popconfirm opens and closes by itself. */
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  /** A promise keeps the panel open and OK busy until it settles. */
+  /** A promise keeps the panel open and OK busy until it settles. When it rejects, the panel stays open and OK can be pressed again. */
   onConfirm?: () => unknown
   /** The Cancel button. A press beside the panel or the back button only closes. */
   onCancel?: () => void
@@ -59,7 +59,8 @@ export function IPopconfirm({
   }, [shown])
 
   const confirm = async () => {
-    if (waiting.current) return
+    // While the panel moves out, the question has its answer.
+    if (waiting.current || !shown) return
     const mine = turn.current
     try {
       const result = onConfirm?.()
@@ -69,7 +70,10 @@ export function IPopconfirm({
         await result
       }
     } catch {
-      // The app reports its own error. The question was answered, so the panel closes either way.
+      // The app reports its own error. The question stays, so that the person can try again.
+      if (turn.current !== mine) return
+      waiting.current = false
+      return setBusy(false)
     }
     if (turn.current === mine) setShown(false)
   }
