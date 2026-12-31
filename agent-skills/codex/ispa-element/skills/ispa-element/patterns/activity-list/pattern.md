@@ -1,10 +1,10 @@
 ---
 title: Recent activity with an overview chart
-summary: A date filter, entries per day as bars or a table, and the newest entries.
+summary: Entries per day, a date filter and the list.
 en: [activity feed, recent activity, recent records, overview chart, activity per day, bar chart with table, dashboard date filter]
 vi: [hoạt động gần đây, nhật ký hoạt động, biểu đồ tổng quan, biểu đồ theo ngày, bản ghi mới nhất, lọc theo ngày]
-vue: [alert, button, empty, picker, spin]
-react: [alert, button, empty, picker, spin]
+vue: [alert, button, empty, range-picker, spin]
+react: [alert, button, empty, range-picker, spin]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
 group: Dashboard
 ---
@@ -12,7 +12,7 @@ group: Dashboard
 ## Dependencies
 
 - Prop: `load({ from, to }, signal)` returning `{ id, at, who, action }`, with `at` as an ISO moment and the days as `YYYY-MM-DD` or `null`.
-- No chart library: the bars are elements with a width.
+- No chart library: the bars are SVG rectangles.
 - The server filters by day in a time zone; say which one, and use the same one for the labels.
 
 ## Behaviour

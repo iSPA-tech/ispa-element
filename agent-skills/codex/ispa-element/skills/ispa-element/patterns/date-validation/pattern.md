@@ -1,6 +1,6 @@
 ---
 title: Validate a date and a date range in a form
-summary: Required, not past, end after start; text that is no date is never sent.
+summary: Required, not past, end after start.
 en: [date validation, date field rules, invalid date, end date after start date, no past date, date picker in a form, unreadable date, typed date, date picker sends the old date, old date is saved]
 vi: [kiểm tra ngày, ngày không hợp lệ, ngày kết thúc sau ngày bắt đầu, không chọn ngày quá khứ, ràng buộc ngày tháng, ngày không đọc được, dữ liệu cũ, date picker gửi ngày cũ, lưu nhầm ngày cũ]
 vue: [alert, button, date-picker, form, form-item, range-picker]

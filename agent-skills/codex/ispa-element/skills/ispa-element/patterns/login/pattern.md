@@ -1,6 +1,6 @@
 ---
 title: Login form
-summary: Email and password with one request per press and one message for a wrong pair.
+summary: One request and one message for a wrong pair.
 en: [login, sign in, login form, sign in form, password form]
 vi: [đăng nhập, form đăng nhập, mật khẩu]
 vue: [alert, button, checkbox, form, form-item, input]

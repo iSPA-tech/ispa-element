@@ -16,6 +16,7 @@
 @import "@ispa-tech/element-css/step.css" layer(components);
 @import "@ispa-tech/element-css/steps.css" layer(components);
 @import "@ispa-tech/element-css/textarea.css" layer(components);
+@import "@ispa-tech/element-css/theme-switch.css" layer(components);
 @import "@ispa-tech/element-css/timeline.css" layer(components);
 @import "@ispa-tech/element-css/timeline-item.css" layer(components);
 @import "@ispa-tech/element-css/empty.css" layer(components);

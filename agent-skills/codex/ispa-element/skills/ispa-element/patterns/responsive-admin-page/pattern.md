@@ -1,6 +1,6 @@
 ---
 title: Application shell for an admin page
-summary: Folding side menu or drawer, breadcrumb, page heading with actions, skip link and focus.
+summary: Side menu or drawer, breadcrumb, actions.
 en: [responsive admin layout, app shell, application shell, sidebar navigation, collapsible sidebar, breadcrumb and page heading, action toolbar, hamburger menu drawer, mobile navigation, skip link]
 vi: [bố cục trang quản trị, khung ứng dụng, menu bên trái, thu gọn menu, menu trên điện thoại, khung trang quản trị, thanh điều hướng thu gọn]
 vue: [breadcrumb, button, drawer]

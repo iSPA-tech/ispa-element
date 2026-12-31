@@ -1,6 +1,6 @@
 ---
 title: Guard unsaved changes on a full page
-summary: Asks before a changed page is left, with a router or not.
+summary: Asks before a changed page is left.
 en: [unsaved changes on a page, leave page warning, beforeunload, navigation guard, dirty form, discard changes when leaving]
 vi: [cảnh báo rời trang, chưa lưu khi rời trang, chặn chuyển trang, thay đổi chưa lưu trên trang]
 vue: [alert, button, input, modal, textarea]

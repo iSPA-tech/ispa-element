@@ -113,9 +113,9 @@ export default function ActivityOverview({ load }: Props) {
                       <time dateTime={d.day} className="w-24 shrink-0 tabular-nums text-ink-muted">
                         {d.day}
                       </time>
-                      <span aria-hidden="true" className="h-2 min-w-0 flex-1">
-                        <span className="block h-full rounded-sm bg-primary forced-colors:bg-[CanvasText]" style={{ width: `${(d.count / most) * 100}%` }} />
-                      </span>
+                      <svg aria-hidden="true" className="h-2 min-w-0 flex-1 fill-primary forced-colors:fill-[CanvasText]">
+                        <rect width={`${(d.count / most) * 100}%`} height="100%" rx="2" />
+                      </svg>
                       <span className="w-6 shrink-0 text-end tabular-nums">{d.count}</span>
                     </li>
                   ))}

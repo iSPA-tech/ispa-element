@@ -1,6 +1,6 @@
 ---
 title: File upload
-summary: Choose files, upload with progress and refuse bad ones early.
+summary: Upload with progress, refuse bad files.
 en: [file upload, upload file, attach files, upload with progress]
 vi: [tải tệp lên, đính kèm tệp, tải ảnh lên]
 vue: [alert, button, upload]

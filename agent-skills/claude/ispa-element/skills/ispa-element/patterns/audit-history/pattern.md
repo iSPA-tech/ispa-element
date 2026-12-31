@@ -1,6 +1,6 @@
 ---
 title: History of changes, grouped by day
-summary: Who changed what, before and after, with load more.
+summary: Who changed what, with load more.
 en: [audit history, activity log, change history, timeline of changes, who changed what, load more]
 vi: [lịch sử thay đổi, nhật ký hoạt động, ai đã sửa gì, nhật ký hệ thống, tải thêm]
 vue: [alert, button, empty, skeleton, timeline, timeline-item]

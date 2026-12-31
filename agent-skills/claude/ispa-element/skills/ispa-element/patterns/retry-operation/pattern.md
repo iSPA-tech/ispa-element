@@ -1,6 +1,6 @@
 ---
 title: Retry a failed load or send
-summary: Shows what failed, repeats it, and never sends twice.
+summary: Repeats a failure, never sends twice.
 en: [retry failed operation, retry button, try again after error, pending state, failed save, idempotency key, resend, prevent double send on retry]
 vi: [thử lại thao tác lỗi, gửi lại, nút thử lại, trạng thái đang gửi, gửi lỗi, tránh gửi hai lần khi thử lại]
 vue: [alert, button, empty, skeleton, tag]

@@ -1,6 +1,6 @@
 ---
 title: Matrix of permissions by role
-summary: A table of checkboxes with group select; saves only the changes.
+summary: Checkboxes by role; saves only changes.
 en: [permissions matrix, roles and permissions, access control table, checkbox grid, role editor]
 vi: [ma trận phân quyền, phân quyền theo vai trò, bảng quyền, chọn quyền theo nhóm, quản lý vai trò]
 vue: [alert, button, checkbox]

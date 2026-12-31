@@ -1,6 +1,6 @@
 ---
 title: Progress of a long operation
-summary: A server job with progress, leave and return, cancel and a result notice.
+summary: Job progress, resume, cancel and result.
 en: [background operation progress, long running job, export progress, import progress, polling status, cancel job, job queue progress bar]
 vi: [tiến độ tác vụ chạy nền, tác vụ dài, xuất dữ liệu, thanh tiến trình, hỏi trạng thái định kỳ, hủy tác vụ]
 vue: [alert, button, progress]

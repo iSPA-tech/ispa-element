@@ -94,9 +94,9 @@ onBeforeUnmount(() => controller?.abort())
           <ul v-else class="flex flex-col gap-1">
             <li v-for="d in perDay" :key="d.day" class="flex items-center gap-2 text-sm">
               <time :datetime="d.day" class="w-24 shrink-0 tabular-nums text-ink-muted">{{ d.day }}</time>
-              <span aria-hidden="true" class="h-2 min-w-0 flex-1">
-                <span class="block h-full rounded-sm bg-primary forced-colors:bg-[CanvasText]" :style="{ width: `${(d.count / most) * 100}%` }"></span>
-              </span>
+              <svg aria-hidden="true" class="h-2 min-w-0 flex-1 fill-primary forced-colors:fill-[CanvasText]">
+                <rect :width="`${(d.count / most) * 100}%`" height="100%" rx="2" />
+              </svg>
               <span class="w-6 shrink-0 text-end tabular-nums">{{ d.count }}</span>
             </li>
           </ul>

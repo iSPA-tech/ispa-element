@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Profile, preferences, theme and password change: each part has its own form, its own button and its own result.
-import { applyTheme, IAlert, IButton, ICheckbox, IForm, IFormItem, IInput, IRadioGroup, ISelect, ISkeleton, readTheme, type ThemeChoice } from '@ispa-tech/element-vue'
+import { IAlert, IButton, ICheckbox, IForm, IFormItem, IInput, ISelect, ISkeleton, IThemeSwitch } from '@ispa-tech/element-vue'
 import { onMounted, reactive, ref } from 'vue'
 
 type Profile = { name: string; email: string }
@@ -21,16 +21,9 @@ const languages = [
   { value: 'en', label: 'English' },
   { value: 'vi', label: 'Tiếng Việt' },
 ]
-const themes = [
-  { value: 'system', label: 'Same as device' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-]
-
 const profile = reactive<Profile>({ name: '', email: '' })
 const preferences = reactive<Preferences>({ language: 'en', digest: false })
 const password = reactive<Password>({ current_password: '', password: '', password_confirmation: '' })
-const theme = ref<ThemeChoice>('system')
 const loaded = ref(false)
 const failed = ref(false)
 const busy = reactive<Record<Part, boolean>>({ profile: false, preferences: false, password: false })
@@ -64,16 +57,7 @@ async function reload() {
     failed.value = true
   }
 }
-onMounted(() => {
-  theme.value = readTheme()
-  void reload()
-})
-
-/** The theme belongs to the device, so it changes at once and is not part of a save. */
-function choose(value: unknown) {
-  theme.value = value as ThemeChoice
-  applyTheme(theme.value)
-}
+onMounted(reload)
 
 /** `values` is the object of `finish`: the form knows by it which submit is answered. */
 async function send(part: Part, save: () => Promise<unknown>, done: string, values?: Record<string, unknown>) {
@@ -124,10 +108,11 @@ async function savePassword(values: Record<string, unknown>) {
       </section>
       <section aria-labelledby="account-preferences" class="flex flex-col gap-3 py-6">
         <h2 id="account-preferences" class="text-lg font-semibold">Preferences</h2>
-        <fieldset>
-          <legend class="mb-1 text-sm">Theme on this device</legend>
-          <IRadioGroup :model-value="theme" :options="themes" @update:model-value="choose" />
-        </fieldset>
+        <!-- The theme belongs to the device: it changes at once and is not part of a save. -->
+        <div class="flex flex-col items-start gap-1 text-sm">
+          <span aria-hidden="true">Theme on this device</span>
+          <IThemeSwitch label="Theme on this device" />
+        </div>
         <IAlert v-if="problem.preferences" variant="danger" :message="problem.preferences" />
         <form class="flex flex-col items-start gap-3" @submit.prevent="send('preferences', () => savePreferences({ ...preferences }), 'Preferences saved.')">
           <label class="flex w-full max-w-xs flex-col gap-1 text-sm">

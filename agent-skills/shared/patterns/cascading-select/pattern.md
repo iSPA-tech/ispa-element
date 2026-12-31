@@ -1,6 +1,6 @@
 ---
 title: A select that depends on another select
-summary: The second list follows the first and never shows stale options.
+summary: A second list that follows the first.
 en: [cascading select, dependent select, country city, province district ward, linked dropdowns, chained select]
 vi: [chọn phụ thuộc, chọn tỉnh thành quận huyện, danh sách phụ thuộc, chọn quốc gia rồi thành phố]
 vue: [button, select]

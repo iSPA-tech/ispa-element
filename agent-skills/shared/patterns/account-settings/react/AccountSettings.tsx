@@ -1,5 +1,5 @@
 // Profile, preferences, theme and password change: each part has its own form, its own button and its own result.
-import { applyTheme, IAlert, IButton, ICheckbox, IFormItem, IInput, IRadioGroup, ISelect, ISkeleton, readTheme, type ThemeChoice } from '@ispa-tech/element-react'
+import { IAlert, IButton, ICheckbox, IFormItem, IInput, ISelect, ISkeleton, IThemeSwitch } from '@ispa-tech/element-react'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
 type Profile = { name: string; email: string }
@@ -18,11 +18,6 @@ type Props = {
 const languages = [
   { value: 'en', label: 'English' },
   { value: 'vi', label: 'Tiếng Việt' },
-]
-const themes: { value: ThemeChoice; label: string }[] = [
-  { value: 'system', label: 'Same as device' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
 ]
 const empty: Password = { current_password: '', password: '', password_confirmation: '' }
 
@@ -91,7 +86,6 @@ export default function AccountSettings({ load, saveProfile, savePreferences, ch
   const profile = useForm<Profile>({ name: '', email: '' }, profileCheck)
   const preferences = useForm<Preferences>({ language: 'en', digest: false })
   const password = useForm<Password>(empty, passwordCheck)
-  const [theme, setTheme] = useState(readTheme)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
   const setProfile = profile.setValues
@@ -119,12 +113,6 @@ export default function AccountSettings({ load, saveProfile, savePreferences, ch
       gone = true
     }
   }, [reload])
-
-  /** The theme belongs to the device, so it changes at once and is not part of a save. */
-  function choose(value: ThemeChoice) {
-    setTheme(value)
-    applyTheme(value)
-  }
 
   const alert = (problem: string) =>
     problem && (
@@ -181,10 +169,11 @@ export default function AccountSettings({ load, saveProfile, savePreferences, ch
             <h2 id="account-preferences" className="text-lg font-semibold">
               Preferences
             </h2>
-            <fieldset>
-              <legend className="mb-1 text-sm">Theme on this device</legend>
-              <IRadioGroup value={theme} options={themes} onChange={choose} />
-            </fieldset>
+            {/* The theme belongs to the device: it changes at once and is not part of a save. */}
+            <div className="flex flex-col items-start gap-1 text-sm">
+              <span aria-hidden="true">Theme on this device</span>
+              <IThemeSwitch label="Theme on this device" />
+            </div>
             <form ref={preferences.form} className="flex flex-col items-start gap-3" onSubmit={(e) => void preferences.submit(e, savePreferences, 'Preferences saved.')}>
               {alert(preferences.problem)}
               <label className="flex w-full max-w-xs flex-col gap-1 text-sm">

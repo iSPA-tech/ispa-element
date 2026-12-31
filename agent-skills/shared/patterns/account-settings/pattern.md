@@ -1,10 +1,10 @@
 ---
 title: Account settings
-summary: Profile, preferences, theme and password change, each saved on its own.
+summary: Profile, preferences, theme and password.
 en: [account settings, profile page, user preferences, theme settings, dark mode setting, change password form, password change]
 vi: [cài đặt tài khoản, trang hồ sơ, tùy chọn người dùng, đổi giao diện sáng tối, đổi mật khẩu, thông tin cá nhân]
-vue: [alert, button, checkbox, form, form-item, input, radio-group, select, skeleton]
-react: [alert, button, checkbox, form-item, input, radio-group, select, skeleton]
+vue: [alert, button, checkbox, form, form-item, input, select, skeleton, theme-switch]
+react: [alert, button, checkbox, form-item, input, select, skeleton, theme-switch]
 no_blade: No Blade version was written: use `server-errors` for each form and the theme switch of the Blade package.
 group: Account
 ---
@@ -12,7 +12,7 @@ group: Account
 ## Dependencies
 
 - Props: `load()` returning `{ name, email, language, digest }`, `saveProfile`, `savePreferences`, `changePassword({ current_password, password, password_confirmation })`; the last three reject with `{ errors }` as Laravel does.
-- The theme uses `readTheme` and `applyTheme`: it is kept in `localStorage` and set as `data-theme` on `<html>`. Call `applyTheme(readTheme())` before the page draws, or a stored dark theme flashes light.
+- The theme is `IThemeSwitch`: it is kept in `localStorage` and set as `data-theme` on `<html>`. Call `applyTheme(readTheme())` in a script before the page draws, or a stored dark theme flashes light.
 
 ## Behaviour
 

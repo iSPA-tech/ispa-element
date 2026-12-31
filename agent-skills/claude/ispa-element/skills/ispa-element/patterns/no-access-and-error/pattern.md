@@ -1,6 +1,6 @@
 ---
 title: No access, not found and server error
-summary: One page for 403, 404 and 500 that says what to do next.
+summary: Pages for 403, 404 and 500.
 en: [permission denied, access denied page, forbidden, 403, 404 not found page, 500 server error page, error page, no permission]
 vi: [không có quyền truy cập, trang 403, trang 404, trang lỗi máy chủ, không tìm thấy trang, từ chối truy cập]
 vue: [button]

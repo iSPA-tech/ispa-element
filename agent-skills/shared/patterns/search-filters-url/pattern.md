@@ -1,6 +1,6 @@
 ---
 title: Search and filters kept in the address
-summary: Filters live in the URL: reload, sharing and Back keep the list.
+summary: Filters in the URL survive reload and Back.
 en: [search and filters, filter list, url state, query string filters, back button keeps filters]
 vi: [tìm kiếm và lọc, bộ lọc danh sách, lưu bộ lọc trên địa chỉ, quay lại giữ bộ lọc]
 vue: [alert, button, empty, input, select, spin]

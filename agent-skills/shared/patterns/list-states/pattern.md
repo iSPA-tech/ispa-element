@@ -1,6 +1,6 @@
 ---
 title: Loading, empty, error and ready
-summary: The states of a list, with old rows kept when a reload fails.
+summary: Loading, empty, error and old rows.
 en: [loading state, empty state, error state, retry, skeleton list]
 vi: [trạng thái đang tải, danh sách trống, báo lỗi và thử lại, đang tải trống lỗi]
 vue: [alert, button, empty, skeleton]

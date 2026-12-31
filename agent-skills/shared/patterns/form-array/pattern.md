@@ -1,6 +1,6 @@
 ---
 title: A form with a list of rows
-summary: Add, remove and reorder rows, with a rule for each row and one for the whole list.
+summary: Add, remove and reorder checked rows.
 en: [form array, dynamic form, repeatable fields, add remove rows, reorder rows, field list]
 vi: [danh sách dòng trong form, thêm xoá dòng, trường lặp lại, biểu mẫu nhiều dòng, sắp xếp dòng]
 vue: [button, form, form-item, input]

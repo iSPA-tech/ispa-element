@@ -152,10 +152,10 @@ for (const adapter of ['vue', 'react']) {
       await expect(page.getByText('Profile saved.')).toBeVisible()
       expect(await calls(page, 'profile')).toHaveLength(2)
       // The theme changes at once and stays after a reload.
-      await page.getByRole('radio', { name: 'Dark' }).check()
+      await page.getByRole('radio', { name: 'Dark' }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
       await axe(page)
-      await page.getByRole('radio', { name: 'Light' }).check()
+      await page.getByRole('radio', { name: 'Light' }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
       await page.getByRole('checkbox', { name: 'Email me a weekly summary' }).uncheck()
       await page.getByRole('button', { name: 'Save preferences' }).click()
@@ -184,7 +184,7 @@ for (const adapter of ['vue', 'react']) {
       for (const field of [current, next, again]) await expect(field).toHaveValue('')
       await axe(page)
       await open(page, adapter, 'account-settings')
-      await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked()
+      await expect(page.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true')
       expect(errors).toEqual([])
     })
     test('activity-list', async ({ page }) => {

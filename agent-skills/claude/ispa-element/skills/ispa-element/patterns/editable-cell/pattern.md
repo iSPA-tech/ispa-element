@@ -1,6 +1,6 @@
 ---
 title: Edit a cell of a table in place
-summary: One cell saves on Enter or blur; a failure keeps the text.
+summary: Saves one cell; a failure keeps the text.
 en: [editable cell, inline edit, edit in table, edit in place, save on blur, rename in a list]
 vi: [sửa trực tiếp trong bảng, sửa ô trong bảng, sửa tại chỗ, lưu khi rời ô, đổi tên nhanh]
 vue: [alert, button, editable-text, table]
