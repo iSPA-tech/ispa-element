@@ -11,6 +11,5 @@ export function useMedia(query: string) {
   )
   return useSyncExternalStore(subscribe, () => matchMedia(query).matches)
 }
-/** The widths where the layout changes: a table instead of stacked records, and every column of a table. */
+/** The width where the board and the filters change. */
 export const useTableWidth = () => useMedia('(min-width: 48rem)')
-export const useFullWidth = () => useMedia('(min-width: 80rem)')

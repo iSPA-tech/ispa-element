@@ -11,7 +11,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL: url },
   projects: [
-    { name: 'tasks', testMatch: ['tasks.spec.js', 'axe.spec.js'], use },
+    { name: 'tasks', testMatch: ['tasks.spec.js', 'remote.spec.js', 'script-form.spec.js', 'axe.spec.js'], use },
     { name: 'screenshots', testMatch: 'screenshots.spec.js', use },
   ],
   // Needs `composer setup` first.

@@ -43,10 +43,10 @@ const statuses = [
 ]
 const columns: TableColumn[] = [
   { title: 'Reader', key: 'reader' },
-  { title: 'Email', dataIndex: 'email', key: 'email', responsive: ['xl'] },
-  { title: 'On loan', key: 'open', responsive: ['md'] },
-  { title: 'Account', key: 'status', responsive: ['md'] },
-  { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
+  { title: 'Email', dataIndex: 'email', key: 'email', fold: 'lg' },
+  { title: 'On loan', key: 'open' },
+  { title: 'Account', key: 'status' },
+  { title: 'Actions', key: 'actions', align: 'right', label: false },
 ]
 const readerOf = (record: unknown) => record as ReaderRow
 </script>
@@ -72,18 +72,13 @@ const readerOf = (record: unknown) => record as ReaderRow
         size="small"
         :loading="loading && Boolean(data?.rows.length)"
         :pagination="false"
+        stack
+        caption="Readers"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'reader'">
             <RouterLink :to="`/readers/${readerOf(record).id}`" class="font-medium text-primary-ink hover:underline wrap-anywhere">{{ readerOf(record).name }}</RouterLink>
-            <p class="text-sm text-ink-muted wrap-anywhere">{{ readerOf(record).card }}<span class="xl:hidden"> · {{ readerOf(record).email }}</span></p>
-            <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted md:hidden">
-              <span>{{ readerOf(record).open }} of {{ LOAN_LIMIT }} on loan</span>
-              <i-tag v-if="readerOf(record).overdue" color="error">{{ readerOf(record).overdue }} overdue</i-tag>
-              <i-tag v-if="readerOf(record).status === 'blocked'" color="error">Blocked</i-tag>
-              <i-tag v-if="readerOf(record).open >= LOAN_LIMIT" color="warning">Limit reached</i-tag>
-              <ReaderActions class="ml-auto" :reader="readerOf(record)" @edit="editing = readerOf(record).id" />
-            </div>
+            <p class="text-sm text-ink-muted wrap-anywhere">{{ readerOf(record).card }}</p>
           </template>
           <span v-else-if="column.key === 'open'" class="inline-flex flex-wrap items-center gap-2 tabular-nums">
             <span class="whitespace-nowrap">{{ readerOf(record).open }} of {{ LOAN_LIMIT }}</span>
@@ -94,7 +89,7 @@ const readerOf = (record: unknown) => record as ReaderRow
             <i-tag v-if="readerOf(record).status === 'blocked'" color="error">Blocked</i-tag>
             <template v-else>Active</template>
           </template>
-          <ReaderActions v-else-if="column.key === 'actions'" class="justify-end" :reader="readerOf(record)" @edit="editing = readerOf(record).id" />
+          <ReaderActions v-else-if="column.key === 'actions'" :reader="readerOf(record)" @edit="editing = readerOf(record).id" />
         </template>
         <template #emptyText>
           <i-skeleton v-if="loading" class="py-3" :rows="10" />

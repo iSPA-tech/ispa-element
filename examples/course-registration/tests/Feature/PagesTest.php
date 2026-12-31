@@ -77,12 +77,17 @@ class PagesTest extends TestCase
         $course = $this->course();
         $this->enrolled($course, 'Lan Nguyễn');
         Student::create(['name' => 'Đức Hoàng', 'contact' => 'Hoàng Ánh', 'phone' => '(203) 555-0144', 'language' => 'Vietnamese']);
-        $search = fn (string $text) => $this->get("/courses/{$course->id}/students?q=".urlencode($text))->assertOk();
-        $search('nguyen')->assertSee('Lan Nguyễn')->assertSee('Has a seat already')->assertSee(' disabled="', false)->assertDontSee('Đức');
-        $search('duc hoang')->assertSee('Đức Hoàng')->assertDontSee(' disabled="', false);
-        $search('anh')->assertSee('Đức Hoàng');
-        $search('2035550144')->assertSee('Đức Hoàng');
-        $search('<b>zz')->assertSee('No student fits')->assertDontSee('<b>zz', false)->assertSee('Add a new student');
+        $search = fn (string $text) => collect($this->get("/courses/{$course->id}/students?q=".urlencode($text))->assertOk()->json('data'));
+        $lan = $search('nguyen')->sole();
+        $this->assertSame('Lan Nguyễn', $lan['label']);
+        $this->assertStringContainsString('Has a seat already', $lan['description']);
+        $this->assertTrue($lan['disabled']);
+        $duc = $search('duc hoang')->sole();
+        $this->assertSame('Đức Hoàng', $duc['label']);
+        $this->assertFalse($duc['disabled'] ?? false);
+        $this->assertSame(['Đức Hoàng'], $search('anh')->pluck('label')->all());
+        $this->assertSame(['Đức Hoàng'], $search('2035550144')->pluck('label')->all());
+        $this->assertSame([], $search('<b>zz')->all());
     }
 
     public function test_a_new_caller_is_added_from_the_dialog_and_comes_back_to_the_course(): void

@@ -10,11 +10,11 @@
     "test": "node --test tests/*.test.ts && playwright test"
   },
   "dependencies": {
-    "@ispa-tech/element-alpine": "2026.12.27",
-    "@ispa-tech/element-css": "2026.12.27",
-    "@ispa-tech/element-react": "2026.12.27",
-    "@ispa-tech/element-tokens": "2026.12.27",
-    "@ispa-tech/element-vue": "2026.12.27",
+    "@ispa-tech/element-alpine": "2026.12.28",
+    "@ispa-tech/element-css": "2026.12.28",
+    "@ispa-tech/element-react": "2026.12.28",
+    "@ispa-tech/element-tokens": "2026.12.28",
+    "@ispa-tech/element-vue": "2026.12.28",
     "alpinejs": "3.17.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

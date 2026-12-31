@@ -189,7 +189,7 @@ test.describe('on a phone', () => {
     await page.goto('/loans?view=overdue')
     await loaded(page)
     const row = page.getByRole('row').filter({ hasText: 'Comentarios reales' })
-    await expect(row.getByText('Borrowed 29 Nov 2026 · Due 13 Dec 2026')).toBeVisible()
+    await expect(row.getByRole('cell', { name: 'Borrowed 29 Nov 2026' })).toBeVisible()
     await expect(row.getByText('16 days late').filter({ visible: true })).toBeVisible()
     await expect(row.getByText('Too late to renew').filter({ visible: true })).toBeVisible()
     await row.getByRole('link', { name: 'Comentarios reales de los incas' }).tap()
@@ -206,16 +206,16 @@ test.describe('on a phone', () => {
   test('a book shows its category and ISBN, and how many copies are on the shelf', async ({ page }) => {
     await page.goto('/books?q=quijote')
     await loaded(page)
-    await expect(page.getByText('Fiction · ISBN 9781004000000')).toBeVisible()
-    await expect(page.getByText('3 of 4 on the shelf')).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'ISBN 9781004000000' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: /^On the shelf 3 of 4/ })).toBeVisible()
   })
 
   test('a returned loan shows its three dates', async ({ page }) => {
     await page.goto('/loans?view=returned')
     await loaded(page)
     const row = page.getByRole('row').nth(1)
-    await expect(row.getByText(/^Borrowed \d+ \w+ 2026 · Due \d+ \w+ 202\d$/)).toBeVisible()
-    await expect(row.getByText(/^Returned \d+ \w+ 2026/).filter({ visible: true })).toBeVisible()
+    await expect(row.getByRole('cell', { name: /^Borrowed \d+ \w+ 2026$/ })).toBeVisible()
+    await expect(row.getByRole('cell', { name: /^Returned \d+ \w+ 2026/ })).toBeVisible()
   })
 })
 

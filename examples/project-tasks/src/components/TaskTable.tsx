@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import type { TaskRow } from '../data/api'
 import type { Sort } from '../domain/rules'
 import type { Status } from '../domain/types'
-import { useFullWidth, useTableWidth } from '../use-media'
 import { DueText, Person, PriorityText } from './marks'
 import { StatusSelect } from './StatusSelect'
 import { TablePanel } from './TablePanel'
@@ -23,17 +22,11 @@ interface Props {
   empty: ReactNode
 }
 
-/**
- * Tasks as a table. Where the window is too narrow for every column, what the missing ones say moves under the title, so
- * nothing is lost and the page never scrolls sideways. `ITable` cannot hide a column, so they are chosen here.
- */
+/** Tasks as a table, and in a narrow box as records. */
 export function TaskTable({ rows, loading = false, inProject, moving, onMove, onEdit, sort, onSort, empty }: Props) {
-  const wide = useTableWidth()
-  const full = useFullWidth()
-
   const status = (task: TaskRow) => <StatusSelect task={task} busy={moving.has(task.id)} onMove={(next) => onMove(task, next)} />
   const edit = (task: TaskRow) => (
-    <IButton size="sm" variant={wide ? 'text' : 'default'} className="max-md:min-h-8" data-control="edit" aria-label={`Edit ${task.ref} ${task.title}`} onClick={() => onEdit(task)}>
+    <IButton size="sm" className="max-md:min-h-8" data-control="edit" aria-label={`Edit ${task.ref} ${task.title}`} onClick={() => onEdit(task)}>
       Edit
     </IButton>
   )
@@ -49,32 +42,14 @@ export function TaskTable({ rows, loading = false, inProject, moving, onMove, on
         <div data-record={task.id}>
           <TaskLink task={task} />
           {!inProject && <p className="mt-0.5 text-sm wrap-anywhere text-ink-muted">{task.project}</p>}
-          {!wide && (
-            <div className="mt-2 space-y-2 text-sm">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <DueText task={task} prefix="Due " />
-                <PriorityText priority={task.priority} />
-              </div>
-              <Person name={task.assignee} />
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {status(task)}
-                {edit(task)}
-              </div>
-            </div>
-          )}
-          {wide && !full && <p className="mt-0.5 text-sm text-ink-muted">{task.assignee ?? 'Nobody'}</p>}
         </div>
       ),
     },
-    ...(full ? [{ ...sorted('assignee'), title: 'Assignee', render: (_: unknown, task: TaskRow) => <span className="whitespace-nowrap"><Person name={task.assignee} /></span> }] : []),
-    ...(wide
-      ? [
-          { ...sorted('priority'), title: 'Priority', render: (_: unknown, task: TaskRow) => <PriorityText priority={task.priority} /> },
-          { ...sorted('due'), title: 'Due', render: (_: unknown, task: TaskRow) => <DueText task={task} oneLine={full} /> },
-          { ...sorted('status'), title: 'Status', render: (_: unknown, task: TaskRow) => <span data-record={task.id}>{status(task)}</span> },
-          { key: 'actions', title: 'Actions', align: 'right' as const, render: (_: unknown, task: TaskRow) => <span data-record={task.id}>{edit(task)}</span> },
-        ]
-      : []),
+    { ...sorted('assignee'), title: 'Assignee', fold: 'lg', render: (_, task) => <Person name={task.assignee} /> },
+    { ...sorted('priority'), title: 'Priority', render: (_, task) => <PriorityText priority={task.priority} /> },
+    { ...sorted('due'), title: 'Due', render: (_, task) => <DueText task={task} /> },
+    { ...sorted('status'), title: 'Status', render: (_, task) => <span data-record={task.id}>{status(task)}</span> },
+    { key: 'actions', title: 'Actions', align: 'right', label: false, render: (_, task) => <span data-record={task.id}>{edit(task)}</span> },
   ]
   const changed: ITableProps<TaskRow>['onChange'] = (_page, _filters, { columnKey, order }) =>
     // The third press on a header takes the order away: the list goes back to its own.
@@ -89,6 +64,8 @@ export function TaskTable({ rows, loading = false, inProject, moving, onMove, on
         size="small"
         loading={loading && rows.length > 0}
         pagination={false}
+        stack
+        caption="Tasks"
         onChange={changed}
         emptyText={loading ? <ISkeleton className="py-3" lines={10} /> : empty}
       />

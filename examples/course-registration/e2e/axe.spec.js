@@ -30,6 +30,8 @@ for (const theme of ['light', 'dark']) {
       await dialog(page).getByPlaceholder('Name, parent or telephone').fill('la')
       await expect(dialog(page).getByText('Lan Nguyễn')).toBeVisible()
       await scan('dialog with students')
+      // The open list lies over the buttons of the dialog.
+      await page.keyboard.press('Escape')
       await button(dialog(page), 'Enrol').click()
       await expect(dialog(page).getByText('Search for a student and choose one.')).toBeVisible()
       await scan('refused dialog')

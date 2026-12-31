@@ -11,7 +11,9 @@
         <p class="mt-1 text-sm text-ink-muted">After this, choose the place in {{ $course->title }}.</p>
     @endif
 
-    <x-ispa::form class="mt-4 max-w-2xl rounded-lg border border-border bg-surface p-4 sm:p-6" :method="$isNew ? 'post' : 'put'" :action="$isNew ? route('students.store') : route('students.update', $student)" layout="vertical" novalidate send-once error-summary>
+    <x-ispa::form class="mt-4 max-w-2xl rounded-lg border border-border bg-surface p-4 sm:p-6" :method="$isNew ? 'post' : 'put'" :action="$isNew ? route('students.store') : route('students.update', $student)" layout="vertical" novalidate send-once
+        x-data="studentForm" x-on:submit.prevent="$dispatch('ispa-send-wait', send($el))">
+        <p role="alert" class="mb-4 text-danger" x-show="notice" x-text="notice" x-cloak></p>
         @if ($course)<input type="hidden" name="course" value="{{ $course->id }}">@endif
         <x-ispa::form-item name="name" label="Name" required>
             <x-ispa::input name="name" :model-value="$student->name" autocomplete="off" required :autofocus="$isNew && $errors->isEmpty()" />

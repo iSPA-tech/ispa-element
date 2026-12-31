@@ -30,7 +30,7 @@
             @endif
         </p>
 
-        <x-ispa::table class="mt-3 max-md:hidden" row-key="id" size="middle" :data-source="$students" :pagination="false" :columns="[
+        <x-ispa::table class="mt-3" stack caption="Students" row-key="id" size="middle" :data-source="$students" :pagination="false" :columns="[
             ['title' => 'Name', 'key' => 'name'],
             ['title' => 'Contact', 'key' => 'contact'],
             ['title' => 'Speaks', 'dataIndex' => 'language'],
@@ -46,16 +46,6 @@
                 @include('students.courses', ['student' => $record])
             @endIspaCell
         </x-ispa::table>
-
-        <ul role="list" class="mt-3 divide-y divide-border rounded-lg border border-border bg-surface md:hidden">
-            @foreach ($students as $student)
-                <li class="p-4">
-                    <a href="{{ route('students.show', $student) }}" class="font-semibold underline decoration-border-strong underline-offset-2">{{ $student->name }}</a>
-                    <x-contact :student="$student" class="block" />
-                    <div class="mt-1 text-sm">@include('students.courses')</div>
-                </li>
-            @endforeach
-        </ul>
 
         <x-pages :rows="$students" />
     @endif

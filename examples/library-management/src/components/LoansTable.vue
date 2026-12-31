@@ -1,6 +1,5 @@
 <!--
-  Loans as a table. On a phone only the first column stays; what the hidden columns said moves under its name, so nothing is
-  lost and the page never scrolls sideways.
+  Loans as a table, and in a narrow box as records.
 -->
 <script setup lang="ts">
 import { ISkeleton, ITable, type TableColumn } from '@ispa-tech/element-vue'
@@ -46,41 +45,29 @@ watch(
 const columns = computed(() => {
   const all: TableColumn[] = [
     { title: 'Book', key: 'book' },
-    { title: 'Reader', key: 'reader', responsive: props.of === 'book' ? undefined : ['md'] },
-    { title: 'Borrowed', key: 'borrowed', responsive: ['xl'] },
-    { title: 'Due', key: 'due', responsive: ['md'] },
-    props.returnedView ? { title: 'Returned', key: 'returned', responsive: ['md'] } : { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
+    { title: 'Reader', key: 'reader' },
+    { title: 'Borrowed', key: 'borrowed', fold: 'lg' },
+    { title: 'Due', key: 'due' },
+    props.returnedView ? { title: 'Returned', key: 'returned' } : { title: 'Actions', key: 'actions', align: 'right', label: false },
   ]
   return all.filter((column) => column.key !== props.of)
 })
-/** The column that stays on a phone. */
-const lead = computed(() => (props.of === 'book' ? 'reader' : 'book'))
 const loanOf = (record: unknown) => record as LoanRow
 </script>
 
 <template>
   <div ref="frame" tabindex="-1">
     <TablePanel>
-      <i-table :columns="columns" :data-source="rows" row-key="id" size="small" :loading="loading && rows.length > 0" :pagination="false">
+      <i-table :columns="columns" :data-source="rows" row-key="id" size="small" :loading="loading && rows.length > 0" :pagination="false" stack caption="Loans">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'book' || column.key === 'reader'">
             <BookLink v-if="column.key === 'book'" :id="loanOf(record).bookId" :title="loanOf(record).title" :removed="loanOf(record).removed" />
             <ReaderLink v-else :loan="loanOf(record)" />
-            <div v-if="column.key === lead" class="mt-1 space-y-1 text-sm text-ink-muted md:hidden">
-              <ReaderLink v-if="!of" :loan="loanOf(record)" inline />
-              <p>Borrowed {{ formatDay(loanOf(record).borrowed) }} · Due {{ formatDay(loanOf(record).due) }}</p>
-              <p v-if="returnedView" class="flex flex-wrap items-center gap-x-2 gap-y-1">Returned {{ formatDay(loanOf(record).returned!) }} <LoanTag :loan="loanOf(record)" /></p>
-              <div v-else class="flex flex-wrap items-center gap-2">
-                <LoanTag :loan="loanOf(record)" />
-                <LoanActions class="ml-auto" :loan="loanOf(record)" @changed="changed(loanOf(record), $event)" />
-              </div>
-            </div>
           </template>
           <span v-else-if="column.key === 'borrowed'" class="whitespace-nowrap">{{ formatDay(loanOf(record).borrowed) }}</span>
           <template v-else-if="column.key === 'due'">
             <span v-if="returnedView" class="whitespace-nowrap">{{ formatDay(loanOf(record).due) }}</span>
             <DueDate v-else :loan="loanOf(record)" />
-            <p class="text-sm whitespace-nowrap text-ink-muted xl:hidden">Borrowed {{ formatDay(loanOf(record).borrowed) }}</p>
           </template>
           <span v-else-if="column.key === 'returned'" class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 xl:flex-nowrap">
             <span class="whitespace-nowrap">{{ formatDay(loanOf(record).returned!) }}</span>
