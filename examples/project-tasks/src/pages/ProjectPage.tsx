@@ -37,7 +37,7 @@ export function ProjectPage() {
       {failed && <LoadError className="mt-4" message="The project did not load." onRetry={() => void reload()} />}
       {loading && !project && <RecordLoading />}
       {project && (
-        <div className="mt-2">
+        <div className="mt-4">
           <PageHeader title={project.name} before={project.key} note={project.description}>
             <IButton onClick={() => remove(project)}>Delete</IButton>
             <IButton onClick={() => setEditing(true)}>Edit project</IButton>

@@ -44,7 +44,7 @@ export function TaskPage() {
       {failed && <LoadError className="mt-4" message="The task did not load." onRetry={() => void reload()} />}
       {loading && !task && <RecordLoading />}
       {task && (
-        <div className="mt-2 space-y-6">
+        <div className="mt-4 space-y-6">
           <PageHeader title={task.title} before={task.ref}>
             <IButton onClick={() => remove(task)}>Delete</IButton>
             <IButton variant="primary" onClick={() => setEditing(true)}>
