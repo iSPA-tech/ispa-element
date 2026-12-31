@@ -99,6 +99,8 @@ test.describe('unsaved values', () => {
     await page.goto('/tasks')
     await loaded(page)
     await choose(page, 'Priority', 'High')
+    // The count of the list before the filter reads the same way: wait for the address first.
+    await expect(page).toHaveURL(/priority=/)
     await loaded(page)
     await page.getByRole('button', { name: /^Edit APP-4/ }).click()
     await expect(title(page)).toBeFocused()
