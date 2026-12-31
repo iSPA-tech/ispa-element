@@ -107,6 +107,15 @@ class PagesTest extends TestCase
         $this->get('/students?q=lan')->assertOk()->assertSee('New one')->assertDontSee('Old one');
     }
 
+    public function test_only_a_course_that_goes_on_says_how_many_seats_are_free(): void
+    {
+        foreach (['open' => '2 free', 'closed' => '2 free', 'finished' => 'Over', 'draft' => 'Not open yet'] as $status => $word) {
+            $this->course(['status' => $status]);
+            $page = $this->get("/courses?status={$status}")->assertSee($word);
+            in_array($status, ['open', 'closed'], true) ?: $page->assertDontSee('2 free');
+        }
+    }
+
     public function test_the_list_for_the_teacher_has_the_people_with_a_seat_only(): void
     {
         $course = $this->course(['capacity' => 1]);

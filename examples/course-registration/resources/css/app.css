@@ -37,8 +37,13 @@
   --color-base-950: #100d11;
 }
 
-/* Three colours of the dark theme are fixed values in the tokens and do not follow the ladders. */
+/*
+ * In the dark theme the tokens keep the dark primary of the light one, and a chosen radio or the bar of the seats nearly
+ * disappears. This one has 3:1 on a card and 4.8:1 under white text. The other three are fixed values and do not follow the ladders.
+ */
 [data-theme="dark"] {
+  --color-primary: #b84b86;
+  --color-primary-hover: #a8427a;
   --color-surface-hover: #362f37;
   --color-surface-sunken: #221d23;
   --color-primary-soft: rgb(234 163 200 / 0.16);
