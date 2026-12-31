@@ -1,0 +1,13 @@
+node_modules/
+vendor/
+public/build/
+public/hot
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+# The lock file is part of this starter, whatever a parent folder ignores.
+!composer.lock
+*.log
+.phpunit.result.cache
