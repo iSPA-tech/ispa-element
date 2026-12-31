@@ -392,6 +392,10 @@ Three props that only the Blade form has. The guide `packages/blade/docs/forms.m
   A GET form ignores the key. The fields have to be rendered inside the tag of the form: those in the slot of another component that hands it on do not know the key.
 - `errorBag`: the name of the error bag that the items and the summary read (default `default`). Alone it keeps errors apart, not old input.
 
+A page that sends the form with a script puts the errors of a 422 answer at the form items with `$ispaErrors(errors, { sent })` of the Alpine plugin: names with dots, one message line with
+`role="alert"` for each field, the focus on the first one. A message goes when its field changes, with the next call and with a reset. It gives back `{ unknown, stale }`: errors without a form
+item, and errors about a value that differs from the one in `sent`, the `FormData` of the request. Outside Alpine it is `showFormErrors(form, errors, sent)`.
+
 ## Rules
 
 Rules follow async-validator: `required`, `message`, `type`, `min`, `max`, `len`, `pattern`,

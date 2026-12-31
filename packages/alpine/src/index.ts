@@ -5,6 +5,7 @@ import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
 import { ispaCollapse } from './collapse.ts'
 import { resettable } from './form-reset.ts'
+import { formErrorsMagic } from './form-errors.ts'
 import { ispaFormSummary } from './form-summary.ts'
 import { ispaEmailSuggest } from './email-suggest.ts'
 import { ispaDialog } from './dialog.ts'
@@ -173,11 +174,13 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.magic('ispaConfirm', () => confirmDialog)
   Alpine.magic('ispaNotify', () => notifyMagic)
   Alpine.magic('ispaToast', () => magicToast)
+  Alpine.magic('ispaErrors', formErrorsMagic)
 }
 
 export { IspaAlpine }
 export { ispaAlert } from './alert.ts'
 export { ispaAutoComplete } from './auto-complete.ts'
+export { showFormErrors, type FormErrors, type FormErrorsOptions, type FormErrorsResult } from './form-errors.ts'
 export { confirmDialog, confirmDirective } from './confirm.ts'
 export { ispaCollapse } from './collapse.ts'
 export { ispaFormSummary } from './form-summary.ts'

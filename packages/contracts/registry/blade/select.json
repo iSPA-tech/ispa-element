@@ -9,7 +9,7 @@
  "import":null,
  "use":"<x-ispa::select>",
  "states":{
-  "props":{"state":"verified","by":"php","reason":"the names; the source gives them no types"},
+  "props":{"state":"extracted","reason":"the names; the source gives them no types"},
   "events":{"state":"verified","by":"events","reason":"the events that the scripts raise; for those of the browser see `api.unknown`"},
   "slots":{"state":"extracted"},
   "methods":{"state":"unknown","reason":"what the Alpine data of the view offers a page was not read"},
@@ -19,7 +19,6 @@
   "mapping":{"state":"partial","reason":"written by hand for 10 concepts, 10 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"php"},"props":{"by":"php"}},
  "source":{"tag":"x-ispa::select","file":"packages/blade/resources/views/components/select.blade.php"},
  "api":{
   "names_of":"blade",
@@ -28,8 +27,10 @@
   "event_model":"dom",
   "props":[
    "allowClear",
+   "debounce",
    "disabled",
    "loading",
+   "minLength",
    "mode",
    "modelValue",
    "multiple",
@@ -38,6 +39,9 @@
    "optionFilterProp",
    "options",
    "placeholder",
+   "remote",
+   "remoteMap",
+   "remoteParam",
    "showSearch",
    "size",
    "status",
@@ -58,11 +62,13 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists. How to use it: props name, value (or modelValue), options, mode, multiple, placeholder, disabled, allowClear, showSearch, optionFilterProp, loading, notFoundContent, tokenSeparators, size, status; slots default (`<x-ispa::select-option>`, `<x-ispa::select-opt-group>`). `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...], of groups ['label' => ..., 'options' => [...]], or of plain values. Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker); with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name=\"tags[]\"` for several). Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control. An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only. A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, optionsFor, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-select.",
+  "doc":"What it does: Field that chooses one or several options from a list, with search, tags, option groups and long lists. How to use it: props name, value (or modelValue), options, mode, multiple, placeholder, disabled, allowClear, showSearch, optionFilterProp, loading, notFoundContent, tokenSeparators, size, status; slots default (`<x-ispa::select-option>`, `<x-ispa::select-opt-group>`). `options` is a list of ['label' => ..., 'value' => ..., 'disabled' => ...], of groups ['label' => ..., 'options' => [...]], or of plain values. Without `show-search`, `multiple` and `mode=\"tags\"` it draws a native `<select>` (it posts under `name`, no JavaScript, the phone's own picker); with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name=\"tags[]\"` for several). Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control. An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only. With `remote` (an address) the options come from a server as JSON for the typed text: see \"Options of a server\" in the contract. `options` then has the chosen ones only, best as a function of their values; props remoteParam, remoteMap, minLength, debounce. A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, optionsFor, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root). Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags. Vue twin: i-select.",
   "props":{
    "allowClear":{"default":"false"},
+   "debounce":{"default":"300"},
    "disabled":{"default":"false"},
    "loading":{"default":"false"},
+   "minLength":{"default":"0"},
    "mode":{"default":"''"},
    "modelValue":{"default":"null"},
    "multiple":{"default":"false"},
@@ -71,6 +77,9 @@
    "optionFilterProp":{"default":"'value'"},
    "options":{"default":"null"},
    "placeholder":{"default":"''"},
+   "remote":{"default":"null"},
+   "remoteMap":{"default":"[]"},
+   "remoteParam":{"default":"'q'"},
    "showSearch":{"default":"false"},
    "size":{"default":"'base'"},
    "status":{"default":"''"},

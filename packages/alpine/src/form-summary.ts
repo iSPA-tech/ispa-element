@@ -2,7 +2,7 @@ import { focusTarget, requestReveal } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 /** `user[name]` and `tags[]` as the dot path the Laravel error bag uses (`user.name`, `tags`). */
-const dotName = (name: string) => name.replace(/\[\]/g, '').replace(/\[/g, '.').replace(/\]/g, '').replace(/^\.+|\.+$/g, '')
+export const dotName = (name: string) => name.replace(/\[\]/g, '').replace(/\[/g, '.').replace(/\]/g, '').replace(/^\.+|\.+$/g, '')
 
 /**
  * `x-data="ispaFormSummary"` on the error summary of `<x-ispa::form error-summary>`. The server renders the box from

@@ -38,6 +38,50 @@ To open the form at any other moment, dispatch `ispa-send-again` on it or on som
 
 **This does not replace a check on the server.** It spares the server most double clicks. A second tab, a reload of the answer, a network that repeats a request, a page without JavaScript and any other client still send a request twice. Where a duplicate does harm (an order, a payment, a message), the server has to refuse it: a unique index, a key that is stored with the first request (idempotency key), or a state that is checked in a transaction.
 
+## A form that a script sends
+
+Most forms need no script: Laravel redirects back, and the form items show the errors. When the page has to stay as it is, as with an upload that runs or a dialog over a long list, the script sends the form and `$ispaErrors` puts the errors of the answer 422 at the form items.
+
+```blade
+<x-ispa::form method="post" :action="route('students.store')" novalidate send-once x-data="studentForm" x-on:submit.prevent="$dispatch('ispa-send-wait', send($el))">
+    <p role="alert" class="text-danger" x-show="notice" x-text="notice" x-cloak></p>
+    <x-ispa::form-item name="name" label="Name"><x-ispa::input name="name" /></x-ispa::form-item>
+    <x-ispa::button native-type="submit" variant="primary">Save</x-ispa::button>
+</x-ispa::form>
+```
+
+```js
+Alpine.data('studentForm', () => ({
+  notice: '',
+  async send(form) {
+    this.notice = ''
+    const sent = new FormData(form)
+    try {
+      const answer = await fetch(form.action, { method: 'POST', body: sent, headers: { Accept: 'application/json' } })
+      if (answer.status === 422) {
+        const { unknown } = this.$ispaErrors((await answer.json()).errors, { sent, form })
+        this.notice = Object.values(unknown).flat().join(' ')
+      } else if (answer.ok) location.assign((await answer.json()).url)
+      else this.notice = answer.status === 419 ? 'This page is too old. Please reload it.' : 'Nothing was saved. Please try again.'
+    } catch {
+      this.notice = 'The server did not answer. Please try again.'
+    }
+  },
+}))
+```
+
+The controller validates as always. `validate()` answers a request that accepts JSON with 422 and `{ message, errors }`. Answer a success with JSON too: a script that follows a redirect gets the HTML of the next page.
+
+- A key is the name of a form item, also a nested one (`rows.0.price`). An error of an entry, `tags.0`, stands at the field `tags`. Several messages of a field stand in one line.
+- The focus moves to the first field in error, in the order of the page, after the panel or tab that holds it was opened. The message has `role="alert"` and describes the control.
+- A message goes when its field changes. The next call, a reset of the form and `$ispaErrors({})` take all of them away.
+- With `sent` a message about a field that was changed meanwhile is not shown, but given back in `stale`. `unknown` has the errors that no form item is named after: show them above the form.
+- It works on the form around the element, so forms with the same field names do not mix. A row that a script adds is found when it was made from the markup of `<x-ispa::form-item>`.
+- The checks of the browser are something else: a form without `novalidate` is not sent while the browser refuses a field, and `$ispaErrors` does not touch the messages of the browser.
+- An error that the server wrote into the page in an earlier request stays at a field that the new answer does not name. Do not send the same form in both ways.
+
+In a module without Alpine around it: `import { showFormErrors } from '@ispa-tech/element-alpine'`, then `showFormErrors(form, errors, sent)`.
+
 ## Many forms with the same field names
 
 Laravel keeps the errors of a refused request in a bag, and its input in one flat list. A named bag (`validateWithBag('login')`) keeps the errors of two forms apart, and does nothing for the input: `old('reason')` gives the same text to every form of the page. With thirty rows that each have a field `reason`, every row shows the text and the error of the one that was refused.
