@@ -7,6 +7,7 @@ import { api } from '../api'
 import LoadError from '../components/LoadError.vue'
 import LoansTable from '../components/LoansTable.vue'
 import PageHeader from '../components/PageHeader.vue'
+import { formatMoment } from '../domain/dates'
 import { LendIcon } from '../icons'
 import { useLoader } from '../use-loader'
 
@@ -15,23 +16,25 @@ const { data, loading, failed, reload } = useLoader(() => '', () => api.dashboar
 
 const SHOWN = 6
 const attention = computed(() => [...(data.value?.overdue ?? []), ...(data.value?.dueToday ?? [])])
-const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(at))
 </script>
 
 <template>
-  <PageHeader title="Today">
+  <PageHeader title="Today" note="The lending desk of a small library. This is a demonstration with invented data.">
     <i-button @click="router.push('/loans')">Take a return</i-button>
     <i-button variant="primary" :icon="LendIcon" @click="router.push('/lend')">Lend a book</i-button>
   </PageHeader>
 
   <LoadError v-if="failed" class="mt-6" message="Today’s figures did not load." @retry="reload()" />
-  <i-card v-if="loading" class="mt-6"><i-skeleton :rows="6" /></i-card>
+  <div v-if="loading" class="mt-6 space-y-6">
+    <i-card><i-skeleton :rows="1" /></i-card>
+    <i-card><i-skeleton :rows="12" silent /></i-card>
+  </div>
   <div v-else-if="data" class="mt-6 space-y-6">
     <i-stat-strip :cols="4">
       <i-stat-tile label="Overdue" :value="data.overdue.length" :tone="data.overdue.length ? 'danger' : 'default'" to="/loans?view=overdue" />
+      <i-stat-tile label="Due today" :value="data.dueToday.length" to="/loans?view=due-today" />
       <i-stat-tile label="On loan" :value="data.onLoan" to="/loans" />
       <i-stat-tile label="Titles" :value="data.titles" to="/books" />
-      <i-stat-tile label="Copies" :value="data.copies" to="/books" />
     </i-stat-strip>
 
     <section aria-labelledby="attention">
@@ -42,7 +45,7 @@ const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', 
           <RouterLink v-if="data.dueToday.length" to="/loans?view=due-today" class="underline underline-offset-2">All {{ data.dueToday.length }} loans due today</RouterLink>
         </p>
       </div>
-      <LoansTable class="mt-3" :rows="attention.slice(0, SHOWN)" show-reader @changed="reload({ quiet: true })">
+      <LoansTable class="mt-3" :rows="attention.slice(0, SHOWN)" @changed="reload({ quiet: true })">
         <template #empty><i-empty title="Nothing is late" description="No loan is overdue or due today." /></template>
       </LoansTable>
     </section>
@@ -53,7 +56,7 @@ const when = (at: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', 
       <i-timeline v-else aria-label="Recent activity">
         <i-timeline-item v-for="item in data.activity" :key="item.id">
           <p class="wrap-anywhere">{{ item.text }}</p>
-          <p class="text-sm text-ink-muted">{{ when(item.at) }}</p>
+          <p class="text-sm text-ink-muted">{{ formatMoment(item.at) }}</p>
         </i-timeline-item>
       </i-timeline>
     </i-card>

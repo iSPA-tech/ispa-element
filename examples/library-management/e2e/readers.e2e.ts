@@ -82,10 +82,10 @@ test.describe('add a reader', () => {
     await field(page, 'Name').fill('Nela Invented')
     await field(page, 'Email').fill('nela@example.org')
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('summary')).toContainText('Nela Invented takes “Quiet Machines”')
+    await expect(page.getByTestId('summary')).toContainText('Nela Invented takes “Frankenstein”')
     await expect(page.getByRole('combobox', { name: 'Book' })).toBeFocused()
     await page.getByRole('button', { name: 'Confirm loan' }).click()
-    await expect(toast(page, 'Lent “Quiet Machines” to Nela Invented')).toBeVisible()
+    await expect(toast(page, 'Lent “Frankenstein” to Nela Invented')).toBeVisible()
   })
 })
 
@@ -142,13 +142,13 @@ test.describe('edit a reader', () => {
 
 test('a blocked reader cannot renew, and the row says why', async ({ page }) => {
   await page.goto('/readers/r1')
-  await expect(page.getByRole('button', { name: /^Renew Pip/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Renew Alice/ })).toBeVisible()
   await page.getByRole('button', { name: 'Block account' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Block account' }).click()
   await expect(page.getByText('Ada Brennholt is blocked', { exact: true }).filter({ visible: true })).toHaveCount(1)
   await expect(page.getByText('Too late to renew').filter({ visible: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Renew/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /^Return Pip/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /^Return Alice/ })).toBeEnabled()
 })
 
 test.describe('the desk', () => {
@@ -165,7 +165,7 @@ test.describe('the desk', () => {
   test('the focus follows a renewed loan to its new place', async ({ page }) => {
     await page.goto('/loans')
     await loaded(page)
-    const renew = page.getByRole('button', { name: /^Renew A Field Guide/ })
+    const renew = page.getByRole('button', { name: /^Renew On the Origin/ })
     await renew.click()
     await page.getByRole('button', { name: 'Renew', exact: true }).click()
     await expect(toast(page, 'Renewed until 12 Jan 2027')).toBeVisible()
@@ -173,9 +173,9 @@ test.describe('the desk', () => {
   })
 
   test('leads from a book to the loans of its copies', async ({ page }) => {
-    await page.goto('/books?q=atlas')
+    await page.goto('/books?q=comentarios')
     await loaded(page)
-    await page.getByRole('link', { name: '1 on loan: An Atlas of Vanished Markets' }).click()
+    await page.getByRole('link', { name: '1 on loan: Comentarios reales de los incas' }).click()
     await expect(count(page)).toHaveText('1 loan')
     await expect(page.getByRole('link', { name: 'Ren Takahara-Voss' })).toBeVisible()
   })
@@ -190,9 +190,9 @@ test.describe('the desk', () => {
   })
 
   test('refuses an impossible year instead of changing it', async ({ page }) => {
-    await page.goto('/books?q=lantern')
+    await page.goto('/books?q=quijote')
     await loaded(page)
-    await page.getByRole('button', { name: /^Edit The Lantern/ }).click()
+    await page.getByRole('button', { name: /^Edit Don Quijote/ }).click()
     const year = page.getByRole('spinbutton', { name: 'Year' })
     await year.fill('1219')
     await page.keyboard.press('Tab')

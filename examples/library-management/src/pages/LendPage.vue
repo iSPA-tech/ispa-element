@@ -1,10 +1,11 @@
 <!-- The lending desk: choose the reader, choose the book, check the dates, confirm. -->
 <script setup lang="ts">
-import { IAlert, IButton, ICard, IDatePicker, IEmpty, IForm, IFormItem, ISelect, message, type ValidateErrorInfo } from '@ispa-tech/element-vue'
-import dayjs, { type Dayjs } from 'dayjs'
+import { IAlert, IButton, ICard, IEmpty, IForm, IFormItem, ISelect, message, type ValidateErrorInfo } from '@ispa-tech/element-vue'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api'
+import BookLink from '../components/BookLink.vue'
+import DateField from '../components/DateField.vue'
 import DueDate from '../components/DueDate.vue'
 import LoadError from '../components/LoadError.vue'
 import LoanActions from '../components/LoanActions.vue'
@@ -12,9 +13,10 @@ import PageHeader from '../components/PageHeader.vue'
 import ReaderDialog from '../components/ReaderDialog.vue'
 import type { ReaderRow } from '../data/api'
 import { formatDay, today } from '../domain/dates'
-import { borrowDateRefusal, dueDateFor, dueDateRefusal, LOAN_DAYS, LOAN_LIMIT } from '../domain/rules'
+import { borrowDateRefusal, dueDateFor, dueDateRefusal, earliestDue, LOAN_DAYS, LOAN_LIMIT } from '../domain/rules'
 import { PlusIcon } from '../icons'
 import { keepFocus } from '../keep-focus'
+import { clearMessage, done } from '../notify'
 import { showRefusal } from '../server-errors'
 import { useLoader } from '../use-loader'
 import { currentDay } from '../use-today'
@@ -80,6 +82,9 @@ const bookOptions = computed(() =>
   })),
 )
 
+/** An emptied library: the form would look ready and could not be sent. */
+const noBooks = computed(() => books.data.value?.all === 0)
+
 /** A preselected book with no copy left is said at once, not only on submit. */
 const bookTaken = computed(() => (chosenBook.value && !chosenBook.value.available ? 'No copy is on the shelf' : undefined))
 
@@ -105,12 +110,20 @@ const lists = [readers, books, reader, book]
 const failedToLoad = computed(() => lists.some((list) => list.failed.value))
 const retry = () => lists.forEach((list) => list.failed.value && void list.reload())
 
+/** Why the text of a date field is not its value. */
+const unread = reactive({ borrowed: '', due: '' })
+
 /** What pressing the button will do, or why it will not. */
 const summary = computed(() => {
   if ((model.readerId && !chosenReader.value) || (model.bookId && !chosenBook.value))
     return reader.failed.value || book.failed.value ? 'The reader or the book could not be loaded. Press Retry.' : 'Loading the reader and the book…'
-  if (!chosenReader.value || !chosenBook.value) return 'Choose a reader and a book.'
+  if (!chosenReader.value) return chosenBook.value ? 'Choose a reader.' : 'Choose a reader and a book.'
+  if (!chosenBook.value) return 'Choose a book.'
   if (chosenReader.value.refusal || !chosenBook.value.available) return 'This loan cannot be made.'
+  // A field that holds a refused text still has its last value in the model: naming that date would mislead.
+  if (unread.borrowed || unread.due) return 'Correct the date first.'
+  const why = borrowDateRefusal(model.borrowed, today()) ?? dueDateRefusal(model.borrowed, model.due, today())
+  if (why) return `${why}.`
   return `${chosenReader.value.reader.name} takes “${chosenBook.value.title}” until ${formatDay(model.due)}.`
 })
 
@@ -131,7 +144,7 @@ onMounted(() => {
 const adding = ref(false)
 function added(created: ReaderRow) {
   adding.value = false
-  message.success(`Added ${created.name}, card ${created.card}`)
+  done(`Added ${created.name}, card ${created.card}`)
   model.readerId = created.id
   void readers.reload({ quiet: true })
   // The dialog has left the page and has given the focus back to its button.
@@ -142,12 +155,13 @@ async function lend(values: Record<string, unknown>) {
   if (sending) return
   sending = saving.value = true
   saveError.value = ''
+  clearMessage()
   const input = values as { readerId: string; bookId: string; borrowed: string; due: string }
   const title = chosenBook.value?.title
   const name = chosenReader.value?.reader.name
   try {
     await api.lend(input)
-    message.success(`Lent “${title}” to ${name}`)
+    done(`Lent “${title}” to ${name}`)
     // The reader stays, for the next book of the same person.
     // Unless the next book was already chosen while this one was saved.
     const next = model.bookId === input.bookId
@@ -168,8 +182,7 @@ function failed(info: ValidateErrorInfo) {
   if (info.outOfDate) saveError.value = 'The values changed while they were checked. Confirm again.'
 }
 
-const borrowedDisabled = (day: Dayjs | Date) => dayjs(day).format('YYYY-MM-DD') > today()
-const dueDisabled = (day: Dayjs | Date) => dayjs(day).format('YYYY-MM-DD') <= model.borrowed || dayjs(day).format('YYYY-MM-DD') < today()
+const firstDue = computed(() => earliestDue(model.borrowed, currentDay.value))
 const panel = ref<HTMLElement>()
 async function returnedFromPanel() {
   await Promise.all([reader.reload({ quiet: true }), books.reload({ quiet: true }), book.reload({ quiet: true })])
@@ -187,6 +200,9 @@ async function returnedFromPanel() {
       <div ref="root">
         <LoadError v-if="failedToLoad" class="mb-4" message="The lists did not load." @retry="retry" />
         <i-form ref="form" name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
+          <i-alert v-if="noBooks" variant="info" class="mb-4" message="There are no books to lend yet.">
+            <template #action><i-button size="sm" @click="router.push('/books')">Go to Books</i-button></template>
+          </i-alert>
           <i-alert v-if="saveError" variant="danger" :message="saveError" class="mb-4" />
           <i-form-item label="Reader" name="readerId" required :help="chosenReader?.refusal ?? undefined" :validate-status="chosenReader?.refusal ? 'error' : undefined">
             <i-select
@@ -221,11 +237,11 @@ async function returnedFromPanel() {
             />
           </i-form-item>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            <i-form-item label="Borrow date" name="borrowed" required>
-              <i-date-picker v-model="model.borrowed" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="borrowedDisabled" />
+            <i-form-item label="Borrow date" name="borrowed" required :extra="`${formatDay(currentDay)} or earlier`">
+              <DateField v-model="model.borrowed" :max="currentDay" @problem="unread.borrowed = $event" />
             </i-form-item>
-            <i-form-item label="Due date" name="due" required :extra="`Loans run ${LOAN_DAYS} days`">
-              <i-date-picker v-model="model.due" class="w-full" value-format="YYYY-MM-DD" format="DD/MM/YYYY" :allow-clear="false" :disabled-date="dueDisabled" />
+            <i-form-item label="Due date" name="due" required :extra="`${formatDay(firstDue)} or later. Usually ${LOAN_DAYS} days.`">
+              <DateField v-model="model.due" :min="firstDue" @problem="unread.due = $event" />
             </i-form-item>
           </div>
           <div class="flex flex-col gap-3 border-t border-border pt-4">
@@ -248,10 +264,10 @@ async function returnedFromPanel() {
           <i-empty v-if="!chosenReader.open.length" simple title="No books on loan" />
           <ul v-else role="list" class="divide-y divide-border">
             <li v-for="loan in chosenReader.open" :key="loan.id" class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-              <p class="text-sm font-medium wrap-anywhere">{{ loan.title }}</p>
+              <BookLink :id="loan.bookId" class="text-sm" :title="loan.title" :removed="loan.removed" />
               <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
                 <span>Due <DueDate :loan="loan" /></span>
-                <LoanActions :loan="loan" @changed="returnedFromPanel" />
+                <LoanActions class="ml-auto" :loan="loan" @changed="returnedFromPanel" />
               </div>
             </li>
           </ul>

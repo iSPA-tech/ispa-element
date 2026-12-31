@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { IButton, IEmpty, IPagination, ISelect, ITable, Modal, message, type TableColumn } from '@ispa-tech/element-vue'
+import { IButton, IEmpty, IPagination, ISelect, ISkeleton, ITable, type TableColumn } from '@ispa-tech/element-vue'
 import { ref, useTemplateRef } from 'vue'
+import { useRouter } from 'vue-router'
 import { api } from '../api'
 import BookActions from '../components/BookActions.vue'
 import BookCopies from '../components/BookCopies.vue'
 import BookDialog from '../components/BookDialog.vue'
+import BookLink from '../components/BookLink.vue'
 import LoadError from '../components/LoadError.vue'
 import PageHeader from '../components/PageHeader.vue'
 import SearchInput from '../components/SearchInput.vue'
@@ -12,11 +14,13 @@ import TablePanel from '../components/TablePanel.vue'
 import { PAGE_SIZE, type BookRow } from '../data/api'
 import { CATEGORIES } from '../domain/types'
 import { PlusIcon } from '../icons'
+import { done } from '../notify'
 import { useListQuery } from '../use-list-query'
 import { keepFocus, rowButton } from '../keep-focus'
 import { useLoader } from '../use-loader'
-import { useQuestion } from '../use-question'
+import { useRemoveBook } from '../use-remove-book'
 
+const router = useRouter()
 const { query, apply, keepInRange } = useListQuery({ q: '', category: '', availability: '' }, { category: CATEGORIES, availability: ['available', 'none'] })
 const { data, loading, failed, reload } = useLoader(() => JSON.stringify(query.value), () => api.books(query.value))
 keepInRange(data)
@@ -36,53 +40,20 @@ async function saved(book: BookRow) {
   const added = editing.value === null
   const record = { id: book.id, index: indexOf(book.id) }
   editing.value = undefined
-  if (added) message.success({ content: `Added “${book.title}”`, action: { label: 'Show', onClick: () => apply({ q: book.isbn, category: '', availability: '' }) } })
-  else message.success('Book saved')
+  if (added) done(`Added “${book.title}”`, { label: 'Open', onClick: () => void router.push(`/books/${book.id}`) })
+  else done('Book saved')
   // Quiet, so the row that has the focus stays in place.
   await reload({ quiet: true })
   // The edited book may have moved, or no longer match the search.
   keepFocus(() => rowButton(region.value, record, 'Edit') ?? region.value)
 }
 
-const ask = useQuestion()
-function remove(book: BookRow) {
-  if (book.onLoan) {
-    ask(
-      {
-        title: 'This book cannot be deleted',
-        content: `${book.onLoan} ${book.onLoan === 1 ? 'copy is' : 'copies are'} on loan. Take ${book.onLoan === 1 ? 'it' : 'them'} back first.`,
-        okText: 'Close',
-      },
-      Modal.warning,
-    )
-    return
-  }
-  let deleted: { id: string; index: number } | undefined
-  ask({
-    title: `Delete “${book.title}”?`,
-    content: 'This cannot be undone. The loan history keeps the entry as a removed book.',
-    okText: 'Delete',
-    okType: 'danger',
-    onOk: async () => {
-      const place = { id: book.id, index: indexOf(book.id) }
-      try {
-        await api.removeBook(book.id)
-      } catch (error) {
-        message.error((error as Error).message)
-        throw error // the question stays open
-      }
-      message.success('Book deleted')
-      deleted = place
-    },
-    // The question has closed and has given the focus back to the button, which now leaves with its row.
-    afterClose: async () => {
-      const place = deleted
-      if (!place) return
-      await reload({ quiet: true })
-      keepFocus(() => rowButton(region.value, place, 'Delete') ?? region.value)
-    },
-  })
-}
+// The question has given the focus back to the button, which now leaves with its row.
+const remove = useRemoveBook(async (book) => {
+  const place = { id: book.id, index: indexOf(book.id) }
+  await reload({ quiet: true })
+  keepFocus(() => rowButton(region.value, place, 'Delete') ?? region.value)
+})
 
 const columns: TableColumn[] = [
   { title: 'Book', key: 'book' },
@@ -114,13 +85,14 @@ const bookOf = (record: unknown) => record as BookRow
         :data-source="data?.rows ?? []"
         row-key="id"
         size="small"
-        :loading="loading"
+        :loading="loading && Boolean(data?.rows.length)"
         :pagination="false"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'book'">
-            <p class="font-medium wrap-anywhere">{{ bookOf(record).title }}</p>
+            <BookLink :id="bookOf(record).id" :title="bookOf(record).title" />
             <p class="text-sm text-ink-muted">{{ bookOf(record).author }} · {{ bookOf(record).year }}</p>
+            <p class="text-sm text-ink-muted xl:hidden">{{ bookOf(record).category }} · ISBN {{ bookOf(record).isbn }}</p>
             <div class="mt-1 flex flex-wrap items-center justify-between gap-2 md:hidden">
               <BookCopies :book="bookOf(record)" labelled />
               <BookActions class="ml-auto" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
@@ -131,7 +103,7 @@ const bookOf = (record: unknown) => record as BookRow
           <BookActions v-else-if="column.key === 'actions'" class="justify-end" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
         </template>
         <template #emptyText>
-          <div v-if="loading" class="py-8">Loading</div>
+          <i-skeleton v-if="loading" class="py-3" :rows="10" />
           <i-empty v-else-if="data?.all" title="No matching books" description="Change the search or the filters.">
             <template #action><i-button @click="apply({ q: '', category: '', availability: '' })">Clear filters</i-button></template>
           </i-empty>

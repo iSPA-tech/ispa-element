@@ -12,10 +12,8 @@ export const now = () => clock()
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** Today where the person is: the local calendar date of the clock, not the UTC one. */
-export function today(): Day {
-  const d = clock()
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
+export const today = (): Day => localDay(clock())
+const localDay = (d: Date): Day => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 const toUtc = (day: Day) => {
   const [y, m, d] = day.split('-').map(Number)
@@ -29,5 +27,21 @@ export const isDay = (value: unknown): value is Day =>
 export const addDays = (day: Day, days: number): Day => fromUtc(toUtc(day) + days * 86_400_000)
 export const daysBetween = (from: Day, to: Day) => Math.round((toUtc(to) - toUtc(from)) / 86_400_000)
 
+/** The one way the application writes a date, in words and in the date fields. */
+export const DAY_FORMAT = 'D MMM YYYY'
 export const formatDay = (day: Day) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(toUtc(day))
+
+/** An instant, such as in the activity list: the local date of the person and the time. */
+export function formatMoment(at: string) {
+  const d = new Date(at)
+  return `${formatDay(localDay(d))}, ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+/** `31/12/2026`, `31.12.2026` or `31-12-26` as the desk types it: day, month, year. `null` for anything else. */
+export function dayFromNumbers(text: string): Day | null {
+  const [, d, m, y] = /^\s*(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\s*$/.exec(text) ?? []
+  if (!d || !m || !y) return null
+  const day = `${y.length === 2 ? `20${y}` : y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
+  return isDay(day) ? day : null
+}

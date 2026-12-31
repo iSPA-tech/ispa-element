@@ -1,5 +1,6 @@
-import { confirm, message } from '@ispa-tech/element-vue'
+import { confirm } from '@ispa-tech/element-vue'
 import { api } from './api'
+import { done as say } from './notify'
 
 /** Puts the starting data back, after a question. `done` loads the screen again. */
 export const useDemoReset = (done: () => void) => () =>
@@ -10,7 +11,7 @@ export const useDemoReset = (done: () => void) => () =>
     okType: 'danger',
     onOk: () => {
       api.reset()
-      message.success('Demo data reset')
+      say('Demo data reset')
       done()
     },
   })
