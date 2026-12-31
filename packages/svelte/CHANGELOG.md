@@ -1,5 +1,25 @@
 # @ispa-tech/element-svelte
 
+## 2026.12.28
+
+### Patch Changes
+
+- 1d06d20: Findings from the reference applications:
+  
+  - **Alert**: `headingLevel` sets the level of the title in the outline of the page, 1 to 6. It stays 3 without it.
+  - **Select** (Vue, React, Blade): the list has the name of the field's label. It had the placeholder, such as "No coach" for the field "Coach". A test that finds the field by its label alone may now find the list as well: look for the role `combobox` with that name.
+  - **Modal** (React): `destroyOnClose` takes the content away after the dialog has closed, as in Vue.
+  - **React and Vue**: `routeLinks(navigate, { base })` makes a click handler for the element around the page. It gives plain clicks on the links that components draw from an `href` to the router of the application, so the page does not load again.
+  - **Form item**: the message under a field starts 2px lower in the web packages, and 6px lower in Blade, so the focus ring of the field does not touch it. The height of the item stays the same for a message of one line.
+- Updated dependencies [eaadda5]
+- Updated dependencies [0615612]
+- Updated dependencies [6647579]
+- Updated dependencies [1d06d20]
+- Updated dependencies [8762b6e]
+  - @ispa-tech/element-css@2026.12.28
+  - @ispa-tech/element-html@2026.12.28
+  - @ispa-tech/element-core@2026.12.28
+
 ## 2026.12.27
 
 ### Patch Changes

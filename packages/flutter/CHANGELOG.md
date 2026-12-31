@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.28
 
 - `IInputNumber` reads a decimal comma, the only mark on the decimal keypad of a Vietnamese phone: `12,5` is 12.5. It was dropped before, and the old value came back. With a `parser` of your own nothing changes.
 - `IPopconfirm` stays open when the future of `onConfirm` fails, as on the web, so that the person can try again. It closed before, which looked like success. It no longer stays busy for ever when another dialog lies on top as the work ends.

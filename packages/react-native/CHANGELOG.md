@@ -1,5 +1,19 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.28
+
+### Patch Changes
+
+- 8e67595: React Native: OK of `IPopconfirm` and `IModal` runs once, also when it is pressed again while the panel moves out; nothing in a panel that closes can be pressed. `IPopconfirm` stays open when `onConfirm` rejects or throws, as on the web, so that the person can try again; it closed before. It is no longer busy for ever when `onConfirm` succeeds and the app keeps `open` true. While the promise of `onOk` runs, `IModal` ignores Cancel, its close button, the dark area and the back button, and the two buttons are disabled; set `open` to close it all the same.
+- 4718884: React Native: `ICheckboxGroup` with `value={null}`, as a server may send it, shows nothing chosen and no longer throws.
+- f77183c: React Native: when `IEditableText` gets another `value` while it is edited or saved, the edit ends: the text is not saved to the new record, and the late answer for the old one is dropped. An app that shows the new text early, or takes it back after a failure, is not affected. When the app gives a changed form of the saved text, such as `ANNE` for `Anne`, before the promise of `onSave` ends, the field shows it and `onChange` is not called. Give each record its own `key`.
+- e78e3c1: React Native: a number field no longer shows one number while a button saves an older one. A press or a long press on a control of the package settles the number that is being typed first (nearest limit, `precision`, unreadable text goes back), and its `onPress` runs after the app has the new number. The field keeps the focus and the keyboard. A `Pressable` of your own does not do this: call `Keyboard.dismiss()` in its `onPressIn`. When the app does not take a settled number, the field shows the value of the app again.
+- 69e91ea: React Native: OK in the time, time range, date and range picker takes the time that stands in the band, also while a column still turns; it took the time from before. In a range, the late rest of the start column no longer changes the end. A preset on a day that `disabledDate` blocks is disabled.
+- Updated dependencies [6647579]
+- Updated dependencies [1d06d20]
+- Updated dependencies [8762b6e]
+  - @ispa-tech/element-core@2026.12.28
+
 ## 2026.12.27
 
 ### Patch Changes

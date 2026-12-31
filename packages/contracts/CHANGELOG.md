@@ -1,5 +1,22 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.28
+
+### Patch Changes
+
+- 01f8daa: **Blade form**: `$ispaErrors(errors, { sent })` shows the errors of a Laravel 422 answer at their form items when a page sends the form with a script. It moves the focus to the first one, takes a message away when its field changes, and gives back what it could not show. The errors after a redirect work as before.
+- 83d62ea: **Blade select**: `remote` takes its options from a server, for lists that are too long for a page. It searches while a person types, adds further pages at the end of the list, keeps the label of a chosen value in an edit form and after a refused request, and says when a request failed. It reads the answer of a Laravel paginator as it is; `remote-map` names other keys.
+- 6647579: **Date picker, range picker** (Vue, React, Blade): `inputFormats` (`input-formats`) lists other formats that a person may type, such as `D/M/YYYY` in a field that shows `31 Dec 2026`. The field keeps showing `format`. A text that two of the formats read as two different dates is refused, not guessed. Without the prop nothing changes.
+- 166c6bc: **React form**: the hook `useIspaForm` holds the typed values of a form, runs the rules or a check of the page, shows the messages at their items, moves the focus to the first one, sends once at a time, places the errors of a server, and resets. A message stays with its row when rows move, and a late answer never lands on a newer value.
+- 1d06d20: Findings from the reference applications:
+  
+  - **Alert**: `headingLevel` sets the level of the title in the outline of the page, 1 to 6. It stays 3 without it.
+  - **Select** (Vue, React, Blade): the list has the name of the field's label. It had the placeholder, such as "No coach" for the field "Coach". A test that finds the field by its label alone may now find the list as well: look for the role `combobox` with that name.
+  - **Modal** (React): `destroyOnClose` takes the content away after the dialog has closed, as in Vue.
+  - **React and Vue**: `routeLinks(navigate, { base })` makes a click handler for the element around the page. It gives plain clicks on the links that components draw from an `href` to the router of the application, so the page does not load again.
+  - **Form item**: the message under a field starts 2px lower in the web packages, and 6px lower in Blade, so the focus ring of the field does not touch it. The height of the item stays the same for a message of one line.
+- 8762b6e: **Table**: a table can fit its box. `stack` shows every record as a block of labels and values below a width of the table's own box, and `fold` on a column moves its cell under the row. Every cell is on the page once, so a resize keeps the focus, the selection and the fields of a form. `label` names a value there, and `caption` names the table. Without the new settings nothing changes. In Vue, React and Blade.
+
 ## 2026.12.27
 
 ### Patch Changes
