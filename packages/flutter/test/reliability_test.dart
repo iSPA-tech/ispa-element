@@ -48,7 +48,9 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 /// Throws the wheel of the hour and gives the hour in the band while it still turns.
 Future<int> _throwHour(WidgetTester tester) async {
   final wheel = find.byType(ListWheelScrollView).first;
-  await tester.fling(wheel, const Offset(0, -60), 1200);
+  // Towards the far end: near 23 it would stand at once, and Now leaves the wheel at the hour of the clock.
+  final late = (tester.widget<ListWheelScrollView>(wheel).controller! as FixedExtentScrollController).selectedItem > 12;
+  await tester.fling(wheel, Offset(0, late ? 60 : -60), 1200);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 60));
   final controller = tester.widget<ListWheelScrollView>(wheel).controller! as FixedExtentScrollController;
