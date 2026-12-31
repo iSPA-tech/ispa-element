@@ -91,6 +91,8 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['react / background-progress', 'react.html?pattern=background-progress&job=800', exporting],
   ['vue / account-settings', 'vue.html?pattern=account-settings'],
   ['react / account-settings', 'react.html?pattern=account-settings', wrongPassword],
+  ['vue / activity-list', 'vue.html?pattern=activity-list'],
+  ['react / activity-list', 'react.html?pattern=activity-list', (page) => page.getByRole('button', { name: 'Show as table' }).click()],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],

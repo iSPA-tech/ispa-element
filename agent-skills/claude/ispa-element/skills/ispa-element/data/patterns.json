@@ -61,6 +61,57 @@
    }
   },
   {
+   "id": "activity-list",
+   "title": "Recent activity with an overview chart",
+   "summary": "A date filter, entries per day as bars or a table, and the newest entries.",
+   "en": [
+    "activity feed",
+    "recent activity",
+    "recent records",
+    "overview chart",
+    "activity per day",
+    "bar chart with table",
+    "dashboard date filter"
+   ],
+   "vi": [
+    "hoạt động gần đây",
+    "nhật ký hoạt động",
+    "biểu đồ tổng quan",
+    "biểu đồ theo ngày",
+    "bản ghi mới nhất",
+    "lọc theo ngày"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ActivityOverview.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "picker",
+      "spin"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ActivityOverview.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "picker",
+      "spin"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
    "id": "audit-history",
    "title": "History of changes, grouped by day",
    "summary": "Who changed what, before and after, with load more.",

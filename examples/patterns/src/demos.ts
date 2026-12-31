@@ -258,6 +258,16 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'activity-list': {
+    vue: 'ActivityOverview.vue',
+    react: 'ActivityOverview.tsx',
+    props: () => [
+      {
+        load: (range: { from: string | null; to: string | null }) =>
+          sleepy('activity', range, () => activity.filter((e) => (!range.from || e.at.slice(0, 10) >= range.from) && (!range.to || e.at.slice(0, 10) <= range.to))),
+      },
+    ],
+  },
   'account-settings': {
     vue: 'AccountSettings.vue',
     react: 'AccountSettings.tsx',
@@ -347,6 +357,18 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
     ],
   },
 }
+
+/** Invented work of the last week, at noon UTC. */
+const activity = [
+  ['18', 'Ada Sample', 'invited Glen Sample'],
+  ['18', 'Briar Sample', 'changed the role of Elm Sample'],
+  ['19', 'Ada Sample', 'archived 3 records'],
+  ['21', 'Cedar Sample', 'exported the list of people'],
+  ['21', 'Ada Sample', 'edited Fern Sample'],
+  ['21', 'Briar Sample', 'edited Heath Sample'],
+  ['21', 'Cedar Sample', 'blocked an account'],
+  ['22', 'Ada Sample', 'created a record for Dune Sample'],
+].map(([day, who, action], i) => ({ id: i + 1, at: `2026-12-${day}T12:${String(10 + i)}:00Z`, who: who!, action: action! }))
 
 /** A name and an address that do not fit in a column. */
 const longPerson: Person = { ...people[2]!, name: 'Cedar Sample-Featherstonehaugh', email: 'cedar.sample-featherstonehaugh.of.the.northern.valleys@example.test' }
