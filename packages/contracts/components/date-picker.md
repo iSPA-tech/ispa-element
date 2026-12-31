@@ -109,7 +109,7 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 - Month and weekday names, and the first day of the week, come from `Intl` and the plugin's `locale`.
 - `disabledDate(current)` receives a dayjs value (a `Date` when dayjs is not loaded). A disabled day carries
   `aria-disabled` and cannot be chosen; the keyboard can still reach it.
-- In HTML, Astro and Svelte the `min` and `max` of the native input are blocked in the same way, for a typed date too, and also with `novalidate`.
+- In HTML, Astro and Svelte a date outside `min` and `max` of the native input is refused in the same way, a typed one too, and also with `novalidate`.
 - `showTime` (or `{ format, use12Hours, hourStep, minuteStep, secondStep }`) adds hour, minute and second columns.
   The value is committed with **OK**; without `showTime` choosing a day commits and closes.
 - `presets`: `[{ label, value }]`; a click sets the value. A **Today** button follows the grid.

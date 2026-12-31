@@ -5,9 +5,9 @@ import { announce, setText } from './base.ts'
 
 const closest = (event: Event, selector: string) => (event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null)
 
-/** A button that is busy or `aria-disabled` keeps the focus, and does nothing. In the capture phase, before any listener of the page. */
+/** A button that is busy or `aria-disabled`, also one of a pagination, keeps the focus, and does nothing. In the capture phase, before any listener of the page. */
 export function blockInactive(event: MouseEvent): void {
-  if (!closest(event, '.ispa-button:is([aria-disabled="true"], [aria-busy="true"])')) return
+  if (!closest(event, '.ispa-button:is([aria-disabled="true"], [aria-busy="true"]), .ispa-pagination [aria-disabled="true"]')) return
   event.preventDefault()
   event.stopImmediatePropagation()
 }
