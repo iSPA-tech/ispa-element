@@ -76,10 +76,10 @@ describe('notify', () => {
     notify.info({ message: 'Short', duration: 0.12 })
     notify.info({ message: 'Held', duration: 0.6 })
     await flush()
-    items().at(-1)!.dispatchEvent(new MouseEvent('mouseenter'))
+    items().at(-1)!.dispatchEvent(new PointerEvent('pointerenter'))
     await new Promise((resolve) => setTimeout(resolve, 750))
     expect(titles()).toEqual(['Held'])
-    items()[0]!.dispatchEvent(new MouseEvent('mouseleave'))
+    items()[0]!.dispatchEvent(new PointerEvent('pointerleave'))
     await vi.waitFor(() => expect(items()).toHaveLength(0), { timeout: 3000 })
   })
 

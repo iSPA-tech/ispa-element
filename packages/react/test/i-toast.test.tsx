@@ -48,7 +48,7 @@ describe('message', () => {
   it.each(['pointer', 'focus'])('lets a message go that the %s held when its host left the page', async (by) => {
     const view = page()
     raise(() => message.success('Saved'))
-    if (by === 'pointer') fireEvent.mouseEnter(toasts()[0]!)
+    if (by === 'pointer') fireEvent.pointerEnter(toasts()[0]!)
     else act(() => dismiss(0).focus())
     view.unmount()
     page()
@@ -161,10 +161,10 @@ describe('IToast', () => {
   it('waits while the pointer is over a message or the focus is in it', async () => {
     page()
     raise(() => message.info('Stay'))
-    fireEvent.mouseEnter(toasts()[0]!)
+    fireEvent.pointerEnter(toasts()[0]!)
     await pass(5000)
     act(() => dismiss(0).focus())
-    fireEvent.mouseLeave(toasts()[0]!)
+    fireEvent.pointerLeave(toasts()[0]!)
     await pass(5000)
     expect(toasts()).toHaveLength(1)
     act(() => screen.getByRole('button', { name: 'Page' }).focus())

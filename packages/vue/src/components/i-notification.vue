@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/notification
 -->
 <script setup lang="ts">
-import { createAnnouncer, type Toast } from '@ispa-tech/element-core'
+import { createAnnouncer, hovers, type Toast } from '@ispa-tech/element-core'
 import { computed, isVNode, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, type FunctionalComponent, type VNode } from 'vue'
 import { useTopDialog } from '../composables/message-host'
 import { useIspaConfig } from '../config'
@@ -175,8 +175,8 @@ const hasContent = (content: unknown) => isText(content) || isVNode(content) || 
           :data-id="item.id"
           :data-type="item.content.type"
           data-part="notification"
-          @mouseenter="queue.pause(item.id)"
-          @mouseleave="queue.resume(item.id)"
+          @pointerenter="hovers($event) && queue.pause(item.id)"
+          @pointerleave="hovers($event) && queue.resume(item.id)"
           @focusin="queue.pause(item.id, 'focus')"
           @focusout="queue.resume(item.id, 'focus')"
           @keydown.esc.prevent="queue.dismiss(item.id)"

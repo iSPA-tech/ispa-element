@@ -77,7 +77,7 @@ notification.destroy()
   called when it leaves. One with a `key`, a `btn`, a VNode as title or description, or `merge: false` is never
   counted onto another.
 - On a touch screen a swipe to the right dismisses.
-- The timer stops while the pointer is over a notification or the focus is inside it, each on its own.
+- The timer stops while a mouse or a pen is over a notification or the focus is inside it, each on its own. A tap does not stop it.
 - While a modal dialog is open the host lives inside the dialog on top (as a manual popover, so the dialog's box neither moves
   nor cuts it) and goes back when it closes. Everything outside an open modal dialog is covered and inert, so this is what
   keeps a message raised by a failed save readable and its buttons usable. Escape on a message does not close the dialog.
