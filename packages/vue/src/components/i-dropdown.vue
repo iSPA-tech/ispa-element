@@ -11,6 +11,9 @@ import { provide, type PropType } from 'vue'
 import { PANEL_POP } from '../expressive-classes'
 import { triggerNames, useFloatingPanel } from '../overlays-float'
 import { DROPDOWN_KEY } from '../overlays-menu'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // The component renders no element around the trigger, so attributes go to the panel.
 defineOptions({ name: 'IDropdown', inheritAttrs: false })
@@ -53,7 +56,7 @@ provide(DROPDOWN_KEY, { close: () => set(false) })
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport :to="target()">
+  <Teleport v-if="onPage" :to="target()">
     <div v-if="shown" :ref="setPanel" class="i-dropdown fixed top-0 left-0 z-(--z-tip) w-max animate-fade-in *:max-h-(--ispa-available-height) *:overflow-y-auto *:overscroll-contain" :class="PANEL_POP" v-bind="$attrs" @mouseenter="stay" @mouseleave="closeSoon">
       <slot name="overlay" />
     </div>
