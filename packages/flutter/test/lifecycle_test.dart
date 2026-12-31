@@ -69,6 +69,38 @@ void main() {
     expect(form.currentState!.validate(), isTrue);
   });
 
+  testWidgets('code that sends a form without a tap leaves the field first', (tester) async {
+    final form = GlobalKey<FormState>();
+    final seen = <num?>[];
+    num? seats = 5;
+    await pumpIspa(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Form(
+          key: form,
+          child: IFormItem(
+            label: 'Seats',
+            validator: () {
+              seen.add(seats);
+              return null;
+            },
+            child: IInputNumber(value: seats, max: 50, onChanged: (value) => setState(() => seats = value)),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '99');
+    await tester.pump();
+    // A shortcut or a timer takes no focus from the field, so the page still holds the last number in range.
+    form.currentState!.validate();
+    expect(seen.last, isNot(50));
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    form.currentState!.validate();
+    expect(seen.last, 50);
+    expect(_shown(tester), '50');
+  });
+
   testWidgets('Vietnamese that is being composed survives a rebuild of the page', (tester) async {
     final heard = <String>[];
     await pumpIspa(
