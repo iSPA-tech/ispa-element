@@ -160,9 +160,9 @@ function onTableChange(pagination: { current: number }, _filters: unknown, sorte
           <template v-else-if="column.key === 'price'">{{ formatMoney((record as Product).price) }}</template>
           <i-tag v-else-if="column.key === 'status'" :color="STATUS_COLORS[(record as Product).status]">{{ STATUS_LABELS[(record as Product).status] }}</i-tag>
           <div v-else-if="column.key === 'actions'" class="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
-            <i-button size="sm" :aria-label="`Edit ${record.name}`" @click="editing = record.id as string">Edit</i-button>
+            <i-button variant="text" size="sm" :aria-label="`Edit ${record.name}`" @click="editing = record.id as string">Edit</i-button>
             <i-popconfirm :title="`Delete ${record.name}?`" description="This cannot be undone." ok-text="Delete" ok-type="danger" placement="left" @confirm="remove([record.id as string])">
-              <i-button size="sm" danger :aria-label="`Delete ${record.name}`">Delete</i-button>
+              <i-button variant="text" size="sm" danger :aria-label="`Delete ${record.name}`">Delete</i-button>
             </i-popconfirm>
           </div>
         </template>
