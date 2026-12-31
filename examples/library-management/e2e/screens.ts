@@ -14,6 +14,9 @@ export const SCREENS: Array<{ name: string; path: string; ready: (page: Page) =>
   { name: 'books-no-match', path: '/books?q=zzzz', ready: (p) => expect(p.getByText('No matching books')).toBeVisible() },
   { name: 'books-error', path: '/books?simulate=fail-read', ready: (p) => expect(p.getByText('The books did not load.')).toBeVisible() },
   { name: 'loans-overdue', path: '/loans?view=overdue', ready: loaded },
+  { name: 'book', path: '/books/b1', ready: (p) => expect(p.getByRole('heading', { level: 1, name: 'Don Quijote de la Mancha' })).toBeVisible() },
+  { name: 'book-no-copy', path: '/books/b11', ready: (p) => expect(p.getByText('No copy is on the shelf')).toBeVisible() },
+  { name: 'book-not-found', path: '/books/nothing', ready: (p) => expect(p.getByText('Book not found')).toBeVisible() },
   { name: 'readers', path: '/readers', ready: loaded },
   { name: 'reader-blocked', path: '/readers/r8', ready: (p) => expect(p.getByRole('heading', { level: 1, name: 'Ren Takahara-Voss' })).toBeVisible() },
   { name: 'reader', path: '/readers/r6', ready: (p) => expect(p.getByRole('heading', { level: 1, name: 'Kofi Amberlane' })).toBeVisible() },
@@ -69,10 +72,9 @@ export const OVERLAYS: typeof SCREENS = [
   },
   {
     name: 'delete-question',
-    path: '/books',
+    path: '/books/b22',
     ready: async (p) => {
-      await loaded(p)
-      await p.getByRole('button', { name: 'Delete Black Beauty' }).click()
+      await p.getByRole('button', { name: 'Delete' }).click()
       await expect(p.getByRole('alertdialog')).toBeVisible()
     },
   },
@@ -101,6 +103,16 @@ export const OVERLAYS: typeof SCREENS = [
     ready: async (p) => {
       await p.getByRole('combobox', { name: 'Reader' }).click()
       await expect(p.getByRole('option').first()).toBeVisible()
+    },
+  },
+  {
+    name: 'lend-refused-date',
+    path: '/lend?reader=r1&book=b5',
+    ready: async (p) => {
+      await expect(p.getByTestId('summary')).toContainText('takes')
+      await p.locator('#lend_due').fill('01/12/2026')
+      await p.keyboard.press('Tab')
+      await expect(p.getByTestId('summary')).toHaveText('Correct the date first.')
     },
   },
   {

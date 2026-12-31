@@ -82,7 +82,7 @@ const loanOf = (record: unknown) => record as LoanRow
             <DueDate v-else :loan="loanOf(record)" />
             <p class="text-sm whitespace-nowrap text-ink-muted xl:hidden">Borrowed {{ formatDay(loanOf(record).borrowed) }}</p>
           </template>
-          <span v-else-if="column.key === 'returned'" class="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span v-else-if="column.key === 'returned'" class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 xl:flex-nowrap">
             <span class="whitespace-nowrap">{{ formatDay(loanOf(record).returned!) }}</span>
             <LoanTag :loan="loanOf(record)" />
           </span>

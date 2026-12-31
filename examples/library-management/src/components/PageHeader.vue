@@ -4,7 +4,7 @@ defineProps<{ title: string; /** One line under the title. */ note?: string }>()
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  <div class="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold wrap-anywhere">{{ title }}</h1>
       <p v-if="note" class="mt-1 text-sm text-ink-muted">{{ note }}</p>

@@ -9,7 +9,7 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'} late`
 </script>
 
 <template>
-  <i-tag v-if="loan.overdueDays" color="error">{{ days(loan.overdueDays) }}</i-tag>
-  <i-tag v-else-if="loan.daysReturnedLate">{{ days(loan.daysReturnedLate) }}</i-tag>
+  <i-tag v-if="loan.overdueDays" color="error" class="shrink-0">{{ days(loan.overdueDays) }}</i-tag>
+  <i-tag v-else-if="loan.daysReturnedLate" class="shrink-0">{{ days(loan.daysReturnedLate) }}</i-tag>
   <i-tag v-else-if="!loan.returned && loan.due === today()" color="warning">Due today</i-tag>
 </template>

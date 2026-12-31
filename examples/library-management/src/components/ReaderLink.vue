@@ -7,7 +7,7 @@ defineProps<{ loan: LoanRow; inline?: boolean }>()
 </script>
 
 <template>
-  <div :class="inline ? 'flex flex-wrap gap-x-2' : ''">
+  <div :class="inline ? 'flex flex-wrap gap-x-2' : 'lg:min-w-42'">
     <RouterLink :to="`/readers/${loan.readerId}`" class="text-primary-ink wrap-anywhere hover:underline">{{ loan.reader }}</RouterLink>
     <p class="text-sm text-ink-muted">{{ loan.card }}</p>
   </div>

@@ -52,7 +52,7 @@ const reset = useDemoReset(() => emit('changed'))
             :to="link.to"
             :aria-current="isCurrent(link.to) ? 'page' : undefined"
             class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium"
-            :class="isCurrent(link.to) ? 'bg-primary-soft text-primary-ink' : 'text-ink-muted hover:bg-surface-hover hover:text-ink'"
+            :class="isCurrent(link.to) ? 'bg-surface-hover text-ink' : 'text-ink-muted hover:bg-surface-hover hover:text-ink'"
             @click="$emit('navigate')"
           >
             <component :is="link.icon" />

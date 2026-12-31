@@ -11,7 +11,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap gap-2 md:flex-nowrap">
     <i-button size="sm" class="max-md:min-h-9" :disabled="reader.status === 'blocked' || reader.open >= LOAN_LIMIT" :aria-label="`Lend to ${reader.name}`" @click="router.push({ path: '/lend', query: { reader: reader.id } })">Lend</i-button>
     <i-button size="sm" class="max-md:min-h-9" :aria-label="`Edit ${reader.name}`" @click="$emit('edit')">Edit</i-button>
   </div>

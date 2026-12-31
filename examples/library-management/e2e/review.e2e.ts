@@ -81,9 +81,9 @@ test('S1: after midnight the lists and the desk use the new day', async ({ page 
 test('S1: after midnight a loan due today is late, without a reload', async ({ page }) => {
   await page.clock.setSystemTime(new Date(2026, 11, 29, 23, 59))
   await page.goto('/')
-  await expect(page.getByText('Due today', { exact: true }).filter({ visible: true })).toHaveCount(2)
+  await expect(page.getByRole('table').getByText('Due today', { exact: true }).filter({ visible: true })).toHaveCount(2)
   await page.clock.fastForward('02:00')
-  await expect(page.getByText('Due today', { exact: true }).filter({ visible: true })).toHaveCount(0)
+  await expect(page.getByRole('table').getByText('Due today', { exact: true }).filter({ visible: true })).toHaveCount(0)
 })
 
 test('S2: two tabs cannot lend the same last copy', async ({ page, context }) => {

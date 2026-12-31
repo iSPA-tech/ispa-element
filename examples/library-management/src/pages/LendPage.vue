@@ -236,10 +236,10 @@ async function returnedFromPanel() {
             />
           </i-form-item>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            <i-form-item label="Borrow date" name="borrowed" required :extra="`Until ${formatDay(currentDay)}`">
+            <i-form-item label="Borrow date" name="borrowed" required :extra="`${formatDay(currentDay)} or earlier`">
               <DateField v-model="model.borrowed" :max="currentDay" @problem="unread.borrowed = $event" />
             </i-form-item>
-            <i-form-item label="Due date" name="due" required :extra="`From ${formatDay(firstDue)}. Usually ${LOAN_DAYS} days.`">
+            <i-form-item label="Due date" name="due" required :extra="`${formatDay(firstDue)} or later. Usually ${LOAN_DAYS} days.`">
               <DateField v-model="model.due" :min="firstDue" @problem="unread.due = $event" />
             </i-form-item>
           </div>
@@ -266,7 +266,7 @@ async function returnedFromPanel() {
               <BookLink :id="loan.bookId" class="text-sm" :title="loan.title" :removed="loan.removed" />
               <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-muted">
                 <span>Due <DueDate :loan="loan" /></span>
-                <LoanActions :loan="loan" @changed="returnedFromPanel" />
+                <LoanActions class="ml-auto" :loan="loan" @changed="returnedFromPanel" />
               </div>
             </li>
           </ul>
