@@ -6,6 +6,7 @@ vi: [trạng thái đang tải, danh sách trống, báo lỗi và thử lại, 
 vue: [alert, button, empty, skeleton]
 react: [alert, button, empty, skeleton]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: User interaction
 ---
 
 ## Dependencies

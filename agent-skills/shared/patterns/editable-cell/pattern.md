@@ -6,6 +6,7 @@ vi: [sửa trực tiếp trong bảng, sửa ô trong bảng, sửa tại chỗ,
 vue: [alert, button, editable-text, table]
 react: [alert, button, editable-text, table]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

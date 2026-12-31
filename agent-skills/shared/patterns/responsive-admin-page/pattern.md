@@ -6,6 +6,7 @@ vi: [bố cục trang quản trị, menu bên trái, menu trên điện thoại,
 vue: [button, drawer]
 react: [button, drawer]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Navigation
 ---
 
 ## Dependencies

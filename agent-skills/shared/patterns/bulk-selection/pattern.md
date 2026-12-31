@@ -6,6 +6,7 @@ vi: [chọn nhiều dòng, thao tác hàng loạt, chọn nhiều bản ghi]
 vue: [alert, button, popconfirm, table]
 react: [alert, button, popconfirm, table]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

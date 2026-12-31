@@ -6,6 +6,7 @@ vi: [đăng nhập, form đăng nhập, mật khẩu]
 vue: [alert, button, checkbox, form, form-item, input]
 react: [alert, button, checkbox, form-item, input]
 blade: [button, checkbox, form, form-item, input]
+group: Account
 ---
 
 ## Dependencies

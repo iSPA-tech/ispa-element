@@ -6,6 +6,7 @@ vi: [phân trang phía máy chủ, phân trang, bảng phân trang, đổi số 
 vue: [alert, button, pagination, table]
 react: [alert, button, pagination, table]
 blade: [button, empty, pagination]
+group: Data management
 ---
 
 ## Dependencies

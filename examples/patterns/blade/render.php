@@ -21,7 +21,11 @@ foreach (glob($patterns.'/*/blade') as $folder) {
 
 $people = array_map(fn (int $i) => ['name' => "Person {$i}", 'email' => "person{$i}@example.test"], range(1, 47));
 
-$page = function (string $name, string $blade, array $data = [], array $errors = [], array $old = [], string $url = '/') use ($app, $root): void {
+// These use expressions that the Alpine build for a strict Content-Security-Policy cannot read. In the built site they are shown as
+// the server rendered them, without behaviour (`build/catalog.mjs` says `live: false`).
+$static = json_decode(file_get_contents($root.'/build/static-blade.json'), true);
+
+$page = function (string $name, string $blade, array $data = [], array $errors = [], array $old = [], string $url = '/') use ($app, $root, $static): void {
     $request = Request::create($url);
     $session = $app['session']->driver('array');
     $session->start();
@@ -31,9 +35,10 @@ $page = function (string $name, string $blade, array $data = [], array $errors =
     $app['view']->share('errors', (new ViewErrorBag)->put('default', new MessageBag($errors)));
     $body = Blade::render($blade, $data);
     $strings = Blade::render('<x-ispa::strings />');
+    $mode = in_array(preg_replace('/-(failed|refused)$/', '', $name), $static, true) ? ' data-static' : '';
     file_put_contents($root."/public-blade/{$name}.html", <<<HTML
     <!doctype html>
-    <html lang="en">
+    <html lang="en"{$mode}>
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

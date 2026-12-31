@@ -6,6 +6,7 @@ vi: [nhãn trạng thái, thẻ trạng thái, màu theo trạng thái]
 vue: [tag]
 react: [tag]
 blade: [tag]
+group: Data management
 ---
 
 ## Dependencies

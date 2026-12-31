@@ -3,6 +3,7 @@ title: Form values after Back, a reload or autofill
 summary: What a browser puts back into fields, and what the page has to do.
 en: [browser back, values after back, back button old values, page cache, bfcache, reload keeps values, autofill, password manager]
 vi: [bấm back, quay lại trang, nút quay lại của trình duyệt, tải lại trang mất dữ liệu, tự điền mật khẩu]
+group: Navigation
 ---
 
 ## Dependencies

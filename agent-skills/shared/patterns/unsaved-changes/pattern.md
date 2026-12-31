@@ -6,6 +6,7 @@ vi: [cảnh báo rời trang, chưa lưu khi rời trang, chặn chuyển trang,
 vue: [alert, button, input, modal, textarea]
 react: [alert, button, input, modal, textarea]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Forms
 ---
 
 ## Dependencies
