@@ -154,7 +154,7 @@ export function CalendarPanel({ picker, viewDate, selected, rangeStart, rangeEnd
     setMode(next)
   }
   const label = (part: 'month' | 'year', name: string, text: string | number) => (
-    <button type="button" className={look.parts.label} aria-label={name} data-part={part} onClick={() => show(part)}>
+    <button type="button" className={look.parts.label} title={name} data-part={part} onClick={() => show(part)}>
       {text}
     </button>
   )

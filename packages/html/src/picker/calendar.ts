@@ -34,7 +34,7 @@ export function createCalendar({ picker, locale, weekStart, text, blocked, selec
   const { parts } = bemClasses(pickerCalendarRecipe, { columns: quarter ? 'four' : 'three' })
   const button = (part: string, look: string, path: string) =>
     `<button type="button" class="${look}" data-part="${part}"><svg class="${parts.chevron}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`
-  const label = (part: string, name: string) => `<button type="button" class="${parts.label}" data-part="${part}" aria-label="${name}"></button>`
+  const label = (part: string, name: string) => `<button type="button" class="${parts.label}" data-part="${part}" title="${name}"></button>`
   const el = draw(
     `<div class="${bemClasses(pickerCalendarRecipe).root}"><div class="${parts.header}">` +
       `<span class="${parts.side}">${button('prev-year', parts.jump!, 'M10 5l-5 5 5 5M15 5l-5 5 5 5')}${button('prev-month', parts.step!, 'M12 5l-5 5 5 5')}</span>` +

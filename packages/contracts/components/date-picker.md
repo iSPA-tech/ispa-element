@@ -103,7 +103,7 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 ## Panel
 
 - The header has buttons for the previous and next year and month, and one each for the month and the year: they
-  open the month grid and the year grid, and a keyboard focus on them moves into that grid. A `month`, `quarter` or `year` picker starts on that grid.
+  open the month grid and the year grid. Their name is what they show, and `title` says what they do. A keyboard focus on them moves into that grid. A `month`, `quarter` or `year` picker starts on that grid.
 - Month and weekday names, and the first day of the week, come from `Intl` and the plugin's `locale`.
 - `disabledDate(current)` receives a dayjs value (a `Date` when dayjs is not loaded). A disabled day carries
   `aria-disabled` and cannot be chosen; the keyboard can still reach it.

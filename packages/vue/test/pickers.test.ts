@@ -205,7 +205,10 @@ describe('IDatePicker', () => {
     const w = mountWith('<IDatePicker :model-value="v" />', { v: dayjs('2026-12-14') }, { locale: () => 'vi-VN' })
     await open(w)
     const intl = (opts: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat('vi-VN', opts).format(d)
-    expect(panel()!.querySelector('[data-part="month"]')!.textContent).toBe(intl({ month: 'long' }, new Date(2026, 11, 1)))
+    const month = panel()!.querySelector('[data-part="month"]')!
+    expect(month.textContent).toBe(intl({ month: 'long' }, new Date(2026, 11, 1)))
+    // Its name is the text that is seen, so a person can say it to the computer; what it does is the description.
+    expect([month.hasAttribute('aria-label'), month.getAttribute('title')]).toEqual([false, 'Choose a month'])
     const heads = [...panel()!.querySelectorAll('[role="columnheader"] [data-part="weekday"]')].map((h) => h.textContent)
     expect(heads).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => intl({ weekday: 'short' }, new Date(2026, 11, 13 + n)))) // week starts on Monday
     await click(panel()!.querySelector('[data-part="month"]'))
