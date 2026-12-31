@@ -102,6 +102,7 @@ Every element component except `chart` (run `php bin/check-parity.php` to list e
 
 - Props are the contract props of each component (`packages/contracts/components`), written in kebab case: `native-type`, `model-value`.
 - Extra attributes (`class`, `wire:*`, `x-*`, `data-*`) merge onto the root element.
+- A page may listen to an event that the component uses itself, also under the same name: both listeners run, each once. `ispa-dialog-open` reaches every dialog of the page, so ask for the id: `<x-ispa::modal id="rename" x-on:ispa-dialog-open.window="$event.detail.id === 'rename' && load()">`. An `x-data` on the tag of a component that has one replaces the component's own, and the component stops working: put it on an element around the component.
 - Every component renders its final state on the server. A page is readable and usable before Alpine starts.
 - `segmented`, `switch` and a dismissible `alert` bind their value with `x-model` on the tag and dispatch `change` (or `close`).
 - OK of a `modal` closes it at once. To save first, hand over the promise: `x-on:ispa-ok="$event.detail.wait(save())"`. OK is busy and the person cannot close the dialog until the promise settles; it closes when the promise fulfils and stays open when it rejects. With `ok-form` the form is sent when the promise fulfils.

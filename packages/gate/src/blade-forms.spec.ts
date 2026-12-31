@@ -273,3 +273,67 @@ test('a dialog that is open after a reload gives the focus to the button of its 
   await expect(dialog).toBeHidden()
   await expect(page.locator('#open-2')).toBeFocused()
 })
+
+test.describe('a listener of the page under the name of one of the component', () => {
+  const log = (page: Page) => page.evaluate(() => [...(window as unknown as { Alpine: { store: (name: string) => string[] } }).Alpine.store('log')])
+  const forget = (page: Page) => page.evaluate(() => void ((window as unknown as { Alpine: { store: (name: string) => string[] } }).Alpine.store('log').length = 0))
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${base}/listeners`)
+    await page.waitForFunction(() => 'Alpine' in window && document.querySelector('[x-data]') !== null)
+    await expect.poll(() => log(page)).toEqual(['ready'])
+    await forget(page)
+  })
+
+  for (const [button, name] of [['Rename', 'Rename the list'], ['Filters', 'Filters']] as const) {
+    test(`${button}: the dialog opens, and the page hears it once, also the second time`, async ({ page }) => {
+      const id = button.toLowerCase()
+      const dialog = page.getByRole('dialog', { name })
+      for (let round = 0; round < 2; round++) {
+        await forget(page)
+        await page.getByRole('button', { name: button, exact: true }).click()
+        await expect(dialog).toBeVisible()
+        await expect(page.locator('dialog[open]')).toHaveCount(1)
+        expect((await log(page)).filter((line) => line !== 'any')).toEqual([`open ${id}`])
+        await page.keyboard.press('Escape')
+        await expect(dialog).toBeHidden()
+        await expect(page.getByRole('button', { name: button, exact: true })).toBeFocused()
+      }
+    })
+  }
+
+  test('both spellings of the name on one dialog, and `ispa-cancel` can still be prevented', async ({ page }) => {
+    await page.getByRole('button', { name: 'Archive' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Archive the list' })
+    await expect(dialog).toBeVisible()
+    expect((await log(page)).sort()).toEqual(['any', 'open archive'])
+    await page.evaluate(() => (window as unknown as { Alpine: { store: (name: string, value: unknown) => void } }).Alpine.store('keep', true))
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeVisible()
+    await page.evaluate(() => (window as unknown as { Alpine: { store: (name: string, value: unknown) => void } }).Alpine.store('keep', false))
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
+  })
+
+  test('a click in the modal reaches the page once, and the button still closes', async ({ page }) => {
+    await page.getByRole('button', { name: 'Rename' }).click()
+    await forget(page)
+    await page.getByRole('dialog').getByRole('textbox').click()
+    expect(await log(page)).toEqual(['click rename'])
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('the toggle button, the search field and the box that is half ticked keep their own work', async ({ page }) => {
+    const like = page.getByRole('button', { name: 'Like' })
+    await like.click()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('textbox', { name: 'Search' }).fill('abc')
+    await expect(page.locator('.i-input')).toContainText('3')
+    const all = page.getByRole('checkbox')
+    await all.click()
+    await expect(all).not.toHaveAttribute('aria-checked', 'mixed')
+    expect(await log(page)).toEqual(['like', 'input abc', 'all'])
+  })
+})

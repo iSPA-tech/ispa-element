@@ -22,7 +22,7 @@
     $toggle = 'grid size-9 cursor-pointer place-items-center rounded-full border border-border bg-surface text-ink transition-colors duration-fast ease-standard hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none';
 @endphp
 @if ($variant === 'toggle')
-    <button {{ $attributes->class(['i-theme-switch', $toggle])->merge(['type' => 'button', 'x-data' => 'ispaThemeSwitch()', 'aria-pressed' => 'false', 'aria-label' => $label.': '.$names['dark'], 'x-bind:aria-pressed' => "shown === 'dark' ? 'true' : 'false'", 'x-on:click' => 'toggle($el)']) }}>
+    <button {{ $attributes->class(['i-theme-switch', $toggle])->merge(['type' => 'button', 'x-data' => 'ispaThemeSwitch()', 'aria-pressed' => 'false', 'aria-label' => $label.': '.$names['dark'], 'x-bind:aria-pressed' => "shown === 'dark' ? 'true' : 'false'", ...\IspaTech\Element\Blade\Support::beside($attributes, ['x-on:click' => 'toggle($el)'])->getAttributes()]) }}>
         <svg class="size-5" viewBox="0 0 20 20" {!! $svg !!} x-show="shown === 'light'"><path d="{{ $icons['light'] }}" /></svg>
         <svg class="size-5" viewBox="0 0 20 20" {!! $svg !!} x-show="shown === 'dark'" style="display: none"><path d="{{ $icons['dark'] }}" /></svg>
     </button>

@@ -33,7 +33,7 @@
     $config = \Illuminate\Support\Js::from(['group' => $grouped, 'position' => $side]);
     $button = 'group/item relative grid size-12 place-items-center rounded-full shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 @endphp
-<div {{ $attributes->class(['i-float-button group/float fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col-reverse items-center gap-3', $side === 'start' ? 'start-4' : 'end-4']) }} data-state="closed" x-data="ispaFloatButton({{ $config }})" x-bind:data-state="open ? 'open' : 'closed'" x-on:keydown="onKeydown($event)">
+<div {{ $attributes->class(['i-float-button group/float fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col-reverse items-center gap-3', $side === 'start' ? 'start-4' : 'end-4']) }} data-state="closed" x-data="ispaFloatButton({{ $config }})" x-bind:data-state="open ? 'open' : 'closed'" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:keydown' => 'onKeydown($event)']) }}>
 @if ($grouped)
     <button type="button" class="{{ $button }} {{ $tones['primary'] }}" aria-label="{{ $name }}" aria-expanded="false" aria-controls="{{ $id }}" data-part="trigger" hidden x-bind:hidden="false" x-bind:aria-label="open ? @js(__('ispa-element::element.float_button.close')) : @js($name)" x-bind:aria-expanded="open" x-on:click="toggle()">
         <svg class="size-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" x-bind:hidden="open"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z" /></svg>

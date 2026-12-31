@@ -38,7 +38,7 @@
     $face = 'inline-flex items-center gap-1.5 rounded-full bg-surface text-sm text-ink inset-ring inset-ring-border-strong transition-colors duration-fast ease-standard peer-checked:bg-primary peer-checked:text-on-primary peer-checked:inset-ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus peer-enabled:hover:inset-ring-primary peer-disabled:opacity-60 motion-reduce:transition-none';
     $faceSize = $size === 'sm' ? 'min-h-9 px-3' : 'min-h-11 px-4';
 @endphp
-<fieldset {{ $attributes->except('aria-describedby')->class('i-chip-group m-0 min-w-0 border-0 p-0')->merge(['data-size' => $size, 'data-wrap' => $wrap ? 'true' : 'false', 'aria-describedby' => $describedby]) }} @if ($autoSubmit) x-data x-on:change="$event.target.closest('form')?.requestSubmit()" @endif>
+<fieldset {{ $attributes->except('aria-describedby')->class('i-chip-group m-0 min-w-0 border-0 p-0')->merge(['data-size' => $size, 'data-wrap' => $wrap ? 'true' : 'false', 'aria-describedby' => $describedby]) }} @if ($autoSubmit) x-data {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:change' => '$event.target.closest(\'form\')?.requestSubmit()']) }} @endif>
     <legend class="mb-2 p-0 text-sm font-medium text-ink{{ $hideLabel ? ' sr-only' : '' }}" data-part="legend">{{ $label }}</legend>
     <div class="flex {{ $size === 'sm' ? 'gap-x-2' : 'gap-2' }} {{ $wrap ? 'flex-wrap' : 'snap-x snap-proximity flex-nowrap overflow-x-auto py-1' }}" data-part="list">
 @foreach ($items as $item)

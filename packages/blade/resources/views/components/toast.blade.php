@@ -6,7 +6,7 @@
   Vue twin: i-toast. Layout: bottom right from 640px, full width along the bottom on a phone; only the messages
   take pointer events. While a modal dialog is open the script moves the host into it and back. Without Alpine the host is empty and takes no space.
 --}}
-<div {{ $attributes->class('i-toast pointer-events-none fixed inset-x-0 top-auto bottom-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full')->merge(['x-data' => 'ispaToast()', 'x-on:focusin' => 'onFocusIn($event)']) }}>
+<div {{ $attributes->class('i-toast pointer-events-none fixed inset-x-0 top-auto bottom-0 z-2000 m-0 h-auto w-auto border-0 bg-transparent overflow-visible p-4 sm:left-auto sm:w-104 sm:max-w-full')->merge(['x-data' => 'ispaToast()', ...\IspaTech\Element\Blade\Support::beside($attributes, ['x-on:focusin' => 'onFocusIn($event)'])->getAttributes()]) }}>
     {{-- The two live regions exist before any message, which is what makes a screen reader announce reliably. --}}
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-part="announcer" x-text="polite"></div>
     <div class="sr-only" role="alert" aria-live="assertive" aria-atomic="true" data-part="announcer" x-text="assertive"></div>

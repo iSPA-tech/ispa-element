@@ -13,6 +13,8 @@ Route::middleware('web')->group(function (): void {
     Route::get('reviews', [ReviewController::class, 'index']);
     Route::post('reviews/{id}', [ReviewController::class, 'reject'])->whereNumber('id');
 
+    Route::get('listeners', fn () => view('laravel::listeners'));
+
     // Writes down each request that arrives, one line each, and answers after a moment, as a slow server does.
     $log = fn (string $run): string => sys_get_temp_dir().'/ispa-send-once-'.preg_replace('/\W/', '', $run).'.log';
     Route::get('send-once', fn (Request $request) => view('laravel::send-once', ['run' => $request->query('run', 'x'), 'answer' => $request->query('answer', 'page')]));

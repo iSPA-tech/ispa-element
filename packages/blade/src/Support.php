@@ -2,6 +2,7 @@
 
 namespace IspaTech\Element\Blade;
 
+use Illuminate\View\ComponentAttributeBag;
 use NumberFormatter;
 
 /**
@@ -241,6 +242,29 @@ final class Support
         $errors = app('view')->shared('errors') ?? (app()->bound('session') ? session('errors') : null);
 
         return $errors instanceof \Illuminate\Support\ViewErrorBag ? $errors->getBag($scope['bag']) : ($errors instanceof \Illuminate\Contracts\Support\MessageBag ? $errors : new \Illuminate\Support\MessageBag);
+    }
+
+    /**
+     * The Alpine directives of a component for the element that also takes the attributes of the page. HTML keeps one attribute
+     * per name, so a directive that the page writes under the same name would replace the component's: it then gets the other
+     * spelling (`@` for `x-on:`), and when the page has that one too, a dot at the end, which is an empty modifier for Alpine.
+     *
+     * @param  array<string, string|null>  $own  Name to expression, with `x-on:` written out; null is left out.
+     */
+    public static function beside(ComponentAttributeBag $attributes, array $own): ComponentAttributeBag
+    {
+        $free = [];
+        foreach (array_filter($own, fn (?string $value): bool => $value !== null) as $name => $value) {
+            if ($attributes->has($name) && str_starts_with($name, 'x-on:')) {
+                $name = '@'.substr($name, 5);
+            }
+            while ($attributes->has($name)) {
+                $name .= '.';
+            }
+            $free[$name] = $value;
+        }
+
+        return new ComponentAttributeBag($free);
     }
 
     /** The id of the message a control with a failed `name` is described by: the same id on the control and on the form item, and another one in a form with another `form-key`. */
