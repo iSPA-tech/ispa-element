@@ -96,7 +96,8 @@ test.describe('a message with an action', () => {
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
     await page.getByRole('button', { name: 'Save reader' }).click()
     await expect(error).toHaveCount(0)
-    await expect(page.locator('dialog[open]').getByText('The server could not save. Try again.')).toBeVisible()
+    // The hidden live region may still hold the words of the message before, so look at the alert that is seen.
+    await expect(page.locator('dialog[open] [data-part=message]')).toHaveText('The server could not save. Try again.')
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await setMode(page, 'normal')
     await page.getByRole('button', { name: /^Return Don Quijote/ }).click()
