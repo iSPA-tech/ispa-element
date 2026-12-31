@@ -507,8 +507,8 @@ void main() {
       builder: (context, open) => IButton(onPressed: open, child: const Text('Open')),
     );
 
-    testWidgets('OK is busy until the work ends, also when it fails; Cancel reports', (tester) async {
-      var work = Completer<void>();
+    testWidgets('OK is busy until the work ends; Cancel reports', (tester) async {
+      final work = Completer<void>();
       var runs = 0;
       var cancels = 0;
       await pumpIspa(
@@ -522,21 +522,18 @@ void main() {
         ),
         dark: true,
       );
-      for (final fail in [false, true]) {
-        work = Completer<void>();
-        await tapOpen(tester);
-        expect(IspaTheme.of(tester.element(find.text('OK'))).isDark, isTrue);
-        await tester.tap(find.text('OK'));
-        await tester.pump();
-        await tester.tap(find.text('OK'), warnIfMissed: false);
-        await tester.tap(find.text('Cancel'), warnIfMissed: false);
-        await tester.pump(const Duration(seconds: 1));
-        expect(find.text('Remove this item?'), findsOneWidget);
-        fail ? work.completeError(StateError('offline')) : work.complete();
-        await tester.pumpAndSettle();
-        expect(find.text('Remove this item?'), findsNothing);
-      }
-      expect(runs, 2);
+      await tapOpen(tester);
+      expect(IspaTheme.of(tester.element(find.text('OK'))).isDark, isTrue);
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.tap(find.text('OK'), warnIfMissed: false);
+      await tester.tap(find.text('Cancel'), warnIfMissed: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Remove this item?'), findsOneWidget);
+      work.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Remove this item?'), findsNothing);
+      expect(runs, 1);
       expect(cancels, 0);
       await tapOpen(tester);
       await tester.tap(find.text('Cancel'));

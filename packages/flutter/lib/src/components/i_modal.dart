@@ -18,7 +18,7 @@ enum IModalOkType { primary, danger, neutral }
 /// [IModal.confirm].
 ///
 /// OK waits for [onOk] and then closes, unless it gives false or fails. Cancel, the close button, the back gesture and a tap on the dark
-/// area close it and call [onCancel].
+/// area close it and call [onCancel]; while OK works they do nothing, because the outcome is not known. The page can still pop it.
 ///
 /// Contract: packages/contracts/components/modal.md
 /// Contract: packages/contracts/components/confirm.md
@@ -108,7 +108,7 @@ class IModal extends StatefulWidget {
   final FutureOr<void> Function()? onOk;
   final VoidCallback? onCancel;
 
-  /// A short question: an alert dialog that a tap beside it does not close, and that cannot be left while [onOk] runs.
+  /// A short question: an alert dialog that a tap beside it does not close.
   final bool _question;
   final String _confirmText;
 
@@ -240,7 +240,7 @@ class _IModalState extends State<IModal> {
     final texts = IspaTheme.textsOf(context);
     final shown = _route != null;
     final close = widget.closable
-        ? IspaIconButton(icon: const IIcon(IspaIcons.close), label: texts('ispa.modal.close', 'Close'), onPressed: _cancel)
+        ? IspaIconButton(icon: const IIcon(IspaIcons.close), label: texts('ispa.modal.close', 'Close'), onPressed: _busy ? null : _cancel)
         : null;
     final header = widget.title == null && close == null
         ? null
@@ -295,7 +295,7 @@ class _IModalState extends State<IModal> {
                 children: [
                   IButton(
                     autofocus: widget._question && expected.isEmpty && widget.okType == IModalOkType.danger,
-                    onPressed: widget._question && _busy ? null : _cancel,
+                    onPressed: _busy ? null : _cancel,
                     child: Text(widget.cancelText ?? texts('ispa.modal.cancel', 'Cancel')),
                   ),
                   IButton(
@@ -361,7 +361,7 @@ class _IModalState extends State<IModal> {
     );
     if (!shown) return card;
     return PopScope<Object?>(
-      canPop: !(widget._question && _busy),
+      canPop: !_busy,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && !_answered) widget.onCancel?.call();
       },

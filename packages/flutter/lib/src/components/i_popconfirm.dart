@@ -35,7 +35,7 @@ class IPopconfirm extends StatelessWidget {
   /// One more line under the question.
   final String? description;
 
-  /// A returned future keeps OK busy until it ends. The sheet closes then, also when it failed.
+  /// A returned future keeps OK busy until it ends, and the sheet closes then. When it fails, the sheet stays and OK can be pressed again.
   final FutureOr<void> Function()? onConfirm;
 
   /// The Cancel button. A tap beside the sheet or the back gesture only closes.
@@ -70,21 +70,38 @@ class _Question extends StatefulWidget {
 
 class _QuestionState extends State<_Question> {
   bool _busy = false;
+  final _ok = FocusNode(debugLabel: 'IPopconfirm OK');
+  final _cancel = FocusNode(debugLabel: 'IPopconfirm Cancel');
+
+  @override
+  void dispose() {
+    _ok.dispose();
+    _cancel.dispose();
+    super.dispose();
+  }
 
   Future<void> _confirm() async {
-    if (_busy) return;
     final route = ModalRoute.of(context)!;
+    if (_busy || !route.isActive) return;
     final result = widget.ask.onConfirm?.call() as Object?;
     if (result is Future) {
       setState(() => _busy = true);
       try {
         await result;
       } catch (_) {
-        // The app reports its own error. The question was answered, so the sheet closes either way.
+        // The app reports its own error. The question stays, so that the person can try again.
+        if (!mounted) return;
+        setState(() => _busy = false);
+        // Back to where the focus began: a second Enter after a failed delete does not delete.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && route.isCurrent) (widget.ask.danger ? _cancel : _ok).requestFocus();
+        });
+        return;
       }
     }
-    // Closed while it waited: there is nothing left to close.
-    if (mounted && route.isCurrent) Navigator.of(context).pop();
+    // Closed while it waited: there is nothing left to close. Another dialog may lie on top by now.
+    if (!mounted || !route.isActive) return;
+    route.isCurrent ? route.navigator!.pop() : route.navigator!.removeRoute(route);
   }
 
   @override
@@ -100,13 +117,16 @@ class _QuestionState extends State<_Question> {
           IButton(
             block: true,
             variant: ask.danger ? IButtonVariant.danger : IButtonVariant.primary,
-            autofocus: true,
+            focusNode: _ok,
+            autofocus: !ask.danger,
             loading: _busy,
             onPressed: ask.okEnabled ? _confirm : null,
             child: Text(ask.okText ?? texts('ispa.popconfirm.ok', 'OK')),
           ),
           IButton(
             block: true,
+            focusNode: _cancel,
+            autofocus: ask.danger,
             onPressed: _busy
                 ? null
                 : () {
