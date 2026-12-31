@@ -10,7 +10,8 @@ export const gateActions = [
     await expect(page.getByRole('dialog', { name: 'Lịch' })).toBeVisible()
     // Month and weekday names come from Intl with the page language.
     await expect(page.locator('[data-part="month"]:visible')).toHaveText('Tháng 12')
-    await expect(page.getByRole('button', { name: 'Chọn năm' })).toHaveText('2026')
+    // The button is named after the year that it shows; what it does is the description.
+    await expect(page.getByRole('button', { name: '2026', exact: true })).toHaveAttribute('title', 'Chọn năm')
     const weekdays = await page.locator('[data-part="weekday"]').allTextContents()
     expect(weekdays).toHaveLength(7)
     expect(weekdays).toContain('CN')

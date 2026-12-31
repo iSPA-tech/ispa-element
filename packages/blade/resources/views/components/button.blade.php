@@ -53,7 +53,7 @@
         'neutral' => 'bg-surface text-ink inset-ring-border-strong hover:bg-surface-hover',
         // The 0.x styles: text in the brand colour, and a neutral button with a dashed edge (an outline, so
         // it adds nothing to the height).
-        'link' => 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent',
+        'link' => 'bg-transparent text-primary-ink underline-offset-4 hover:underline inset-ring-transparent',
         // The text button: the full text colour, no edge, a soft fill on hover.
         'text' => 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent',
         'dashed' => 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary',
