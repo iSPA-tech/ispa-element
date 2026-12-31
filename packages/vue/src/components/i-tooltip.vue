@@ -109,7 +109,8 @@ function place() {
     document.removeEventListener('keydown', onEscape)
   }
 }
-watch([shown, () => props.placement], place, { flush: 'post' })
+// `onPage`: a tooltip that a server drew open has no panel to place before that.
+watch([shown, onPage, () => props.placement], place, { flush: 'post' })
 
 onBeforeUnmount(() => {
   clearTimers()
