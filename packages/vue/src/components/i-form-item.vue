@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/form-item
 -->
 <script setup lang="ts">
-import { RULE_MESSAGES, cloneValue, focusTarget, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
+import { RULE_MESSAGES, afterPress, cloneValue, focusTarget, getValue, rulesForTrigger, setValue, toNamePath, validateValue, type FormRule, type NamePath, type RuleResult } from '@ispa-tech/element-core'
 import { computed, Fragment, inject, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowReactive, shallowRef, useId, useSlots, watch, watchEffect, type PropType, type VNode } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
@@ -173,6 +173,8 @@ async function validate(triggerName?: string, checked: unknown = value.value, su
   const full = !triggerName || fullRun === run
   if (full) rules = mergedRules.value
   if (submit) rules = rules.map((rule) => forSubmit(rule, submit))
+  if (triggerName) holdStill()
+  else moveOn()
   const token = ++run
   fullRun = full ? token : -1
   // What a server said does not show for the time of the check at a field that a rule had refused.
@@ -182,6 +184,7 @@ async function validate(triggerName?: string, checked: unknown = value.value, su
   const messages = { required: config.t('ispa.form.required', 'Please enter ${label}'), default: config.t('ispa.form.invalid', '${label} is not valid'), ...ruleTexts() }
   const result = await validateValue(checked, rules, { label: labelText.value, name, validateFirst: props.validateFirst, messages })
   if (token === run) {
+    holdStill()
     fullRun = -1
     errors.value = result.errors
     warnings.value = result.warnings
@@ -199,6 +202,7 @@ function cancel() {
 onBeforeUnmount(cancel)
 
 function clear() {
+  moveOn()
   run++
   held.forEach((text) => text.hush())
   errors.value = []
@@ -219,7 +223,33 @@ function reset() {
 
 // The error of a rule comes first: a server often repeats what the rules say. What it said of the value is not about text that was refused since.
 const shownErrors = computed(() => (errors.value.length ? errors.value : heldText() || (state.value === 'validating' && refused.value) ? [] : form?.serverErrors?.(entry) ?? []))
-const status = computed(() => props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '')
+const itemErrors = () => (heldText() ? [heldText()] : shownErrors.value)
+
+// What the item draws. A message that comes or goes moves what stands under the field, and leaving the field is part of the press on a button there:
+// the button would be gone from under the pointer before the release, and get no click. So the picture stays as it was until the press is over. Only
+// the picture: the rules run at once, and `errors()` and a submit have their answer.
+type Picture = { status: string; help: string[]; errors: string[] }
+const live = computed<Picture>(() => ({
+  status: props.validateStatus ?? (shownErrors.value.length ? 'error' : warnings.value.length ? 'warning' : state.value) ?? '',
+  help: props.help !== undefined ? [props.help] : shownErrors.value.length ? shownErrors.value : warnings.value,
+  errors: itemErrors(),
+}))
+const still = shallowRef<Picture>()
+const picture = computed(() => still.value ?? live.value)
+// The last one on the page: a control may report a change and the blur in one go, and the first of the two has already cleared the errors.
+let drawn: Picture | undefined
+let stopHolding = () => {}
+function moveOn() {
+  stopHolding()
+  still.value = undefined
+}
+function holdStill() {
+  if (still.value) return
+  still.value = drawn
+  stopHolding = afterPress(moveOn)
+}
+onBeforeUnmount(() => stopHolding())
+const status = computed(() => picture.value.status)
 const statusRef = computed(() => status.value)
 
 const labelId = computed(() => (hasLabel.value && !props.noStyle ? `${uid}-label` : undefined))
@@ -274,10 +304,12 @@ const entry: FormFieldEntry = {
   clear,
   cancel,
   path: () => pathText.value,
-  errors: () => (heldText() ? [heldText()] : shownErrors.value),
+  errors: itemErrors,
+  shown: () => picture.value.errors,
   label: () => labelText.value,
   el: () => root.value ?? (fieldId.value ? document.getElementById(fieldId.value) ?? undefined : undefined),
 }
+watch(picture, (now) => (drawn = now), { flush: 'post', immediate: true })
 watch(() => namePath.value.length > 0, (named) => (named ? form?.register(key, entry) : form?.unregister(key)), { immediate: true })
 onBeforeUnmount(() => form?.unregister(key))
 
@@ -297,7 +329,7 @@ const LABEL_SPACING: Record<LabelSpacing, string> = { default: 'pb-2', tight: 'p
 const labelPad = computed(() => LABEL_SPACING[props.labelSpacing ?? form?.labelSpacing.value ?? 'default'] ?? 'pb-2')
 const showColon = computed(() => !vertical.value && (props.colon ?? form?.colon.value ?? true))
 const hasLabel = computed(() => !!props.label || !!slots.label)
-const helpText = computed(() => (props.help !== undefined ? [props.help] : shownErrors.value.length ? shownErrors.value : warnings.value))
+const helpText = computed(() => picture.value.help)
 const withHelp = computed(() => !!slots.help || helpText.value.length > 0)
 const helpTone = computed(() =>
   status.value === 'error' ? 'text-danger-ink' : status.value === 'warning' ? 'text-warning dark:text-warning-ink' : status.value === 'success' ? 'text-success dark:text-success-ink' : 'text-ink-faint',
