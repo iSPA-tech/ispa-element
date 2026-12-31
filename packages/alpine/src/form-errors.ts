@@ -36,6 +36,12 @@ function clear(form: HTMLFormElement, item?: HTMLElement) {
 const valueOf = (data: FormData, field: string) =>
   JSON.stringify([...data].filter(([name]) => dotName(name) === field || dotName(name).startsWith(`${field}.`)).map(([name, value]) => [name, typeof value === 'string' ? value : [value.name, value.size, value.lastModified]]))
 
+/** Every control of the field is off, as in a form that is disabled while it sends: nobody can have changed it, and `FormData` leaves it out. */
+const isOff = (item: HTMLElement) => {
+  const controls = [...item.querySelectorAll('[name]')]
+  return controls.length > 0 && controls.every((control) => control.matches(':disabled'))
+}
+
 function show(item: HTMLElement, messages: string[]): () => void {
   const body = item.querySelector<HTMLElement>('[data-part="control"]')!
   const input = body.querySelector<HTMLElement>('[data-part="control-input"]') ?? body
@@ -119,7 +125,7 @@ export function showFormErrors(form: HTMLFormElement | null | undefined, errors:
     while (!items.has(field) && /\.\d+$/.test(field)) field = field.replace(/\.\d+$/, '')
     const item = items.get(field)
     if (!item) result.unknown[name] = messages
-    else if (now && valueOf(sent, field) !== valueOf(now, field)) result.stale[name] = messages
+    else if (now && !isOff(item) && valueOf(sent, field) !== valueOf(now, field)) result.stale[name] = messages
     else at.set(item, [...(at.get(item) ?? []), ...messages])
   }
   for (const [item, messages] of at) shown.get(form)!.set(item, show(item, messages))

@@ -160,6 +160,22 @@ describe('ispaSelect with remote', () => {
     expect([field.active(), asked.length]).toEqual(['Cid', 4])
   })
 
+  it('keeps every value of a name that stands several times in the address of the next page', async () => {
+    const field = await start({ remote: { url: '/s?tag=a&tag=b' } })
+    await field.key('ArrowDown')
+    await asked[0]!.answer({ data: people('Ann'), next_page_url: '/s?tag=a&tag=b&page=2' })
+    await field.key('ArrowDown')
+    expect(asked[1]!.url.search).toBe('?q=&tag=a&tag=b&page=2')
+  })
+
+  it('has its labels when the same markup starts again', async () => {
+    const field = await start({ value: '77', chosen: 'Zoe' })
+    const copy = field.root.closest('form')!.outerHTML
+    document.body.innerHTML = ''
+    const again = await mount(copy)
+    expect(again.querySelector('[data-part="value"]')!.textContent).toBe('Zoe')
+  })
+
   it('reads another shape of answer, and another address', async () => {
     const field = await start({ remote: { map: { value: 'id', label: 'profile.name', items: 'result.rows', next: 'result.next', disabled: 'gone' } } })
     await field.key('ArrowDown')

@@ -23,6 +23,8 @@ export function routeLinks(navigate: (to: string) => unknown, { base = '/' }: { 
     if (!link?.hasAttribute('href') || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if ((link.target && link.target !== '_self') || link.hasAttribute('download') || link.origin !== location.origin) return
     if (link.pathname !== folder && !link.pathname.startsWith(`${folder}/`)) return
+    // `#` alone is the top of this page, and has an empty `hash`.
+    if (link.getAttribute('href')!.startsWith('#')) return
     if (link.hash && link.pathname === location.pathname && link.search === location.search) return
     event.preventDefault()
     void navigate((link.pathname.slice(folder.length) || '/') + link.search + link.hash)

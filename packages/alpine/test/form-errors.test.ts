@@ -33,6 +33,14 @@ describe('showFormErrors', () => {
     expect(form.querySelector('[role=group]')!.hasAttribute('aria-describedby')).toBe(true)
   })
 
+  it('shows the errors of a form that is still disabled for the request', async () => {
+    const { form, alerts } = await start()
+    const sent = new FormData(form)
+    for (const control of form.querySelectorAll('input')) control.disabled = true
+    expect(showFormErrors(form, { name: ['Taken'] }, sent).stale).toEqual({})
+    expect(alerts()).toEqual(['name: Taken'])
+  })
+
   it('takes a message away when its field changes, all with the next answer or a reset, and leaves the markup as it was', async () => {
     const { form, field, alerts } = await start()
     const before = form.innerHTML

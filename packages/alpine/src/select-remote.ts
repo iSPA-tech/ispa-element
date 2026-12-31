@@ -64,7 +64,12 @@ export function createRemote(options: RemoteOptions, address: () => string, chan
     const url = new URL(address(), document.baseURI)
     url.searchParams.set(options.param, query)
     // Only the parameters of the next page: behind a proxy its address can have another scheme or host, and it often lacks the text.
-    if (more && next) new URL(next, url).searchParams.forEach((value, name) => name !== options.param && url.searchParams.set(name, value))
+    if (more && next) {
+      const given = [...new URL(next, url).searchParams].filter(([name]) => name !== options.param)
+      // A name can stand there several times.
+      for (const [name] of given) url.searchParams.delete(name)
+      for (const [name, value] of given) url.searchParams.append(name, value)
+    }
     to(more ? 'more' : 'loading')
     try {
       const response = await fetch(url, { signal: own.signal, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })

@@ -118,7 +118,7 @@ export function useIspaForm<V extends object>(options: IspaFormOptions<V>) {
     let toError = false
     let resets = 0
     let clearing = false
-    /** The newest check of each field. An older one that answers later says nothing. */
+    /** The newest check of each field that has not answered. An older one that answers later says nothing. */
     let checks: Record<string, object> = {}
 
     const change = (part: Partial<State<V>>) => setState((now = { ...now, ...part }))
@@ -170,6 +170,7 @@ export function useIspaForm<V extends object>(options: IspaFormOptions<V>) {
       const slow = setTimeout(() => change({ errors: without(current()) }), 200)
       const errors = await look(now.values, names).finally(() => clearTimeout(slow))
       const here = current()
+      for (const name of here) delete checks[name]
       if (here.length) change({ errors: { ...without(here), ...shown(errors, 'rule') } })
     }
 
@@ -182,6 +183,11 @@ export function useIspaForm<V extends object>(options: IspaFormOptions<V>) {
       const again: string[] = []
       const { fields, check } = latest.current.options
       const crossed = check || typeof fields === 'function'
+      // A check that has not answered begins again: its old message may be gone already.
+      for (const old of Object.keys(checks)) {
+        const to = old in now.errors ? undefined : follow(before, values, old.split('.'))?.join('.')
+        if (to !== undefined) again.push(to)
+      }
       checks = {}
       for (const [old, error] of Object.entries(now.errors)) {
         const to = follow(before, values, old.split('.'))?.join('.')
@@ -251,7 +257,11 @@ export function useIspaForm<V extends object>(options: IspaFormOptions<V>) {
     return {
       set,
       submit,
-      end,
+      /** On the page, or on it again: React ran `end` when it was hidden, so nothing is pending. */
+      begin() {
+        if (now.pending && !running) change({ pending: false })
+        return end
+      },
       /** Checks the named fields, or all, and shows what is wrong without moving the focus. `true` when the values of now passed. */
       async validate(names?: Array<IspaFormName<V>>): Promise<boolean> {
         const own = resets
@@ -295,7 +305,7 @@ export function useIspaForm<V extends object>(options: IspaFormOptions<V>) {
 
   // After the render: the fields are marked, and what was disabled while the form was pending can take the focus.
   useEffect(() => methods.rendered(), [methods, state])
-  useEffect(() => methods.end, [methods])
+  useEffect(() => methods.begin(), [methods])
 
   const fields = (typeof options.fields === 'function' ? options.fields(state.values) : (options.fields ?? {})) as Record<string, IspaFormField>
   const idOf = (name: string) => `${prefix}-${name}`

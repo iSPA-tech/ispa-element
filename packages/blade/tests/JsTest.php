@@ -20,6 +20,22 @@ class JsTest extends TestCase
     }
 
     #[Test]
+    public function an_object_that_writes_its_own_json_cannot_end_the_text(): void
+    {
+        $data = new class implements \Illuminate\Contracts\Support\Jsonable
+        {
+            public function toJson($options = 0)
+            {
+                return (string) json_encode(['name' => "' + alert(1) + '"]);
+            }
+        };
+
+        $this->assertSame("{'name':'\\u0027 + alert(1) + \\u0027'}", (string) Js::from($data));
+        $this->assertSame("'\\u003Cb\\u003EHi\\u003C\\/b\\u003E'", (string) Js::from(new \Illuminate\Support\HtmlString('<b>Hi</b>')));
+        $this->assertSame("'North'", (string) Js::from(Side::North));
+    }
+
+    #[Test]
     public function no_view_writes_an_expression_that_the_csp_build_of_alpine_cannot_read(): void
     {
         $found = [];
@@ -39,4 +55,9 @@ class JsTest extends TestCase
         }
         $this->assertSame([], $found);
     }
+}
+
+enum Side
+{
+    case North;
 }

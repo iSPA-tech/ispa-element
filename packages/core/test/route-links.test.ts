@@ -23,6 +23,11 @@ describe('routeLinks', () => {
     return goes
   }
 
+  it('leaves `#`, the top of the page, to the browser', () => {
+    expect(click('<a href="#"><b>Top</b></a>')).toBe(true)
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
   it('gives a plain click to the router, without the folder', () => {
     expect(click('<a href="/app/books/4?tab=loans#due"><b>Book</b></a>')).toBe(false)
     expect(click('<a href="/app/"><b>Home</b></a>')).toBe(false)

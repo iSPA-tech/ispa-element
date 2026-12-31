@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { StrictMode, type ReactNode } from 'react'
+import { Activity, StrictMode, type ReactNode } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ICheckbox, IDatePicker, IFormItem, IInput, IInputNumber, ISelect, ISwitch, IspaProvider, useIspaForm, type IspaForm, type IspaFormOptions } from '../src'
@@ -124,6 +124,35 @@ describe('useIspaForm', () => {
     await act(() => vi.advanceTimersByTimeAsync(5000))
     expect([n, onSubmit.mock.calls.length, onFailed.mock.calls]).toEqual([11, 0, [[{ errors: {}, outOfDate: true }]]])
     expect(form.pending).toBe(false)
+  })
+
+  it('checks again when a field changes while a slow check of a wrong value runs', async () => {
+    vi.useFakeTimers()
+    try {
+      const rules = [{ validator: async () => { await new Promise((done) => setTimeout(done, 400)); throw new Error('Taken') } }]
+      show({ fields: { name: { label: 'Name', rules } } })
+      await save()
+      await act(async () => void (await vi.advanceTimersByTimeAsync(500)))
+      expect(alerts()).toEqual(['Taken'])
+      await type('Name', 'a')
+      await act(async () => void (await vi.advanceTimersByTimeAsync(260)))
+      expect(alerts()).toEqual([])
+      act(() => form.set('email', 'ann@work.org'))
+      await act(async () => void (await vi.advanceTimersByTimeAsync(900)))
+      expect(alerts()).toEqual(['Taken'])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('is not pending when it comes back after React hid it during a submit', async () => {
+    const page = (mode: 'visible' | 'hidden') => <Activity mode={mode}><Page options={{ initial: { ...blank, name: 'Ann' }, onSubmit: () => new Promise(() => {}) }} /></Activity>
+    const { rerender } = render(page('visible'))
+    await save()
+    expect(form.pending).toBe(true)
+    await act(async () => rerender(page('hidden')))
+    await act(async () => rerender(page('visible')))
+    expect([form.pending, field('Name').value]).toEqual([false, 'Ann'])
   })
 
   it('lets a slow answer about an old value say nothing', async () => {

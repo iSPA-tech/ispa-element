@@ -242,6 +242,7 @@ export function ispaSelect(options: SelectOptions = {}) {
   function sync() {
     const chosen = read()
     mark(chosen)
+    if (remote) root.dataset.known = JSON.stringify(chosen.flatMap((value) => entryOf(value) ?? []).map(({ el: _, ...entry }) => entry))
     if (chosen.length) root.setAttribute('data-has-value', '')
     else root.removeAttribute('data-has-value')
 
@@ -282,7 +283,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       if (content) {
         const source = chosen[0] === undefined ? null : entryOf(chosen[0])?.el.querySelector('[data-part="option-content"]')
         if (source) content.innerHTML = source.innerHTML
-        else content.textContent = chosen[0] ?? ''
+        else content.textContent = chosen[0] === undefined ? '' : labelOf(chosen[0])
       }
     }
     const spoken = part('value-text')
@@ -439,6 +440,8 @@ export function ispaSelect(options: SelectOptions = {}) {
       if (remote) {
         // What came with the page are the chosen ones, for their labels.
         for (const entry of entries) known.set(entry.value, entry)
+        // The same markup again, moved or from the cache of a router: its rows are gone, and `data-known` has them.
+        for (const entry of JSON.parse(root.dataset.known ?? '[]') as Entry[]) if (!known.has(entry.value)) known.set(entry.value, { ...entry, el: document.createElement('div') })
         entries = []
         rowsEl?.replaceChildren()
       }
