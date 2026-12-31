@@ -72,6 +72,9 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['blade / responsive-admin-page', 'public-blade/responsive-admin-page.html?'],
   ['vue / retry-operation', 'vue.html?pattern=retry-operation', failOne],
   ['react / retry-operation', 'react.html?pattern=retry-operation', failOne],
+  ['vue / no-access', 'vue.html?pattern=no-access-and-error'],
+  ['react / server-error', 'react.html?pattern=no-access-and-error&status=500'],
+  ['blade / no-access-and-error-500', 'public-blade/no-access-and-error-500.html?'],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],

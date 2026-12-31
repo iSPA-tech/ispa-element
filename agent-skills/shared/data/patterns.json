@@ -762,6 +762,56 @@
    }
   },
   {
+   "id": "no-access-and-error",
+   "title": "No access, not found and server error",
+   "summary": "One page for 403, 404 and 500 that says what to do next.",
+   "en": [
+    "permission denied",
+    "access denied page",
+    "forbidden",
+    "403",
+    "404 not found page",
+    "500 server error page",
+    "error page",
+    "no permission"
+   ],
+   "vi": [
+    "không có quyền truy cập",
+    "trang 403",
+    "trang 404",
+    "trang lỗi máy chủ",
+    "không tìm thấy trang",
+    "từ chối truy cập"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ErrorState.vue"
+     ],
+     "components": [
+      "button"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ErrorState.tsx"
+     ],
+     "components": [
+      "button"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/error-state.blade.php"
+     ],
+     "components": [
+      "button"
+     ]
+    }
+   },
+   "unavailable": {}
+  },
+  {
    "id": "number-limits",
    "title": "Number field with a minimum and maximum",
    "summary": "min and max replace a typed value without a message.",

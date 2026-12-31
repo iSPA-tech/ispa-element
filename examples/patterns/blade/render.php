@@ -78,6 +78,8 @@ $two = ['people' => [['id' => 1, 'name' => 'Ada Sample', 'email' => 'ada@example
 $page('create-edit-dialog', $dialogs, $two);
 $page('create-edit-dialog-refused', $dialogs, $two, errors: ['email' => ['This email is already used.'], 'plan' => ['Your plan is full.']], old: ['_ispa_form' => 'person-2', 'name' => 'Briar Changed', 'email' => 'taken@example.test']);
 
+$page('no-access-and-error', '<x-error-state status="403" />');
+$page('no-access-and-error-500', '<x-error-state status="500" reference="req-7f3a9c" />');
 $menu = array_map(fn (string $label) => ['key' => strtolower($label), 'label' => $label, 'href' => '/public-blade/responsive-admin-page.html#'.strtolower($label)], ['Overview', 'People', 'Settings']);
 $page('responsive-admin-page', '<x-admin-shell :items="$menu" current="people"><x-slot:actions><x-ispa::button variant="primary">New person</x-ispa::button><x-ispa::button>Export</x-ispa::button></x-slot:actions><table class="w-full text-sm"><tbody>@foreach ($rows as $row)<tr class="border-b border-border"><td class="py-2 pe-3">{{ $row["name"] }}</td><td class="py-2 pe-3">{{ $row["status"] }}</td><td class="py-2 whitespace-nowrap">{{ $row["joined"] }}</td></tr>@endforeach</tbody></table></x-admin-shell>', ['menu' => $menu, 'rows' => $rows], frame: true);
 

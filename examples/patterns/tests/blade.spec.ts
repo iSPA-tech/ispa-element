@@ -210,3 +210,13 @@ test('responsive-admin-page', async ({ page }) => {
   await axe(page)
   expect(errors).toEqual([])
 })
+
+for (const [name, title] of [['no-access-and-error', 'You do not have access'], ['no-access-and-error-500', 'Something went wrong']]) {
+  test(name!, async ({ page }) => {
+    const errors = await open(page, name!)
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+    await axe(page)
+    expect(errors).toEqual([])
+  })
+}

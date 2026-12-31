@@ -253,6 +253,15 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'no-access-and-error': {
+    vue: 'ErrorState.vue',
+    react: 'ErrorState.tsx',
+    // `?status=404` and `?status=500` show the other two.
+    props: () => {
+      const status = Number(new URLSearchParams(location.search).get('status') ?? 403)
+      return [{ status, home: '#/', ...(status === 500 && { reference: 'req-7f3a9c', retry: () => sleepy('retry', null, () => null) }) }]
+    },
+  },
   'retry-operation': {
     vue: 'SendQueue.vue',
     react: 'SendQueue.tsx',
