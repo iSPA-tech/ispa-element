@@ -137,11 +137,11 @@ export function ProductsPage() {
       align: 'right',
       render: (_, product) => (
         <div className="flex flex-col items-end gap-1 sm:flex-row sm:justify-end">
-          <IButton size="sm" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product.id)}>
+          <IButton variant="text" size="sm" aria-label={`Edit ${product.name}`} onClick={() => setEditing(product.id)}>
             Edit
           </IButton>
           <IPopconfirm title={`Delete ${product.name}?`} description="This cannot be undone." okText="Delete" danger placement="left" onConfirm={() => remove([product.id])}>
-            <IButton size="sm" danger aria-label={`Delete ${product.name}`}>
+            <IButton variant="text" size="sm" danger aria-label={`Delete ${product.name}`}>
               Delete
             </IButton>
           </IPopconfirm>

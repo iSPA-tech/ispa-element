@@ -1,11 +1,12 @@
 ---
 title: Act on selected rows
-summary: Select rows, confirm once and keep the selection when it fails.
+summary: Select rows and confirm once.
 en: [bulk actions, row selection, select multiple rows, batch delete, archive selected]
 vi: [chọn nhiều dòng, thao tác hàng loạt, chọn nhiều bản ghi]
 vue: [alert, button, popconfirm, table]
 react: [alert, button, popconfirm, table]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Data management
 ---
 
 ## Dependencies

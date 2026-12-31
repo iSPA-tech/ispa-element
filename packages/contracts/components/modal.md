@@ -85,8 +85,9 @@ the modal works.
   closed natively all the same (a second back gesture, a form with `method="dialog"`), the component asks to close, and
   shows the dialog again if the page keeps it open. The scroll lock is always released with the last close.
 - Escape closes one layer at a time: a panel, a popconfirm or a tooltip inside it closes first.
-- When it opens the browser moves the focus to the first control inside; when it closes the focus returns to the
-  control that opened it, also when that was pressed with the mouse in a browser that gives a pressed button no focus
+- When it opens the browser moves the focus to the first control inside. Blade: a dialog that the server sends open again
+  with refused fields begins at the first of them (`aria-invalid`), unless something in it has `autofocus`.
+- When it closes the focus returns to the control that opened it, also when that was pressed with the mouse in a browser that gives a pressed button no focus
   (Safari). That control is what had the focus as the dialog opened; when nothing had it, or only something around the
   button, it is the button that was pressed last. When the page opens the dialog by itself and nothing was pressed, the
   focus goes nowhere in particular. A button that gets the focus back after a press with a pointer shows no focus ring;

@@ -18,8 +18,9 @@ export const BUTTON_SIZE = {
  */
 export const BUTTON_ICON_ONLY = 'aspect-square shrink-0 px-0 [:where(&)]:w-fit'
 
-// `link` is text in the brand colour, `text` the full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral
-// button with a dashed edge, drawn as an outline, so it adds nothing to the height; the focus outline takes its place while focused.
+// `link` is text in the brand colour, underlined on hover: the plain brand colour is too dark to read on a dark surface. `text` is the
+// full text colour with a soft fill on hover, `ghost` the muted one. `dashed` is a neutral button with a dashed edge, drawn as an outline,
+// so it adds nothing to the height; the focus outline takes its place while focused.
 export const BUTTON_LOOK = {
   primary: 'bg-primary text-on-primary hover:bg-primary-hover inset-ring-transparent',
   ghost: 'bg-transparent text-ink-muted hover:bg-surface-sunken hover:text-ink inset-ring-transparent',
@@ -28,7 +29,7 @@ export const BUTTON_LOOK = {
   'tone-warning': 'bg-warning-soft text-warning-ink inset-ring-transparent hover:opacity-90',
   'tone-danger': 'bg-danger-soft text-danger-ink inset-ring-transparent hover:opacity-90',
   'tone-info': 'bg-info-soft text-info-ink inset-ring-transparent hover:opacity-90',
-  link: 'bg-transparent text-primary-ink hover:text-primary inset-ring-transparent',
+  link: 'bg-transparent text-primary-ink underline-offset-4 hover:underline inset-ring-transparent',
   text: 'bg-transparent text-ink hover:bg-surface-sunken inset-ring-transparent',
   dashed: 'bg-surface text-ink inset-ring-transparent outline-1 -outline-offset-1 outline-dashed outline-border-strong hover:text-primary-ink hover:outline-primary',
 }

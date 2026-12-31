@@ -139,7 +139,7 @@
     @if ($suggesting)
         {{-- The live region exists before the first suggestion, so a screen reader announces it when it arrives. --}}
         <span class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion" data-template="{{ __('ispa-element::element.input.email_suggest') }}" x-data="ispaEmailSuggest({{ \Illuminate\Support\Js::from(['domains' => $suggestDomains === null ? null : array_values(array_map('strval', (array) $suggestDomains))]) }})">
-            <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
+            <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
         </span>
     @endif
 </span>

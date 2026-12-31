@@ -286,7 +286,7 @@ defineExpose({
       <span v-if="suggestion" class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text">
         {{ suggestionParts[0] }}<button
           type="button"
-          class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           data-part="apply"
           @click="applySuggestion"
         >{{ suggestion }}</button>{{ suggestionParts[1] }}

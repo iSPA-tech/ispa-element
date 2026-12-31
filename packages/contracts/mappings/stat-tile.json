@@ -78,7 +78,7 @@
         "svelte": {"status": "partial", "kind": "prop", "name": "tone", "evidence": ["source: `default`, `success`, `warning`, `danger` or `info`; anything else renders as `default`."], "note": "`error` and `processing` have no colour here; the contract reads them as `danger` and `info`."},
         "html": {"status": "different", "kind": "attribute", "name": "class", "evidence": ["packages/html/demo/stat-tile.html: <div class=\"ispa-stat-tile ispa-stat-tile--card ispa-stat-tile--static ispa-stat-tile--default"], "note": "A class."},
         "astro": {"status": "partial", "kind": "prop", "name": "tone", "evidence": ["source: `default`, `success`, `warning`, `danger` or `info`; anything else renders as `default`."], "note": "`error` and `processing` have no colour here; the contract reads them as `danger` and `info`."},
-        "blade": {"status": "partial", "kind": "prop", "name": "tone", "evidence": ["source: 'tone' => 'default'","source: ['warning' => 'bg-warning', 'danger' => 'bg-danger'][$tone] ?? 'bg-primary'"], "note": "`error` and `processing` have no colour here; the contract reads them as `danger` and `info`."}
+        "blade": {"status": "partial", "kind": "prop", "name": "tone", "evidence": ["source: 'tone' => 'default'","source: ['warning' => 'bg-warning-mark', 'danger' => 'bg-danger-mark'][$tone] ?? 'bg-primary-mark'"], "note": "`error` and `processing` have no colour here; the contract reads them as `danger` and `info`."}
       }
     },
     {

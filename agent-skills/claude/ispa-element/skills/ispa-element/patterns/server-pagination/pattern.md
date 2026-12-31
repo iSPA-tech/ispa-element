@@ -1,11 +1,12 @@
 ---
 title: Table with pages from the server
-summary: A table that asks the server for one page and shows only the newest answer.
+summary: One page at a time; only the newest answer.
 en: [server side pagination, paginated table, remote pages, stale response, page size]
 vi: [phân trang phía máy chủ, phân trang, bảng phân trang, đổi số dòng mỗi trang]
 vue: [alert, button, pagination, table]
 react: [alert, button, pagination, table]
 blade: [button, empty, pagination]
+group: Data management
 ---
 
 ## Dependencies

@@ -194,6 +194,10 @@ describe('IDatePicker', () => {
     open()
     fireEvent.click(screen.getByRole('button', { name: 'Christmas' }))
     expect(input().value).toBe('2026-12-25')
+    open()
+    // Named after what is seen; what they do is the description.
+    expect(screen.getByRole('button', { name: 'December' }).title).toBe('Choose a month')
+    expect(screen.getByRole('button', { name: '2026' }).title).toBe('Choose a year')
     cleanup()
     mount({ picker: 'month' })
     open()

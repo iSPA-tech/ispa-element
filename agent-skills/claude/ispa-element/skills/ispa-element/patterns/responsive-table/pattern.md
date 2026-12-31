@@ -1,11 +1,12 @@
 ---
 title: A table that works on a phone
-summary: Scroll with a fixed action, or cards on a phone.
+summary: Scroll with a fixed action, or cards.
 en: [responsive table, mobile table, table on a phone, table as cards, card list, horizontal scroll table, fixed action column, sticky column, wide table]
 vi: [bảng trên điện thoại, bảng responsive, bảng dạng thẻ, cuộn ngang bảng, cố định cột thao tác, bảng rộng]
 vue: [button, table, tag]
 react: [button, table, tag]
 blade: [button, table, tag]
+group: Data management
 ---
 
 ## Dependencies

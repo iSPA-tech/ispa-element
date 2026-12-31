@@ -1,0 +1,31 @@
+{
+  "name": "course-registration",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test:e2e": "playwright test --project=tasks",
+    "screenshots": "playwright test --project=screenshots"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "6.0.2",
+    "@ispa-tech/element-alpine": "2026.12.26",
+    "@ispa-tech/element-tokens": "2026.12.26",
+    "alpinejs": "3.17.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "laravel-vite-plugin": "3.2.2",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6"
+  },
+  "overrides": {
+    "playwright-core": "1.66.0"
+  }
+}

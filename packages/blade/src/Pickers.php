@@ -35,7 +35,7 @@ final class Pickers
         'outside' => 'text-ink-faint',
         'range' => 'bg-primary-soft',
         'selected' => 'bg-primary text-on-primary hover:bg-primary-hover',
-        'today' => 'inset-ring inset-ring-primary',
+        'today' => 'inset-ring inset-ring-primary-mark',
         'blocked' => 'cursor-not-allowed text-ink-faint opacity-50 hover:bg-transparent',
         'grid-months' => 'grid grid-cols-3 gap-y-1',
         'grid-quarters' => 'grid grid-cols-4 gap-y-1',

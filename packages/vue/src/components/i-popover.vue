@@ -10,6 +10,9 @@ import { popoverRecipe, recipeClasses, type Placement } from '@ispa-tech/element
 import { computed, shallowRef, useId, useSlots, watchPostEffect, type PropType } from 'vue'
 import { applyImportant } from '../composables/modal-dialog'
 import { triggerNames, useFloatingPanel } from '../overlays-float'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // The component renders no element around the trigger, so attributes go to the panel.
 defineOptions({ name: 'IPopover', inheritAttrs: false })
@@ -88,7 +91,7 @@ watchPostEffect(() => {
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport :to="target()">
+  <Teleport v-if="onPage" :to="target()">
     <div
       v-if="shown"
       :ref="setPanel"

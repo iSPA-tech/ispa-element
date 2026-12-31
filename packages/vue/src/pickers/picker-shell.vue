@@ -5,6 +5,9 @@ import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, fieldWidth } from '../control-size'
 import { CLOSE_ICON } from '../icons'
 import { floatTarget } from '../overlays-float'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // The frame that the four pickers share: the field box, the suffix with the clear button, and the floating panel.
 // The panel uses the same layer as a select (placement, top-layer target, pop-in and glass classes).
@@ -156,7 +159,7 @@ defineExpose({ root, panel, panelId })
       </span>
     </span>
     <span :id="errorId" :class="errorShown ? 'basis-full pt-1 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorShown }}</span>
-    <Teleport :to="floatTarget(root)">
+    <Teleport v-if="onPage" :to="floatTarget(root)">
       <div
         v-if="open && !disabled"
         :id="panelId"

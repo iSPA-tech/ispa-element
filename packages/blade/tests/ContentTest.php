@@ -1606,4 +1606,17 @@ class ContentTest extends TestCase
         $this->assertTrue($this->root($this->render('<x-ispa::action-bar variant="bulk"><b>3 posts</b></x-ispa::action-bar>'))->hasAttribute('data-own-message'));
         $this->assertFalse($this->root($this->render('<x-ispa::action-bar variant="bulk" :count="3" />'))->hasAttribute('data-own-message'));
     }
+
+    /** `primary` in the dark theme is too close to a card for a thing without text: a chosen control and a bar take the lighter `mark`. */
+    public function test_a_chosen_control_and_a_bar_take_the_colour_that_shows_in_the_dark(): void
+    {
+        foreach ([
+            '<x-ispa::checkbox name="a" />' => 'checked:bg-primary-mark',
+            '<x-ispa::radio name="a" value="1" />' => 'checked:inset-ring-primary-mark',
+            '<x-ispa::progress :percent="40" />' => 'bg-primary-mark',
+            '<x-ispa::spin />' => 'text-primary-mark',
+        ] as $tag => $class) {
+            $this->assertStringContainsString($class, $this->render($tag), $tag);
+        }
+    }
 }

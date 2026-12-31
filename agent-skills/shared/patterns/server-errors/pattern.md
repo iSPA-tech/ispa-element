@@ -1,11 +1,12 @@
 ---
 title: Server validation errors in a form
-summary: Shows a 422 answer at its fields and keeps the typed values.
+summary: A 422 answer at its fields, values kept.
 en: [server validation, 422 errors, laravel validation errors, field errors from api, error bag, server-validation, validation error, handle a 422 validation error]
 vi: [lỗi từ máy chủ, lỗi kiểm tra dữ liệu, hiển thị lỗi 422, lỗi theo trường, lỗi validate, xử lý validation 422, lỗi 422]
 vue: [alert, button, form, form-item, input]
 react: [alert, button, form-item, input]
 blade: [alert, button, form, form-item, input]
+group: Forms
 ---
 
 ## Dependencies

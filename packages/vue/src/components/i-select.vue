@@ -18,6 +18,9 @@ import { useHeldText } from '../pickers/use-held-text'
 import { entriesFromData, entriesFromSlot, entryAvatar, entryDescription, initialsOf, isRichEntry, type FieldNames, type SelectEntry, type SelectValue } from '../select-options'
 import ISelectOptGroup from './i-select-opt-group.vue'
 import ISelectOption from './i-select-option.vue'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // class and style go to the root; every other attribute goes to the input, which is the combobox.
 defineOptions({ name: 'ISelect', inheritAttrs: false })
@@ -652,7 +655,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
       </span>
     </span>
 
-    <Teleport :to="floatTarget(root)">
+    <Teleport v-if="onPage" :to="floatTarget(root)">
       <div
         v-if="showPanel"
         :id="`${id}-list`"

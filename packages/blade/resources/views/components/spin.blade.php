@@ -18,7 +18,7 @@
     <div {{ $attributes->class('i-spin relative') }}>
         <div @class(['opacity-50 transition-opacity duration-base select-none motion-reduce:transition-none' => $spinning]) @if ($spinning) inert aria-busy="true" @endif data-part="content">{{ $slot }}</div>
         @if ($spinning)
-            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary" role="status" data-part="overlay">
+            <div class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-primary-mark" role="status" data-part="overlay">
                 @isset($indicator){{ $indicator }}@else<span class="animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none {{ $ring }}" aria-hidden="true" data-part="indicator"></span>@endisset
                 @if (filled($tip))
                     <span class="text-sm text-ink-muted" data-part="tip">{{ $tip }}</span>
@@ -29,7 +29,7 @@
         @endif
     </div>
 @elseif ($spinning)
-    <span {{ $attributes->class('i-spin inline-flex flex-col items-center gap-2 align-middle text-primary') }} role="status">
+    <span {{ $attributes->class('i-spin inline-flex flex-col items-center gap-2 align-middle text-primary-mark') }} role="status">
         @isset($indicator){{ $indicator }}@else<span class="animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none {{ $ring }}" aria-hidden="true" data-part="indicator"></span>@endisset
         @if (filled($tip))
             <span class="text-sm text-ink-muted" data-part="tip">{{ $tip }}</span>

@@ -13,6 +13,9 @@ import { useTriggerElement } from '../composables/trigger'
 import { useIspaConfig } from '../config'
 import { STATUS_ICONS } from '../icons'
 import IButton from './i-button.vue'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // The component renders no element around the trigger, so attributes go to the panel.
 defineOptions({ name: 'IPopconfirm', inheritAttrs: false })
@@ -181,7 +184,7 @@ async function ok(event: MouseEvent) {
 
 <template>
   <TriggerSlot><slot /></TriggerSlot>
-  <Teleport :to="floatTarget(trigger())">
+  <Teleport v-if="onPage" :to="floatTarget(trigger())">
     <div
       v-if="shown"
       :ref="setPanel"

@@ -16,11 +16,11 @@
     use IspaTech\Element\Blade\Support;
 
     $colors = [
-        'primary' => 'bg-primary',
-        'info' => 'bg-info',
-        'success' => 'bg-success',
-        'warning' => 'bg-warning',
-        'danger' => 'bg-danger',
+        'primary' => 'bg-primary-mark',
+        'info' => 'bg-info-mark',
+        'success' => 'bg-success-mark',
+        'warning' => 'bg-warning-mark',
+        'danger' => 'bg-danger-mark',
         'neutral' => 'bg-border-strong',
     ];
     $number = function ($n) {

@@ -15,6 +15,9 @@ import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_PADDING, 
 import { useFormField } from '../form-field'
 import { CLOSE_ICON } from '../icons'
 import { entriesFromData, type SelectEntry } from '../select-options'
+import { useOnPage } from '../composables/on-page'
+
+const onPage = useOnPage()
 
 // class and style go to the root; every other attribute goes to the input.
 defineOptions({ name: 'IAutoComplete', inheritAttrs: false })
@@ -261,7 +264,7 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path :d="CLOSE_ICON" /></svg>
       </button>
     </span>
-    <Teleport :to="floatTarget(root)">
+    <Teleport v-if="onPage" :to="floatTarget(root)">
       <div
         v-if="isOpen"
         :id="`${id}-list`"

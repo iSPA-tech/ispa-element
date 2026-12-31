@@ -184,10 +184,10 @@ const cellClass = (c: { date: Date; outside: boolean }) => recipeClasses(pickerC
       </span>
       <span :id="headId" :class="look.parts.title" aria-live="polite">
         <template v-if="mode === 'date'">
-          <button type="button" :class="look.parts.label" :aria-label="t('choose_month', 'Choose a month')" data-part="month" @click="show('month')">{{ months[month] }}</button>
-          <button type="button" :class="look.parts.label" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
+          <button type="button" :class="look.parts.label" :title="t('choose_month', 'Choose a month')" data-part="month" @click="show('month')">{{ months[month] }}</button>
+          <button type="button" :class="look.parts.label" :title="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
         </template>
-        <button v-else-if="mode === 'month'" type="button" :class="look.parts.label" :aria-label="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
+        <button v-else-if="mode === 'month'" type="button" :class="look.parts.label" :title="t('choose_year', 'Choose a year')" data-part="year" @click="show('year')">{{ year }}</button>
         <span v-else :class="look.parts.decade" data-part="decade">{{ decade }}</span>
       </span>
       <span :class="look.parts.side">

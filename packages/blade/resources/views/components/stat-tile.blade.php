@@ -36,14 +36,14 @@
     // threshold that a 0 also matches.
     $valueTones = ['success' => 'text-success-ink', 'warning' => 'text-warning-ink', 'danger' => 'text-danger-ink'];
     $valueToneClass = $stat['zero'] ? '' : ($valueTones[$valueTone] ?? '');
-    $dotClass = $stat['zero'] ? '' : (['warning' => 'bg-warning', 'danger' => 'bg-danger'][$tone] ?? '');
+    $dotClass = $stat['zero'] ? '' : (['warning' => 'bg-warning-mark', 'danger' => 'bg-danger-mark'][$tone] ?? '');
     $badgeClass = [
         'success' => 'bg-success-soft text-success-ink',
         'warning' => 'bg-warning-soft text-warning-ink',
         'danger' => 'bg-danger-soft text-danger-ink',
         'info' => 'bg-info-soft text-info-ink',
     ][$tone] ?? 'bg-surface-sunken text-ink-muted';
-    $meterClass = ['warning' => 'bg-warning', 'danger' => 'bg-danger'][$tone] ?? 'bg-primary';
+    $meterClass = ['warning' => 'bg-warning-mark', 'danger' => 'bg-danger-mark'][$tone] ?? 'bg-primary-mark';
     $deltaClass = [
         'neutral' => 'bg-surface-sunken text-ink-muted delta-flat',
         'good' => 'bg-success-soft text-success-ink delta-up',
