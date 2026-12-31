@@ -91,7 +91,7 @@ For a title and a text of its own on OK, give an object with the options of `$is
 <x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="{ title: 'Delete this post?', content: 'It cannot be restored.', okText: 'Delete' }">Delete</x-ispa::button>
 ```
 
-With values of PHP, let Laravel write the object, so that a quote in a title stays text: `x-ispa-confirm.danger="{{ Js::from(['title' => 'Delete '.$post->title.'?', 'okText' => 'Delete']) }}"`.
+The value is an Alpine expression, so text that a person typed must never be the whole value or stand unescaped inside its quotes: it could run as code. With values of PHP, let Laravel write the object, so that a quote in a title stays text: `x-ispa-confirm.danger="{{ Js::from(['title' => 'Delete '.$post->title.'?', 'okText' => 'Delete']) }}"`.
 
 In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `false` on Cancel or Escape:
 
