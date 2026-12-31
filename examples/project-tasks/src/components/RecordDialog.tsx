@@ -1,16 +1,10 @@
-import { IAlert, IButton, IModal, IResult, ISkeleton } from '@ispa-tech/element-react'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import { IAlert, IButton, IModal, IResult, ISkeleton, useIspaForm, type IspaForm } from '@ispa-tech/element-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FieldError, StaleError } from '../data/api'
 import type { Refusals } from '../domain/rules'
 import { clearMessage } from '../notify'
 import { useUnsaved } from '../use-unsaved'
 
-export interface Fields<Input> {
-  values: Input
-  set: (change: Partial<Input>) => void
-  errors: Refusals<Input>
-}
 export interface Loaded<Input, Extra> {
   input: Input
   /** Of the stored record; a new one has none. */
@@ -18,7 +12,7 @@ export interface Loaded<Input, Extra> {
   /** What the fields need besides, such as the choices of a select. */
   extra: Extra
 }
-interface Props<Input, Extra, Saved> {
+interface Props<Input extends object, Extra, Saved> {
   title: string
   /** What the record is called, such as `task`. Also the name of the form. */
   noun: string
@@ -29,29 +23,42 @@ interface Props<Input, Extra, Saved> {
   save: (input: Input, revision: number | undefined) => Promise<Saved>
   onSaved: (record: Saved) => void
   onClose: () => void
-  children: (fields: Fields<Input>, extra: Extra) => ReactNode
+  children: (form: IspaForm<Input>, extra: Extra) => ReactNode
 }
 
 /**
- * Add or edit one record in a dialog: loads it, checks it, saves it once, shows what the server refuses at its field, and asks
- * before typed values are thrown away. The React package has no form component: the fields are `IFormItem`s that get their
- * `error` from here. A message comes with the first Save and goes when its value is right.
+ * Add or edit one record in a dialog: loads it, saves it, and asks before typed values are thrown away. The form checks it,
+ * sends it once, and shows what the server refuses at its field.
  */
 export function RecordDialog<Input extends object, Extra, Saved>({ title, noun, load, check, save, onSaved, onClose, children }: Props<Input, Extra, Saved>) {
   const [state, setState] = useState<'loading' | 'failed' | 'missing' | 'ready'>('loading')
   const [loaded, setLoaded] = useState<Loaded<Input, Extra>>()
-  const [values, setValues] = useState<Input>()
-  const [tried, setTried] = useState(false)
-  /** What the server said, with the value it was said about. */
-  const [refused, setRefused] = useState<Partial<Record<keyof Input, { value: unknown; message: string }>>>({})
   const [saveError, setSaveError] = useState<{ text: string; stale: boolean }>()
-  const [saving, setSaving] = useState(false)
-  /** The same as `saving`, for a second press that comes before the next drawing. */
   const sending = useRef(false)
   const saved = useRef(false)
-  const form = useRef<HTMLFormElement>(null)
 
-  const dirty = state === 'ready' && JSON.stringify(values) !== JSON.stringify(loaded?.input)
+  const form = useIspaForm<Input>({
+    initial: {} as Input,
+    check,
+    async onSubmit(values, { setErrors }) {
+      clearMessage()
+      setSaveError(undefined)
+      sending.current = true
+      try {
+        const record = await save(values, loaded?.revision)
+        saved.current = true
+        sending.current = false
+        onSaved(record)
+      } catch (error) {
+        sending.current = false
+        if (error instanceof FieldError) setErrors(error.fields)
+        else setSaveError({ text: (error as Error).message, stale: error instanceof StaleError })
+      }
+    },
+    onFailed: () => setSaveError(undefined),
+  })
+
+  const dirty = state === 'ready' && JSON.stringify(form.values) !== JSON.stringify(loaded?.input)
   const { mayLeave } = useUnsaved({ dirty: () => dirty && !saved.current, busy: () => sending.current, close: onClose })
   async function close() {
     if (!sending.current && (await mayLeave())) onClose()
@@ -62,14 +69,12 @@ export function RecordDialog<Input extends object, Extra, Saved>({ title, noun, 
     const own = ++request.current
     setState('loading')
     setSaveError(undefined)
-    setRefused({})
-    setTried(false)
     try {
       const record = await load()
       if (own !== request.current) return
       if (!record) return setState('missing')
       setLoaded(record)
-      setValues(record.input)
+      form.reset(record.input)
       setState('ready')
     } catch {
       if (own === request.current) setState('failed')
@@ -80,51 +85,20 @@ export function RecordDialog<Input extends object, Extra, Saved>({ title, noun, 
     return () => void request.current++
   }, [])
   useEffect(() => {
-    if (state === 'ready') form.current?.querySelector<HTMLElement>('input:enabled, textarea')?.focus()
+    if (state === 'ready') form.props.ref.current?.querySelector<HTMLElement>('input:enabled, textarea')?.focus()
   }, [state])
 
-  const own = tried && values ? check(values) : {}
-  const errors: Refusals<Input> = {}
-  for (const key in refused) if (refused[key] && refused[key].value === values?.[key]) errors[key] = refused[key].message
-  Object.assign(errors, own)
-
-  const toFirstError = () => form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-
-  async function submit(event: FormEvent) {
-    event.preventDefault()
-    if (sending.current || !values || !loaded) return
-    clearMessage()
-    // Drawn before the focus moves, so that a screen reader finds the message on the field.
-    flushSync(() => {
-      setTried(true)
-      setSaveError(undefined)
-      setRefused({})
-    })
-    if (Object.keys(check(values)).length) return toFirstError()
-    sending.current = true
-    setSaving(true)
-    try {
-      const record = await save(values, loaded.revision)
-      saved.current = true
-      sending.current = false
-      onSaved(record)
-    } catch (error) {
-      sending.current = false
-      flushSync(() => {
-        setSaving(false)
-        if (error instanceof FieldError) {
-          setRefused(Object.fromEntries(Object.entries(error.fields).map(([key, message]) => [key, { value: values[key as keyof Input], message }])) as typeof refused)
-        } else setSaveError({ text: (error as Error).message, stale: error instanceof StaleError })
-      })
-      if (error instanceof FieldError) toFirstError()
-    }
+  // What was sent stays on screen until the answer is there: typing meanwhile would be lost.
+  const control: typeof form.control = (name) => {
+    const own = form.control(name)
+    return { ...own, onChange: (next) => !sending.current && own.onChange(next) }
   }
 
   return (
-    <IModal open title={title} width={640} footer={null} closable={!saving} onClose={() => void close()}>
+    <IModal open title={title} width={640} footer={null} closable={!form.pending} onClose={() => void close()}>
       {state === 'loading' ? (
         <ISkeleton lines={6} />
-      ) : state !== 'ready' || !values || !loaded ? (
+      ) : state !== 'ready' || !loaded ? (
         <IResult
           status="error"
           title={state === 'missing' ? `This ${noun} no longer exists` : `The ${noun} did not load`}
@@ -140,7 +114,7 @@ export function RecordDialog<Input extends object, Extra, Saved>({ title, noun, 
           }
         />
       ) : (
-        <form ref={form} noValidate name={noun} onSubmit={submit}>
+        <form {...form.props} name={noun}>
           {saveError && (
             <IAlert
               variant="danger"
@@ -158,14 +132,13 @@ export function RecordDialog<Input extends object, Extra, Saved>({ title, noun, 
             </IAlert>
           )}
           <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-            {/* What was sent stays on screen until the answer is there: typing meanwhile would be lost. */}
-            {children({ values, errors, set: (change) => !sending.current && setValues((last) => ({ ...last!, ...change })) }, loaded.extra)}
+            {children({ ...form, control }, loaded.extra)}
           </div>
           <div className="flex flex-wrap justify-end gap-2">
-            <IButton disabled={saving} onClick={() => void close()}>
+            <IButton disabled={form.pending} onClick={() => void close()}>
               Cancel
             </IButton>
-            <IButton type="submit" variant="primary" loading={saving}>
+            <IButton type="submit" variant="primary" loading={form.pending}>
               Save {noun}
             </IButton>
           </div>

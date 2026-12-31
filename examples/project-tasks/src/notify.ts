@@ -6,16 +6,24 @@ import { message, type MessageAction } from '@ispa-tech/element-react'
  * person goes to another screen; an error waits for one of the last two or to be closed.
  */
 let close: (() => void) | undefined
+let saidAt: string | undefined
 
 export function clearMessage() {
   close?.()
   close = undefined
 }
+
+/** On a new screen: what was said on the last one goes, what was said about the way here stays. */
+export function clearLastScreen() {
+  if (saidAt !== location.pathname) clearMessage()
+}
 export function done(content: string, action?: MessageAction) {
   clearMessage()
+  saidAt = location.pathname
   close = message.success({ content, action, duration: 4 })
 }
 export function problem(error: unknown) {
   clearMessage()
+  saidAt = location.pathname
   close = message.error((error as Error).message)
 }

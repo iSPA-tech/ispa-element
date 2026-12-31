@@ -75,14 +75,13 @@ Dates are calendar days (`YYYY-MM-DD` text), and the arithmetic runs in UTC. "To
 
 ## Ways around the library
 
-What the application had to do itself with version 2026.12.27. Each place has a comment.
+What the application had to do itself with version 2026.12.28. Each place has a comment.
 
 | Where | Why |
 |---|---|
-| `RecordDialog.tsx` | The React package has no form component. Values, checks and the focus on the first error are written here, and `IFormItem` shows the message. |
-| `links.ts` | `IStatTile` and `IBreadcrumb` draw plain links, and the provider takes no router. One handler on the page hands their clicks to React Router; without it each click would load the whole application again. |
-| `DateField.tsx` | `IDatePicker` reads only the format it shows. A date typed as 31/12/2026 is written out before the picker reads it. |
-| `TaskTable.tsx`, `ProjectsPage.tsx` | `ITable` cannot hide columns by width, take a name, or put attributes on a row. The columns are chosen with a media query, the name is on the region around the table, and the mark for the focus is inside the cells. |
+| `App.tsx` | `IStatTile` and `IBreadcrumb` draw plain links, and the provider takes no router. `routeLinks` on the page hands their clicks to React Router; without it each click would load the whole application again. |
+| `DateField.tsx` | Written before `IDatePicker` had `inputFormats`, and still writes 31/12/2026 out before the picker reads it. A new application names the format in `inputFormats`. |
+| `TaskTable.tsx`, `ProjectsPage.tsx` | `ITable` cannot put attributes on a row, so the mark for the focus is inside the cells. |
 | `StatusSelect.tsx` | `ISelect` has no quiet look for a table. The frame is hidden with utilities on `[data-part=field]`. |
 | `TasksView.tsx` | List and Board are links with `aria-current`, because they change the address. |
 | `PageHeader.tsx`, `NotFoundPage.tsx` | There is no page header, and the title of `IResult` is always a level 2 heading. |
@@ -90,7 +89,6 @@ What the application had to do itself with version 2026.12.27. Each place has a 
 
 ## Known limits
 
-- One accessibility finding is open. The month and the year in the head of the calendar are buttons that show "December" and "2026" but are named "Choose a month" and "Choose a year", so someone who controls the computer by voice cannot say what they see. It is in the library; the axe test leaves out exactly these two buttons.
 - Dragging works with a mouse from 768 pixels up. There is no order of one's own inside a column: cards go by date and priority, and a column shows the first ten with a link to the rest.
 - Taking back a move out of Done sets the day it was done to today.
 - One person uses it, Mara Quillon. There is no sign-in and no comment on a task.

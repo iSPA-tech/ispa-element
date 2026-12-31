@@ -33,7 +33,8 @@ const router = createBrowserRouter(
     },
   ],
   // The folder the application is served from: `vite build --base=/showcase/tasks/`.
-  { basename: import.meta.env.BASE_URL },
+  // Without the last slash, so that `/showcase/tasks` opens as `/showcase/tasks/` does.
+  { basename: import.meta.env.BASE_URL.replace(/(?<=.)\/$/, '') },
 )
 
 createRoot(document.getElementById('app')!).render(

@@ -38,11 +38,6 @@ for (const width of [390, 1440]) {
           const region = violations.find((v) => v.id === 'region')
           if (region) region.nodes = region.nodes.filter((n) => !/listbox/.test(n.html))
           if (region && !region.nodes.length) violations.splice(violations.indexOf(region), 1)
-          // A gap of the library, reported: the month and the year in the head of the calendar are buttons whose name ("Choose a month")
-          // does not hold the text they show. The texts that a page can replace do not know the month, so it cannot be mended here.
-          const name = violations.find((v) => v.id === 'label-content-name-mismatch')
-          if (name) name.nodes = name.nodes.filter((n) => !/aria-label="Choose a (month|year)"/.test(n.html))
-          if (name && !name.nodes.length) violations.splice(violations.indexOf(name), 1)
           expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
         })
       }

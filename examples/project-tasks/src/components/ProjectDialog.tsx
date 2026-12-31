@@ -39,42 +39,45 @@ export function ProjectDialog({ projectId, onSaved, onClose }: { projectId: stri
       onSaved={onSaved}
       onClose={onClose}
     >
-      {({ values, set, errors }, { members, numbered }) => (
+      {({ values, control, item }, { members, numbered }) => (
         <>
-          <IFormItem className="sm:col-span-2" label="Name" required error={errors.name}>
+          <IFormItem className="sm:col-span-2" {...item('name')} label="Name" required>
             <IInput
-              value={values.name}
+              {...control('name')}
               maxLength={NAME_MAX}
               autoComplete="off"
-              onChange={({ target }) => set({ name: target.value, ...(!ownKey.current && { key: suggestKey(target.value) }) })}
+              onChange={(event) => {
+                control('name').onChange(event)
+                if (!ownKey.current) control('key').onChange(suggestKey(event.target.value))
+              }}
             />
           </IFormItem>
-          <IFormItem label="Key" required error={errors.key} help={numbered ? 'It stays: tasks are named after it.' : `Tasks are called ${normalizeKey(values.key) || 'WEB'}-1, ${normalizeKey(values.key) || 'WEB'}-2`}>
+          <IFormItem {...item('key')} label="Key" required help={numbered ? 'It stays: tasks are named after it.' : `Tasks are called ${normalizeKey(values.key) || 'WEB'}-1, ${normalizeKey(values.key) || 'WEB'}-2`}>
             <IInput
-              value={values.key}
+              {...control('key')}
               maxLength={5}
               disabled={numbered}
               autoComplete="off"
               onChange={({ target }) => {
                 ownKey.current = target.value !== ''
-                set({ key: target.value.toUpperCase() })
+                control('key').onChange(target.value.toUpperCase())
               }}
             />
           </IFormItem>
-          <IFormItem label="Status" required error={errors.status}>
-            <ISelect<ProjectStatus> value={values.status} options={PROJECT_STATUSES.map((value) => ({ value, label: PROJECT_STATUS_LABELS[value] }))} onChange={(next) => next && set({ status: next })} />
+          <IFormItem {...item('status')} label="Status" required>
+            <ISelect<ProjectStatus> {...control('status')} options={PROJECT_STATUSES.map((value) => ({ value, label: PROJECT_STATUS_LABELS[value] }))} />
           </IFormItem>
-          <IFormItem label="Start" required error={errors.start}>
-            <DateField value={values.start} onChange={(start) => start && set({ start })} />
+          <IFormItem {...item('start')} label="Start" required>
+            <DateField {...control('start')} />
           </IFormItem>
-          <IFormItem label="Due" required error={errors.due}>
-            <DateField value={values.due} onChange={(due) => due && set({ due })} />
+          <IFormItem {...item('due')} label="Due" required>
+            <DateField {...control('due')} />
           </IFormItem>
-          <IFormItem className="sm:col-span-2" label="Lead" required error={errors.leadId}>
-            <ISelect value={values.leadId} options={members.map((m) => ({ value: m.id, label: m.name }))} onChange={(next) => next && set({ leadId: next })} />
+          <IFormItem className="sm:col-span-2" {...item('leadId')} label="Lead" required>
+            <ISelect {...control('leadId')} options={members.map((m) => ({ value: m.id, label: m.name }))} />
           </IFormItem>
-          <IFormItem className="sm:col-span-2" label="Description" error={errors.description}>
-            <ITextarea value={values.description} autoSize={{ minRows: 3, maxRows: 10 }} onChange={(event) => set({ description: event.target.value })} />
+          <IFormItem className="sm:col-span-2" {...item('description')} label="Description">
+            <ITextarea {...control('description')} autoSize={{ minRows: 3, maxRows: 10 }} />
           </IFormItem>
         </>
       )}

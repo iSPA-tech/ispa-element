@@ -1,6 +1,6 @@
 # Playground (Vue 3, React 19, Blade)
 
-The previews of the playground on the documentation site, <https://element.ispa.tech/en/playground>. The site has the controls and the code; this application has what it frames: one page for each framework, made from the released packages (2026.12.27) of npm and Packagist, not from the workspace.
+The previews of the playground on the documentation site, <https://element.ispa.tech/en/playground>. The site has the controls and the code; this application has what it frames: one page for each framework, made from the released packages (2026.12.28) of npm and Packagist, not from the workspace.
 
 ```sh
 npm install

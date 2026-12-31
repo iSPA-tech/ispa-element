@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "6.0.2",
-    "@ispa-tech/element-alpine": "2026.12.27",
-    "@ispa-tech/element-tokens": "2026.12.27",
+    "@ispa-tech/element-alpine": "2026.12.28",
+    "@ispa-tech/element-tokens": "2026.12.28",
     "alpinejs": "3.17.6"
   },
   "devDependencies": {
