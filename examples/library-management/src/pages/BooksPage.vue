@@ -57,10 +57,10 @@ const remove = useRemoveBook(async (book) => {
 
 const columns: TableColumn[] = [
   { title: 'Book', key: 'book' },
-  { title: 'Category', dataIndex: 'category', key: 'category', responsive: ['xl'] },
-  { title: 'ISBN', dataIndex: 'isbn', key: 'isbn', responsive: ['xl'] },
-  { title: 'On the shelf', key: 'copies', responsive: ['md'] },
-  { title: 'Actions', key: 'actions', align: 'right', responsive: ['md'] },
+  { title: 'Category', dataIndex: 'category', key: 'category', fold: 'lg' },
+  { title: 'ISBN', dataIndex: 'isbn', key: 'isbn', fold: 'lg' },
+  { title: 'On the shelf', key: 'copies' },
+  { title: 'Actions', key: 'actions', align: 'right', label: false },
 ]
 const bookOf = (record: unknown) => record as BookRow
 </script>
@@ -87,20 +87,17 @@ const bookOf = (record: unknown) => record as BookRow
         size="small"
         :loading="loading && Boolean(data?.rows.length)"
         :pagination="false"
+        stack
+        caption="Books"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'book'">
             <BookLink :id="bookOf(record).id" :title="bookOf(record).title" />
             <p class="text-sm text-ink-muted">{{ bookOf(record).author }} · {{ bookOf(record).year }}</p>
-            <p class="text-sm text-ink-muted xl:hidden">{{ bookOf(record).category }} · ISBN {{ bookOf(record).isbn }}</p>
-            <div class="mt-1 flex flex-wrap items-center justify-between gap-2 md:hidden">
-              <BookCopies :book="bookOf(record)" labelled />
-              <BookActions class="ml-auto" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
-            </div>
           </template>
           <span v-else-if="column.key === 'isbn'" class="whitespace-nowrap tabular-nums">{{ bookOf(record).isbn }}</span>
           <BookCopies v-else-if="column.key === 'copies'" :book="bookOf(record)" />
-          <BookActions v-else-if="column.key === 'actions'" class="justify-end" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
+          <BookActions v-else-if="column.key === 'actions'" :book="bookOf(record)" @edit="editing = bookOf(record).id" @remove="remove(bookOf(record))" />
         </template>
         <template #emptyText>
           <i-skeleton v-if="loading" class="py-3" :rows="10" />

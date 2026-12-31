@@ -26,3 +26,11 @@ test('works under a sub path and a strict content policy', async ({ page }) => {
   await expect(page).toHaveURL(/\/tasks\/t4$/)
   expect(outside).toEqual([])
 })
+
+test('opens at the address without its last slash', async ({ page, baseURL }) => {
+  // A host that answers this address with the application, and not with a redirect.
+  await page.route('**/showcase/tasks', async (route) => route.fulfill({ response: await route.fetch({ url: baseURL }) }))
+  await page.goto(baseURL!.slice(0, -1))
+  await expect(page).toHaveURL(/\/showcase\/tasks$/)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})

@@ -13,17 +13,14 @@ class EnrolmentController
 {
     public function __construct(private Registration $registration) {}
 
-    /** A piece of HTML for the enrol dialog: the students that fit the text, as radio buttons. */
+    /** The options of the student field in the enrol dialog, page by page. */
     public function search(Request $request, Course $course)
     {
         $question = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
-        return view('enrolments.results', [
-            'course' => $course,
-            'question' => $question,
-            'students' => Student::matching($question)->with(['enrolments' => fn ($enrolments) => $enrolments->where('course_id', $course->id)])
-                ->orderBy('search')->limit(7)->get(),
-        ]);
+        return Student::matching($question)->with(['enrolments' => fn ($enrolments) => $enrolments->where('course_id', $course->id)])
+            ->orderBy('search')->orderBy('id')->simplePaginate(20)
+            ->through(fn (Student $student) => $student->option($student->enrolments->first()?->state));
     }
 
     /** From the page of a course. */

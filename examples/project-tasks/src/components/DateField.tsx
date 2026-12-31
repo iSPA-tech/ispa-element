@@ -6,7 +6,7 @@ import { DAY_FORMAT, dateOf, dayFromNumbers, dayOf, formatDay, type Day } from '
  * A date in the one format of the application. The picker reads only the format it shows, such as "31 Dec 2026"; people type
  * "31/12/2026", so such a text is written out before the picker reads it.
  */
-export function DateField({ value, onChange, optional, placeholder }: { value: Day | null; onChange: (day: Day | null) => void; optional?: boolean; placeholder?: string }) {
+export function DateField({ id, name, value, onChange, optional, placeholder }: { id?: string; name?: string; value: Day | null; onChange: (day: Day | null) => void; optional?: boolean; placeholder?: string }) {
   function writeOut(event: FocusEvent | KeyboardEvent) {
     const input = event.target as HTMLInputElement
     const day = dayFromNumbers(input.value ?? '')
@@ -18,6 +18,8 @@ export function DateField({ value, onChange, optional, placeholder }: { value: D
   return (
     <div onBlurCapture={writeOut} onKeyDownCapture={(event) => event.key === 'Enter' && writeOut(event)}>
       <IDatePicker
+        id={id}
+        name={name}
         className="w-full"
         format={DAY_FORMAT}
         locale="en-GB"

@@ -6,6 +6,7 @@ use App\Http\Requests\StudentRequest;
 use App\Models\Course;
 use App\Models\EnrolmentEvent;
 use App\Models\Student;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class StudentController
@@ -42,9 +43,9 @@ class StudentController
         $student = Student::create($request->validated());
         $course = is_string($request->input('course')) ? Course::find($request->input('course')) : null;
 
-        return $course
+        return $this->next($request, $course
             ? to_route('courses.show', $course)->with(['status' => "Added {$student->name}.", 'chosen' => $student->id])
-            : to_route('students.show', $student)->with('status', "Added {$student->name}.");
+            : to_route('students.show', $student)->with('status', "Added {$student->name}."));
     }
 
     public function show(Student $student)
@@ -71,6 +72,12 @@ class StudentController
     {
         $student->update($request->validated());
 
-        return to_route('students.show', $student)->with('status', "Saved {$student->name}.");
+        return $this->next($request, to_route('students.show', $student)->with('status', "Saved {$student->name}."));
+    }
+
+    /** A script gets the address of the next page, a form without one the redirect. */
+    private function next(Request $request, RedirectResponse $redirect)
+    {
+        return $request->expectsJson() ? ['url' => $redirect->getTargetUrl()] : $redirect;
     }
 }

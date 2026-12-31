@@ -45,47 +45,46 @@ export function TaskDialog({ taskId, projectId = '', onSaved, onClose }: Props) 
       onSaved={onSaved}
       onClose={onClose}
     >
-      {({ values, set, errors }, { members, projects, closed }) => {
+      {({ values, control, item }, { members, projects, closed }) => {
         const project = projects.find((p) => p.id === values.projectId)
         return (
           <>
-            <IFormItem className="sm:col-span-2" label="Title" required error={errors.title}>
-              <IInput value={values.title} maxLength={TITLE_MAX} autoComplete="off" onChange={(event) => set({ title: event.target.value })} />
+            <IFormItem className="sm:col-span-2" {...item('title')} label="Title" required>
+              <IInput {...control('title')} maxLength={TITLE_MAX} autoComplete="off" />
             </IFormItem>
-            <IFormItem className="sm:col-span-2" label="Project" required error={errors.projectId} help={taskId === null ? undefined : 'A task stays in its project.'}>
+            <IFormItem className="sm:col-span-2" {...item('projectId')} label="Project" required help={taskId === null ? undefined : 'A task stays in its project.'}>
               <ISelect
+                {...control('projectId')}
                 value={values.projectId || null}
                 disabled={taskId !== null}
                 placeholder="Choose a project"
                 options={projects.map((p) => ({ value: p.id, label: p.status === 'completed' ? `${p.name} (completed)` : p.name, disabled: Boolean(closedRefusal(p)) }))}
-                onChange={(next) => set({ projectId: next ?? '' })}
               />
             </IFormItem>
-            <IFormItem label="Assignee" error={errors.assigneeId}>
+            <IFormItem {...item('assigneeId')} label="Assignee">
               <ISelect
                 allowClear
-                value={values.assigneeId}
+                {...control('assigneeId')}
                 placeholder="Nobody"
                 options={members.map((m) => ({ value: m.id, label: m.name }))}
-                onChange={(next) => set({ assigneeId: next ?? null })}
               />
             </IFormItem>
-            <IFormItem label="Status" required error={errors.status} help={closed ? 'The project is completed. Reopen it to change the status.' : undefined}>
-              <ISelect<Status> value={values.status} disabled={closed} options={STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))} onChange={(next) => next && set({ status: next })} />
+            <IFormItem {...item('status')} label="Status" required help={closed ? 'The project is completed. Reopen it to change the status.' : undefined}>
+              <ISelect<Status> {...control('status')} disabled={closed} options={STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))} />
             </IFormItem>
-            <IFormItem label="Priority" required error={errors.priority}>
-              <ISelect<Priority> value={values.priority} options={PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] }))} onChange={(next) => next && set({ priority: next })} />
+            <IFormItem {...item('priority')} label="Priority" required>
+              <ISelect<Priority> {...control('priority')} options={PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] }))} />
             </IFormItem>
             <IFormItem
+              {...item('due')}
               label="Due"
-              error={errors.due}
-              status={!errors.due && dueWarning(values.due, project) ? 'warning' : undefined}
+              status={!item('due').error && dueWarning(values.due, project) ? 'warning' : undefined}
               help={project && dueWarning(values.due, project) ? `After the project, which is due on ${formatDay(project.due)}` : undefined}
             >
-              <DateField optional value={values.due} placeholder="No date" onChange={(due) => set({ due })} />
+              <DateField optional {...control('due')} placeholder="No date" />
             </IFormItem>
-            <IFormItem className="sm:col-span-2" label="Description" error={errors.description}>
-              <ITextarea value={values.description} autoSize={{ minRows: 3, maxRows: 10 }} onChange={(event) => set({ description: event.target.value })} />
+            <IFormItem className="sm:col-span-2" {...item('description')} label="Description">
+              <ITextarea {...control('description')} autoSize={{ minRows: 3, maxRows: 10 }} />
             </IFormItem>
           </>
         )

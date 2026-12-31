@@ -25,6 +25,19 @@ class Student extends Model
         return [$this->name, $this->contact, $this->phone, preg_replace('/\D+/', '', $this->phone), $this->email];
     }
 
+    /** For a select. A student who is on the course already cannot be chosen. */
+    public function option(?string $state = null): array
+    {
+        $taken = ['confirmed' => 'Has a seat already', 'waiting' => 'On the waiting list already'][$state] ?? null;
+
+        return [
+            'value' => $this->id,
+            'label' => $this->name,
+            'description' => implode(', ', array_filter([$this->contact, $this->phone])).($taken ? ". {$taken}" : ''),
+            'disabled' => $taken !== null,
+        ];
+    }
+
     public function telephone(): string
     {
         return 'tel:'.preg_replace('/[^\d+]+/', '', $this->phone);

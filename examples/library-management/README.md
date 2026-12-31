@@ -81,7 +81,7 @@ Every screen says at its foot that this is a demonstration; on a phone **Reset d
 
 ## Layout on a phone
 
-A table keeps one column: the record, with its facts and its actions under the name. Deleting a book is on the page of the book. No page scrolls sideways at 390 px.
+A table with `stack` shows each record as a block of labels and values, with its actions at the end. Deleting a book is on the page of the book. No page scrolls sideways at 390 px.
 
 ## Known limits
 

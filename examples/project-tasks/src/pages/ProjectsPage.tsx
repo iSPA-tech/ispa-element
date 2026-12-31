@@ -16,7 +16,6 @@ import { useFollowFocus } from '../keep-focus'
 import { done } from '../notify'
 import { useListQuery } from '../use-list-query'
 import { useLoader } from '../use-loader'
-import { useFullWidth, useTableWidth } from '../use-media'
 import { useTitle } from '../use-title'
 
 const DEFAULTS = { q: '', status: '', sort: 'due' }
@@ -26,8 +25,6 @@ const STATUS_OPTIONS = [{ value: '', label: 'Not completed' }, ...PROJECT_STATUS
 export function ProjectsPage() {
   useTitle('Projects')
   const navigate = useNavigate()
-  const wide = useTableWidth()
-  const full = useFullWidth()
   const { query, apply } = useListQuery(DEFAULTS, ALLOWED)
   const { data, loading, failed, reload } = useLoader(JSON.stringify(query), () => api.projects({ ...query, sort: query.sort as ProjectSort }))
   useEffect(() => {
@@ -55,7 +52,7 @@ export function ProjectsPage() {
     </span>
   )
   const edit = (p: ProjectRow) => (
-    <IButton size="sm" variant={wide ? 'text' : 'default'} className="max-md:min-h-8" data-control="edit" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p.id)}>
+    <IButton size="sm" className="max-md:min-h-8" data-control="edit" aria-label={`Edit ${p.name}`} onClick={() => setEditing(p.id)}>
       Edit
     </IButton>
   )
@@ -77,40 +74,23 @@ export function ProjectsPage() {
             {p.name}
           </Link>
           <p className="mt-0.5 text-sm text-ink-muted">Led by {p.lead}</p>
-          {!wide && (
-            <div className="mt-2 space-y-2 text-sm">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <ProjectStatusTag status={p.status} />
-                <span>Due {formatDay(p.due)}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                {progress(p)}
-                {late(p)}
-                <span className="ml-auto">{edit(p)}</span>
-              </div>
-            </div>
-          )}
         </div>
       ),
     },
-    ...(wide
-      ? ([
-          { key: 'status', title: 'Status', render: (_, p) => <ProjectStatusTag status={p.status} /> },
-          {
-            ...sorted('progress'),
-            title: 'Done',
-            render: (_, p) => (
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                {progress(p)}
-                {late(p)}
-              </span>
-            ),
-          },
-          { ...sorted('due'), title: 'Due', render: (_, p) => <span className="whitespace-nowrap">{formatDay(p.due)}</span> },
-          ...(full ? ([{ key: 'people', title: 'People', render: (_, p) => <IAvatarGroup size={28} max={4} items={p.people.map((name) => ({ name }))} label={`People in ${p.name}`} /> }] satisfies Array<ITableColumn<ProjectRow>>) : []),
-          { key: 'actions', title: 'Actions', align: 'right', render: (_, p) => <span data-record={p.id}>{edit(p)}</span> },
-        ] satisfies Array<ITableColumn<ProjectRow>>)
-      : []),
+    { key: 'status', title: 'Status', render: (_, p) => <ProjectStatusTag status={p.status} /> },
+    {
+      ...sorted('progress'),
+      title: 'Done',
+      render: (_, p) => (
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {progress(p)}
+          {late(p)}
+        </span>
+      ),
+    },
+    { ...sorted('due'), title: 'Due', render: (_, p) => <span className="whitespace-nowrap">{formatDay(p.due)}</span> },
+    { key: 'people', title: 'People', fold: 'lg', render: (_, p) => <IAvatarGroup size={28} max={4} items={p.people.map((name) => ({ name }))} label={`People in ${p.name}`} /> },
+    { key: 'actions', title: 'Actions', align: 'right', label: false, render: (_, p) => <span data-record={p.id}>{edit(p)}</span> },
   ]
 
   return (
@@ -140,6 +120,8 @@ export function ProjectsPage() {
               size="small"
               loading={loading && Boolean(data?.rows.length)}
               pagination={false}
+              stack
+              caption="Projects"
               onChange={(_page, _filters, { columnKey, order }) => apply({ sort: !order ? 'due' : order === 'ascend' ? columnKey : `-${columnKey}` })}
               emptyText={
                 loading ? (

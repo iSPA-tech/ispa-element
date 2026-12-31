@@ -1,12 +1,12 @@
-import { IAlert, IButton, IConfirm, IDrawer, IToast, IThemeSwitch } from '@ispa-tech/element-react'
+import { IAlert, IButton, IConfirm, IDrawer, IToast, IThemeSwitch, routeLinks } from '@ispa-tech/element-react'
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import { api } from './api'
 import { AboutLinks } from './components/AboutLinks'
 import { Sidebar } from './components/Sidebar'
 import { MenuIcon } from './icons'
-import { useFollowLinks } from './links'
-import { clearMessage } from './notify'
+import { BASE } from './links'
+import { clearLastScreen } from './notify'
 import { askDemoReset } from './use-demo-reset'
 
 const recoveredAtStart = api.takeRecovered()
@@ -17,7 +17,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   /** Changes when the demo data or the simulated server changes, so the screen loads again. */
   const [generation, setGeneration] = useState(0)
-  const followLinks = useFollowLinks()
+  const navigate = useNavigate()
 
   const main = useRef<HTMLElement>(null)
   const last = useRef(pathname)
@@ -25,7 +25,7 @@ export function App() {
     if (last.current === pathname) return
     last.current = pathname
     // What was said about the last screen is not left over the next one.
-    clearMessage()
+    clearLastScreen()
     setMenuOpen(false)
     scrollTo(0, 0)
     // A new screen starts at its content, so the keyboard and a screen reader do not stay in the navigation.
@@ -64,7 +64,7 @@ export function App() {
           </header>
 
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-            <main ref={main} id="main" tabIndex={-1} className="outline-none" onClick={followLinks}>
+            <main ref={main} id="main" tabIndex={-1} className="outline-none" onClick={routeLinks(navigate, { base: BASE })}>
               {recoveredAtStart && (
                 <IAlert variant="warning" dismissible className="mb-4">
                   The saved data was damaged and has been replaced with the demo data.

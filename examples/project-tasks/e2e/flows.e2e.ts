@@ -160,6 +160,9 @@ for (const width of [390, 1440]) {
       await question.getByRole('button', { name: 'Delete' }).click()
       await expect(page).toHaveURL('/tasks')
       await expect(toast(page, 'APP-1 deleted')).toBeVisible()
+      // It stays while the next screen is drawn.
+      await page.waitForTimeout(1000)
+      await expect(toast(page, 'APP-1 deleted')).toBeVisible()
       expect(await taskOf(page, 't11')).toBeUndefined()
       await page.goto('/tasks/t11')
       await expect(heading(page, 'Task not found')).toBeVisible()

@@ -34,8 +34,7 @@
             @endif
         </p>
 
-        {{-- A table on a wide screen, cards on a phone. `display: none` hides the other one from everybody. --}}
-        <x-ispa::table class="mt-3 max-md:hidden" row-key="id" size="middle" :data-source="$courses" :pagination="false" :columns="[
+        <x-ispa::table class="mt-3" stack="md" caption="Courses" row-key="id" size="middle" :data-source="$courses" :pagination="false" :columns="[
             ['title' => 'Course', 'key' => 'course'],
             ['title' => 'When', 'key' => 'when'],
             ['title' => 'Room', 'dataIndex' => 'room'],
@@ -49,33 +48,18 @@
             @endIspaCell
             @ispaCell('when')
                 <span class="whitespace-nowrap">{{ $record->when() }}</span>
-                <span class="block whitespace-nowrap text-ink-muted">{{ $record->starts_on->format('j M') }} to {{ $record->ends_on->format('j M Y') }}</span>
+                <span class="block whitespace-nowrap text-ink-muted">{{ $record->starts_on->format($record->starts_on->year === $record->ends_on->year ? 'j M' : 'j M Y') }} to {{ $record->ends_on->format('j M Y') }}</span>
             @endIspaCell
             @ispaCell('seats')
                 <x-seats :course="$record" />
             @endIspaCell
             @ispaCell('waiting_count')
-                <span class="tabular-nums">{{ $value ?: '' }}</span>
+                @if ($value)<span class="tabular-nums">{{ $value }}</span>@endif
             @endIspaCell
             @ispaCell('status')
                 <x-status :status="$record->status" />
             @endIspaCell
         </x-ispa::table>
-
-        <ul role="list" class="mt-3 divide-y divide-border rounded-lg border border-border bg-surface md:hidden">
-            @foreach ($courses as $course)
-                <li class="p-4">
-                    <div class="flex items-start justify-between gap-3">
-                        <a href="{{ route('courses.show', $course) }}" class="font-semibold underline decoration-border-strong underline-offset-2">{{ $course->title }}</a>
-                        <x-status :status="$course->status" />
-                    </div>
-                    <p class="mt-1 text-sm text-ink-muted">{{ $course->when() }}, from {{ $course->starts_on->format('j M Y') }}</p>
-                    <p class="text-sm text-ink-muted">{{ $course->room }}, {{ $course->teacher }}</p>
-                    <x-seats :course="$course" class="mt-2" />
-                    @if ($course->waiting_count)<p class="mt-1 text-sm text-ink-muted">{{ $course->waiting_count }} waiting</p>@endif
-                </li>
-            @endforeach
-        </ul>
 
         <x-pages :rows="$courses" />
     @endif

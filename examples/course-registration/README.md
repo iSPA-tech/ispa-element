@@ -14,7 +14,7 @@ The desk of a small training centre. The secretary has a parent on the telephone
 
 <img src="docs/mobile.png" width="260" alt="The page of today on a phone">
 
-Laravel 13, Blade, Alpine, SQLite and Tailwind CSS 4, with iSPA Element 2026.12.27 from Packagist and npm. No Livewire, no Vue, no React.
+Laravel 13, Blade, Alpine, SQLite and Tailwind CSS 4, with iSPA Element 2026.12.28 from Packagist and npm. No Livewire, no Vue, no React.
 
 ## Run it
 
@@ -72,8 +72,8 @@ A free seat does not go to the next in line by itself: the secretary calls first
 | `app/Support/Term.php` | The term (Spring, Summer, Autumn) follows from the first date |
 | `resources/views/components/layout.blade.php` | The shell, the message after a save, the focus after a page load |
 | `resources/views/courses/show.blade.php` | The page where most of the work is done |
-| `resources/views/courses/enrol.blade.php`, `resources/views/enrolments/results.blade.php` | The enrol dialog. The server answers the search with a piece of Blade |
-| `resources/js/app.js` | The student search and the line under the dates of a course; all other behaviour is from the library |
+| `resources/views/courses/enrol.blade.php` | The enrol dialog. The select asks the server for students while someone types |
+| `resources/js/app.js` | The line under the dates of a course, and the student form that stays on the page while it is sent; all other behaviour is from the library |
 | `resources/css/app.css` | The colours and the font |
 | `config/centre.php` | Rooms, languages, people at the desk |
 | `database/seeders/DatabaseSeeder.php` | The example data |
