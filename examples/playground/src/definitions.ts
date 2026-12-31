@@ -97,7 +97,7 @@ export const definitions: readonly Definition[] = [
     place: 'center',
     controls: [
       choice('variant', ['default', 'primary', 'ghost', 'success', 'warning', 'danger', 'info', 'link', 'text', 'dashed', 'solid-green', 'outline-green'], {
-        react: { name: 'variant', without: ['solid-green', 'outline-green'], note: 'The other names of these looks work. The values that it does not draw are in `unsupported_values`.' },
+        react: { name: 'variant', without: ['solid-green', 'outline-green'] },
       }),
       size,
       toggle('disabled'),
