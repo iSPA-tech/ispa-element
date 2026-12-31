@@ -132,7 +132,7 @@ class RulesTest extends TestCase
 
         $this->assertSame(['confirmed', 'waiting'], Enrolment::orderBy('id')->pluck('state')->all());
         $this->assertSame('finished', $course->refresh()->status);
-        $this->get("/courses/{$course->id}")->assertOk()->assertSee('cannot be changed')->assertDontSee('Enrol a student')->assertDontSee('Give the seat');
+        $this->get("/courses/{$course->id}")->assertOk()->assertSee('cannot be changed')->assertDontSee('Enrol a student')->assertDontSee('Give seat');
     }
 
     public function test_a_course_with_people_does_not_go_back_to_draft(): void

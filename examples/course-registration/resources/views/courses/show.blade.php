@@ -30,7 +30,7 @@
                 <h2 id="next" tabindex="-1" class="font-semibold outline-offset-4" @if (session('status') && ! $chosen) autofocus @endif>{{ $free }} {{ Str::plural('seat', $free) }} free, {{ $next->student->name }} is next</h2>
                 <p class="mt-1 text-sm">Call <x-contact :student="$next->student" class="text-ink!" />@if ($next->note)<span class="block">Note: {{ $next->note }}</span>@endif</p>
             </div>
-            <x-give-seat :enrolment="$next" :student="$next->student" variant="primary">Give the seat to {{ $next->student->name }}</x-give-seat>
+            <x-give-seat :enrolment="$next" :student="$next->student" variant="primary">Give seat to {{ $next->student->name }}</x-give-seat>
         </section>
     @elseif ($readOnly)
         <x-ispa::alert class="mt-4" message="This course is finished. It is kept for reference and cannot be changed." />
@@ -49,7 +49,7 @@
         </x-ispa::descriptions>
     </div>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="confirmed">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="confirmed" class="font-semibold">On the course ({{ $confirmed->count() }})</h2>
@@ -103,7 +103,7 @@
                                         <x-contact :student="$enrolment->student" class="block" />
                                     </div>
                                     @unless ($readOnly)
-                                        <x-cancel-button :enrolment="$enrolment" :student="$enrolment->student" :course="$course" />
+                                        <x-cancel-button class="-mt-1.5" :enrolment="$enrolment" :student="$enrolment->student" :course="$course" />
                                     @endunless
                                 </div>
                                 @if ($readOnly)

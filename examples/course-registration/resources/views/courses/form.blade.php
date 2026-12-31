@@ -21,7 +21,7 @@
         <x-ispa::form-item name="title" label="Title" required>
             <x-ispa::input name="title" :model-value="$course->title" autocomplete="off" required />
         </x-ispa::form-item>
-        <div class="grid gap-x-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <x-ispa::form-item name="teacher" label="Teacher" required class="mb-6!">
                 <x-ispa::input name="teacher" :model-value="$course->teacher" autocomplete="off" required />
             </x-ispa::form-item>

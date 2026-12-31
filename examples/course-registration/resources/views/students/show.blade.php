@@ -20,7 +20,7 @@
         </x-ispa::descriptions>
     </div>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="flex flex-col gap-8">
             <section aria-labelledby="now">
                 <h2 id="now" class="font-semibold">Courses now</h2>
@@ -32,7 +32,7 @@
                             <li class="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
                                 <div class="min-w-0 flex-1 basis-48">
                                     <a href="{{ route('courses.show', $enrolment->course) }}" class="font-medium underline decoration-border-strong underline-offset-2 hover:decoration-current">{{ $enrolment->course->title }}</a>
-                                    <p class="text-sm text-ink-muted">{{ $enrolment->course->when() }}, {{ $enrolment->course->room }}. {{ $enrolment->course->starts_on->isFuture() ? 'Starts' : 'Since' }} {{ $enrolment->course->starts_on->format('j M Y') }}</p>
+                                    <p class="text-sm text-ink-muted">{{ $enrolment->course->when() }}, {{ $enrolment->course->room }}<br>{{ $enrolment->course->starts_on->isFuture() ? 'Starts' : 'Since' }} {{ $enrolment->course->starts_on->format('j M Y') }}</p>
                                 </div>
                                 @if ($enrolment->state === 'confirmed')
                                     <x-ispa::badge variant="success">Has a seat</x-ispa::badge>

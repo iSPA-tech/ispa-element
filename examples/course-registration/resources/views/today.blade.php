@@ -32,9 +32,9 @@
         @endif
     </section>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="soon">
-            <h2 id="soon" class="font-semibold">First evenings in the next seven days</h2>
+            <h2 id="soon" class="font-semibold">Starting in the next seven days</h2>
             @if ($startingSoon->isEmpty())
                 <p class="mt-1 text-sm text-ink-muted">No course starts in the next seven days.</p>
             @else

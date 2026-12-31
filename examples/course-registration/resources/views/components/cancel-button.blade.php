@@ -10,7 +10,7 @@
         'danger' => true,
     ];
 @endphp
-<x-ispa::form method="put" :action="route('enrolments.cancel', $enrolment)" class="inline" send-once x-data="{ question: {{ Illuminate\Support\Js::from($question) }} }">
-    <x-ispa::button danger variant="text" native-type="submit" :aria-label="($seat ? 'Cancel the seat of ' : 'Take off the waiting list: ').$student->name"
+<x-ispa::form method="put" :action="route('enrolments.cancel', $enrolment)" {{ $attributes->class('inline') }} send-once x-data="{ question: {{ Illuminate\Support\Js::from($question) }} }">
+    <x-ispa::button variant="text" native-type="submit" :aria-label="($seat ? 'Cancel the seat of ' : 'Take off the waiting list: ').$student->name"
         x-on:click.prevent="$ispaConfirm(question).then((yes) => yes && $root.requestSubmit())">{{ $seat ? 'Cancel' : 'Take off' }}</x-ispa::button>
 </x-ispa::form>

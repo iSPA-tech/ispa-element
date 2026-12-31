@@ -5,7 +5,8 @@
 --}}
 @props(['title', 'headingFocus' => true])
 @php
-    $refusal = $errors->first('enrolment');
+    // An unknown address never reaches the session, and there is no `$errors` then.
+    $refusal = isset($errors) ? $errors->first('enrolment') : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -19,12 +20,12 @@
     <x-ispa::theme-head />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-bg text-ink antialiased print:bg-white print:text-black">
+<body class="font-sans bg-bg text-ink antialiased print:bg-white print:text-black">
     <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
 
     <header class="border-b border-border bg-surface print:hidden">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 lg:px-8">
-            <a href="{{ route('today') }}" class="min-w-0 flex-1 truncate py-3 font-semibold text-primary-ink md:flex-none">{{ config('app.name') }}</a>
+            <a href="{{ route('today') }}" class="min-w-0 flex-1 py-3 text-sm/tight font-semibold text-balance text-primary-ink md:flex-none md:text-base">{{ config('app.name') }}</a>
             <div class="flex items-center gap-2 md:order-last md:ml-auto">
                 {{-- There is no login. The name goes into the history of the enrolments. --}}
                 <x-ispa::form method="put" :action="route('desk')" x-data x-on:change="$el.requestSubmit()">

@@ -54,7 +54,7 @@ class CourseController
             'confirmed' => $course->confirmed()->with('student')->get()->sortBy('student.search')->values(),
             'waiting' => $course->waiting()->with('student')->get(),
             'cancelled' => $course->enrolments()->where('state', 'cancelled')->with('student')->latest('updated_at')->get(),
-            'events' => EnrolmentEvent::whereRelation('enrolment', 'course_id', $course->id)->with('enrolment.student')->latest('id')->limit(8)->get(),
+            'events' => EnrolmentEvent::whereRelation('enrolment', 'course_id', $course->id)->with('enrolment.student')->latest()->latest('id')->limit(6)->get(),
             // The dialog starts with this student: just added from here, or chosen in a form that was refused.
             'chosen' => Student::find(old('student_id', session('chosen'))),
         ]);

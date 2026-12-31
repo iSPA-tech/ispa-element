@@ -135,6 +135,7 @@ class PagesTest extends TestCase
         Route::get('/broken', fn () => throw new \RuntimeException('secret detail'));
         Route::get('/old', fn () => abort(419));
         $this->get('/courses/999')->assertNotFound()->assertSee('Page not found')->assertSee('Main');
+        $this->get('/nowhere')->assertNotFound()->assertSee('Page not found');
         $this->get('/old')->assertStatus(419)->assertSee('This page is too old');
         $this->get('/broken')->assertStatus(500)->assertSee('Something went wrong')->assertDontSee('secret detail');
     }

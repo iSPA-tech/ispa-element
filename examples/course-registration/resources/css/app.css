@@ -35,8 +35,6 @@
   --color-base-800: #2a242b;
   --color-base-900: #1c181d;
   --color-base-950: #100d11;
-
-  --control-h: 2.25rem;
 }
 
 /* Three colours of the dark theme are fixed values in the tokens and do not follow the ladders. */
@@ -46,10 +44,16 @@
   --color-primary-soft: rgb(234 163 200 / 0.16);
 }
 
-/* A finger needs more room than a mouse. */
+/*
+ * A finger needs more room than a mouse. The token `--control-h` would be the place for this, but the Blade components have
+ * fixed heights, and a button has no class of its own: `h-8` is its height.
+ */
 @media (pointer: coarse) {
-  :root {
-    --control-h: 2.75rem;
+  :is(button, a).h-8,
+  .i-input,
+  .i-select,
+  .i-picker {
+    min-height: 2.75rem;
   }
 }
 

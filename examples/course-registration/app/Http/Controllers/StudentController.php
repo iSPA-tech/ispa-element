@@ -58,7 +58,7 @@ class StudentController
             'past' => $past,
             // Where the student can be put on: open, and not on it yet.
             'courses' => Course::withSeats()->where('status', 'open')->whereNotIn('id', $current->pluck('course_id'))->orderBy('title')->orderBy('starts_on')->get(),
-            'events' => EnrolmentEvent::whereRelation('enrolment', 'student_id', $student->id)->with('enrolment.course')->latest('id')->limit(8)->get(),
+            'events' => EnrolmentEvent::whereRelation('enrolment', 'student_id', $student->id)->with('enrolment.course')->latest()->latest('id')->limit(6)->get(),
         ]);
     }
 

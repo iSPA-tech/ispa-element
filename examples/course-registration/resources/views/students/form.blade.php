@@ -19,7 +19,7 @@
         <x-ispa::form-item name="contact" label="Parent or guardian" extra="Whom to call, when it is not the student.">
             <x-ispa::input name="contact" :model-value="$student->contact" autocomplete="off" />
         </x-ispa::form-item>
-        <div class="grid gap-x-4 sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <x-ispa::form-item name="phone" label="Telephone" required class="mb-6!">
                 <x-ispa::input name="phone" type="tel" :model-value="$student->phone" autocomplete="off" required />
             </x-ispa::form-item>
