@@ -1,8 +1,10 @@
 // What the three pages have in common: they read the state from their own address, and then from the page that frames them.
 import { propsOf, read, type Framework, type State } from './definitions'
 
+const center = 'grid min-h-dvh place-content-center gap-2 p-6'
 const places = {
-  center: 'grid min-h-dvh place-content-center gap-2 p-6',
+  center,
+  dialog: center,
   top: 'mx-auto grid w-full max-w-80 content-start gap-2 p-6',
   fill: 'mx-auto w-full max-w-2xl p-6',
 }

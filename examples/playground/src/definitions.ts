@@ -44,8 +44,8 @@ export type Holes = {
 export type Definition = {
   id: string
   title: string
-  /** `top` leaves room below for a list or a calendar that opens. */
-  place: 'center' | 'top' | 'fill'
+  /** `top` leaves room below for a list or a calendar that opens, `dialog` is as high for what covers the page. */
+  place: 'center' | 'dialog' | 'top' | 'fill'
   controls: readonly Control[]
   code: Record<Framework, (hole: Holes) => string>
   /** What the registry says about the component in a framework, when it is not simply available. */
@@ -251,7 +251,7 @@ const cities = [
   {
     id: 'modal',
     title: 'Modal',
-    place: 'center',
+    place: 'dialog',
     controls: [
       choice('okType', ['primary', 'danger', 'default']),
       toggle('centered'),
@@ -296,7 +296,7 @@ const cities = [
   {
     id: 'drawer',
     title: 'Drawer',
-    place: 'center',
+    place: 'dialog',
     controls: [choice('placement', ['right', 'left', 'top', 'bottom']), toggleOff('closable'), toggleOff('maskClosable'), toggle('destroyOnClose', { blade: absent() })],
     code: {
       vue: ({ attrs }) =>
@@ -443,7 +443,7 @@ const people = [
   {
     id: 'toast',
     title: 'Toast',
-    place: 'center',
+    place: 'dialog',
     controls: [
       choice('message', ['success', 'info', 'warning', 'error', 'loading'], { blade: { name: '$ispaToast' } }),
       choice('duration', ['', '0', '8'], {
@@ -484,7 +484,7 @@ const people = [
   {
     id: 'confirm',
     title: 'Confirm',
-    place: 'center',
+    place: 'dialog',
     controls: [
       choice('okType', ['primary', 'danger'], { blade: { name: 'x-ispa-confirm.danger' } }),
       choice('type', ['confirm', 'info', 'success', 'warning', 'error'], { blade: absent() }),
