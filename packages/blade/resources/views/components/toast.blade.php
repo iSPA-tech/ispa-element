@@ -35,7 +35,7 @@
                 <template x-if="item.variant !== 'loading'">
                     <svg
                         class="size-5 shrink-0"
-                        :class="{ 'text-info': item.variant === 'info', 'text-success': item.variant === 'success', 'text-warning': item.variant === 'warning', 'text-danger': item.variant === 'danger' }"
+                        :class="{ 'text-info-mark': item.variant === 'info', 'text-success-mark': item.variant === 'success', 'text-warning-mark': item.variant === 'warning', 'text-danger-mark': item.variant === 'danger' }"
                         viewBox="0 0 20 20"
                         fill="currentColor"
                         aria-hidden="true"
@@ -46,7 +46,7 @@
                 <template x-if="item.action">
                     <button
                         type="button"
-                        class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        class="-my-1 inline-flex max-w-1/2 shrink-0 cursor-pointer rounded-md px-2 py-1 text-left font-medium text-primary-ink hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         data-part="action"
                         x-text="item.action.label"
                         x-on:click="act(item)"

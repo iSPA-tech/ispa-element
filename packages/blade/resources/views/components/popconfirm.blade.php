@@ -47,7 +47,7 @@
         @if (! $shown) hidden @endif
     >
         <div class="flex items-start gap-2">
-            <svg class="mt-0.5 size-4 shrink-0 {{ $danger ? 'text-danger' : 'text-warning' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
+            <svg class="mt-0.5 size-4 shrink-0 {{ $danger ? 'text-danger-mark' : 'text-warning-mark' }}" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" data-part="icon">
                 <path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::STATUS_ICONS['warning'] }}"></path>
             </svg>
             <div class="min-w-0 flex-1 wrap-break-word">

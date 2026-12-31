@@ -16,8 +16,8 @@
     $icons = [
         'wait' => 'bg-surface text-ink-faint inset-ring-border-strong',
         'process' => 'bg-primary text-on-primary inset-ring-primary',
-        'finish' => 'bg-surface text-primary-ink inset-ring-primary',
-        'error' => 'bg-surface text-danger-ink inset-ring-danger',
+        'finish' => 'bg-surface text-primary-ink inset-ring-primary-mark',
+        'error' => 'bg-surface text-danger-ink inset-ring-danger-mark',
     ];
     $titles = ['wait' => 'text-ink-muted', 'process' => 'text-ink font-semibold', 'finish' => 'text-ink', 'error' => 'text-danger-ink'];
     $steps = collect($items)->values()->map(function ($item, $i) use ($current, $status) {
@@ -56,10 +56,10 @@
                             <span class="ml-2 text-xs font-normal text-ink-faint" data-part="subtitle">{{ $item['subTitle'] }}</span>
                         @endif
                     </span>
-                    <span class="mx-2 h-px min-w-6 flex-1 group-last/step:hidden @max-[28rem]:hidden {{ $state === 'finish' ? 'bg-primary' : 'bg-border' }}" aria-hidden="true" data-part="connector"></span>
+                    <span class="mx-2 h-px min-w-6 flex-1 group-last/step:hidden @max-[28rem]:hidden {{ $state === 'finish' ? 'bg-primary-mark' : 'bg-border' }}" aria-hidden="true" data-part="connector"></span>
                 </div>
                 {{-- Stacked: the body is the connector down to the next icon, and holds the description. --}}
-                <div class="text-xs text-ink-muted @min-[28rem]:empty:hidden @max-[28rem]:ml-[calc(var(--spacing)*4-0.5px)] @max-[28rem]:block @max-[28rem]:min-h-4 @max-[28rem]:border-l @max-[28rem]:pb-3 @max-[28rem]:pl-6 group-last/step:@max-[28rem]:border-transparent {{ $small ? 'ml-8' : 'ml-10' }} {{ $state === 'finish' ? '@max-[28rem]:border-primary' : '@max-[28rem]:border-border' }}" data-part="description">{{ $item['description'] ?? '' }}</div>
+                <div class="text-xs text-ink-muted @min-[28rem]:empty:hidden @max-[28rem]:ml-[calc(var(--spacing)*4-0.5px)] @max-[28rem]:block @max-[28rem]:min-h-4 @max-[28rem]:border-l @max-[28rem]:pb-3 @max-[28rem]:pl-6 group-last/step:@max-[28rem]:border-transparent {{ $small ? 'ml-8' : 'ml-10' }} {{ $state === 'finish' ? '@max-[28rem]:border-primary-mark' : '@max-[28rem]:border-border' }}" data-part="description">{{ $item['description'] ?? '' }}</div>
             </li>
         @endforeach
     </ol>
