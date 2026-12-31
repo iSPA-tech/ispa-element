@@ -42,7 +42,8 @@ class IDatePicker extends StatefulWidget {
     this.onOk,
   });
 
-  /// A local date. With [showTime] its time counts too.
+  /// A local date. With [showTime] its time counts too. A date in UTC shows its UTC day and time, and the answer is in UTC then: pass
+  /// `value.toLocal()` to show the time of the person.
   final DateTime? value;
 
   /// Null disables the field.
@@ -194,8 +195,6 @@ Future<DateTime?> showIspaDatePicker(
   weekStart: weekStart,
 ))?.date;
 
-DateTime _at(DateTime day, ITime time) => DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
-
 /// The sheet with the calendar. With [time] it has wheels too, and OK confirms.
 Future<({DateTime date, bool confirmed})?> _pickDate(
   BuildContext context, {
@@ -209,6 +208,11 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
   List<({String label, DateTime value})> presets = const [],
   required int? weekStart,
 }) {
+  // A value in UTC stays in UTC: what the app gets has the day and the time that the person saw.
+  final utc = value?.isUtc ?? false;
+  DateTime at(DateTime day, [ITime time = const ITime(0, 0)]) => utc
+      ? DateTime.utc(day.year, day.month, day.day, time.hour, time.minute, time.second)
+      : DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
   bool blocked(DateTime first, DateTime last) => periodBlocked(first, last, min, max, disabledDate);
 
   // With a time: what OK would give. The wheels start at the time of the value, or now. The sheet still reads it while it moves out, so it is
@@ -225,10 +229,11 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
       void commit(DateTime date) => Navigator.of(sheet).pop((date: date, confirmed: false));
 
       final day = time == null ? value : draft.value.day;
+      final turn = jump;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          PickerPresets<DateTime>(presets: presets, onPick: commit),
+          PickerPresets<DateTime>(presets: presets, blocked: (date) => presetBlocked(picker, date, blocked), onPick: commit),
           CalendarPanel(
             key: ValueKey(jump),
             picker: picker,
@@ -243,17 +248,21 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
                 draft.value = (day: picked, time: draft.value.time);
               } else {
                 // A day keeps the time of the current value.
-                commit(picker == IspaPicker.date && value != null ? _at(picked, ITime.of(value)) : picked);
+                commit(picker == IspaPicker.date && value != null ? at(picked, ITime.of(value)) : at(picked));
               }
             },
           ),
           if (time != null) ...[
             const SizedBox(height: 8),
             TimeWheels(
+              // Now ends the turn of a wheel.
+              key: ValueKey(('time', turn)),
               spec: time,
               value: draft.value.time,
               rows: 3,
-              onChanged: (chosen) => draft.value = (day: draft.value.day, time: chosen),
+              onChanged: (chosen) {
+                if (turn == jump) draft.value = (day: draft.value.day, time: chosen);
+              },
             ),
           ],
         ],
@@ -262,7 +271,7 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
     footer: (sheet) {
       if (picker != IspaPicker.date) return null;
       final texts = IspaTheme.textsOf(sheet);
-      final now = DateTime.now();
+      final now = utc ? DateTime.now().toUtc() : DateTime.now();
       final today = startOfDay(now);
       final can = !blocked(today, today);
       if (time == null) {
@@ -270,7 +279,7 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
           start: IButton(
             variant: IButtonVariant.link,
             onPressed: can
-                ? () => Navigator.of(sheet).pop((date: value == null ? today : _at(today, ITime.of(value)), confirmed: false))
+                ? () => Navigator.of(sheet).pop((date: value == null ? today : at(today, ITime.of(value)), confirmed: false))
                 : null,
             child: Text(texts('ispa.datepicker.today', 'Today')),
           ),
@@ -291,7 +300,7 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
         ),
         end: IButton(
           variant: IButtonVariant.primary,
-          onPressed: day == null ? null : () => Navigator.of(sheet).pop((date: _at(day, draft.value.time), confirmed: true)),
+          onPressed: day == null ? null : () => Navigator.of(sheet).pop((date: at(day, draft.value.time), confirmed: true)),
           child: Text(texts('ispa.datepicker.ok', 'OK')),
         ),
       );

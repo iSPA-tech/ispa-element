@@ -136,17 +136,32 @@ Future<ITime?> showIspaTimePicker(BuildContext context, {ITime? value, String? t
 Future<ITime?> _pickTime(BuildContext context, {required String title, required ITime? value, required TimeSpec spec}) {
   // It starts at the value, or now; nothing is set before OK. The sheet still reads it while it moves out, so it is not disposed here.
   final draft = ValueNotifier(spec.snap(value ?? ITime.of(DateTime.now())));
+  var jump = 0;
   return showPickerSheet(
     context,
     title: title,
     changes: draft,
-    body: (sheet) => TimeWheels(spec: spec, value: draft.value, onChanged: (time) => draft.value = time),
+    body: (sheet) {
+      final turn = jump;
+      return TimeWheels(
+        // Now ends the turn of a wheel.
+        key: ValueKey(turn),
+        spec: spec,
+        value: draft.value,
+        onChanged: (time) {
+          if (turn == jump) draft.value = time;
+        },
+      );
+    },
     footer: (sheet) {
       final texts = IspaTheme.textsOf(sheet);
       return pickerFooter(
         start: IButton(
           variant: IButtonVariant.link,
-          onPressed: () => draft.value = spec.snap(ITime.of(DateTime.now())),
+          onPressed: () {
+            jump++;
+            draft.value = spec.snap(ITime.of(DateTime.now()));
+          },
           child: Text(texts('ispa.timepicker.now', 'Now')),
         ),
         end: IButton(
