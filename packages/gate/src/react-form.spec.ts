@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 })
 async function fill(page: Page) {
   await page.getByLabel('Name').fill('Ann')
-  await page.getByLabel('Size').click()
+  await page.getByRole('combobox', { name: 'Size' }).click()
   await page.getByRole('option', { name: 'Large' }).click()
   await page.getByLabel('Row 2').fill('Two')
 }
@@ -73,7 +73,7 @@ test('in a dialog: the form of a closed dialog is gone, and a new one starts emp
   await dialog.getByLabel('Row 2').press('Enter')
   await expect(dialog.getByLabel('Name')).toBeFocused()
   await dialog.getByLabel('Name').fill('Bob')
-  await dialog.getByLabel('Size').click()
+  await dialog.getByRole('combobox', { name: 'Size' }).click()
   await dialog.getByRole('option', { name: 'Small' }).click()
   await dialog.getByLabel('Row 2').fill('Two')
   await dialog.getByLabel('Row 2').press('Enter')
