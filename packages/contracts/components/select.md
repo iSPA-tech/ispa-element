@@ -146,6 +146,43 @@ same goes for a page that builds the array in its template, as with `:options="r
 like an answer.
 With `filterOption` true or a function the select filters by itself and none of this applies.
 
+### Options of a server in Blade
+
+`remote` is the address that gives the options. The combobox asks it for the first options when the list opens and for the typed text after that. The page writes no
+script, and the form posts the id.
+
+```blade
+<x-ispa::select name="student_id" placeholder="Name or email" allow-clear
+    :remote="route('students.options')" :remote-map="['value' => 'id', 'label' => 'name', 'description' => 'email']"
+    :value="$enrolment->student_id"
+    :options="fn (array $ids) => Student::whereKey($ids)->get(['id as value', 'name as label'])" />
+```
+
+```php
+Route::get('students/options', function (Request $request) {
+    Gate::authorize('viewAny', Student::class);
+    $text = $request->validate(['q' => 'nullable|string|max:80'])['q'] ?? '';
+
+    return Student::where('name', 'like', '%'.addcslashes($text, '%_\\').'%')->orderBy('name')->orderBy('id')->simplePaginate(20, ['id', 'name', 'email']);
+})->middleware(['auth', 'throttle:120,1'])->name('students.options');
+```
+
+- **The first value.** `options` as a function gets the chosen values and gives their options: those of the record, or those of the last request when the form comes back with
+  errors. It is not called when nothing is chosen. The values of the last request come from the browser, so give the function the same limits as the route. A value without an option shows as itself.
+- **The request** is a `GET` with the typed text in `q`, or in the parameter of `remote-param`, beside the parameters that the address has already. It says `Accept: application/json`,
+  so Laravel answers with a status and not with a redirect to the login page. The browser sends its cookies to the same origin.
+- **The answer** is a list, or an object with the list in `data`, as a paginator or an API resource writes it. An item has `value` and `label`, and may have `description` and `disabled`.
+  `remote-map` names other keys, with dots for nested ones; `items` and `next` name the list and the address of the next page. A second line shows when the map has `description`.
+- **More pages.** With `next_page_url` or `links.next` the next page is added when the person comes to the end of the list. Only the parameters of that address are used, so it may lack the text
+  and be written by an application behind a proxy. Order the query by something unique, such as the id at the end.
+- `debounce` is 300 ms without a key; `min-length` asks for that many characters first and says so. While a new text is asked for, the older options are faint and cannot be taken. An older answer
+  that comes last is dropped, also when the server went on after the request was cancelled.
+- A request that failed says so in the list; Enter or a press on the line tries again. Texts: `element.select.loading`, `error` and `short` of the language files.
+- All names are written as text, never as HTML.
+- For an address that depends on another field, bind `x-bind:data-remote` on the select. The chosen value stays: clear it with `x-model` when it does not fit any more.
+- Who may see the options, and how many requests a person may send, is for the route to say. The route must also check the posted id: a person can post any.
+- Not for `mode="tags"`, and not for groups. Without JavaScript the field shows its first value and posts it.
+
 ### Text of an input method
 
 A Vietnamese Telex keyboard or a pinyin keyboard can compose a word before it is final. In that time the field shows the text and the select filters its own

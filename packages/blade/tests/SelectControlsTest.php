@@ -340,4 +340,49 @@ class SelectControlsTest extends TestCase
         $this->assertFalse($input->hasAttribute('aria-label'));
         $this->assertSame('Pick', $input->getAttribute('placeholder'));
     }
+
+    /** What a page writes: the options of the chosen values only, whether they come from the record or from the last request. */
+    private function remote(string $attributes = '', mixed $value = null): string
+    {
+        return $this->render('<x-ispa::select name="student_id" remote="/students?active=1" :value="$value" :options="$labels" '.$attributes.' />', [
+            'value' => $value,
+            'labels' => fn (array $ids) => array_map(fn ($id) => ['value' => $id, 'label' => "Student <{$id}>"], $ids),
+        ]);
+    }
+
+    public function test_a_remote_select_draws_only_the_chosen_option_and_posts_its_id(): void
+    {
+        $html = $this->remote(value: 7);
+        $dom = $this->dom($html);
+        $this->assertSame([['student_id', '7']], $this->posted($html));
+        $this->assertSame('Student <7>', trim($dom->query('//*[@data-part="value"]')->item(0)->textContent));
+        $this->assertSame(1, $dom->query('//*[@data-part="rows"]//*[@role="option"]')->length);
+        $this->assertStringContainsString('"url":"\/students?active=1","param":"q","min":0,"wait":300,"map":{}', html_entity_decode(json_decode('"'.preg_replace('/^.*JSON\.parse\(\'(.*?)\'\).*$/s', '$1', html_entity_decode($html, ENT_QUOTES)).'"') ?? ''));
+        $this->assertSame(1, $dom->query('//*[@role="status" and @data-part="live"]')->length);
+    }
+
+    public function test_a_remote_select_without_a_value_asks_the_page_for_nothing(): void
+    {
+        $html = $this->render('<x-ispa::select name="a" remote="/a" :options="$labels" />', ['labels' => fn () => $this->fail('no value, no query')]);
+        $this->assertSame([['a', '']], $this->posted($html));
+    }
+
+    public function test_a_remote_select_keeps_the_label_of_the_old_input(): void
+    {
+        $this->app['request']->setLaravelSession($this->app['session.store']);
+        $this->app['session.store']->flashInput(['student_id' => '9']);
+        $html = $this->remote(value: 7);
+        $this->assertSame([['student_id', '9']], $this->posted($html));
+        $this->assertStringContainsString('Student &lt;9&gt;', $html);
+        $this->assertStringNotContainsString('Student &lt;7&gt;', $html);
+    }
+
+    public function test_a_remote_select_takes_several_values_and_a_second_line(): void
+    {
+        $html = $this->remote('multiple :remote-map="[\'description\' => \'email\']" min-length="2"', [1, 2]);
+        $this->assertSame([['student_id[]', '1'], ['student_id[]', '2']], $this->posted($html));
+        $this->assertStringContainsString('data-part="option-description"', $html);
+        $this->assertStringContainsString('Type at least 2 characters', html_entity_decode($html));
+        $this->assertStringNotContainsString('option-description', $this->remote());
+    }
 }

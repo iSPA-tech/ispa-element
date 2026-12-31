@@ -6,6 +6,8 @@
   with any of them it draws the combobox, which Alpine (`ispaSelect`) drives, and one hidden input per value (`name="tags[]"` for several).
   Both are in their final state without Alpine. `class` and `style` go to the root, `x-*` and `@*` attributes to the root of the combobox, every other attribute to the control.
   An option of the `options` array may carry `description` (a second line) and `avatar` (an image URL, or '' for initials): the combobox draws it as a two-line row with a 24px picture, shows the small picture in a tag, and its search also matches the label and the description. The native `<select>` shows the label only.
+  With `remote` (an address) the options come from a server as JSON for the typed text: see "Options of a server" in the contract. `options` then has the chosen
+  ones only, best as a function of their values; props remoteParam, remoteMap, minLength, debounce.
   A value that is not in the list shows as itself. Not supported: fieldNames, filterOption as a function, labelInValue, maxTagCount, optionsFor, slots option, tagRender and notFoundContent, events (Alpine dispatches `change` and `search` on the root).
   Footprint: fluid, min-width 120px; full width inside a form item (no minimum there), height 24px xs, 28px sm, 32px base, 36px md, 40px lg; multiple grows with its tags.
   Vue twin: i-select.
@@ -27,6 +29,11 @@
     'tokenSeparators' => [],
     'size' => 'base',
     'status' => '',
+    'remote' => null,
+    'remoteParam' => 'q',
+    'remoteMap' => [],
+    'minLength' => 0,
+    'debounce' => 300,
 ])
 @php
     use IspaTech\Element\Blade\Choices;
@@ -40,13 +47,15 @@
     $loading = $on($loading);
     $tags = $mode === 'tags';
     $several = $tags || $mode === 'multiple' || $on($multiple);
-    $searchable = $on($showSearch) || $tags;
+    $remote = filled($remote) ? (string) $remote : null;
+    $searchable = $on($showSearch) || $tags || $remote !== null;
     $combo = $several || $searchable;
     $size = Support::controlSize((string) $size);
     $placeholder = (string) $placeholder;
 
     // Every option, from the prop or from the children, which wrote themselves into the slot as markers.
-    $entries = is_iterable($options) ? Options::fromArray($options) : Options::read((string) $slot);
+    $labels = $options instanceof \Closure ? $options : null;
+    $entries = $labels ? [] : (is_iterable($options) ? Options::fromArray($options) : Options::read((string) $slot));
     $field = Support::field($name, $value ?? $modelValue);
     $known = [];
     foreach ($entries as $entry) {
@@ -67,6 +76,11 @@
     $chosen = array_values(array_filter(array_map(fn ($item) => is_bool($item) ? ($item ? '1' : '0') : (string) $item, \Illuminate\Support\Arr::wrap($given)), fn ($item) => $item !== '' || $takesEmpty));
     if (! $several) {
         $chosen = array_slice($chosen, 0, 1);
+    }
+    // A function gives the options of the chosen values, whether they come from the record or from the last request.
+    foreach ($labels && $chosen !== [] ? Options::fromArray($labels($chosen)) : [] as $entry) {
+        $entries[] = $entry;
+        $known[$entry['value']] ??= $entry;
     }
     $state = (string) $status !== '' ? (string) $status : ($field['invalid'] ? 'error' : '');
     $tone = $disabled ? Support::FIELD_TONE['default'] : (Support::FIELD_TONE[$state] ?? Support::FIELD_TONE['default']);
@@ -150,7 +164,7 @@
         $stagger = 'expressive:animate-fade-in expressive:[animation-duration:120ms] expressive:[animation-delay:calc(var(--i)*15ms)]';
         $tagClass = 'inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink';
         $removeLabel = __('ispa-element::element.select.remove');
-        $rich = collect($entries)->contains(fn ($e) => ($e['description'] ?? '') !== '' || ($e['avatar'] ?? null) !== null);
+        $rich = collect($entries)->contains(fn ($e) => ($e['description'] ?? '') !== '' || ($e['avatar'] ?? null) !== null) || ($remote !== null && isset($remoteMap['description']));
         $rowBase = 'flex '.($rich ? 'h-12' : 'h-8').' cursor-pointer items-center gap-2 rounded-md px-3';
         $initials = fn (string $label) => collect(preg_split('/\s+/u', trim($label), -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
         // The picture of an option: the image, or the initials when the avatar is ''. `$small` is the 16px tag size.
@@ -180,6 +194,18 @@
             'separators' => array_values((array) $tokenSeparators),
             'filterProp' => $optionFilterProp === 'children' ? 'label' : (string) $optionFilterProp,
             'rich' => $rich,
+            'remote' => $remote === null ? null : [
+                'url' => $remote,
+                'param' => (string) $remoteParam,
+                'min' => (int) $minLength,
+                'wait' => (int) $debounce,
+                'map' => (object) $remoteMap,
+                'texts' => [
+                    'loading' => __('ispa-element::element.select.loading'),
+                    'error' => __('ispa-element::element.select.error'),
+                    'short' => trans_choice('ispa-element::element.select.short', (int) $minLength, ['count' => (int) $minLength]),
+                ],
+            ],
         ]);
         $first = $chosen[0] ?? null;
         $firstEntry = $first !== null ? ($known[$first] ?? ['label' => $first, 'html' => null]) : null;
@@ -258,10 +284,13 @@
             @if (filled($attributes->get('aria-label') ?? $placeholder)) aria-label="{{ $attributes->get('aria-label') ?? $placeholder }}" @endif
             data-class-active="bg-surface-sunken forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]"
             data-class-chosen="bg-primary-soft font-semibold"
+            @if ($remote !== null) data-class-disabled="cursor-not-allowed text-ink-faint forced-colors:text-[GrayText]" @endif
             hidden
         >
-            <div class="px-3 py-4 text-center text-ink-faint" data-part="empty" @if ($entries !== []) hidden @endif>{{ $emptyText }}</div>
-            <div role="presentation" data-part="rows">
+            @if ($remote === null)
+                <div class="px-3 py-4 text-center text-ink-faint" data-part="empty" @if ($entries !== []) hidden @endif>{{ $emptyText }}</div>
+            @endif
+            <div @class(['group-data-stale/select:opacity-50' => $remote !== null]) role="presentation" data-part="rows">
                 @php $heading = ''; @endphp
                 @foreach ($entries as $index => $entry)
                     @if ($entry['group'] !== $heading)
@@ -303,6 +332,22 @@
                     </div>
                 @endforeach
             </div>
+            @if ($remote !== null)
+                <div class="px-3 py-3 text-center text-ink-faint data-failed:cursor-pointer data-failed:text-ink" role="presentation" data-part="empty" hidden>{{ $emptyText }}</div>
+                <template data-part="row-template">
+                    <div class="{{ $rowBase }}" role="option" aria-selected="false" data-group="">
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate" data-part="option-content"></span>
+                            @if ($rich)
+                                <span class="block truncate text-xs font-normal text-ink-muted" data-part="option-description"></span>
+                            @endif
+                        </span>
+                        @if ($several)
+                            <svg class="hidden size-3.5 shrink-0 text-primary-ink" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="check"><path d="M3.5 8.5l3 3 6-6.5" /></svg>
+                        @endif
+                    </div>
+                </template>
+            @endif
             @if ($tags)
                 <template data-part="option-template">
                     <div class="{{ $rowBase }}" role="option" aria-selected="false" data-value="" data-label="" data-group="" data-created>
@@ -311,5 +356,8 @@
                 </template>
             @endif
         </div>
+        @if ($remote !== null)
+            <span class="sr-only" role="status" data-part="live"></span>
+        @endif
     </span>
 @endif
