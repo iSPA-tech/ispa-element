@@ -96,7 +96,7 @@
    "stack":{
     "type":"boolean | TableStack",
     "default":"undefined",
-    "doc":"Below this width of its own box (576, 768, 992 or 1200px) the table shows every record as a block of labels and values. `true` is `sm`."
+    "doc":"Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`."
    }
   },
   "events":{
@@ -125,9 +125,9 @@
    "RowSelection":"{ type?: 'checkbox' | 'radio'; selectedRowKeys?: Key[]; onChange?: (keys: Key[], rows: Row[]) => void; onSelect?: (record: Row, selected: boolean, rows: Row[], event: Event) => void; onSelectAll?: (selected: boolean, rows: Row[], changeRows: Row[]) => void; getCheckboxProps?: (record: Row) => { disabled?: boolean; [extra: string]: unknown; }; hideSelectAll?: boolean; columnWidth?: number | string; fixed?: boolean; }",
    "Screen":"\"lg\" | \"md\" | \"sm\" | \"xl\" | \"xs\" | \"xxl\"",
    "SortOrder":"'ascend' | 'descend' | null",
-   "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; /** The screens the column shows on. On the others its values are nowhere; `fold` keeps them. */ responsive?: Screen[]; /** Below this width of the box of the table (768, 992 or 1200px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }",
-   "TableFold":"'md' | 'lg' | 'xl'",
-   "TableStack":"'sm' | 'md' | 'lg' | 'xl'"
+   "TableColumn":"{ title?: unknown; dataIndex?: string | number | Array<string | number>; key?: Key; width?: number | string; fixed?: boolean | 'left' | 'right'; align?: 'left' | 'center' | 'right'; /** A column of numbers: right aligned (an `align` wins) with digits of one width. */ numeric?: boolean; ellipsis?: boolean; sorter?: boolean | ((a: Row, b: Row) => number); sortOrder?: SortOrder; defaultSortOrder?: SortOrder; sortDirections?: SortOrder[]; customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn; }) => VNodeChild; /** The screens the column shows on. On the others its values are nowhere; `fold` keeps them. */ responsive?: Screen[]; /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; className?: string; class?: string; /** Columns under this one: it becomes a header group. */ children?: TableColumn[]; [extra: string]: unknown; }",
+   "TableFold":"'md' | 'lg'",
+   "TableStack":"'sm' | 'md' | 'lg'"
   },
   "importable":{
    "Expandable":false,
@@ -309,7 +309,7 @@
    "rowExpandable":{"type":"function"},
    "rowLabel":{"type":"string | function"},
    "caption":{"type":"string"},
-   "stack":{"type":"boolean | string","values":["sm","md","lg","xl"]}
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],

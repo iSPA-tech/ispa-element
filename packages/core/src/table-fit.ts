@@ -1,10 +1,10 @@
 import { cssLength } from './modal-dialog.ts'
 
-/** The widths of the box of a table: 576, 768, 992 and 1200 pixels, as the screens of the components. */
-export type TableStack = 'sm' | 'md' | 'lg' | 'xl'
-export type TableFold = 'md' | 'lg' | 'xl'
-const STACKS: readonly unknown[] = ['sm', 'md', 'lg', 'xl']
-const FOLDS: readonly TableFold[] = ['md', 'lg', 'xl']
+/** The widths of the box of a table: 576, 768 and 992 pixels, as the screens of the components. */
+export type TableStack = 'sm' | 'md' | 'lg'
+export type TableFold = 'md' | 'lg'
+const STACKS: readonly unknown[] = ['sm', 'md', 'lg']
+const FOLDS: readonly TableFold[] = ['md', 'lg']
 
 /** `true`, or an empty attribute in markup, is `sm`. An unknown size is none. */
 export const tableStack = (asked: unknown): TableStack | undefined => (asked === true || asked === '' ? 'sm' : STACKS.includes(asked) ? (asked as TableStack) : undefined)

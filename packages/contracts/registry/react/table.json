@@ -65,21 +65,21 @@
    "size":{"type":"string","fallback":["'large'"],"doc":"`large`, `middle` or `small`."},
    "stack":{
     "type":"boolean | TableStack",
-    "doc":"Below this width of its own box (576, 768, 992 or 1200px) the table shows every record as a block of labels and values. `true` is `sm`."
+    "doc":"Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`."
    }
   },
   "events":{"onChange":{"type":"(pagination: { current: number; pageSize: number; total: number; }, filters: Record<string, never>, sorter: ITableSorter) => void"}},
   "slots":{"caption":{"type":"ReactNode","doc":"The name of the table for a screen reader."},"emptyText":{"type":"ReactNode","fallback":["<IEmpty simple/>"]}},
   "types":{
    "IPaginationProps":"Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { /** The page, from 1. Left out, the component keeps it. */ current?: number; defaultCurrent?: number; /** Items on a page. Left out, the component keeps it. */ pageSize?: number; defaultPageSize?: number; total?: number; onChange?: (page: number, pageSize: number) => void; /** The text before the pages, from the total and the first and last item number of the page. */ showTotal?: (total: number, range: [ number, number ]) => ReactNode; /** Left out, the page size list shows when there are more than 50 items. */ showSizeChanger?: boolean; pageSizeOptions?: number[]; /** What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen. */ keepOnResize?: 'item' | 'page'; /** Previous, a page field and next, nothing else. */ simple?: boolean; /** One page less on each side of the current page, and jumps of three pages. */ showLessItems?: boolean; /** `base` or `xs`. */ size?: 'base' | 'xs'; disabled?: boolean; /** Pages are then links to these addresses. */ getHref?: (page: number) => string; }",
-   "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); /** The order of the column, kept by the page: a press on the header only calls `onChange` of the table. `null` is no order. One sortable column with this prop, whatever its value, makes the order of the whole table the page's. */ sortOrder?: SortOrder; /** The order at the start, when the table keeps it. The first column that has one counts. */ defaultSortOrder?: SortOrder; /** Below this width of the box of the table (768, 992 or 1200px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; }",
+   "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); /** The order of the column, kept by the page: a press on the header only calls `onChange` of the table. `null` is no order. One sortable column with this prop, whatever its value, makes the order of the whole table the page's. */ sortOrder?: SortOrder; /** The order at the start, when the table keeps it. The first column that has one counts. */ defaultSortOrder?: SortOrder; /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; }",
    "ITableSorter":"{ columnKey?: string; field?: NamePath; order: SortOrder; }",
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number",
    "RowKey<T>":"string | ((record: T, index: number) => string | number)",
    "SortOrder":"'ascend' | 'descend' | null",
-   "TableFold":"'md' | 'lg' | 'xl'",
-   "TableStack":"'sm' | 'md' | 'lg' | 'xl'"
+   "TableFold":"'md' | 'lg'",
+   "TableStack":"'sm' | 'md' | 'lg'"
   },
   "importable":{
    "IPaginationProps":true,
@@ -258,7 +258,7 @@
    "rowExpandable":{"type":"function"},
    "rowLabel":{"type":"string | function"},
    "caption":{"type":"string"},
-   "stack":{"type":"boolean | string","values":["sm","md","lg","xl"]}
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],

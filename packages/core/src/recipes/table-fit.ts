@@ -10,12 +10,10 @@ export const TABLE_BOX_STACK = {
   sm: '[--ispa-table-stack:ispa-table-stack-sm]',
   md: '[--ispa-table-stack:ispa-table-stack-md]',
   lg: '[--ispa-table-stack:ispa-table-stack-lg]',
-  xl: '[--ispa-table-stack:ispa-table-stack-xl]',
 } as const
 export const TABLE_BOX_FOLD = {
   md: '[--ispa-table-fold:ispa-table-fold-md]',
   lg: '[--ispa-table-fold:ispa-table-fold-lg]',
-  xl: '[--ispa-table-fold:ispa-table-fold-xl]',
 } as const
 
 /** The space at the sides of a cell, and what stands before the first column. Always both, as a table inside a table would take those of the outer one. */
@@ -50,12 +48,12 @@ export const TABLE_STACK = {
 
 /** The columns that stay share the tracks of the table; the others stand under them. */
 export const TABLE_FOLD = {
-  table: 'table-folded:grid table-folded:w-full! table-folded:min-w-0! table-fold-xl:grid-cols-(--ispa-table-xl) table-fold-lg:grid-cols-(--ispa-table-lg) table-fold-md:grid-cols-(--ispa-table-md)',
+  table: 'table-folded:grid table-folded:w-full! table-folded:min-w-0! table-fold-lg:grid-cols-(--ispa-table-lg) table-fold-md:grid-cols-(--ispa-table-md)',
   columns: 'table-folded:hidden',
   part: 'table-folded:col-span-full table-folded:grid table-folded:grid-cols-subgrid',
   row: 'table-folded:relative table-folded:col-span-full table-folded:grid table-folded:grid-cols-subgrid table-folded:border-b table-folded:border-border',
   head: 'table-folded:relative table-folded:inset-auto! table-folded:row-start-1 table-folded:before:hidden',
-  cell: 'table-folded:static table-folded:row-start-1 table-folded:content-center table-folded:border-b-0',
+  cell: 'table-folded:static table-folded:row-start-1 table-folded:content-center table-folded:border-b-0 table-folded:bg-transparent',
   'cell-full': 'table-folded:col-span-full table-folded:border-b-0',
 } as const
 
@@ -72,11 +70,5 @@ export const TABLE_FOLD_COLUMN = {
     cell: 'table-fold-lg:row-auto table-fold-lg:col-span-full table-fold-lg:flow-root table-fold-lg:pt-0 table-fold-lg:text-start table-fold-lg:whitespace-normal table-fold-lg:empty:hidden table-fold-lg:ps-[calc(var(--ispa-table-pad,8px)+var(--ispa-table-inset,0px))]',
     head: 'table-fold-lg:sr-only',
     'head-sort': 'table-fold-lg:row-auto table-fold-lg:col-span-full table-fold-lg:pt-0',
-  },
-  xl: {
-    'cell-label': 'table-fold-xl:row-auto table-fold-xl:col-span-full table-fold-xl:flow-root table-fold-xl:pt-0 table-fold-xl:text-start table-fold-xl:whitespace-normal table-fold-xl:empty:hidden table-fold-xl:ps-[calc(var(--ispa-table-pad,8px)+var(--ispa-table-inset,0px)+var(--ispa-table-label,7.5rem))] table-fold-xl:before:float-start table-fold-xl:before:-ms-[var(--ispa-table-label,7.5rem)] table-fold-xl:before:w-[var(--ispa-table-label,7.5rem)] table-fold-xl:before:pe-3 table-fold-xl:before:font-normal table-fold-xl:before:break-words table-fold-xl:before:text-ink-muted table-fold-xl:before:content-[attr(data-label)]',
-    cell: 'table-fold-xl:row-auto table-fold-xl:col-span-full table-fold-xl:flow-root table-fold-xl:pt-0 table-fold-xl:text-start table-fold-xl:whitespace-normal table-fold-xl:empty:hidden table-fold-xl:ps-[calc(var(--ispa-table-pad,8px)+var(--ispa-table-inset,0px))]',
-    head: 'table-fold-xl:sr-only',
-    'head-sort': 'table-fold-xl:row-auto table-fold-xl:col-span-full table-fold-xl:pt-0',
   },
 } as const

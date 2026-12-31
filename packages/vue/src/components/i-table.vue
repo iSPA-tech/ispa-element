@@ -45,7 +45,7 @@ export type TableColumn = {
   customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn }) => VNodeChild
   /** The screens the column shows on. On the others its values are nowhere; `fold` keeps them. */
   responsive?: Screen[]
-  /** Below this width of the box of the table (768, 992 or 1200px) the cell leaves its column and stands under the row, with its label. */
+  /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */
   fold?: TableFold
   /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */
   label?: string | false
@@ -124,7 +124,7 @@ const props = defineProps({
   rowLabel: { type: [String, Function] as PropType<string | ((record: Row, index: number) => unknown)>, default: undefined },
   /** The name of the table for a screen reader. */
   caption: { type: String, default: undefined },
-  /** Below this width of its own box (576, 768, 992 or 1200px) the table shows every record as a block of labels and values. `true` is `sm`. */
+  /** Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`. */
   stack: { type: [Boolean, String] as PropType<boolean | TableStack>, default: undefined },
 })
 

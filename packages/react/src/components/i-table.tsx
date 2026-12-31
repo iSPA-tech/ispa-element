@@ -38,7 +38,7 @@ export interface ITableColumn<Row> {
   sortOrder?: SortOrder
   /** The order at the start, when the table keeps it. The first column that has one counts. */
   defaultSortOrder?: SortOrder
-  /** Below this width of the box of the table (768, 992 or 1200px) the cell leaves its column and stands under the row, with its label. */
+  /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */
   fold?: TableFold
   /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */
   label?: string | false
@@ -69,7 +69,7 @@ export interface ITableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, '
   emptyText?: ReactNode
   /** The name of the table for a screen reader. */
   caption?: ReactNode
-  /** Below this width of its own box (576, 768, 992 or 1200px) the table shows every record as a block of labels and values. `true` is `sm`. */
+  /** Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`. */
   stack?: boolean | TableStack
 }
 
@@ -234,7 +234,7 @@ export function ITable<Row>({
                   const key = keys.get(record)!
                   const selected = chosen.includes(key)
                   return (
-                    <tr key={key} className={parts.row} role={role('row')} aria-selected={rowSelection ? selected : undefined} data-part="row">
+                    <tr key={key} data-row-key={key} className={parts.row} role={role('row')} aria-selected={rowSelection ? selected : undefined} data-part="row">
                       {rowSelection && (
                         <td className={choice.cell} role={role('cell')}>
                           <ICheckbox

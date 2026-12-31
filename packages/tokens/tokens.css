@@ -219,14 +219,8 @@
  */
 @custom-variant table-folded {
   @supports (grid-template-columns: subgrid) {
-    @container ispa-table-fold-xl (width < 75rem) { @slot; }
     @container ispa-table-fold-lg (width < 62rem) { @slot; }
     @container ispa-table-fold-md (width < 48rem) { @slot; }
-  }
-}
-@custom-variant table-fold-xl {
-  @supports (grid-template-columns: subgrid) {
-    @container ispa-table (width < 75rem) { @slot; }
   }
 }
 @custom-variant table-fold-lg {
@@ -240,7 +234,6 @@
   }
 }
 @custom-variant table-stacked {
-  @container ispa-table-stack-xl (width < 75rem) { @slot; }
   @container ispa-table-stack-lg (width < 62rem) { @slot; }
   @container ispa-table-stack-md (width < 48rem) { @slot; }
   @container ispa-table-stack-sm (width < 36rem) { @slot; }

@@ -24,7 +24,7 @@ api:
     rowExpandable: { type: function }
     rowLabel: { type: string | function }
     caption: { type: string }
-    stack: { type: boolean | string, values: [sm, md, lg, xl] }
+    stack: { type: boolean | string, values: [sm, md, lg] }
   slots: [bodyCell, headerCell, emptyText, expandedRowRender]
   events: [change, expand, expandedRowsChange, 'update:expandedRowKeys']
 states: [loading, empty, row-hover, row-selected, column-sorted]
@@ -103,9 +103,9 @@ window. They are in Vue, React and Blade, and start with the release after 2026.
 ```
 
 - **`stack` on the table.** Below the size every record is a block: the first column names it, and each other cell stands on a line with its label. `true` is `sm`.
-  The sizes are `sm` 576px, `md` 768px, `lg` 992px and `xl` 1200px. The header becomes a line with the select-all box and the sort buttons, or leaves the screen
+  The sizes are `sm` 576px, `md` 768px and `lg` 992px. The header becomes a line with the select-all box and the sort buttons, or leaves the screen
   when it has neither.
-- **`fold` on a column** (`md`, `lg` or `xl`). Below the size its cell leaves the column and stands under the row, with its label. The other columns stay a table.
+- **`fold` on a column** (`md` or `lg`). Below the size its cell leaves the column and stands under the row, with its label. The other columns stay a table.
   It needs CSS subgrid (Chrome 117, Safari 16, Firefox 71); an older browser keeps every column and scrolls. A table with header groups does not fold.
 - **`label` on a column** names the value there. Left out, it is the `title` when that is text; a title that is a function, an element or a `headerCell` slot needs a
   `label`. `false` gives the cell the whole line, for buttons. The first column has a label only when it is given one.

@@ -254,7 +254,7 @@
    "rowExpandable":{"type":"function"},
    "rowLabel":{"type":"string | function"},
    "caption":{"type":"string"},
-   "stack":{"type":"boolean | string","values":["sm","md","lg","xl"]}
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],

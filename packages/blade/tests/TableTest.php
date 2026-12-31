@@ -458,7 +458,7 @@ class TableTest extends TestCase
     public function test_the_utilities_of_a_fitted_table_are_those_of_the_core(): void
     {
         $core = file_get_contents(__DIR__.'/../../core/src/recipes/table-fit.ts');
-        $sets = array_filter((new \ReflectionClass(\IspaTech\Element\Blade\TableFit::class))->getConstants(), fn ($value) => $value !== ['md', 'lg', 'xl']);
+        $sets = require __DIR__.'/../resources/views/classes/table-fit.php';
         $ours = [];
         array_walk_recursive($sets, function (string $classes) use (&$ours): void {
             $ours[] = $classes;

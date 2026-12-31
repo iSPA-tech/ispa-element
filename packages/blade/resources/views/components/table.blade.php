@@ -234,16 +234,17 @@
 
     // A table that fits its box. Only the display of the cells changes with its width, in CSS: every cell is there once, whatever the width.
     $stackAt = TableFit::stack($stack);
+    $fitClasses = TableFit::classes();
     // A header group spans columns that would no longer stand side by side, so its columns do not fold.
     $foldAt = count($headerRows) > 1 ? null : TableFit::widest($leaves);
     $fits = $stackAt !== null || $foldAt !== null;
-    $fit = fn (string $stacked, string $folded) => [$foldAt ? TableFit::FOLD[$folded] : '', $stackAt ? TableFit::STACK[$stacked] : ''];
-    $fitColumn = function (array $column, string $part, string $folded) use ($fit, $foldAt) {
-        $fold = $foldAt && isset(TableFit::FOLD_COLUMN[$column['fold'] ?? '']) ? $column['fold'] : null;
+    $fit = fn (string $stacked, string $folded) => [$foldAt ? $fitClasses['FOLD'][$folded] : '', $stackAt ? $fitClasses['STACK'][$stacked] : ''];
+    $fitColumn = function (array $column, string $part, string $folded) use ($fit, $foldAt, $fitClasses) {
+        $fold = $foldAt && isset($fitClasses['FOLD_COLUMN'][$column['fold'] ?? '']) ? $column['fold'] : null;
 
-        return [...$fit($part, $folded), $fold ? TableFit::FOLD_COLUMN[$fold][$part] : ''];
+        return [...$fit($part, $folded), $fold ? $fitClasses['FOLD_COLUMN'][$fold][$part] : ''];
     };
-    $fitStart = fn (string $start) => [...$fit('cell-start', 'cell'), $stackAt ? TableFit::START[$start] : ''];
+    $fitStart = fn (string $start) => [...$fit('cell-start', 'cell'), $stackAt ? $fitClasses['START'][$start] : ''];
     // The first column names the record, so it has no label unless it is given one.
     $labelOf = fn (array $column, int $index) => ! $fits || ($index === 0 && empty($column['label'])) ? null : TableFit::label($column);
     $fitClass = fn (...$parts) => $fits ? new \Illuminate\Support\HtmlString('class="'.$cls(...$parts).'"') : '';
@@ -252,7 +253,7 @@
     $quietHead = ! collect($leaves)->contains(fn ($c) => ! empty($c['sorter'])) && ! ($hasSelection && ! $radio && empty($selection['hideSelectAll']));
     if ($fits) {
         $inset = $hasExpandColumn ? ($hasSelection ? 'both' : 'expand') : ($hasSelection ? 'choice' : 'none');
-        array_push($scrollClass, ...array_filter([TableFit::BOX, TableFit::PAD[$size], TableFit::INSET[$inset], $stackAt ? TableFit::BOX_STACK[$stackAt] : '', $foldAt ? TableFit::BOX_FOLD[$foldAt] : '', 'overflow-x-auto']));
+        array_push($scrollClass, ...array_filter([$fitClasses['BOX'], $fitClasses['PAD'][$size], $fitClasses['INSET'][$inset], $stackAt ? $fitClasses['BOX_STACK'][$stackAt] : '', $foldAt ? $fitClasses['BOX_FOLD'][$foldAt] : '', 'overflow-x-auto']));
         $scrollClass = array_unique($scrollClass);
     }
     if ($foldAt) {
