@@ -3,6 +3,7 @@ title: A range or time still being chosen when the form is sent
 summary: Save commits a complete choice and refuses half of one.
 en: [range draft at submit, incomplete range, unconfirmed choice, save while the picker is open, press outside the picker, cancel a picker]
 vi: [khoảng ngày đang chọn dở, chưa bấm ok đã lưu, chọn dở khi gửi form, chỉ chọn một đầu khoảng]
+group: Forms
 ---
 
 ## Dependencies

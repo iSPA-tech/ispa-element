@@ -3,9 +3,118 @@
  "testedWith": "2026.12.26",
  "patterns": [
   {
+   "id": "account-settings",
+   "title": "Account settings",
+   "summary": "Profile, preferences, theme and password.",
+   "en": [
+    "account settings",
+    "profile page",
+    "user preferences",
+    "theme settings",
+    "dark mode setting",
+    "change password form",
+    "password change"
+   ],
+   "vi": [
+    "cài đặt tài khoản",
+    "trang hồ sơ",
+    "tùy chọn người dùng",
+    "đổi giao diện sáng tối",
+    "đổi mật khẩu",
+    "thông tin cá nhân"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/AccountSettings.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox",
+      "form",
+      "form-item",
+      "input",
+      "select",
+      "skeleton",
+      "theme-switch"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/AccountSettings.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "checkbox",
+      "form-item",
+      "input",
+      "select",
+      "skeleton",
+      "theme-switch"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: use `server-errors` for each form and the theme switch of the Blade package."
+   }
+  },
+  {
+   "id": "activity-list",
+   "title": "Recent activity with an overview chart",
+   "summary": "Entries per day, a date filter and the list.",
+   "en": [
+    "activity feed",
+    "recent activity",
+    "recent records",
+    "overview chart",
+    "activity per day",
+    "bar chart with table",
+    "dashboard date filter"
+   ],
+   "vi": [
+    "hoạt động gần đây",
+    "nhật ký hoạt động",
+    "biểu đồ tổng quan",
+    "biểu đồ theo ngày",
+    "bản ghi mới nhất",
+    "lọc theo ngày"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ActivityOverview.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "range-picker",
+      "spin"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ActivityOverview.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "range-picker",
+      "spin"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
+   }
+  },
+  {
    "id": "audit-history",
    "title": "History of changes, grouped by day",
-   "summary": "Who changed what, before and after, with load more.",
+   "summary": "Who changed what, with load more.",
    "en": [
     "audit history",
     "activity log",
@@ -54,6 +163,53 @@
    }
   },
   {
+   "id": "background-progress",
+   "title": "Progress of a long operation",
+   "summary": "Job progress, resume, cancel and result.",
+   "en": [
+    "background operation progress",
+    "long running job",
+    "export progress",
+    "import progress",
+    "polling status",
+    "cancel job",
+    "job queue progress bar"
+   ],
+   "vi": [
+    "tiến độ tác vụ chạy nền",
+    "tác vụ dài",
+    "xuất dữ liệu",
+    "thanh tiến trình",
+    "hỏi trạng thái định kỳ",
+    "hủy tác vụ"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ExportJob.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ExportJob.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: a Blade page would poll with a script of its own or reload."
+   }
+  },
+  {
    "id": "browser-back",
    "title": "Form values after Back, a reload or autofill",
    "summary": "What a browser puts back into fields, and what the page has to do.",
@@ -80,7 +236,7 @@
   {
    "id": "bulk-selection",
    "title": "Act on selected rows",
-   "summary": "Select rows, confirm once and keep the selection when it fails.",
+   "summary": "Select rows and confirm once.",
    "en": [
     "bulk actions",
     "row selection",
@@ -124,7 +280,7 @@
   {
    "id": "cascading-select",
    "title": "A select that depends on another select",
-   "summary": "The second list follows the first and never shows stale options.",
+   "summary": "A second list that follows the first.",
    "en": [
     "cascading select",
     "dependent select",
@@ -166,7 +322,7 @@
   {
    "id": "confirm-delete",
    "title": "Confirm before deleting",
-   "summary": "A question beside the button; a failed delete stays open and says so.",
+   "summary": "Asks first; a failed delete stays open.",
    "en": [
     "confirm delete",
     "delete confirmation",
@@ -217,7 +373,7 @@
   {
    "id": "create-edit-dialog",
    "title": "Create or edit a record in a dialog",
-   "summary": "One dialog to add and edit; asks before input is lost.",
+   "summary": "Add and edit; asks before input is lost.",
    "en": [
     "create edit record",
     "edit dialog",
@@ -306,7 +462,7 @@
   {
    "id": "dashboard-statistics",
    "title": "Dashboard figures that open a list",
-   "summary": "Each figure loads and fails on its own and links to its list.",
+   "summary": "Figures that load alone and open a list.",
    "en": [
     "dashboard statistics",
     "kpi cards",
@@ -349,7 +505,7 @@
   {
    "id": "date-range-filter",
    "title": "Filter by a date range",
-   "summary": "Filter a list by first and last day, sent as calendar days.",
+   "summary": "Filter a list by first and last day.",
    "en": [
     "date range filter",
     "filter by date",
@@ -394,7 +550,7 @@
   {
    "id": "date-validation",
    "title": "Validate a date and a date range in a form",
-   "summary": "Required, not past, end after start; text that is no date is never sent.",
+   "summary": "Required, not past, end after start.",
    "en": [
     "date validation",
     "date field rules",
@@ -441,7 +597,7 @@
   {
    "id": "editable-cell",
    "title": "Edit a cell of a table in place",
-   "summary": "One cell saves on Enter or blur; a failure keeps the text.",
+   "summary": "Saves one cell; a failure keeps the text.",
    "en": [
     "editable cell",
     "inline edit",
@@ -488,7 +644,7 @@
   {
    "id": "file-upload",
    "title": "File upload",
-   "summary": "Choose files, upload with progress and refuse bad ones early.",
+   "summary": "Upload with progress, refuse bad files.",
    "en": [
     "file upload",
     "upload file",
@@ -510,10 +666,19 @@
       "button",
       "upload"
      ]
+    },
+    "react": {
+     "files": [
+      "react/FileUploadList.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.25 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
   },
@@ -540,7 +705,7 @@
   {
    "id": "form-array",
    "title": "A form with a list of rows",
-   "summary": "Add, remove and reorder rows, with a rule for each row and one for the whole list.",
+   "summary": "Add, remove and reorder checked rows.",
    "en": [
     "form array",
     "dynamic form",
@@ -612,7 +777,7 @@
   {
    "id": "list-states",
    "title": "Loading, empty, error and ready",
-   "summary": "The states of a list, with old rows kept when a reload fails.",
+   "summary": "Loading, empty, error and old rows.",
    "en": [
     "loading state",
     "empty state",
@@ -648,16 +813,24 @@
       "empty",
       "skeleton"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/record-list.blade.php"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "login",
    "title": "Login form",
-   "summary": "Email and password with one request per press and one message for a wrong pair.",
+   "summary": "One request and one message for a wrong pair.",
    "en": [
     "login",
     "sign in",
@@ -714,7 +887,7 @@
   {
    "id": "multi-step-form",
    "title": "A form in several steps",
-   "summary": "Each step is checked, going back keeps values, one submit.",
+   "summary": "Checked steps, values kept, one submit.",
    "en": [
     "multi step form",
     "wizard",
@@ -762,6 +935,56 @@
    }
   },
   {
+   "id": "no-access-and-error",
+   "title": "No access, not found and server error",
+   "summary": "Pages for 403, 404 and 500.",
+   "en": [
+    "permission denied",
+    "access denied page",
+    "forbidden",
+    "403",
+    "404 not found page",
+    "500 server error page",
+    "error page",
+    "no permission"
+   ],
+   "vi": [
+    "không có quyền truy cập",
+    "trang 403",
+    "trang 404",
+    "trang lỗi máy chủ",
+    "không tìm thấy trang",
+    "từ chối truy cập"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ErrorState.vue"
+     ],
+     "components": [
+      "button"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ErrorState.tsx"
+     ],
+     "components": [
+      "button"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/error-state.blade.php"
+     ],
+     "components": [
+      "button"
+     ]
+    }
+   },
+   "unavailable": {}
+  },
+  {
    "id": "number-limits",
    "title": "Number field with a minimum and maximum",
    "summary": "min and max replace a typed value without a message.",
@@ -784,7 +1007,7 @@
   {
    "id": "permissions-matrix",
    "title": "Matrix of permissions by role",
-   "summary": "A table of checkboxes with group select; saves only the changes.",
+   "summary": "Checkboxes by role; saves only changes.",
    "en": [
     "permissions matrix",
     "roles and permissions",
@@ -849,7 +1072,7 @@
   {
    "id": "record-detail",
    "title": "A table with a record detail dialog",
-   "summary": "Open, edit or delete a record, keeping the focus.",
+   "summary": "Open, edit or delete, keeping focus.",
    "en": [
     "record detail",
     "master detail",
@@ -954,19 +1177,25 @@
   },
   {
    "id": "responsive-admin-page",
-   "title": "Admin page whose menu becomes a drawer",
-   "summary": "Skip link, side menu or drawer by width, page heading and focus.",
+   "title": "Application shell for an admin page",
+   "summary": "Side menu or drawer, breadcrumb, actions.",
    "en": [
     "responsive admin layout",
     "app shell",
+    "application shell",
     "sidebar navigation",
+    "collapsible sidebar",
+    "breadcrumb and page heading",
+    "action toolbar",
     "hamburger menu drawer",
     "mobile navigation",
     "skip link"
    ],
    "vi": [
     "bố cục trang quản trị",
+    "khung ứng dụng",
     "menu bên trái",
+    "thu gọn menu",
     "menu trên điện thoại",
     "khung trang quản trị",
     "thanh điều hướng thu gọn"
@@ -977,6 +1206,7 @@
       "vue/AdminPage.vue"
      ],
      "components": [
+      "breadcrumb",
       "button",
       "drawer"
      ]
@@ -986,19 +1216,28 @@
       "react/AdminPage.tsx"
      ],
      "components": [
+      "breadcrumb",
+      "button",
+      "drawer"
+     ]
+    },
+    "blade": {
+     "files": [
+      "blade/admin-shell.blade.php"
+     ],
+     "components": [
+      "breadcrumb",
       "button",
       "drawer"
      ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "responsive-table",
    "title": "A table that works on a phone",
-   "summary": "Scroll with a fixed action, or cards on a phone.",
+   "summary": "Scroll with a fixed action, or cards.",
    "en": [
     "responsive table",
     "mobile table",
@@ -1056,6 +1295,58 @@
    "unavailable": {}
   },
   {
+   "id": "retry-operation",
+   "title": "Retry a failed load or send",
+   "summary": "Repeats a failure, never sends twice.",
+   "en": [
+    "retry failed operation",
+    "retry button",
+    "try again after error",
+    "pending state",
+    "failed save",
+    "idempotency key",
+    "resend",
+    "prevent double send on retry"
+   ],
+   "vi": [
+    "thử lại thao tác lỗi",
+    "gửi lại",
+    "nút thử lại",
+    "trạng thái đang gửi",
+    "gửi lỗi",
+    "tránh gửi hai lần khi thử lại"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/SendQueue.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "tag"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/SendQueue.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "tag"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: a Blade page repeats an action with a new request; use `send-once` on its form."
+   }
+  },
+  {
    "id": "same-field-names",
    "title": "Several forms with the same field names",
    "summary": "Blade: form-key keeps old input and errors in the form that was sent.",
@@ -1083,7 +1374,7 @@
   {
    "id": "search-filters-url",
    "title": "Search and filters kept in the address",
-   "summary": "Filters live in the URL: reload, sharing and Back keep the list.",
+   "summary": "Filters in the URL survive reload and Back.",
    "en": [
     "search and filters",
     "filter list",
@@ -1123,11 +1414,19 @@
       "select",
       "spin"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/filtered-list.blade.php"
+     ],
+     "components": [
+      "button",
+      "empty",
+      "input"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "send-once",
@@ -1156,7 +1455,7 @@
   {
    "id": "server-errors",
    "title": "Server validation errors in a form",
-   "summary": "Shows a 422 answer at its fields and keeps the typed values.",
+   "summary": "A 422 answer at its fields, values kept.",
    "en": [
     "server validation",
     "422 errors",
@@ -1218,7 +1517,7 @@
   {
    "id": "server-pagination",
    "title": "Table with pages from the server",
-   "summary": "A table that asks the server for one page and shows only the newest answer.",
+   "summary": "One page at a time; only the newest answer.",
    "en": [
     "server side pagination",
     "paginated table",
@@ -1271,7 +1570,7 @@
   {
    "id": "status-badge",
    "title": "Status badge",
-   "summary": "One map from a domain status to a word and a colour.",
+   "summary": "One map from status to word and colour.",
    "en": [
     "status badge",
     "status tag",
@@ -1336,7 +1635,7 @@
   {
    "id": "unsaved-changes",
    "title": "Guard unsaved changes on a full page",
-   "summary": "Asks before a changed page is left, with a router or not.",
+   "summary": "Asks before a changed page is left.",
    "en": [
     "unsaved changes on a page",
     "leave page warning",
@@ -1375,11 +1674,21 @@
       "modal",
       "textarea"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/guarded-form.blade.php"
+     ],
+     "components": [
+      "button",
+      "form",
+      "form-item",
+      "input",
+      "textarea"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "upgrade",

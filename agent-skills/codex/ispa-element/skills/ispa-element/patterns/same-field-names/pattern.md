@@ -3,6 +3,7 @@ title: Several forms with the same field names
 summary: Blade: form-key keeps old input and errors in the form that was sent.
 en: [same field name, several forms on one page, form per table row, old input, every form shows the same error, form-key, error bag, laravel shows the error at the right form]
 vi: [trùng tên field, nhiều form trùng field, nhiều form trên một trang, dữ liệu cũ, form nào cũng hiện lỗi, laravel hiển thị lỗi đúng form]
+group: Forms
 ---
 
 ## Dependencies

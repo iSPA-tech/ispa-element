@@ -6,6 +6,7 @@ vi: [chọn từ máy chủ, tìm và chọn người dùng, chọn có tìm ki�
 vue: [select]
 react: [form-item, select]
 no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+group: Forms
 ---
 
 ## Dependencies

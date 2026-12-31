@@ -3,6 +3,7 @@ title: Focus after a page reload
 summary: Blade: a dialog open after a reload names its opener.
 en: [focus after reload, focus after redirect, return focus to the opener, dialog open after validation error, opener]
 vi: [focus sau khi tải lại trang, mất focus sau reload, mở lại hộp thoại sau lỗi validate, trả focus về nút mở]
+group: Navigation
 ---
 
 ## Dependencies

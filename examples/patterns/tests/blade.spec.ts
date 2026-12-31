@@ -1,6 +1,7 @@
 // The Blade patterns: server-rendered HTML with the Alpine plugin. Form posts are caught and counted.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const open = async (page: Page, name: string, query = '') => {
   const errors: string[] = []
@@ -182,4 +183,104 @@ test('server-errors', async ({ page }) => {
   await page.waitForTimeout(900)
   expect(posts).toHaveLength(1)
   expect(errors).toEqual([])
+})
+
+test('responsive-admin-page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  const errors = await open(page, 'responsive-admin-page')
+  await expect(page.getByRole('heading', { level: 1, name: 'People' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
+  await axe(page)
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  const drawer = page.getByRole('dialog', { name: 'Menu' })
+  await menu.press('Enter')
+  await expect(drawer.getByRole('link', { name: 'People' })).toHaveAttribute('aria-current', 'page')
+  await axe(page)
+  await page.keyboard.press('Escape')
+  await expect(drawer).toBeHidden()
+  await expect(menu).toBeFocused()
+  await menu.click()
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await expect(drawer).toBeHidden()
+  const side = page.getByRole('navigation', { name: 'Main' })
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await expect(side).toBeHidden()
+  await page.reload()
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
+  await expect(side).toBeVisible()
+  await axe(page)
+  expect(errors).toEqual([])
+})
+
+for (const [name, title] of [['no-access-and-error', 'You do not have access'], ['no-access-and-error-500', 'Something went wrong']]) {
+  test(name!, async ({ page }) => {
+    const errors = await open(page, name!)
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+    await axe(page)
+    expect(errors).toEqual([])
+  })
+}
+
+test('search-filters-url', async ({ page }) => {
+  const errors = await open(page, 'search-filters-url')
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('invited')
+  await expect(page.getByRole('search')).toBeVisible()
+  await axe(page)
+  // The form is a GET: the filters end up in the address.
+  await name.fill('br')
+  await name.press('Enter')
+  await expect(page).toHaveURL(/search-filters-url\.html\?q=br&status=invited/)
+  await expect(page.getByRole('link', { name: 'Clear' })).toHaveAttribute('href', '/public-blade/search-filters-url.html')
+  expect(errors).toEqual([])
+  await open(page, 'search-filters-url-empty')
+  await expect(page.getByText('Nothing matches these filters.')).toBeVisible()
+  await axe(page)
+})
+
+test('list-states', async ({ page }) => {
+  for (const [name, text] of [['list-states', 'Person 1'], ['list-states-empty', 'No people yet.'], ['list-states-failed', 'The list did not load.']]) {
+    const errors = await open(page, name!)
+    await expect(page.getByText(text!, { exact: true })).toBeVisible()
+    await axe(page)
+    expect(errors).toEqual([])
+  }
+  await page.getByRole('link', { name: 'Retry' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(4)
+})
+
+test('unsaved-changes', async ({ page }) => {
+  const posts = await catchPosts(page, '**/profile')
+  const errors = await open(page, 'unsaved-changes')
+  const asked: string[] = []
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.type())
+    void dialog.dismiss()
+  })
+  await axe(page)
+  // Unchanged: leaving asks nothing.
+  await page.reload()
+  await page.waitForTimeout(300)
+  expect(asked).toEqual([])
+  await page.getByRole('textbox', { name: 'Name' }).pressSequentially(' x')
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
+  await axe(page)
+  await page.evaluate(() => void setTimeout(() => location.assign('/public-blade/list-states.html')))
+  await expect.poll(() => asked).toEqual(['beforeunload'])
+  await expect(page).toHaveURL(/unsaved-changes/)
+  // Saving asks nothing.
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => posts.length).toBe(1)
+  expect(asked).toEqual(['beforeunload'])
+  expect(errors).toEqual([])
+  await open(page, 'unsaved-changes-refused')
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
+  await axe(page)
+})
+
+test('the preview runs the script that the Blade shell tells a developer to copy', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const code = read('../src/admin-shell.js').split('\n').slice(1).join('\n').replace('export default adminShell', "Alpine.data('adminShell', adminShell)")
+  expect(read('../../../agent-skills/shared/patterns/responsive-admin-page/blade/admin-shell.blade.php')).toContain(code.trim())
 })

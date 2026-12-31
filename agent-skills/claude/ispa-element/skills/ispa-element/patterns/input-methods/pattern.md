@@ -3,6 +3,7 @@ title: Typing Vietnamese and other input methods
 summary: Search, Enter and values while Telex or pinyin composes a word.
 en: [typing vietnamese in a select, input method, ime, telex, composition, enter confirms while typing, pinyin, android keyboard search]
 vi: [gõ tiếng việt, gõ telex trong select, bộ gõ, gõ có dấu, đang gõ dở bị chọn, bàn phím điện thoại]
+group: Forms
 ---
 
 ## Dependencies

@@ -3,6 +3,7 @@ title: Management page with list, create, edit and delete
 summary: Which patterns make a whole CRUD page, and in which order.
 en: [crud, crud page, management page, admin page for records, reader management page, list create edit delete, manage users page]
 vi: [trang quản lý, tạo trang quản lý, quản lý độc giả, quản lý người dùng, thêm sửa xóa, trang danh sách có thêm sửa xóa]
+group: Data management
 ---
 
 ## Dependencies

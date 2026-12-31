@@ -125,7 +125,7 @@ test('the command lists, explains, finds and prints source only when an adapter 
   assert.doesNotMatch(about, /<script|import \{/)
   assert.match(lookup(root, 'pattern', 'login', '--adapter', 'vue').out, /--- vue\/LoginForm\.vue\n<script setup/)
   assert.match(lookup(root, 'pattern', 'xác', 'nhận', 'xóa').out, /confirm-delete/)
-  assert.match(lookup(root, 'pattern', 'file-upload', '--adapter', 'react').out, /NOT AVAILABLE for react\..*no upload component/)
+  assert.match(lookup(root, 'pattern', 'date-validation', '--adapter', 'react').out, /NOT AVAILABLE for react\..*no form component/)
   assert.match(lookup(root, 'pattern', 'login', '--adapter', 'svelte').out, /NOT AVAILABLE for svelte\. No svelte version/)
   assert.match(lookup(root, 'pattern', 'kanban', 'board').out, /^NO PATTERN/)
 })

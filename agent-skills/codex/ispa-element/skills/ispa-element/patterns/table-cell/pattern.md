@@ -3,6 +3,7 @@ title: Buttons and components in a table cell
 summary: Blade: @ispaCell draws a column with any Blade.
 en: [table action, action column, component in a table cell, button in a table row, blade table cell, ispaCell, HtmlString in table]
 vi: [nút trong bảng, cột thao tác, component trong ô bảng, hiển thị badge trong bảng]
+group: Data management
 ---
 
 ## Dependencies
