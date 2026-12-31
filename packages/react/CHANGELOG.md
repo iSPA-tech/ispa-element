@@ -1,5 +1,18 @@
 # @ispa-tech/element-react
 
+## 2026.12.27
+
+### Patch Changes
+
+- 43acf51: The month and year buttons in the head of a calendar are named after what they show ("December", "2026"), and so is the grid below them. "Choose a month" and "Choose a year" are their description. In Vue, React, HTML and Blade.
+- 269d8c9: A link button and the suggestion of an input keep their readable colour under the pointer and change their underline. In the dark theme the hover colour had a contrast of 3.06:1.
+- 5accc35: A tap on a toast or a notification no longer holds it for ever on a touch screen. Only a mouse or a pen over it stops its clock, and the focus as before. In Vue, React and Blade.
+- Updated dependencies [e7acc9e]
+- Updated dependencies [269d8c9]
+- Updated dependencies [5accc35]
+  - @ispa-tech/element-core@2026.12.27
+  - @ispa-tech/element-css@2026.12.27
+
 ## 2026.12.26
 
 ### Minor Changes

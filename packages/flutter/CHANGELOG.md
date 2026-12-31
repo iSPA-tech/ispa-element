@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.27
+
+No change since 2026.12.26.
+
 ## 2026.12.26
 
 No change since 2026.12.25.

@@ -55,8 +55,11 @@ type State = Magics & { isOpen: boolean; waiting: boolean; show: (loaded?: boole
 function toRefused(dialog: HTMLElement) {
   if (dialog.querySelector('[autofocus]')) return
   for (const field of dialog.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
-    field.focus()
-    if (document.activeElement === field) return
+    // A refused group (radio, rate) takes no focus itself: the chosen control in it does, or else the first that can.
+    for (const target of [field, field.querySelector<HTMLElement>(':checked'), ...field.querySelectorAll<HTMLElement>('input, button, select, textarea, [tabindex]')]) {
+      target?.focus()
+      if (target && document.activeElement === target) return
+    }
   }
 }
 

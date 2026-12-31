@@ -62,4 +62,12 @@ describe('markup of a server is taken over without a mismatch', () => {
     expect(await takeOver(IPopover, { modelValue: true }, { default: trigger, content: () => 'From the start' })).toEqual([])
     await vi.waitFor(() => expect(document.body.textContent).toContain('From the start'))
   })
+
+  it('and a tooltip that is open from the start describes its trigger', async () => {
+    expect(await takeOver(ITooltip, { title: 'Help', open: true }, { default: trigger })).toEqual([])
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Help'))
+    await nextTick()
+    const id = document.querySelector('button')!.getAttribute('aria-describedby')
+    expect(id && document.getElementById(id)!.textContent).toContain('Help')
+  })
 })

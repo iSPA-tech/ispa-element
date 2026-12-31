@@ -93,7 +93,7 @@ export function confirmDialog(options: ConfirmOptions = {}): Promise<boolean> {
       dialog.setAttribute('aria-describedby', content.id)
     }
     // With a text to type, OK waits for it; the focus then starts in the field.
-    const expected = (options.confirmText ?? '').trim()
+    const expected = String(options.confirmText ?? '').trim()
     let field: HTMLInputElement | null = null
     if (expected) {
       const wrap = part('div', CONFIRM_CLASSES.field, 'confirm-text')
