@@ -93,3 +93,12 @@ describe('reduced motion', () => {
     expect(tokensSource).toMatch(/prefers-reduced-motion: reduce[^}]*animation-iteration-count: 1 !important/)
   })
 })
+
+describe('the rules for the whole page', () => {
+  it('leave a part of the page alone that says so, and weigh no more for that', () => {
+    const page = tokensSource.slice(tokensSource.indexOf('@layer base {'))
+    const off = '[data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *'
+    expect(page).toContain(`:focus-visible:not(:where(${off})) {`)
+    expect(page.match(/:where\(:not\(\[data-ispa-page-styles="off"\]/g)).toHaveLength(3)
+  })
+})

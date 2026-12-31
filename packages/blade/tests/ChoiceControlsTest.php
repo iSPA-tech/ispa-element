@@ -422,12 +422,12 @@ class ChoiceControlsTest extends TestCase
         $this->assertFalse($plain->query('//body/*')->item(0)->hasAttribute('x-data'));
     }
 
-    /** The options object of `ispaCheckboxGroup(JSON.parse('...'))`, as the page script reads it. */
+    /** The options object of `ispaCheckboxGroup({…})`, as the page script reads it. */
     private function groupConfig(string $attribute): array
     {
-        $this->assertSame(1, preg_match("/^ispaCheckboxGroup\\(JSON\\.parse\\('(.*)'\\)\\)$/", $attribute, $m));
+        $this->assertSame(1, preg_match('/^ispaCheckboxGroup\((.*)\)$/', $attribute, $m));
 
-        return json_decode(json_decode('"'.$m[1].'"'), true);
+        return json_decode(str_replace("'", '"', $m[1]), true);
     }
 
     public function test_checkbox_group_max_text_is_translated(): void

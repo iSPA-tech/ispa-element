@@ -62,8 +62,8 @@
             class="-me-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm transition-colors duration-fast hover:bg-current/15 motion-reduce:transition-none"
             aria-label="{{ __('ispa-element::element.tag.close') }}"
             data-part="close"
-            x-data
-            x-on:click="const tag = $el.closest('.i-tag'); if (tag.dispatchEvent(new CustomEvent('close', { bubbles: true, cancelable: true, detail: $event }))) { const all = [...tag.parentElement.querySelectorAll(':scope > .i-tag > [data-part=close]')], at = all.indexOf($el); if (document.activeElement === $el) (all[at + 1] ?? all[at - 1])?.focus(); tag.remove() }"
+            x-data="ispaTag"
+            x-on:click="close($event)"
         >
             <svg class="size-3" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ \IspaTech\Element\Blade\Support::CLOSE_ICON }}" /></svg>
         </button>

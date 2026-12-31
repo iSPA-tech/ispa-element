@@ -59,6 +59,15 @@ Dark values go under `.dark, [data-theme="dark"]`.
 
 - One focus rule: `:focus-visible` gets a 2px outline in `--color-focus`.
 - A reduced-motion clamp: under `prefers-reduced-motion: reduce`, animations and transitions take 0.01ms.
+
+Both rules hold for the whole page, so a link or a button of the page itself gets the same ring. In a project that has pages or parts with styles of their own, `data-ispa-page-styles="off"` on such a part (or on `<body>`) keeps them out of it:
+
+```html
+<div data-ispa-page-styles="off">…the old part of the page…</div>
+```
+
+Do not put it around iSPA Element components: most of them take their focus ring from this rule. A page without Tailwind does not need it, because the files of `@ispa-tech/element-css` have no rule for the page.
+
 - The expressive motion preset: `data-motion="expressive"` on `<html>` or any ancestor gives longer durations and a spring for selection.
 
 ## License

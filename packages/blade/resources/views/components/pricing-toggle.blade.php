@@ -36,7 +36,7 @@
         ['label' => __('ispa-element::element.pricing.monthly'), 'value' => 'monthly'],
         ['label' => __('ispa-element::element.pricing.yearly'), 'value' => 'yearly'],
     ];
-    $config = \Illuminate\Support\Js::from([
+    $config = \IspaTech\Element\Blade\Js::from([
         'plans' => array_map(fn ($item) => ['name' => $item['name'], 'monthly' => $item['monthly'], 'yearly' => $item['yearly']], $plans),
         'plan' => $plan,
         'cycle' => $cycle,

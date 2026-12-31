@@ -16,7 +16,7 @@
 @php
     $name = $label !== '' ? $label : __('ispa-element::element.qr_code.label');
     $level = $icon !== '' ? 'H' : (in_array($ecc, ['L', 'M', 'Q', 'H'], true) ? $ecc : 'M');
-    $config = \Illuminate\Support\Js::from(['value' => (string) $value, 'ecc' => $level]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => (string) $value, 'ecc' => $level]);
     $side = (int) $size.'px';
 @endphp
 <div {{ $attributes->class('i-qr-code inline-flex flex-col items-start gap-2') }} data-state="loading" x-data="ispaQrCode({{ $config }})">

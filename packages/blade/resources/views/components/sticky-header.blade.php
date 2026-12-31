@@ -12,7 +12,7 @@
 ])
 @php
     $tag = preg_match('/^[a-z][a-z0-9]*$/i', (string) $as) ? strtolower((string) $as) : 'header';
-    $config = \Illuminate\Support\Js::from(['hide' => (bool) $hide, 'offset' => (int) $offset]);
+    $config = \IspaTech\Element\Blade\Js::from(['hide' => (bool) $hide, 'offset' => (int) $offset]);
     $classes = ['i-sticky-header sticky top-0 z-30 bg-surface transition-[translate] duration-base ease-standard data-[state=hidden]:-translate-y-full data-[state=hidden]:focus-within:translate-y-0'];
     if ($elevate) {
         $classes[] = 'border-b border-transparent not-data-[state=top]:border-border not-data-[state=top]:shadow-md';

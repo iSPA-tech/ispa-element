@@ -250,8 +250,9 @@ export async function buildRecipeCss(recipe: Recipe): Promise<string> {
     )
 
   // The margin around a block is the page's, and any class of the page may set it. In the layer of Tailwind's own reset even a utility
-  // wins over this rule, which is only for the margin a browser gives a bare button.
-  if (recipe.reset) root.append(postcss.parse(`@layer base { .${recipe.block} { margin: 0; } }`).nodes)
+  // wins over this rule, which is only for the margin a browser gives a bare button. It is a layer inside `base`, not `base` itself:
+  // Tailwind 3 takes `@layer base` for its own directive and refuses to build a file that has it without `@tailwind base`.
+  if (recipe.reset) root.append(postcss.parse(`@layer base.ispa { .${recipe.block} { margin: 0; } }`).nodes)
 
   return print(root.toString(), recipe.block)
 }
@@ -275,13 +276,16 @@ export async function buildTokensCss(): Promise<string> {
   return print(root.toString(), 'tokens')
 }
 
-/** The rules of one container query stand together at the end, each query where it came first. Without it a table would repeat every query for every part. */
+/**
+ * The rules of one container query stand together at the end, each query where it came first. Without it a table would repeat every query for
+ * every part. `@supports` stays where it is: a rule after it, such as the one for reduced motion, may have to win over it.
+ */
 function gatherQueries(css: string): string {
   const root = postcss.parse(css)
   const gather = (parent: Root | AtRule): void => {
     const first = new Map<string, AtRule>()
     for (const node of [...(parent.nodes ?? [])]) {
-      if (node.type !== 'atrule' || !['container', 'supports'].includes(node.name)) continue
+      if (node.type !== 'atrule' || node.name !== 'container') continue
       const same = first.get(condition(node))
       if (same) same.append(...node.nodes!)
       else first.set(condition(node), node.clone())

@@ -603,7 +603,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('ispaButtonDone(', $html);
         $this->assertStringContainsString('Đã xong', $html);
         $data = html_entity_decode($this->root($html)->getAttribute('x-data'));
-        $this->assertStringContainsString('\u0022doneFor\u0022:1500', $data);
+        $this->assertStringContainsString("'doneFor':1500", $data);
         $this->assertStringContainsString('bg-success', $data);
         $this->assertStringContainsString('bg-primary', $data);
     }

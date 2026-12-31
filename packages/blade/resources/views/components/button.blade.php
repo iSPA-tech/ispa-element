@@ -189,7 +189,7 @@
         $bindings += ['href' => $url ?: null, 'tabindex' => $disabled ? '-1' : null];
     }
     // motion-reduce: an infinite spin never settles under the tokens clamp and would flicker; the ring is static there.
-    $doneConfig = \Illuminate\Support\Js::from(['look' => $enabledLook, 'doneLook' => $doneLook, 'doneFor' => max(0, (int) $doneFor)]);
+    $doneConfig = \IspaTech\Element\Blade\Js::from(['look' => $enabledLook, 'doneLook' => $doneLook, 'doneFor' => max(0, (int) $doneFor)]);
     // An icon of the page keeps its 16px in every state. Without one the button is as wide as its label (the negative margin
     // takes the gap back), and the slot grows for the check when the script sets `data-state="done"`.
     $hasIcon = trim(is_string($icon) || $icon instanceof \Illuminate\Contracts\Support\Htmlable ? (string) $icon : '') !== '';

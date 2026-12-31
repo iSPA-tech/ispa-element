@@ -297,10 +297,13 @@
   color-scheme: dark;
 }
 
-/* One focus rule for every component. */
+/*
+ * One focus rule for every component. It holds for the whole page, so that a link or a button of the page itself gets the same ring; a part of
+ * the page with styles of its own is left alone by data-ispa-page-styles="off" on it.
+ */
 @layer base {
-  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  :focus-visible:not(:where([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *)) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *)), :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *))::before, :where(:not([data-ispa-page-styles="off"], [data-ispa-page-styles="off"] *))::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 }

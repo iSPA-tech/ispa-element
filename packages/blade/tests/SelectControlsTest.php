@@ -260,7 +260,7 @@ class SelectControlsTest extends TestCase
         // The chosen value, and the content Alpine copies into the field, are the label only.
         $this->assertSame('Trần Thị Bình', trim($dom->query('//*[@data-part="value"]')->item(0)->textContent));
         $this->assertSame('Nguyễn Văn An', trim($dom->query('.//*[@data-part="option-content"]', $first)->item(0)->textContent));
-        $this->assertStringContainsString('u0022rich\u0022:true', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString("'rich':true", $this->root($html)->getAttribute('x-data'));
     }
 
     public function test_combobox_tags_show_the_small_avatar(): void
@@ -280,7 +280,7 @@ class SelectControlsTest extends TestCase
         $dom = $this->dom($html);
         $this->assertStringContainsString('h-8', $dom->query('//*[@role="option"]')->item(0)->getAttribute('class'));
         $this->assertSame(0, $dom->query('//*[@data-part="option-avatar" or @data-part="option-description"]')->length);
-        $this->assertStringContainsString('u0022rich\u0022:false', $this->root($html)->getAttribute('x-data'));
+        $this->assertStringContainsString("'rich':false", $this->root($html)->getAttribute('x-data'));
         // The native select shows the label only.
         $native = $this->render('<x-ispa::select name="owner" :options="'.self::PEOPLE.'" />');
         $this->assertSame(0, $this->dom($native)->query('//img')->length);
@@ -357,7 +357,7 @@ class SelectControlsTest extends TestCase
         $this->assertSame([['student_id', '7']], $this->posted($html));
         $this->assertSame('Student <7>', trim($dom->query('//*[@data-part="value"]')->item(0)->textContent));
         $this->assertSame(1, $dom->query('//*[@data-part="rows"]//*[@role="option"]')->length);
-        $this->assertStringContainsString('"url":"\/students?active=1","param":"q","min":0,"wait":300,"map":{}', html_entity_decode(json_decode('"'.preg_replace('/^.*JSON\.parse\(\'(.*?)\'\).*$/s', '$1', html_entity_decode($html, ENT_QUOTES)).'"') ?? ''));
+        $this->assertStringContainsString("'url':'\/students?active=1','param':'q','min':0,'wait':300,'map':{}", html_entity_decode($html, ENT_QUOTES));
         $this->assertSame(1, $dom->query('//*[@role="status" and @data-part="live"]')->length);
     }
 

@@ -21,7 +21,7 @@
         'copied' => $copiedLabel ?: __('ispa-element::element.copy.copied'),
         'failed' => $failedLabel ?: __('ispa-element::element.copy.failed'),
     ];
-    $config = \Illuminate\Support\Js::from(['value' => (string) $value, 'target' => (string) $target, 'timeout' => (int) $timeout]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => (string) $value, 'target' => (string) $target, 'timeout' => (int) $timeout]);
     $icon = 'absolute size-4 expressive:transition-[scale,opacity] expressive:duration-fast expressive:ease-spring';
 @endphp
 <span {{ $attributes->class('i-copy-button group inline-flex') }} data-state="idle" x-data="ispaCopyButton({{ $config }})" data-labels="{{ json_encode($labels, JSON_UNESCAPED_UNICODE) }}">

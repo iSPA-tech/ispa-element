@@ -183,7 +183,7 @@
         $tagHtml = fn (string $label, string $item) => '<span class="'.$tagClass.'" data-part="tag" data-value="'.e($item).'">'.(isset($known[$item]) ? $avatarHtml($known[$item], true) : '').'<span class="truncate" data-part="tag-label">'.e($label).'</span>'
             .($disabled ? '' : '<button type="button" tabindex="-1" class="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-faint hover:text-ink" aria-label="'.e($removeLabel).'" data-part="tag-remove">'.$closeIcon.'</button>').'</span>';
         // What Alpine reads back: the values, and how the control behaves.
-        $config = \Illuminate\Support\Js::from([
+        $config = \IspaTech\Element\Blade\Js::from([
             'value' => $several ? $chosen : ($chosen[0] ?? null),
             'multiple' => $several,
             'tags' => $tags,

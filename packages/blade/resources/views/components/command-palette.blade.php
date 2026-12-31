@@ -24,7 +24,7 @@
     $uid = Support::id('command-palette');
     $name = $label !== '' ? $label : __('ispa-element::element.command_palette.label');
     $hint = $placeholder !== '' ? $placeholder : __('ispa-element::element.command_palette.placeholder');
-    $config = \Illuminate\Support\Js::from(['hotkey' => (string) $hotkey]);
+    $config = \IspaTech\Element\Blade\Js::from(['hotkey' => (string) $hotkey]);
     $startOpen = $open || $modelValue === true;
 @endphp
 <div {{ $attributes->class('i-command-palette') }} x-data="ispaCommandPalette({{ $config }})" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:ispa-command-palette.window' => 'toggle($event.detail)']) }} @if ($startOpen) {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-init' => '$nextTick(() => open())']) }} @endif>

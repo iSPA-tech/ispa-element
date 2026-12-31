@@ -14,7 +14,7 @@
     $count = max(1, (int) $lines);
     $more = $moreLabel !== '' ? $moreLabel : __('ispa-element::element.read_more.more');
     $less = $lessLabel !== '' ? $lessLabel : __('ispa-element::element.read_more.less');
-    $config = \Illuminate\Support\Js::from(['lines' => $count]);
+    $config = \IspaTech\Element\Blade\Js::from(['lines' => $count]);
 @endphp
 <div {{ $attributes->class('i-read-more') }} data-state="collapsed" x-data="ispaReadMore({{ $config }})" x-bind:data-state="expanded ? 'expanded' : 'collapsed'">
     <div id="{{ $id }}" class="overflow-hidden line-clamp-[var(--lines)]" x-bind:class="{ 'line-clamp-none': expanded, 'line-clamp-[var(--lines)]': ! expanded }" style="--lines: {{ $count }}" data-part="body">{{ $slot }}</div>

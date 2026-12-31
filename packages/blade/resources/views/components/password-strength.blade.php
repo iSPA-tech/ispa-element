@@ -15,7 +15,7 @@
     $min = is_numeric($minLength) ? max(0, (int) $minLength) : 8;
     $known = ['length', 'lower', 'upper', 'number', 'symbol'];
     $shown = array_values(array_filter(is_array($rules) ? $rules : [], fn ($rule) => in_array($rule, $known, true)));
-    $config = \Illuminate\Support\Js::from([
+    $config = \IspaTech\Element\Blade\Js::from([
         'for' => (string) $for,
         'value' => (string) $value,
         'minLength' => $min,
@@ -47,7 +47,7 @@
     </div>
     <ul class="m-0 grid list-none gap-1 p-0" data-part="rules">
 @foreach ($shown as $rule)
-        <li class="group/rule flex items-center gap-2 text-ink-muted data-[met=true]:text-ink" data-rule="{{ $rule }}" data-met="false" x-bind:data-met="String(isMet('{{ $rule }}'))" data-part="rule">
+        <li class="group/rule flex items-center gap-2 text-ink-muted data-[met=true]:text-ink" data-rule="{{ $rule }}" data-met="false" x-bind:data-met="isMet('{{ $rule }}') ? 'true' : 'false'" data-part="rule">
             <svg class="size-4 shrink-0 text-ink-faint group-data-[met=true]/rule:hidden" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-part="rule-icon"><circle cx="8" cy="8" r="2" /></svg>
             <svg class="hidden size-4 shrink-0 text-success group-data-[met=true]/rule:block" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="rule-icon"><path d="M3.5 8.5l3 3 6-7" /></svg>
             <span>{{ str_replace('{n}', (string) $min, $words[$rule]) }}</span>

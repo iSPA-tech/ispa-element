@@ -23,6 +23,17 @@ npm install @ispa-tech/element-css
 | `badge.css`, `card.css` and so on | The rules of one component, and nothing outside its class. The README of `@ispa-tech/element-react` lists the files of each component. |
 | `all.css` | The tokens and every component, for a page that would rather have one file. |
 
+## Next to the CSS of a project
+
+The files work without Tailwind, next to Tailwind 4 and next to Tailwind 3, imported before or after the project's own CSS. (Tailwind 3 works in the releases after 2026.12.27. Earlier files stopped its build with "`@layer base` is used but no matching `@tailwind base` directive is present".)
+
+They change nothing outside the components: the headings, links, fields, buttons and tables of the page look the same with and without them, and keep their focus ring. Two things to know:
+
+- `.dark` or `[data-theme="dark"]` on `<html>` also sets `color-scheme: dark`, so the browser draws its own scrollbars and form controls dark. A `color-scheme` of your own on the same element wins.
+- The variables have plain names such as `--color-primary`. Where the project sets the same name on `:root`, the project's value wins, and the components take that colour. The exception is a name in `@theme` of Tailwind 4: Tailwind writes it in a layer, so the value of `tokens.css` and `all.css` wins, also in the utilities of the project. In a Tailwind 4 project use the component files with `@ispa-tech/element-tokens` in the Tailwind entry instead, where a value in a later `@theme` wins.
+
+A utility on a component, such as `mt-4` on a button, wins where the component sets no such property itself. The margin around a block is always the page's.
+
 ## Class names
 
 | Class | Meaning |

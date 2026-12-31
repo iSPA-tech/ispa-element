@@ -30,7 +30,7 @@
             $links[$id] = $builders[$id];
         }
     }
-    $config = \Illuminate\Support\Js::from(['url' => $page, 'title' => $text, 'native' => filter_var($native, FILTER_VALIDATE_BOOLEAN)]);
+    $config = \IspaTech\Element\Blade\Js::from(['url' => $page, 'title' => $text, 'native' => filter_var($native, FILTER_VALIDATE_BOOLEAN)]);
 @endphp
 <details {{ $attributes->class('i-share-button relative inline-block') }} x-data="ispaShareButton({{ $config }})" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:keydown' => 'onKeydown($event)', 'x-on:focusout' => 'onFocusout($event)']) }}>
     <summary class="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-md bg-surface px-3 text-sm font-medium text-ink inset-ring inset-ring-border-strong hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden" data-part="trigger" x-on:click="onTrigger($event)">
