@@ -1072,6 +1072,58 @@
    "unavailable": {}
   },
   {
+   "id": "retry-operation",
+   "title": "Retry a failed load or send",
+   "summary": "Shows what failed, repeats it, and never sends twice.",
+   "en": [
+    "retry failed operation",
+    "retry button",
+    "try again after error",
+    "pending state",
+    "failed save",
+    "idempotency key",
+    "resend",
+    "prevent double send on retry"
+   ],
+   "vi": [
+    "thử lại thao tác lỗi",
+    "gửi lại",
+    "nút thử lại",
+    "trạng thái đang gửi",
+    "gửi lỗi",
+    "tránh gửi hai lần khi thử lại"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/SendQueue.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "tag"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/SendQueue.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty",
+      "skeleton",
+      "tag"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: a Blade page repeats an action with a new request; use `send-once` on its form."
+   }
+  },
+  {
    "id": "same-field-names",
    "title": "Several forms with the same field names",
    "summary": "Blade: form-key keeps old input and errors in the form that was sent.",

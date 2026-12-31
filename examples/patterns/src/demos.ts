@@ -253,6 +253,26 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'retry-operation': {
+    vue: 'SendQueue.vue',
+    react: 'SendQueue.tsx',
+    props: () => {
+      // The first attempt on the second invoice fails, so that there is something to repeat.
+      let refused = false
+      return [
+        {
+          load: () => sleepy('load', null, () => ['Ada Sample', 'Briar Sample', 'Cedar Sample', 'Dune Sample'].map((name, i) => ({ id: `INV-${1041 + i}`, label: `INV-${1041 + i}`, detail: name }))),
+          send: (id: string, key: string) => {
+            if (id === 'INV-1042' && !refused) {
+              refused = true
+              fake.fail.send = { message: 'The mail server did not answer.' }
+            }
+            return sleepy('send', { id, key }, () => null)
+          },
+        },
+      ]
+    },
+  },
   'record-detail': {
     vue: 'PeopleRecords.vue',
     react: 'PeopleRecords.tsx',

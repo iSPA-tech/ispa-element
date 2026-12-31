@@ -60,11 +60,18 @@ async function people(page: Page) {
   await page.getByRole('link', { name: 'People' }).click()
 }
 
+async function failOne(page: Page) {
+  await page.getByRole('button', { name: 'Send INV-1041' }).click()
+  await page.getByRole('button', { name: 'Send INV-1042' }).click()
+}
+
 // The patterns of 2026.12: `[label, address, act]`.
 const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['vue / responsive-admin-page', 'vue.html?pattern=responsive-admin-page', people],
   ['react / responsive-admin-page', 'react.html?pattern=responsive-admin-page', people],
   ['blade / responsive-admin-page', 'public-blade/responsive-admin-page.html?'],
+  ['vue / retry-operation', 'vue.html?pattern=retry-operation', failOne],
+  ['react / retry-operation', 'react.html?pattern=retry-operation', failOne],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],

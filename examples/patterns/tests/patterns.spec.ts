@@ -23,6 +23,40 @@ const delayNext = (page: Page, name: string, ms: number) => page.evaluate(([n, m
 
 for (const adapter of ['vue', 'react']) {
   test.describe(adapter, () => {
+    test('retry-operation', async ({ page }) => {
+      const errors = await open(page, adapter, 'retry-operation', '&down=load')
+      await expect(page.getByText('The list did not load.')).toBeVisible()
+      await axe(page)
+      await page.evaluate(() => (window as any).fake.down.delete('load'))
+      await page.getByRole('button', { name: 'Retry' }).click()
+      await expect(page.getByRole('listitem')).toHaveCount(4)
+      await expect(page.getByText('The list did not load.')).toBeHidden()
+      // One press in flight: a second one sends nothing.
+      await delayNext(page, 'send', 500)
+      const first = page.getByRole('button', { name: 'Send INV-1041' })
+      await first.press('Enter')
+      await first.press('Enter')
+      await first.click({ force: true })
+      await expect(page.getByRole('listitem').first()).toContainText('Sent')
+      expect(await calls(page, 'send')).toHaveLength(1)
+      await expect(page.getByRole('listitem').first().getByText('Sent')).toBeFocused()
+      // A refused send says why and is repeated with the same key.
+      await page.getByRole('button', { name: 'Send INV-1042' }).click()
+      const row = page.getByRole('listitem').nth(1)
+      await expect(row).toContainText('Not sent')
+      await expect(row).toContainText('The mail server did not answer.')
+      await axe(page)
+      await page.getByRole('button', { name: 'Retry INV-1042' }).press('Enter')
+      await expect(row).toContainText('Sent')
+      await expect(row).not.toContainText('Not sent')
+      const sent = await calls(page, 'send')
+      expect(sent).toHaveLength(3)
+      expect(sent[2].key).toBe(sent[1].key)
+      expect(sent[1].key).not.toBe(sent[0].key)
+      await expect(page.getByRole('status').filter({ hasText: '2 sent, 0 not sent' })).toHaveCount(1)
+      await axe(page)
+      expect(errors).toEqual([])
+    })
     test('create-edit-dialog', async ({ page }) => {
       const errors = await open(page, adapter, 'create-edit-dialog')
       const trigger = page.getByRole('button', { name: 'Edit Ada Sample' })
