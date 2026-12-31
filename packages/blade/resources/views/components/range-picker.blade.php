@@ -1,6 +1,6 @@
 {{--
   What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.
-  How to use it: props modelValue (a pair), valueFormat, format, picker, showTime, allowClear, placeholder (a pair), separator, presets, disabled (a flag or a pair), size, status; also name, value, disabledDates, min, max; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error.
+  How to use it: props modelValue (a pair), valueFormat, format, inputFormats, picker, showTime, allowClear, placeholder (a pair), separator, presets, disabled (a flag or a pair), size, status; also name, value, disabledDates, min, max; slot suffixIcon; events (Alpine, on the root) change, open-change, ok, text-error.
   Footprint: fluid, min-width 288px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: Alpine (`ispaDatePicker` with `range`) for the panel; the fields work without it.
   Values are strings in `value-format`, as in date-picker: `model-value` is `['2026-12-01', '2026-12-09']`, a preset value is a pair too.
@@ -19,6 +19,7 @@
     'modelValue' => null,
     'valueFormat' => '',
     'format' => '',
+    'inputFormats' => [],
     'picker' => 'date',
     'disabledDate' => null,
     'showTime' => false,
@@ -71,6 +72,7 @@
         'range' => true,
         'picker' => $picker,
         'format' => $display,
+        'inputFormats' => array_values(array_map('strval', (array) $inputFormats)),
         'valueFormat' => $postFormat,
         'disabledDates' => Pickers::disabledDates($disabledDates),
         'min' => Pickers::bound($min),

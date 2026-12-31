@@ -17,6 +17,8 @@ export type DatePickerOptions = {
   /** What is posted: the format of `value`. */
   valueFormat?: string
   value?: Value
+  /** Other formats that a person may type. The field shows `format`. */
+  inputFormats?: string[]
   /** Hour, minute and second columns next to the calendar; the value is committed with OK. */
   time?: Partial<TimeConfig> | null
   allowClear?: boolean
@@ -400,7 +402,7 @@ export function ispaDatePicker(options: DatePickerOptions = {}) {
         isOpen,
         value: () => committed,
         show,
-        read: (raw, end) => readPickerText(raw, { format, current: committed[end], locale, blocked, text }),
+        read: (raw, end) => readPickerText(raw, { format, inputFormats: picker === 'week' ? [] : options.inputFormats, current: committed[end], locale, blocked, text }),
         blocked: (date) => (blocked(date) ? text('ispa.datepicker.blocked', 'This date is not available') : ''),
         incomplete: () => text('ispa.rangepicker.incomplete', 'Enter both dates'),
         backwards: ([a, b]) => (a && b && a > b && disabled.some(Boolean) ? text('order', 'The end is before the start') : ''),

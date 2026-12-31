@@ -301,3 +301,33 @@ describe('what is shown is what is sent', () => {
     }
   })
 })
+
+describe('other formats that a person may type', () => {
+  const type = async (field: HTMLInputElement, text: string) => {
+    field.value = text
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await key(field, 'Enter')
+  }
+  it('a date is taken, shown in the format of the field and sent in the format of the value; a wrong one never sends the old value', async () => {
+    const page = setup('<IDatePicker v-model="model.due" value-format="YYYY-MM-DD" format="D MMM YYYY" :input-formats="[\'D/M/YYYY\']" @text-error="report" />', '2026-12-10', 'iform')
+    await type(page.fields()[0]!, '31/12/2026')
+    expect([page.texts(), page.model.due]).toEqual([['31 Dec 2026'], '2026-12-31'])
+    await type(page.fields()[0]!, '31/11/2026')
+    await page.save()
+    expect([page.texts(), page.model.due, page.sent.mock.calls]).toEqual([['31/11/2026'], '2026-12-31', []])
+    await type(page.fields()[0]!, '30/11/2026')
+    await page.save()
+    expect(page.sent.mock.calls).toEqual([['2026-11-30']])
+  })
+  it('both ends of a range take them', async () => {
+    const page = setup('<IRangePicker v-model="model.due" value-format="YYYY-MM-DD" format="D MMM YYYY" :input-formats="[\'D/M/YYYY\']" />', null, 'none')
+    await type(page.fields()[0]!, '1/2/2027')
+    await type(page.fields()[1]!, '14/2/2027')
+    expect([page.texts(), page.model.due]).toEqual([['1 Feb 2027', '14 Feb 2027'], ['2027-02-01', '2027-02-14']])
+  })
+  it('a week is still chosen in the calendar only', async () => {
+    const page = setup('<IDatePicker v-model="model.due" picker="week" value-format="YYYY-MM-DD" :input-formats="[\'D/M/YYYY\']" />', '2026-12-14', 'none')
+    await type(page.fields()[0]!, '31/12/2026')
+    expect(page.model.due).toBe('2026-12-14')
+  })
+})

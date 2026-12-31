@@ -88,6 +88,15 @@ class PickersTest extends TestCase
         $this->assertSame(['08:00', '17:30'], [$times->item(0)->getAttribute('value'), $times->item(1)->getAttribute('value')]);
     }
 
+    public function test_the_other_formats_to_type_reach_the_script(): void
+    {
+        foreach (['date-picker', 'range-picker'] as $tag) {
+            $html = $this->render('<x-ispa::'.$tag.' name="when" format="D MMM YYYY" :input-formats="[\'D/M/YYYY\', \'YYYYMMDD\']" />');
+            $this->assertStringContainsString('"inputFormats":["D\/M\/YYYY","YYYYMMDD"]', html_entity_decode($html));
+        }
+        $this->assertStringContainsString('"inputFormats":[]', html_entity_decode($this->render('<x-ispa::date-picker name="when" />')));
+    }
+
     public function test_vietnamese_page_shows_day_first_and_keeps_the_value_format(): void
     {
         $this->app->setLocale('vi');

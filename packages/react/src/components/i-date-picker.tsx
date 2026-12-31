@@ -31,6 +31,8 @@ export interface IDatePickerProps extends Omit<InputHTMLAttributes<HTMLInputElem
   /** `text` is the value as the field shows it. */
   onChange?: (value: Date | null, text: string) => void
   format?: string
+  /** Other formats that a person may type, such as `['D/M/YYYY', 'YYYYMMDD']`. The field always shows `format`. */
+  inputFormats?: readonly string[]
   picker?: Picker
   showTime?: boolean | IDatePickerTime
   allowClear?: boolean
@@ -62,7 +64,7 @@ const valid = (date: Date | null | undefined): Date | null => (date && !Number.i
 const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
 
 export const IDatePicker = forwardRef(function IDatePicker({
-  value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
+  value, onChange, format, inputFormats, picker = 'date', showTime = false, allowClear = true, placeholder, presets = [], disabledDate, disabled = false, readOnly = false,
   size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: IDatePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
@@ -84,7 +86,7 @@ export const IDatePicker = forwardRef(function IDatePicker({
     errorId: `${panelId}-error`,
     value: () => [committed, null],
     show,
-    read: (raw) => readPickerText(raw, { format: displayFormat, blocked, current: committed, locale, text: t }),
+    read: (raw) => readPickerText(raw, { format: displayFormat, inputFormats: picker === 'week' ? [] : inputFormats, blocked, current: committed, locale, text: t }),
     blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
     allowClear: () => allowClear,
     commit: ([date]) => onChange?.(date, show(date)),
