@@ -271,8 +271,8 @@ class ContentTest extends TestCase
         $this->assertSame('Pause autoplay', $dom->query('//*[@data-part="pause"]')->item(0)->getAttribute('aria-label'));
         $this->assertSame('off', $dom->query('//*[@data-part="status"]')->item(0)->getAttribute('aria-live'));
         $config = $this->root($html)->getAttribute('x-data');
-        $this->assertStringContainsString('\\u0022autoplay\\u0022:true', $config);
-        $this->assertStringContainsString('\\u0022interval\\u0022:3000', $config);
+        $this->assertStringContainsString("'autoplay':true", $config);
+        $this->assertStringContainsString("'interval':3000", $config);
     }
 
     public function test_carousel_arrows_and_dots_can_be_switched_off_and_a_bad_aspect_is_dropped(): void
@@ -421,12 +421,12 @@ class ContentTest extends TestCase
         $this->assertSame('dialog', $consent->getAttribute('role'));
         $this->assertSame('false', $consent->getAttribute('aria-modal'));
         $this->assertStringContainsString('bottom-0', $consent->getAttribute('class'));
-        $this->assertStringContainsString('\\u0022variant\\u0022:\\u0022consent\\u0022', $consent->getAttribute('x-data'));
-        $this->assertStringContainsString('\\u0022key\\u0022:\\u0022cookies\\u0022', $consent->getAttribute('x-data'));
+        $this->assertStringContainsString("'variant':'consent'", $consent->getAttribute('x-data'));
+        $this->assertStringContainsString("'key':'cookies'", $consent->getAttribute('x-data'));
 
         $popup = $this->root($this->render('<x-ispa::banner variant="popup" placement="bottom-start" :dismiss-for="1">Hi</x-ispa::banner>'));
         $this->assertStringContainsString('left-4', $popup->getAttribute('class'));
-        $this->assertStringContainsString('\\u0022days\\u0022:1', $popup->getAttribute('x-data'));
+        $this->assertStringContainsString("'days':1", $popup->getAttribute('x-data'));
     }
 
     public function test_banner_rotating_messages_are_all_in_the_markup_with_controls(): void
@@ -444,8 +444,8 @@ class ContentTest extends TestCase
         $this->assertSame('Pause', $dom->query('//button[@data-part="toggle"]')->item(0)->getAttribute('aria-label'));
         $this->assertTrue($dom->query('//button[@data-part="toggle"]')->item(0)->hasAttribute('hidden'), 'the script shows it, never under reduced motion');
         $data = html_entity_decode($dom->query('//body/*')->item(0)->getAttribute('x-data'));
-        $this->assertStringContainsString('\u0022interval\u0022:2500', $data);
-        $this->assertStringContainsString('\u0022messages\u0022', $data);
+        $this->assertStringContainsString("'interval':2500", $data);
+        $this->assertStringContainsString("'messages'", $data);
     }
 
     public function test_banner_with_one_message_has_no_controls_and_the_interval_has_a_floor(): void
@@ -456,7 +456,7 @@ class ContentTest extends TestCase
         $this->assertSame(0, $one->query('//*[@data-part="live"]')->length);
 
         $fast = $this->dom($this->render('<x-ispa::banner :messages="[\'a\', \'b\']" :interval="10" />'));
-        $this->assertStringContainsString('\u0022interval\u0022:1000', html_entity_decode($fast->query('//body/*')->item(0)->getAttribute('x-data')));
+        $this->assertStringContainsString("'interval':1000", html_entity_decode($fast->query('//body/*')->item(0)->getAttribute('x-data')));
 
         // Messages replace the slot; without them the slot stays.
         $slot = $this->dom($this->render('<x-ispa::banner>Plain text</x-ispa::banner>'));
@@ -588,7 +588,7 @@ class ContentTest extends TestCase
         $this->assertFalse($dom->query('//*[@data-part="empty"]')->item(0)->hasAttribute('hidden'));
         $this->assertSame('No results', trim($dom->query('//*[@data-part="empty"]')->item(0)->textContent));
         $this->assertTrue($dom->query('//*[@role="listbox"]')->item(0)->hasAttribute('hidden'));
-        $this->assertStringContainsString('\\u0022hotkey\\u0022:\\u0022\\u0022', $this->root($this->render('<x-ispa::command-palette hotkey="" />'))->getAttribute('x-data'));
+        $this->assertStringContainsString("'hotkey':''", $this->root($this->render('<x-ispa::command-palette hotkey="" />'))->getAttribute('x-data'));
     }
 
     public function test_command_palette_open_and_junk_items(): void
@@ -1159,7 +1159,7 @@ class ContentTest extends TestCase
         $this->assertSame('/logo.png', $dom->query('//img')->item(0)->getAttribute('src'));
         $this->assertSame('', $dom->query('//img')->item(0)->getAttribute('alt'));
         // An icon hides the middle of the code, so the error correction is forced to the highest level.
-        $this->assertStringContainsString('"ecc":"H"', str_replace('\\u0022', '"', $this->root($html)->getAttribute('x-data')));
+        $this->assertStringContainsString("'ecc':'H'", $this->root($html)->getAttribute('x-data'));
         $this->assertSame('Download', trim($dom->query('//button[@data-part="download"]')->item(0)->textContent));
         $this->assertSame('Ticket link', $dom->query('//svg')->item(0)->getAttribute('aria-label'));
     }
@@ -1272,7 +1272,7 @@ class ContentTest extends TestCase
     public function test_announcement_pill_measures_its_text_in_the_browser_for_the_title(): void
     {
         $root = $this->root($this->render('<x-ispa::announcement-pill href="/x">Text</x-ispa::announcement-pill>'));
-        $this->assertStringContainsString('scrollWidth > el.clientWidth', $root->getAttribute('x-init'));
+        $this->assertSame('ispaAnnouncementPill', $root->getAttribute('x-data'));
         $this->assertSame('full || null', $root->getAttribute('x-bind:title'));
         $this->assertStringContainsString('Bản mới', $this->render('<x-ispa::announcement-pill href="/x">Bản mới</x-ispa::announcement-pill>'));
     }

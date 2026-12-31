@@ -91,6 +91,8 @@ export function Panel({ open, onClose, onClosed, side = 'bottom', dismissible = 
         behavior={Platform.OS === 'web' ? undefined : 'padding'}
         style={{
           flex: 1,
+          // What was answered cannot be pressed again while it moves out.
+          pointerEvents: open ? 'auto' : 'none',
           justifyContent: side === 'bottom' ? 'flex-end' : side === 'top' ? 'flex-start' : 'center',
           alignItems: side === 'left' ? atLeft : side === 'right' ? atRight : 'center',
           // A sheet stays under the notch, also when the keyboard lifts it.

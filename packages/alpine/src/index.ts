@@ -5,6 +5,7 @@ import { ispaAlert } from './alert.ts'
 import { confirmDialog, confirmDirective } from './confirm.ts'
 import { ispaCollapse } from './collapse.ts'
 import { resettable } from './form-reset.ts'
+import { formErrorsMagic } from './form-errors.ts'
 import { ispaFormSummary } from './form-summary.ts'
 import { ispaEmailSuggest } from './email-suggest.ts'
 import { ispaDialog } from './dialog.ts'
@@ -19,6 +20,12 @@ import { ispaTabs } from './tabs.ts'
 import { ispaThemeSwitch } from './theme-switch.ts'
 import { ispaTimePicker } from './time-picker.ts'
 import { ispaTree } from './tree.ts'
+import { ispaTextField } from './text-field.ts'
+import { ispaTag } from './tag.ts'
+import { ispaAvatar } from './avatar.ts'
+import { ispaPageSize } from './page-size.ts'
+import { ispaAnnouncementPill } from './announcement-pill.ts'
+import { showMixed } from './mixed.ts'
 import { ispaUpload } from './upload.ts'
 import { ispaAutoComplete } from './auto-complete.ts'
 import { ispaCascader } from './cascader.ts'
@@ -93,7 +100,7 @@ const magicToast = {
  * - directives `x-ispa-reveal`, `x-ispa-count` and `x-ispa-confirm`;
  * - data components `ispaSegmented`, `ispaSwitch`, `ispaAlert`, `ispaToast`, `ispaPricingToggle`, `ispaInputNumber`, `ispaSelect`,
  *   `ispaAutoComplete`, `ispaSlider`, `ispaImage`, `ispaTextEffect`, `ispaCopyButton`, `ispaCodeBlock`, `ispaThemeSwitch`, `ispaMarquee`, `ispaCarousel`, `ispaLightbox`, `ispaToc`, `ispaBackToTop`, `ispaCountdown`, `ispaNetworkStatus`, `ispaReadMore`, `ispaCheckboxGroup`, `ispaButtonDone`, `ispaEditableText`, `ispaShareButton`, `ispaFloatButton`, `ispaTicker`, `ispaToggleButton`, `ispaEmbed`, `ispaSaveStatus`, `ispaQrCode`, `ispaReadingProgress`, `ispaStickyHeader`, `ispaSpotlight`, `ispaTimeline`, `ispaPasswordStrength`, `ispaCompareSlider`, `ispaBanner`, `ispaActionBar`, `ispaOtp`, `ispaColorInput`, `ispaPlanCompare`, `ispaCommandPalette`, `ispaRatingSummary`, `ispaTabs`, `ispaCollapse`, `ispaFormSummary`, `ispaEmailSuggest`, `ispaDropdown`, `ispaMenu`, `ispaPopover`, `ispaPopconfirm`,
- *   `ispaSortableList`,
+ *   `ispaSortableList`, `ispaTextField`, `ispaTag`, `ispaAvatar`, `ispaPageSize`, `ispaAnnouncementPill`,
  *   `ispaCalendar`,
  *   `ispaAppDownload`,
  *   `ispaDialog`, `ispaTable`, `ispaTree`, `ispaDatePicker`, `ispaTimePicker`, `ispaCascader` and `ispaUpload`;
@@ -107,6 +114,11 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.directive('ispa-reveal', reveal)
   Alpine.directive('ispa-count', count)
   Alpine.data('ispaImage', ispaImage)
+  Alpine.data('ispaTextField', ispaTextField)
+  Alpine.data('ispaTag', ispaTag)
+  Alpine.data('ispaAvatar', ispaAvatar)
+  Alpine.data('ispaPageSize', ispaPageSize)
+  Alpine.data('ispaAnnouncementPill', ispaAnnouncementPill)
   Alpine.data('ispaCopyButton', ispaCopyButton)
   Alpine.data('ispaCodeBlock', ispaCodeBlock)
   Alpine.data('ispaThemeSwitch', ispaThemeSwitch)
@@ -173,11 +185,14 @@ export default function IspaAlpine(Alpine: Alpine): void {
   Alpine.magic('ispaConfirm', () => confirmDialog)
   Alpine.magic('ispaNotify', () => notifyMagic)
   Alpine.magic('ispaToast', () => magicToast)
+  Alpine.magic('ispaErrors', formErrorsMagic)
+  Alpine.magic('ispaMixed', () => showMixed)
 }
 
 export { IspaAlpine }
 export { ispaAlert } from './alert.ts'
 export { ispaAutoComplete } from './auto-complete.ts'
+export { showFormErrors, type FormErrors, type FormErrorsOptions, type FormErrorsResult } from './form-errors.ts'
 export { confirmDialog, confirmDirective } from './confirm.ts'
 export { ispaCollapse } from './collapse.ts'
 export { ispaFormSummary } from './form-summary.ts'

@@ -32,6 +32,7 @@
    "disabledDate",
    "disabledDates",
    "format",
+   "inputFormats",
    "max",
    "min",
    "modelValue",
@@ -55,13 +56,14 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time. How to use it: props modelValue, valueFormat, format, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok, text-error. Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaDatePicker`) for the panel; the field itself works without it. Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value` and of the value that is posted; `format` is what the field shows (default `YYYY-MM-DD`; `DD/MM/YYYY` on a Vietnamese page). A `week`, `month`, `quarter` or `year` value is the first day of that period. How it posts. Without JavaScript the field is a text input holding the value in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible text input loses its `name` and a hidden input takes it, posting the value in `value-format`. So `name` carries the display text without JavaScript and the `value-format` value with it; pass the same `format` and `value-format` (the default for a vi page differs) when the server must read both the same way. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class` and `style` go to the root, `x-*` attributes too (`x-model` binds the value); every other attribute goes to the input. The panel is in the component (closed, `hidden`), placed by Alpine under the field like a select's list. Text that is not accepted or that names a blocked day stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden input out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event `text-error` gives the reason, and an empty string when it is over. Vue twin: i-date-picker.",
+  "doc":"What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time. How to use it: props modelValue, valueFormat, format, inputFormats, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok, text-error. Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg. Needs: Alpine (`ispaDatePicker`) for the panel; the field itself works without it. Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value` and of the value that is posted; `format` is what the field shows (default `YYYY-MM-DD`; `DD/MM/YYYY` on a Vietnamese page). A `week`, `month`, `quarter` or `year` value is the first day of that period. How it posts. Without JavaScript the field is a text input holding the value in `format`, named `name`: the server parses it with that format (it refills from `old()` and shows the error state of its name). With Alpine the visible text input loses its `name` and a hidden input takes it, posting the value in `value-format`. So `name` carries the display text without JavaScript and the `value-format` value with it; pass the same `format` and `value-format` (the default for a vi page differs) when the server must read both the same way. `disabledDate` of the Vue twin is `:disabled-dates` (ISO dates, or `[from, to]` ranges of them) plus `min` and `max`: Blade cannot pass a function. `class` and `style` go to the root, `x-*` attributes too (`x-model` binds the value); every other attribute goes to the input. The panel is in the component (closed, `hidden`), placed by Alpine under the field like a select's list. Text that is not accepted or that names a blocked day stays in its field, marked, with the reason under it, and the form is not sent: the script takes the hidden input out of the form until it is right. A choice that OK did not confirm yet is taken when the form is sent and when the person goes on to another control. The event `text-error` gives the reason, and an empty string when it is over. Vue twin: i-date-picker.",
   "props":{
    "allowClear":{"default":"true"},
    "disabled":{"default":"false"},
    "disabledDate":{"default":"null"},
    "disabledDates":{"default":"[]"},
    "format":{"default":"''"},
+   "inputFormats":{"default":"[]"},
    "max":{"default":"null"},
    "min":{"default":"null"},
    "modelValue":{"default":"null"},
@@ -228,12 +230,24 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":[
+   "Value",
+   "Draft, commit and cancel",
+   "Panel",
+   "Other formats to type",
+   "Text that is not accepted",
+   "Focus in the panel",
+   "Blade",
+   "Panel width",
+   "Flutter",
+   "Expressive"
+  ],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
    "valueFormat":{"type":"string","default":""},
    "format":{"type":"string","default":""},
+   "inputFormats":{"type":"array","default":[]},
    "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
    "disabledDate":{"type":"function","default":null},
    "showTime":{"type":"boolean | object","default":false},
@@ -270,6 +284,8 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
+   "A field that shows `31 Dec 2026` is pleasant to read and slow to type. `inputFormats` says which other ways of writing a date the field takes, in Vue, React and Blade. It is empty by default, and then only `format` is read.",
+   "Blade: without JavaScript the form posts the text as it was typed, so a server that wants to accept it has to read these formats too.",
    "**In any other form, and in every form of the other packages**, the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, or a choice that **OK** has not confirmed, Vue, and Blade with `x-model`, stop the submit once and make it again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` skips this check and sends the form as it is; its `submit` event still comes, so a handler of the page can stop it. `form.submit()` in a script raises no event, and nothing can stop it. In both cases the server has to check the date.",
    "**The old value is not in the form data** while HTML, Astro, Svelte, Alpine and Blade refuse a text: the native inputs lose their `name`, and the hidden inputs of Blade are disabled, until the refusal ends. A React picker with a `name` posts the text that it shows, never the old one, and a page that sends its own state does so from `onSubmit`, which does not run.",
    "**Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`.",

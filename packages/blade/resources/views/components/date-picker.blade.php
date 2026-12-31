@@ -1,6 +1,6 @@
 {{--
   What it does: Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.
-  How to use it: props modelValue, valueFormat, format, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok, text-error.
+  How to use it: props modelValue, valueFormat, format, inputFormats, picker, showTime, allowClear, placeholder, presets, disabled, size, status; also name, value, disabledDates, min, max; slot suffixIcon (`<x-slot:suffixIcon>`); events (Alpine, on the root) change, open-change, ok, text-error.
   Footprint: fluid, min-width 192px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: Alpine (`ispaDatePicker`) for the panel; the field itself works without it.
   Values are strings, no dayjs: `value-format` (default `YYYY-MM-DD`, with `show-time` `YYYY-MM-DD HH:mm:ss`) is the format of `model-value`
@@ -22,6 +22,7 @@
     'modelValue' => null,
     'valueFormat' => '',
     'format' => '',
+    'inputFormats' => [],
     'picker' => 'date',
     'disabledDate' => null,
     'showTime' => false,
@@ -64,6 +65,7 @@
         'range' => false,
         'picker' => $picker,
         'format' => $display,
+        'inputFormats' => array_values(array_map('strval', (array) $inputFormats)),
         'valueFormat' => $postFormat,
         'disabledDates' => Pickers::disabledDates($disabledDates),
         'min' => Pickers::bound($min),

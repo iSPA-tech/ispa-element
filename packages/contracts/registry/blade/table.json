@@ -27,6 +27,7 @@
   "sources":["packages/blade/resources/views/components/table.blade.php","packages/alpine/src/table.ts"],
   "event_model":"dom",
   "props":[
+   "caption",
    "cells",
    "columns",
    "dataSource",
@@ -44,7 +45,8 @@
    "scroll",
    "showHeader",
    "size",
-   "sortParam"
+   "sortParam",
+   "stack"
   ],
   "events":[],
   "slots":["empty"],
@@ -60,8 +62,9 @@
   "notes":[]
  },
  "signatures":{
-  "doc":"What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination. How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state). `@ispaCell('key')` writes the cells of a column. Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins). Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state and the toggles of tree and expandable rows. Columns are arrays in the Vue shape: `title`, `dataIndex`, `key`, `align`, `width`, `fixed`, `ellipsis`, `className`, `sorter` (`true` only), `sortDirections`, `sortOrder`, `defaultSortOrder` and `children` (a header group). `row-key` is the field that identifies a record (default `key`, else the position). Sorting is a link: a sortable header links to this page with `?sort=key&order=ascend|descend` (`sort-param`, `order-param`; the other params stay and the page param is dropped). The data source is in the order the server gives it (the Vue `sorter: true`); the sorted column is read from the request. Pagination: `false` for none; left out, ten a page; an array like Vue (`pageSize`, `total`, `showSizeChanger`, `pageSizeOptions`, `showTotal`, `hideOnSinglePage`, `simple`, `size`, `position`, `disabled`, `showLessItems`, `current`, `param`, `sizeParam`). The page comes from the request (`?page=N`) and is cut from the data source when it holds every row; give `total` above the row count when the rows are already the page. `data-source` may also be a Laravel paginator: its items are the rows. A `LengthAwarePaginator` (`paginate()`) gives the total, the page size, the current page and the page name as well; a key in `pagination` wins over it, and `false` draws none. A `Paginator` or `CursorPaginator` (`simplePaginate()`, `cursorPaginate()`) has no total, so no page numbers are drawn: put `{{ $rows->links() }}` under the table. Selection: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`). Each row is a native checkbox named `{row-selection-name}[]` (default `selected`; a radio posts `{row-selection-name}`) whose value is the row key, so a plain form posts the checked keys. Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag, with any Blade in it. It is drawn for every row with `$record`, `$value` (the field of the column) and `$index`, and sees the variables of the page; `{{ }}` escapes as everywhere. It wins over `cells`: an array of closures keyed by column key, `fn ($record, $index) => ...`, whose result is escaped unless it is a `Htmlable` (a `view('cells.actions', [...])`, an `HtmlString`). `expanded-row-render` is the same kind of closure for the expanded row. Tree rows: records with a `children` list render indented with a toggle; the server writes the expanded state (`default-expand-all-rows`, `expanded-row-keys`, `default-expanded-row-keys`) and hides the children of collapsed rows. Not supported: functions for `rowClassName`, `customRow`, `rowExpandable`, `rowKey` and `sorter`; `responsive` columns; the shadow of fixed columns while scrolling.",
+  "doc":"What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination. How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam, caption, stack; slots empty (replaces the empty state). `@ispaCell('key')` writes the cells of a column. Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins). Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state and the toggles of tree and expandable rows. Columns are arrays in the Vue shape: `title`, `dataIndex`, `key`, `align`, `width`, `fixed`, `ellipsis`, `className`, `sorter` (`true` only), `sortDirections`, `sortOrder`, `defaultSortOrder` and `children` (a header group). `row-key` is the field that identifies a record (default `key`, else the position). Sorting is a link: a sortable header links to this page with `?sort=key&order=ascend|descend` (`sort-param`, `order-param`; the other params stay and the page param is dropped). The data source is in the order the server gives it (the Vue `sorter: true`); the sorted column is read from the request. Pagination: `false` for none; left out, ten a page; an array like Vue (`pageSize`, `total`, `showSizeChanger`, `pageSizeOptions`, `showTotal`, `hideOnSinglePage`, `simple`, `size`, `position`, `disabled`, `showLessItems`, `current`, `param`, `sizeParam`). The page comes from the request (`?page=N`) and is cut from the data source when it holds every row; give `total` above the row count when the rows are already the page. `data-source` may also be a Laravel paginator: its items are the rows. A `LengthAwarePaginator` (`paginate()`) gives the total, the page size, the current page and the page name as well; a key in `pagination` wins over it, and `false` draws none. A `Paginator` or `CursorPaginator` (`simplePaginate()`, `cursorPaginate()`) has no total, so no page numbers are drawn: put `{{ $rows->links() }}` under the table. Selection: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`). Each row is a native checkbox named `{row-selection-name}[]` (default `selected`; a radio posts `{row-selection-name}`) whose value is the row key, so a plain form posts the checked keys. Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag, with any Blade in it. It is drawn for every row with `$record`, `$value` (the field of the column) and `$index`, and sees the variables of the page; `{{ }}` escapes as everywhere. It wins over `cells`: an array of closures keyed by column key, `fn ($record, $index) => ...`, whose result is escaped unless it is a `Htmlable` (a `view('cells.actions', [...])`, an `HtmlString`). `expanded-row-render` is the same kind of closure for the expanded row. Tree rows: records with a `children` list render indented with a toggle; the server writes the expanded state (`default-expand-all-rows`, `expanded-row-keys`, `default-expanded-row-keys`) and hides the children of collapsed rows. Not supported: functions for `rowClassName`, `customRow`, `rowExpandable`, `rowKey` and `sorter`; `responsive` columns; the shadow of fixed columns while scrolling.",
   "props":{
+   "caption":{"default":"null"},
    "cells":{"default":"[]"},
    "columns":{"default":"[]"},
    "dataSource":{"default":"[]"},
@@ -79,7 +82,8 @@
    "scroll":{"default":"null"},
    "showHeader":{"default":"true"},
    "size":{"default":"'large'"},
-   "sortParam":{"default":"'sort'"}
+   "sortParam":{"default":"'sort'"},
+   "stack":{"default":"null"}
   },
   "slots":{"empty":{}},
   "uses":{"components":["checkbox","empty","pagination","radio","skeleton","spin"]},
@@ -229,7 +233,7 @@
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",
-  "sections":["Columns","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
+  "sections":["Columns","In a narrow box","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
   "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
   "props":{
    "columns":{"type":"array","default":[]},
@@ -249,7 +253,9 @@
    "defaultExpandedRowKeys":{"type":"array"},
    "defaultExpandAllRows":{"type":"boolean","default":false},
    "rowExpandable":{"type":"function"},
-   "rowLabel":{"type":"string | function"}
+   "rowLabel":{"type":"string | function"},
+   "caption":{"type":"string"},
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
@@ -260,6 +266,9 @@
   ],
   "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
   "adapter_notes":[
+   "A table with many columns does not fit a phone, a drawer or the half of a split view. Two opt-in settings change it with the width of **its own box**, not of the window. They are in Vue, React and Blade, and start with the release after 2026.12.27.",
+   "In Blade the tracks of folded columns are a `style` attribute, so a Content-Security-Policy that refuses style attributes allows `stack` and not `fold`.",
+   "The styles come from the tokens (`tokens.css`) in Vue and Blade and from `table.css` in React: update them together with the component.",
    "`@ispaCell('key') ... @endIspaCell` inside the tag is the `bodyCell` slot of one column: any Blade, drawn for every row with `$record`, `$value` and `$index`, and with the variables of the page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. It wins over the `cells` prop, functions by column key whose result is escaped unless it is `Htmlable`, as a view is.",
    "**Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled. A control that gets the focus is scrolled out from behind them, by `scroll-padding` as wide as the fixed columns of each side, and the table stays where it is for a control in a fixed column. Without a script, Blade uses the pixel widths of the columns. The sides are those of the screen, also from right to left. A page that makes cells sticky itself, as in an adapter without `fixed`, sets the scroll padding itself."
   ]

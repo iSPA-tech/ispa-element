@@ -431,4 +431,39 @@ class TableTest extends TestCase
         $html = $this->table(':pagination="[\'total\' => 6]"', ['rows' => $simple]);
         $this->assertSame(['2'], $this->texts($html, '//nav//*[@aria-current="page"]'));
     }
+
+    public function test_stack_and_fold_draw_every_cell_once_with_labels_and_roles(): void
+    {
+        $columns = [
+            ['title' => 'Name', 'dataIndex' => 'name'],
+            ['title' => 'Members & guests', 'dataIndex' => 'members', 'fold' => 'lg', 'width' => 90],
+            ['title' => 'Note', 'dataIndex' => 'note', 'fold' => 'md'],
+            ['title' => 'Actions', 'key' => 'actions', 'label' => false],
+        ];
+        $html = $this->table('stack caption="Parishes"', ['columns' => $columns]);
+        $row = '//tr[@data-row-key="r1"]';
+        $this->assertSame(['', 'Members & guests', 'Note', ''], array_map(fn (DOMElement $td) => $td->getAttribute('data-label'), iterator_to_array($this->dom($html)->query($row.'/td'))));
+        $this->assertCount(1, $this->texts($html, '//table[@role="table"]/caption[.="Parishes"]'));
+        $this->assertCount(4, $this->texts($html, '//th[@role="columnheader"]'));
+        // An empty value leaves an empty cell, which a stacked record hides.
+        $this->assertSame(0, $this->dom($html)->query($row.'/td[3]')->item(0)->childNodes->length);
+        $this->assertStringContainsString('--ispa-table-lg:minmax(min-content, auto) minmax(min-content, auto)', $html);
+    }
+
+    public function test_without_stack_and_fold_the_table_has_none_of_it(): void
+    {
+        $this->assertDoesNotMatchRegularExpression('/role="(table|cell|row)"|data-label|table-stacked|table-fold|\[(--ispa|container)/', $this->table());
+    }
+
+    public function test_the_utilities_of_a_fitted_table_are_those_of_the_core(): void
+    {
+        $core = file_get_contents(__DIR__.'/../../core/src/recipes/table-fit.ts');
+        $sets = require __DIR__.'/../resources/views/classes/table-fit.php';
+        $ours = [];
+        array_walk_recursive($sets, function (string $classes) use (&$ours): void {
+            $ours[] = $classes;
+        });
+        preg_match_all("/(?::|=) '([^']+)'/", $core, $found);
+        $this->assertEqualsCanonicalizing($found[1], $ours);
+    }
 }

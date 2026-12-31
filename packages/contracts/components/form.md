@@ -317,6 +317,66 @@ at the id of its control, focuses the heading on load, and does the same showing
 visible field of that name, else the focusable part of the element with `data-field="<field name>"`: a form item writes it on its root
 (a switch, an upload), a select with a search box on its input.
 
+## React
+
+React has a hook in place of the component. It holds the values, runs the rules, keeps the messages at their fields and sends once; it draws
+nothing. The page writes a native `<form>` with its own items and controls, and hands requests to whatever library it uses. What the
+sections above say about Vue is not true for it; this section is all there is.
+
+```tsx
+import { IButton, IFormItem, IInput, ISelect, useIspaForm } from '@ispa-tech/element-react'
+
+function BookForm({ onSaved }: { onSaved: () => void }) {
+  const [notice, setNotice] = useState('')
+  const form = useIspaForm({
+    initial: { title: '', shelf: null as number | null },
+    fields: { title: { label: 'Title', rules: [{ required: true }] }, shelf: { label: 'Shelf' } },
+    async onSubmit(values, { signal, setErrors }) {
+      setNotice('')
+      const answer = await fetch('/books', { method: 'POST', body: JSON.stringify(values), signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' } })
+      if (answer.ok) return onSaved()
+      if (answer.status !== 422) return setNotice('The book was not saved. Please try again.')
+      const { unknown } = setErrors((await answer.json()).errors)
+      setNotice(Object.values(unknown).flat().join(' '))
+    },
+  })
+  return (
+    <form {...form.props}>
+      {notice && <p role="alert">{notice}</p>}
+      <IFormItem {...form.item('title')}><IInput {...form.control('title')} /></IFormItem>
+      <IFormItem {...form.item('shelf')}><ISelect {...form.control('shelf')} allowClear options={shelves} /></IFormItem>
+      <IButton type="submit" variant="primary" loading={form.pending}>Save</IButton>
+    </form>
+  )
+}
+```
+
+- `initial`: the first values. Later ones are not read; `reset(values)` puts new first values in, as when a dialog opens for another record.
+- `fields`: `label` and `rules` by name. A name is typed: `'address.city'`, `'rows.0.price'`. A function gets the values that are checked, for rows
+  and for a rule that compares two fields. `trigger` of a rule has no meaning here, and a `warningOnly` rule shows nothing.
+- `check(values)`: gives the messages by name, for a page that has a function or a schema of its own. It runs beside the rules and may be async.
+- `item(name)` goes on the `IFormItem` and `control(name)` on the control inside; `checked(name)` is for a single `ICheckbox`. A cleared select gives
+  `null`. A `disabled` control is checked like any other.
+- `set(name, value)` writes a value, or takes a function of the last one. Rows are added, removed and moved by writing the array: a message
+  stays with its row as long as the object of the row is the same. Use a key of the row, not the index, as `key`.
+- `values`, `pending`, `validate(names?)` (shows the messages, moves no focus, resolves with `true` when the values of now passed), `reset(values?)`.
+
+What it does:
+
+- The first submit shows the messages and moves the focus to the first field in error. From then on a field that shows a message is checked at each
+  change. For a check when the field is left, call `validate([name])` in `onBlur`.
+- `onSubmit` gets values that were checked as they are. What changes during an async check is checked again, ten times at most; after that `onFailed` gets
+  `outOfDate: true` with no errors, and the page says so.
+- While `onSubmit` runs, `pending` is true and another submit does nothing. A failed request is for the page to catch; the form is ready again in any case.
+  Fields can be edited meanwhile. A dialog that closes after the answer loses such an edit, so disable them there if that matters.
+- `setErrors` of a submission shows what the server refused. A message about a value that has changed since is `stale`. One without an `item` on the
+  page is `unknown`: show it above the form. The message goes when its value changes.
+- `reset()`, and removing the form, end a submit that runs: `signal` is aborted, `onSubmit` is not called any more, and no late answer is shown. A reset
+  button of the form does nothing while it is pending.
+- A field in a closed `ICollapse` panel is opened for the focus when the panel has `forceRender`; without it a panel that was never open has no field.
+
+The hook does not keep drafts, does not warn about unsaved changes, and holds no state outside the component. TypeScript 5.4 or later is needed for the types.
+
 ## Blade
 
 Three props that only the Blade form has. The guide `packages/blade/docs/forms.md` has a controller and a view.
@@ -331,6 +391,10 @@ Three props that only the Blade form has. The guide `packages/blade/docs/forms.m
   shows the errors, the summary and the old input. A form without a key then shows none of them. Without any key on the page everything is as before.
   A GET form ignores the key. The fields have to be rendered inside the tag of the form: those in the slot of another component that hands it on do not know the key.
 - `errorBag`: the name of the error bag that the items and the summary read (default `default`). Alone it keeps errors apart, not old input.
+
+A page that sends the form with a script puts the errors of a 422 answer at the form items with `$ispaErrors(errors, { sent })` of the Alpine plugin: names with dots, one message line with
+`role="alert"` for each field, the focus on the first one. A message goes when its field changes, with the next call and with a reset. It gives back `{ unknown, stale }`: errors without a form
+item, and errors about a value that differs from the one in `sent`, the `FormData` of the request. Outside Alpine it is `showFormErrors(form, errors, sent)`.
 
 ## Rules
 

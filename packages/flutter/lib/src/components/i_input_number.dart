@@ -106,6 +106,11 @@ class _IInputNumberState extends State<IInputNumber> {
   NumberLimits get _limits => NumberLimits(min: widget.min, max: widget.max, precision: widget.precision);
   bool get _editable => widget.onChanged != null && !widget.readOnly;
 
+  // The decimal keypad of many languages, Vietnamese among them, has a comma and no dot.
+  static final _comma = RegExp(r'^(\s*-?\d*),(\d*\s*)$');
+  static Object _dot(String text) => text.replaceFirstMapped(_comma, (match) => '${match[1]}.${match[2]}');
+  Object Function(String text) get _read => widget.parser ?? _dot;
+
   String _plain(num? n) => n == null ? '' : plainNumber(n, widget.precision);
   String _display(num? n) => n == null || widget.formatter == null ? _plain(n) : widget.formatter!(_plain(n));
   String _editing(num? n) => widget.formatter != null && widget.parser != null ? _display(n) : _plain(n);
@@ -137,7 +142,7 @@ class _IInputNumberState extends State<IInputNumber> {
     if (changed) _current = value;
     if (!_focus.hasFocus) {
       _show(_display(value));
-    } else if (changed && parseNumberText(_text.text, widget.parser) != value) {
+    } else if (changed && parseNumberText(_text.text, _read) != value) {
       _show(_editing(value));
     }
   }
@@ -176,7 +181,7 @@ class _IInputNumberState extends State<IInputNumber> {
   });
 
   num? _settle(bool stays) {
-    final next = settledNumber(_text.text, _current, _limits, widget.parser);
+    final next = settledNumber(_text.text, _current, _limits, _read);
     _show(stays && widget.formatter == null ? _plain(next) : _display(next));
     _report(next);
     _sync();
@@ -184,7 +189,7 @@ class _IInputNumberState extends State<IInputNumber> {
   }
 
   void _typed(String text) {
-    final typed = typedNumber(text, _limits, widget.parser);
+    final typed = typedNumber(text, _limits, _read);
     if (typed.report) _report(typed.value);
   }
 

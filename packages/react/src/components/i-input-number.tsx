@@ -11,7 +11,7 @@ import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField, useRestored } from '../field'
 import { useHeldSubmit } from '../held-submit'
-import { setsWidth } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 
 type OwnProps = 'value' | 'defaultValue' | 'onChange' | 'min' | 'max' | 'step' | 'size' | 'type' | 'className' | 'style'
 

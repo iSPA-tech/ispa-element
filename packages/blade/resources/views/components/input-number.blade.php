@@ -64,7 +64,7 @@
     $addon = 'flex shrink-0 items-center bg-surface-sunken text-ink-muted inset-ring inset-ring-border-strong';
     $id = Support::id('number');
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
-    $config = \Illuminate\Support\Js::from([
+    $config = \IspaTech\Element\Blade\Js::from([
         'value' => $number,
         'min' => is_finite((float) $min) ? $min + 0 : null,
         'max' => is_finite((float) $max) ? $max + 0 : null,

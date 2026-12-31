@@ -10,7 +10,7 @@ import { forwardRef, useState, type ChangeEvent, type CSSProperties, type InputH
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { countText, useField, useFieldText, useForwarded } from '../field'
-import { setsWidth } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 
 /** A native input with a look: `className` and `style` go to the root, `ref` and every other attribute to the input. */
 export interface IInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix' | 'className' | 'style'> {

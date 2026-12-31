@@ -1,4 +1,5 @@
 import { CONFIRM_CLASSES } from './confirm.ts'
+import { ERROR_EDGE, ERROR_MESSAGE } from './form-errors.ts'
 import { NOTIFICATION_CLASSES } from './notification.ts'
 
 // Every class the plugin adds from JavaScript, as literal names. A site's Tailwind build does not read this
@@ -31,6 +32,6 @@ const BUILT_IN_JS = [...Object.values(CONFIRM_CLASSES), ...Object.values(NOTIFIC
 /** All of the above, one name each, sorted. */
 export const ALL_CLASSES: string[] = [
   ...new Set(
-    [SR_ONLY, INVISIBLE, TOGGLED, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS), ...BUILT_IN_JS].flatMap((s) => s.split(' ')),
+    [SR_ONLY, INVISIBLE, TOGGLED, ERROR_EDGE, ERROR_MESSAGE, ODOMETER_HOST, ODOMETER_COLUMN, ODOMETER_STRIP, ODOMETER_CELL, ODOMETER_SEPARATOR, ...Object.values(DURATIONS), ...BUILT_IN_JS].flatMap((s) => s.split(' ')),
   ),
 ].sort()

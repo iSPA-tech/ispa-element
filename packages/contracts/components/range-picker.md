@@ -8,6 +8,7 @@ api:
     modelValue: { type: array, default: null }
     valueFormat: { type: string, default: '' }
     format: { type: string, default: '' }
+    inputFormats: { type: array, default: [] }
     picker: { type: string, default: date, values: [date, week, month, quarter, year] }
     disabledDate: { type: function, default: null }
     showTime: { type: boolean | object, default: false }
@@ -88,7 +89,7 @@ It shares the calendar of the date picker, with these differences.
 - Each field can be typed in; focusing the other field switches which end the next day sets. The text is read by Enter and when the field is left, also while the panel is open. One end typed while the
   other is still missing stays in its field and is not a value yet: nothing is emitted and nothing is posted until the other end is known. When the focus leaves the control, the missing end is marked with `ispa.rangepicker.incomplete`.
   A typed end that is out of order with an end that was not changed waits in its field until the other end is typed or the focus leaves the control.
-- Text that does not fit the format or is a disabled day stays in its field, marked invalid, with the reason under it.
+- Text that fits neither `format` nor one of the `inputFormats`, or is a disabled day, stays in its field, marked invalid, with the reason under it. `inputFormats` works for both ends as in the [date picker](date-picker.md).
 - With `showTime` the range commits with **OK** once both ends have a day and a time.
 
 ## Draft, commit and cancel

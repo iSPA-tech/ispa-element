@@ -158,7 +158,7 @@ defineExpose({ root, panel, panelId })
         </slot>
       </span>
     </span>
-    <span :id="errorId" :class="errorShown ? 'basis-full pt-1 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorShown }}</span>
+    <span :id="errorId" :class="errorShown ? 'basis-full pt-1.5 text-xs text-danger-ink' : 'sr-only'" aria-live="polite" data-part="error">{{ errorShown }}</span>
     <Teleport v-if="onPage" :to="floatTarget(root)">
       <div
         v-if="open && !disabled"

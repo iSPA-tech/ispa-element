@@ -157,7 +157,7 @@
   "events":["update:modelValue","change","openChange","ok","focus","blur","textError"],
   "slots":["suffixIcon"],
   "keyboard":[
-   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen day or the first enabled one"},
+   {"keys":["ArrowDown"],"action":"in the field: open the panel and move into it, to the chosen time or the first enabled one"},
    {"keys":["Enter"],"action":"in the field: commit the typed text, or open the panel"},
    {
     "keys":["Escape"],

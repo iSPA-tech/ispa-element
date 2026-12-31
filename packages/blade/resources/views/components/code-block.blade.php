@@ -19,7 +19,7 @@
     $uid = \IspaTech\Element\Blade\Support::id('code-block');
     $target = '#'.$uid.' [data-part="panel"]:not([aria-hidden="true"]) [data-copy]';
     $header = $tabbed || $language !== '' || $copy;
-    $config = \Illuminate\Support\Js::from(['group' => (string) $group, 'labels' => array_column($list, 'label')]);
+    $config = \IspaTech\Element\Blade\Js::from(['group' => (string) $group, 'labels' => array_column($list, 'label')]);
     $tab = 'relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap border-0 bg-transparent px-3 py-2.5 text-ink-muted transition-colors duration-fast ease-standard after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-transparent hover:text-ink aria-selected:text-primary-ink aria-selected:after:bg-primary motion-reduce:transition-none';
 @endphp
 <div {{ $attributes->class('i-code-block overflow-hidden rounded-lg border border-border bg-surface-sunken text-sm')->merge($tabbed ? ['x-data' => "ispaCodeBlock({$config})"] : [])->merge(['id' => $uid]) }}>

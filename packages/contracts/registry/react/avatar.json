@@ -116,9 +116,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },

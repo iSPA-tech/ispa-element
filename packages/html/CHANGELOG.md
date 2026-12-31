@@ -1,5 +1,11 @@
 # @ispa-tech/element-html
 
+## 2026.12.28
+
+### Patch Changes
+
+- 0615612: Blade: a radio and a checkbox keep their focus ring next to `@tailwindcss/forms`, which Laravel Breeze installs. HTML: `<ispa-form>` shows a message that the page set with `setCustomValidity`, also on a field with `data-message`, and a pagination button with `aria-disabled="true"` does nothing.
+
 ## 2026.12.27
 
 ### Patch Changes

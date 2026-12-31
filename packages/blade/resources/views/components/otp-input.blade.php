@@ -25,7 +25,7 @@
     $clean = substr($mode === 'alphanumeric' ? strtoupper($clean) : $clean, 0, $size);
     $field = $label !== '' ? $label : __('ispa-element::element.otp_input.label');
     $describedby = collect([$attributes->get('aria-describedby'), Support::field($name === '' ? null : $name)['describedby']])->filter()->implode(' ');
-    $config = \Illuminate\Support\Js::from(['length' => $size, 'kind' => $mode, 'masked' => (bool) $masked]);
+    $config = \IspaTech\Element\Blade\Js::from(['length' => $size, 'kind' => $mode, 'masked' => (bool) $masked]);
     $cell = 'grid size-11 place-items-center rounded-lg bg-surface text-lg font-semibold text-ink tabular-nums inset-ring inset-ring-border-strong data-[active=true]:inset-ring-2 data-[active=true]:inset-ring-focus max-[360px]:size-10 expressive:transition-shadow expressive:duration-fast';
 @endphp
 <div {{ $attributes->except('aria-describedby')->class('i-otp-input group relative inline-flex gap-2') }} @if ($invalid) data-invalid="true" @endif @if ($disabled) data-disabled="true" @endif x-data="ispaOtp({{ $config }})" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:click' => '$el.querySelector(\'input\').focus()']) }}>

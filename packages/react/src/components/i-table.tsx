@@ -5,8 +5,11 @@
  * Needs: from @ispa-tech/element-css: table.css, checkbox.css, pagination.css, select.css, spin.css, empty.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/table
  */
-import { bemClasses, cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, tableRecipe, type NamePath, type RowKey, type SortOrder } from '@ispa-tech/element-core'
-import { useState, type HTMLAttributes, type ReactNode } from 'react'
+import {
+  bemClasses, cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, tableFold, tableLabel, tableRecipe, tableStack, tableTracks, widestFold,
+  type NamePath, type RowKey, type SortOrder, type TableFold, type TableStack,
+} from '@ispa-tech/element-core'
+import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { FieldContext } from '../field'
@@ -35,6 +38,10 @@ export interface ITableColumn<Row> {
   sortOrder?: SortOrder
   /** The order at the start, when the table keeps it. The first column that has one counts. */
   defaultSortOrder?: SortOrder
+  /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */
+  fold?: TableFold
+  /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */
+  label?: string | false
 }
 
 export interface ITableSorter {
@@ -60,6 +67,10 @@ export interface ITableProps<Row> extends Omit<HTMLAttributes<HTMLDivElement>, '
   pagination?: false | IPaginationProps
   onChange?: (pagination: { current: number; pageSize: number; total: number }, filters: Record<string, never>, sorter: ITableSorter) => void
   emptyText?: ReactNode
+  /** The name of the table for a screen reader. */
+  caption?: ReactNode
+  /** Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`. */
+  stack?: boolean | TableStack
 }
 
 const keyOf = <Row,>(column: ITableColumn<Row>, index: number) => column.key ?? (column.dataIndex === undefined ? String(index) : String(column.dataIndex))
@@ -72,7 +83,7 @@ function sortOf<Row>(columns: Array<ITableColumn<Row>>, field: 'sortOrder' | 'de
 const text = (value: unknown) => (value === null || value === undefined || typeof value === 'object' ? null : String(value))
 
 export function ITable<Row>({
-  columns, dataSource = [], rowKey = 'key', size, loading = false, rowSelection, pagination, onChange, emptyText, className, ...rest
+  columns, dataSource = [], rowKey = 'key', size, loading = false, rowSelection, pagination, onChange, emptyText, caption, stack, className, ...rest
 }: ITableProps<Row>) {
   const { t } = useIspaConfig()
   const [ownSort, setOwnSort] = useState(() => sortOf(columns, 'defaultSortOrder'))
@@ -124,16 +135,43 @@ export function ITable<Row>({
     return name ? `${label}: ${name}` : label
   }
 
-  const look = (column?: ITableColumn<Row>, sortedColumn = false) =>
+  // Only the display of the cells changes with the width of the box, in CSS: every cell is there once, whatever the width.
+  const stackAt = tableStack(stack)
+  const foldAt = widestFold(columns)
+  const fits = stackAt !== undefined || foldAt !== undefined
+  /** The flags of one element: its look in a stacked record and in a folded row. */
+  const fit = (stacked = 'stack', folded = 'fold') => ({ [stacked]: stackAt !== undefined, [folded]: foldAt !== undefined })
+  const fitColumn = (column: ITableColumn<Row>, stacked: string, named: boolean) => {
+    const fold = foldAt && tableFold(column.fold)
+    return { ...fit(stacked), ...(fold && { [`fold-${fold}${named ? '-label' : ''}`]: true }) }
+  }
+  /** The first column names the record, so it has no label unless it is given one. */
+  const labelOf = (column: ITableColumn<Row>, i: number) => (!fits || (i === 0 && !column.label) ? undefined : tableLabel(column))
+  /** What is no longer drawn as a table keeps its meaning only when the roles are written. */
+  const role = (name: string) => (fits ? name : undefined)
+
+  const look = (column?: ITableColumn<Row>, sortedColumn = false, flags: Record<string, boolean> = {}) =>
     bemClasses(tableRecipe, {
+      ...flags,
       size,
       sorted: sortedColumn,
       center: column?.align === 'center',
       end: column?.align === 'right',
       clip: column?.ellipsis,
     }).parts
-  const { root, parts } = bemClasses(tableRecipe, { size })
-  const choice = bemClasses(tableRecipe, { size, choice: true }).parts
+  const { root, parts } = bemClasses(tableRecipe, {
+    size,
+    ...(fits && { [size === 'small' || size === 'middle' ? 'fit-middle' : 'fit-large']: true, 'fit-choice': !!rowSelection }),
+    ...(stackAt && { [`stacks-${stackAt}`]: true }),
+    ...(foldAt && { [`folds-${foldAt}`]: true }),
+    ...fit(),
+  })
+  const plain = bemClasses(tableRecipe, { size }).parts
+  const choice = bemClasses(tableRecipe, { size, choice: true, ...fit('stack-choice') }).parts
+  const full = bemClasses(tableRecipe, { size, ...fit('stack-full', 'fold-full') }).parts
+  const quiet = !rowSelection && !columns.some((column) => column.sorter)
+  // A name on these stands for a rule only in a table that fits its box.
+  const own = (part: string) => (fits ? parts[part] : undefined)
   const arrow = (className: string | undefined, d: string) => (
     <svg className={className} viewBox="0 0 1024 1024" fill="currentColor">
       <path d={d} />
@@ -145,17 +183,18 @@ export function ITable<Row>({
       <div {...rest} className={className} data-size={size ?? 'large'}>
         <ISpin spinning={loading}>
           <div className={root} data-part="container">
-            <table className={parts.table}>
-              <colgroup>
+            <table className={parts.table} role={role('table')} style={foldAt && (tableTracks(columns, rowSelection ? ['55px'] : []) as CSSProperties)}>
+              {caption !== undefined && <caption className={plain.caption}>{caption}</caption>}
+              <colgroup className={own('columns')}>
                 {rowSelection && <col />}
                 {columns.map((column, i) => (
                   <col key={keyOf(column, i)} style={{ width: column.width }} />
                 ))}
               </colgroup>
-              <thead>
-                <tr>
+              <thead className={fits ? (quiet ? cx(parts.thead, stackAt && 'ispa-table__thead--stack-quiet') : parts.thead) : undefined} role={role('rowgroup')}>
+                <tr className={own('head-row')} role={role('row')}>
                   {rowSelection && (
-                    <th className={choice.head} scope="col">
+                    <th className={choice.head} scope="col" role={role('columnheader')}>
                       <ICheckbox
                         style={{ verticalAlign: 'middle' }}
                         aria-label={t('ispa.table.selectAll', 'Select all')}
@@ -169,9 +208,9 @@ export function ITable<Row>({
                   {columns.map((column, i) => {
                     const key = keyOf(column, i)
                     const order = sort.key === key ? sort.order : null
-                    const own = look(column, order !== null)
+                    const head = look(column, order !== null, fitColumn(column, column.sorter ? 'stack-sort' : 'stack', !!column.sorter)).head
                     return (
-                      <th key={key} className={own.head} scope="col" aria-sort={column.sorter ? (order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : 'none') : undefined}>
+                      <th key={key} className={head} scope="col" role={role('columnheader')} aria-sort={column.sorter ? (order === 'ascend' ? 'ascending' : order === 'descend' ? 'descending' : 'none') : undefined}>
                         {column.sorter ? (
                           <button type="button" className={parts.sort} onClick={() => toggleSort(key)}>
                             <span className={parts['sort-text']} style={column.align ? { textAlign: column.align === 'right' ? 'end' : column.align } : undefined}>
@@ -190,14 +229,14 @@ export function ITable<Row>({
                   })}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={own('tbody')} role={role('rowgroup')}>
                 {rows.map((record, index) => {
                   const key = keys.get(record)!
                   const selected = chosen.includes(key)
                   return (
-                    <tr key={key} className={parts.row} aria-selected={rowSelection ? selected : undefined} data-part="row">
+                    <tr key={key} data-row-key={key} className={parts.row} role={role('row')} aria-selected={rowSelection ? selected : undefined} data-part="row">
                       {rowSelection && (
-                        <td className={choice.cell}>
+                        <td className={choice.cell} role={role('cell')}>
                           <ICheckbox
                             style={{ verticalAlign: 'middle' }}
                             aria-label={rowName(record)}
@@ -208,8 +247,10 @@ export function ITable<Row>({
                       )}
                       {columns.map((column, i) => {
                         const value = cellValue(record, column.dataIndex)
+                        const label = labelOf(column, i)
+                        const flags = fitColumn(column, label === undefined ? 'stack' : 'stack-label', label !== undefined)
                         return (
-                          <td key={keyOf(column, i)} className={look(column, sort.key === keyOf(column, i) && sort.order !== null).cell}>
+                          <td key={keyOf(column, i)} className={look(column, sort.key === keyOf(column, i) && sort.order !== null, flags).cell} role={role('cell')} data-label={label}>
                             {column.render ? column.render(value, record, index) : text(value)}
                           </td>
                         )
@@ -218,8 +259,8 @@ export function ITable<Row>({
                   )
                 })}
                 {!rows.length && (
-                  <tr className={parts.row}>
-                    <td className={cx(parts.cell, parts.empty)} colSpan={columns.length + (rowSelection ? 1 : 0)} data-part="empty">
+                  <tr className={parts.row} role={role('row')}>
+                    <td role={role('cell')} className={cx(full.cell, parts.empty)} colSpan={columns.length + (rowSelection ? 1 : 0)} data-part="empty">
                       {emptyText ?? <IEmpty simple />}
                     </td>
                   </tr>

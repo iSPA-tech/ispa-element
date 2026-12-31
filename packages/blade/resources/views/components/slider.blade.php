@@ -27,7 +27,7 @@
     $ratio = $max > $min ? ($current - $min) / ($max - $min) : 0;
     $position = rtrim(rtrim(number_format($ratio * 100, 4, '.', ''), '0'), '.').'%';
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
-    $config = \Illuminate\Support\Js::from(['value' => $current, 'min' => $min + 0, 'max' => $max + 0, 'step' => $step + 0]);
+    $config = \IspaTech\Element\Blade\Js::from(['value' => $current, 'min' => $min + 0, 'max' => $max + 0, 'step' => $step + 0]);
     $style = trim(rtrim(trim((string) $attributes->get('style')), ';').'; --slider-pos: '.$position, '; ');
 @endphp
 <div {{ $attributes->only(['class'])->merge($attributes->whereStartsWith(['x-model', 'x-on:'])->getAttributes())->class('i-slider group/slider relative mx-2 flex h-4 items-center select-none')->merge(['style' => $style, 'x-data' => "ispaSlider({$config})", 'x-modelable' => 'value']) }}>

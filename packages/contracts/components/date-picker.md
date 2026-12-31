@@ -8,6 +8,7 @@ api:
     modelValue: { type: string | number | object, default: null }
     valueFormat: { type: string, default: '' }
     format: { type: string, default: '' }
+    inputFormats: { type: array, default: [] }
     picker: { type: string, default: date, values: [date, week, month, quarter, year] }
     disabledDate: { type: function, default: null }
     showTime: { type: boolean | object, default: false }
@@ -86,6 +87,7 @@ same floating layer as a select, so it flips and shifts inside the viewport and 
 - `format` is what the field shows (`YYYY-MM-DD`, with time `YYYY-MM-DD HH:mm:ss`, `YYYY-MM` for `month`,
   `YYYY-[Q]Q` for `quarter`, `YYYY` for `year`, `GGGG-[W]WW` for `week`). Tokens: `YYYY YY MM M DD D HH H hh h mm m ss s A a Q WW W GGGG` and `[text]`.
   Month names (`MMMM`, `MMM`) are read back as the field writes them, in the locale of the plugin and in upper or lower case. Weeks show but cannot be typed: the field then says to use the calendar. `GGGG` is the year an ISO week belongs to: the week of 2025-12-29 is `2026-W01`.
+- `inputFormats` lists other formats that a person may type: `['D/M/YYYY', 'YYYYMMDD']` beside a `format` of `D MMM YYYY`. See "Other formats to type".
 - A `week`, `month`, `quarter` or `year` value is the first day of that period.
 - Choosing a day keeps the time of the current value, or midnight when there is none.
 
@@ -107,7 +109,7 @@ The panel works on a draft: nothing is emitted while the choice is being made.
 - Month and weekday names, and the first day of the week, come from `Intl` and the plugin's `locale`.
 - `disabledDate(current)` receives a dayjs value (a `Date` when dayjs is not loaded). A disabled day carries
   `aria-disabled` and cannot be chosen; the keyboard can still reach it.
-- In HTML, Astro and Svelte the `min` and `max` of the native input are blocked in the same way, for a typed date too, and also with `novalidate`.
+- In HTML, Astro and Svelte a date outside `min` and `max` of the native input is refused in the same way, a typed one too, and also with `novalidate`.
 - `showTime` (or `{ format, use12Hours, hourStep, minuteStep, secondStep }`) adds hour, minute and second columns.
   The value is committed with **OK**; without `showTime` choosing a day commits and closes.
 - `presets`: `[{ label, value }]`; a click sets the value. A **Today** button follows the grid.
@@ -115,11 +117,25 @@ The panel works on a draft: nothing is emitted while the choice is being made.
   or a disabled day stays in the field, marked invalid, with the reason under it. Text typed while the panel is open is read the same way when Tab or a press outside closes the panel.
   A text that two dates fit is refused, not guessed.
 
+## Other formats to type
+
+A field that shows `31 Dec 2026` is pleasant to read and slow to type. `inputFormats` says which other ways of writing a date the field takes, in Vue, React and Blade. It is empty by default, and then only `format` is read.
+
+- The field shows `format` and the value has `valueFormat`, whatever was typed: `31/12/2026` becomes `31 Dec 2026` when the text is read. A pasted text is read in the same way as a typed one.
+- `format` comes first. Only a text that does not fit it is read with the others.
+- **Nothing is guessed.** The order of day and month comes from the format that the page wrote, never from the language of the page or the browser. When two of the formats read two different dates, as `D/M/YYYY` and `M/D/YYYY` do with `01/02/2027`, the text is refused. `31/12/2026` fits only one of them and is taken.
+- A day that does not exist (`29/2/2027`), half a date and a blocked day are refused as below, and the message names `format`.
+- A format without a time, in a picker with `showTime`, keeps the time of the value, as a day chosen in the panel does; without a value the time is 00:00.
+- The dates are days of the calendar of the browser. No time zone is read or converted.
+- `D` and `M` take one or two digits, `DD` and `MM` always two. `YY` is a year from 2000 to 2099.
+- A `week` picker does not use them: a week is chosen in the calendar.
+- Blade: without JavaScript the form posts the text as it was typed, so a server that wants to accept it has to read these formats too.
+
 ## Text that is not accepted
 
 This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit, or a `validate()` of an `IForm` (Vue), that leaves no field first.
 A key that belongs to an input method (Vietnamese Telex, pinyin) reads nothing and closes nothing.
-What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:
+What fits neither `format` nor one of the `inputFormats`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:
 
 - The text stays in the field, which is marked invalid with the reason under it. Nothing is guessed. The refusal ends when the text is corrected or emptied, when Escape drops it, when a value is chosen in the panel, when the page writes another value, and with a reset. Text that a person is still typing also goes when the page disables the picker: the field then shows the value that is sent.
 - What `format` does not show comes from the value: `6 May` typed in `D MMM` keeps the year, and the text of a time keeps its day. Without a value it is of today. A day needs no time in its text, so a new day has the time 00:00.
@@ -153,6 +169,9 @@ The panel is one calendar wide (about 17rem) and is kept inside the viewport, so
 
 `showIspaDatePicker` opens the calendar from anything that can be pressed, such as a row of a list, and gives the
 chosen day, or null when it was closed.
+
+A value in UTC gives an answer in UTC, with the day and the time that were shown; pass `value.toLocal()` to show the time
+of the person. Today is the day of the person.
 
 ## Expressive
 

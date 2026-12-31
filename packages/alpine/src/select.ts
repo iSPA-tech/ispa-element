@@ -1,4 +1,5 @@
-import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText, readsSame } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText, readsSame, labelText } from '@ispa-tech/element-core'
+import { createRemote, type RemoteItem, type RemoteOptions } from './select-remote.ts'
 import type { Magics } from './types.ts'
 
 export type SelectOptions = {
@@ -20,6 +21,8 @@ export type SelectOptions = {
   filterProp?: string
   /** Some option has a second line or an avatar (`data-description`, a `tag-avatar-template`): the search also reads label and description. */
   rich?: boolean
+  /** The options come from a server, page by page, for the text that is typed. `data-remote` on the root is the address when it changes. */
+  remote?: RemoteOptions | null
 }
 
 type Entry = { el: HTMLElement; value: string; label: string; disabled: boolean; group: string; description?: string; created?: boolean }
@@ -71,8 +74,79 @@ export function ispaSelect(options: SelectOptions = {}) {
   let write: (values: string[]) => void = () => {}
 
   const part = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-part="${name}"]`)
-  const entryOf = (value: string) => entries.find((entry) => entry.value === value)
+  /** The options that were chosen from a list of a server that is gone, or came with the page: they keep their label. */
+  const known = new Map<string, Entry>()
+  const entryOf = (value: string) => entries.find((entry) => entry.value === value) ?? known.get(value)
   const labelOf = (value: string) => entryOf(value)?.label ?? value
+
+  // ---- options of a server ---------------------------------------------------------------------------------------
+
+  const remote = options.remote ? createRemote(options.remote, () => root.dataset.remote || options.remote!.url, showRemote) : null
+  let drawn: RemoteItem[] = []
+  /** The options in the list are for another text: they are drawn faint and cannot be taken. */
+  const stale = () => remote !== null && !remote.fits()
+
+  function drawRow(item: RemoteItem, index: number): Entry | null {
+    const el = root.querySelector<HTMLTemplateElement>('template[data-part="row-template"]')?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined
+    if (!el) return null
+    el.id = `${panel?.id}-option-${index}`
+    el.dataset.value = item.value
+    el.dataset.label = item.label
+    if (item.disabled) {
+      el.setAttribute('aria-disabled', 'true')
+      el.classList.add(...tokens(panel?.dataset.classDisabled))
+    }
+    // As text, never as HTML: names come from anybody.
+    const content = el.querySelector('[data-part="option-content"]')
+    if (content) content.textContent = item.label
+    const second = el.querySelector<HTMLElement>('[data-part="option-description"]')
+    if (second) {
+      second.textContent = item.description
+      second.hidden = item.description === ''
+    }
+    return { el, value: item.value, label: item.label, disabled: item.disabled, group: '', description: item.description }
+  }
+
+  function showRemote() {
+    if (!remote || !rowsEl) return
+    const { state, items } = remote
+    if (items !== drawn) {
+      // The next page is added under the rows, and the active one stays.
+      const kept = drawn.length > 0 && items[0] === drawn[0] ? drawn.length : 0
+      if (!kept) listbox.setActive(-1)
+      entries.slice(kept).forEach(({ el }) => el.remove())
+      entries = [...entries.slice(0, kept), ...items.slice(kept).flatMap((item, i) => drawRow(item, kept + i) ?? [])]
+      rowsEl.append(...entries.slice(kept).map(({ el }) => el))
+      drawn = items
+      visible = entries
+      mark(read())
+      if (!kept && isOpen) {
+        const first = read()[0]
+        listbox.setActive(search.trim() ? visible.findIndex((entry) => !entry.disabled) : multiple || first === undefined ? -1 : visible.findIndex((entry) => entry.value === first))
+      }
+    }
+    const texts = options.remote!.texts
+    const failed = state === 'failed' || state === 'failed-more'
+    const say = failed ? texts.error : state === 'short' ? texts.short : state === 'more' || (state === 'loading' && !visible.length) ? texts.loading : state === 'ready' && !visible.length ? emptyText : ''
+    const note = part('empty')
+    if (note) {
+      note.textContent = say
+      note.hidden = say === ''
+      note.toggleAttribute('data-failed', failed)
+    }
+    const live = part('live')
+    if (live && live.textContent !== say) live.textContent = isOpen ? say : ''
+    root.toggleAttribute('data-stale', stale())
+    if (state === 'loading' || state === 'more') input?.setAttribute('aria-busy', 'true')
+    else input?.removeAttribute('aria-busy')
+    if (stale()) listbox.setActive(-1)
+    nearEnd()
+  }
+  /** Asks for the next page before the person is at the end of the list. */
+  function nearEnd() {
+    if (isOpen && panel && panel.clientHeight > 0 && panel.scrollTop + panel.clientHeight > panel.scrollHeight - 96) remote?.more()
+  }
+  let emptyText = ''
 
   function readEntries() {
     entries = Array.from(panel?.querySelectorAll<HTMLElement>('[role="option"]:not([data-created])') ?? []).map((el) => ({
@@ -118,6 +192,7 @@ export function ispaSelect(options: SelectOptions = {}) {
   }
 
   function applyFilter() {
+    if (remote) return
     const text = search.trim()
     updateCreated(text)
     const shown = entries.filter((entry) => !(searchable && text && !matches(entry, text)))
@@ -145,14 +220,14 @@ export function ispaSelect(options: SelectOptions = {}) {
     if (el && isOpen) {
       input?.setAttribute('aria-activedescendant', el.id)
       el.scrollIntoView?.({ block: 'nearest' })
+      if (index === visible.length - 1) remote?.more()
     } else input?.removeAttribute('aria-activedescendant')
   }
 
   // ---- value -----------------------------------------------------------------------------------------------------
 
-  /** Write the value to the markup: option states, hidden inputs, tags, the chosen text. */
-  function sync() {
-    const chosen = read()
+  /** Which options are chosen. */
+  function mark(chosen: string[]) {
     const picked = new Set(chosen)
     const on = tokens(panel?.dataset.classChosen)
     for (const entry of entries) {
@@ -161,6 +236,13 @@ export function ispaSelect(options: SelectOptions = {}) {
       for (const name of on) entry.el.classList.toggle(name, yes)
       entry.el.querySelector<HTMLElement>('[data-part="check"]')?.classList.toggle('hidden', !yes)
     }
+  }
+
+  /** Write the value to the markup: option states, hidden inputs, tags, the chosen text. */
+  function sync() {
+    const chosen = read()
+    mark(chosen)
+    if (remote) root.dataset.known = JSON.stringify(chosen.flatMap((value) => entryOf(value) ?? []).map(({ el: _, ...entry }) => entry))
     if (chosen.length) root.setAttribute('data-has-value', '')
     else root.removeAttribute('data-has-value')
 
@@ -201,7 +283,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       if (content) {
         const source = chosen[0] === undefined ? null : entryOf(chosen[0])?.el.querySelector('[data-part="option-content"]')
         if (source) content.innerHTML = source.innerHTML
-        else content.textContent = chosen[0] ?? ''
+        else content.textContent = chosen[0] === undefined ? '' : labelOf(chosen[0])
       }
     }
     const spoken = part('value-text')
@@ -236,6 +318,9 @@ export function ispaSelect(options: SelectOptions = {}) {
     panel.hidden = false
     root.setAttribute('data-open', '')
     input?.setAttribute('aria-expanded', 'true')
+    // The list has the name of the field, not only its placeholder.
+    const label = input?.hasAttribute('aria-label') ? undefined : labelText(input)
+    if (label) panel?.setAttribute('aria-label', label)
     document.addEventListener('pointerdown', onOutside, true)
     // Start on the chosen option, so the list opens where the value is. With text typed, on the first match.
     const first = read()[0]
@@ -249,6 +334,8 @@ export function ispaSelect(options: SelectOptions = {}) {
     panel.style.minWidth = `${root.getBoundingClientRect().width}px`
     stopAnchor = place(root, panel)
     paintActive(listbox.active)
+    if (!search.trim()) remote?.ask('', true)
+    nearEnd()
   }
 
   function close() {
@@ -264,6 +351,8 @@ export function ispaSelect(options: SelectOptions = {}) {
     stopAnchor = null
     listbox.reset()
     setSearch('', false)
+    remote?.stop()
+    showRemote()
   }
 
   /** The person goes on elsewhere: a tag that was typed and not entered is taken. Closing alone, as Escape does, drops the text. */
@@ -306,7 +395,10 @@ export function ispaSelect(options: SelectOptions = {}) {
       if (input && input.value !== text) input.value = text
       syncText()
       applyFilter()
+      // A choice among several leaves the list open: it shows the first options again.
+      if (!notify && isOpen) remote?.ask('', true)
     }
+    if (notify && !holds && text !== before && (isOpen || text)) remote?.ask(text.trim())
     if (notify && !holds && text !== before) self?.$dispatch('search', text)
   }
 
@@ -344,6 +436,15 @@ export function ispaSelect(options: SelectOptions = {}) {
       panel = part('listbox') ?? root.querySelector<HTMLElement>('[role="listbox"]')
       rowsEl = panel?.querySelector<HTMLElement>('[data-part="rows"]') ?? null
       readEntries()
+      emptyText = part('empty')?.textContent?.trim() ?? ''
+      if (remote) {
+        // What came with the page are the chosen ones, for their labels.
+        for (const entry of entries) known.set(entry.value, entry)
+        // The same markup again, moved or from the cache of a router: its rows are gone, and `data-known` has them.
+        for (const entry of JSON.parse(root.dataset.known ?? '[]') as Entry[]) if (!known.has(entry.value)) known.set(entry.value, { ...entry, el: document.createElement('div') })
+        entries = []
+        rowsEl?.replaceChildren()
+      }
 
       read = () => {
         const model = self.model
@@ -367,7 +468,8 @@ export function ispaSelect(options: SelectOptions = {}) {
 
       const remove = (value: string) => commit(read().filter((item) => item !== value), self)
       function choose(entry: Entry) {
-        if (entry.disabled || disabled) return
+        if (entry.disabled || disabled || stale()) return
+        if (remote) known.set(entry.value, entry)
         const chosen = read()
         if (!multiple) {
           if (!chosen.includes(entry.value)) commit([entry.value], self)
@@ -420,8 +522,15 @@ export function ispaSelect(options: SelectOptions = {}) {
         if (key === 'Backspace') return removeLast()
         if (key === 'Enter' && active < 0) {
           event.preventDefault()
+          remote?.retry()
           return
         }
+        if (key === 'ArrowDown' && active >= 0 && active === visible.length - 1 && remote?.further) {
+          event.preventDefault()
+          remote.more()
+          return remote.retry()
+        }
+        if (stale() && (key === 'ArrowDown' || key === 'ArrowUp')) return event.preventDefault()
         // Home and End move the caret in a field the person types in.
         if (searchable && (key === 'Home' || key === 'End') && search === '') return void listbox.onKeydown(event)
         if (listbox.onKeydown(event)) return
@@ -462,6 +571,7 @@ export function ispaSelect(options: SelectOptions = {}) {
           input?.focus()
           return
         }
+        if (target.closest('[data-part="empty"]')) return remote?.retry()
         const row = target.closest<HTMLElement>('[role="option"]')
         const entry = row ? (created?.el === row ? created : entries.find((item) => item.el === row)) : undefined
         if (entry) choose(entry)
@@ -469,7 +579,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       const onMove = (event: MouseEvent) => {
         const row = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]')
         const index = visible.findIndex((entry) => entry.el === row)
-        if (index >= 0) listbox.setActive(index)
+        if (index >= 0 && !stale()) listbox.setActive(index)
       }
       const keepFocus = (event: Event) => event.preventDefault()
       // Another window came to the front: the field still has the focus of this page, and a tag that is half typed stays as it is.
@@ -487,6 +597,7 @@ export function ispaSelect(options: SelectOptions = {}) {
       input?.addEventListener('blur', onBlur)
       panel?.addEventListener('mousedown', keepFocus)
       panel?.addEventListener('mousemove', onMove)
+      panel?.addEventListener('scroll', nearEnd)
       form?.addEventListener('submit', onSubmit, true)
       stopListening = () => {
         form?.removeEventListener('submit', onSubmit, true)
@@ -499,6 +610,7 @@ export function ispaSelect(options: SelectOptions = {}) {
         input?.removeEventListener('blur', onBlur)
         panel?.removeEventListener('mousedown', keepFocus)
         panel?.removeEventListener('mousemove', onMove)
+        panel?.removeEventListener('scroll', nearEnd)
       }
 
       // A value set from outside (`x-model`) shows the same way as one chosen here.
@@ -510,6 +622,7 @@ export function ispaSelect(options: SelectOptions = {}) {
     destroy() {
       document.removeEventListener('pointerdown', onOutside, true)
       unwait()
+      remote?.stop()
       composition.forget()
       held = false
       stopAnchor?.()

@@ -67,13 +67,7 @@
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
 
     // The live parts: the text for the count and the clear button, and the password toggle that keeps the caret.
-    // `read` takes the text that is in the field: a browser that opens the page again puts it back and sends no event.
-    // It stands in the markup once, as the value of the field: a password is not written into another attribute.
-    $data = '{ init() { this.read(); this.$nextTick(() => this.read()) }, read() { this.text = this.$root.querySelector(\'[x-ref=input]\').value }, text: \'\', search: '.($isSearch ? 'true' : 'false').', limit: '.\Illuminate\Support\Js::from($limit).', visible: false,'
-        .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit },'
-        .' toggle(input, button) { if (document.activeElement === button) { this.visible = !this.visible; return } const from = input.selectionStart, to = input.selectionEnd; this.visible = !this.visible; this.$nextTick(() => { input.focus(); if (from !== null && to !== null) input.setSelectionRange(from, to) }) },'
-        .' send(input, text) { input.dispatchEvent(new CustomEvent(\'search\', { detail: text, bubbles: true })) },'
-        .' clear(input) { input.value = \'\'; input.dispatchEvent(new Event(\'input\', { bubbles: true })); if (this.search) this.send(input, \'\'); input.focus() } }';
+    $data = 'ispaTextField('.\IspaTech\Element\Blade\Js::from(['limit' => $limit, 'search' => (bool) $isSearch]).')';
     // What the field takes from Alpine: its text for the count and the clear button, the type for the toggle, Enter for search.
     $alpine = array_filter([
         'x-ref' => $live ? 'input' : null,
@@ -83,7 +77,7 @@
         'x-on:keydown.enter' => $isSearch ? '$event.isComposing || $event.keyCode === 229 || send($el, text)' : null,
     ])->getAttributes();
 @endphp
-<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => read())', 'x-on:pageshow.window' => 'setTimeout(() => read())'] : []) }} data-size="{{ $s }}">
+<span {{ $attributes->only(['class', 'style'])->class(['i-input inline-flex min-w-0 items-stretch align-middle', $suggesting ? Support::SUGGEST_ROW[$s] : Support::CONTROL_HEIGHT[$s], Support::FIELD_TEXT[$s], $width])->merge($live ? ['x-data' => $data, 'x-on:reset.document' => 'readLater()', 'x-on:pageshow.window' => 'readLater()'] : []) }} data-size="{{ $s }}">
     @if ($hasBefore)
         <span class="-mr-px rounded-l-lg {{ $addon }} {{ Support::FIELD_PADDING[$s] }}" data-part="addon-before">{{ $before }}</span>
     @endif
@@ -138,7 +132,7 @@
     @endif
     @if ($suggesting)
         {{-- The live region exists before the first suggestion, so a screen reader announces it when it arrives. --}}
-        <span class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion" data-template="{{ __('ispa-element::element.input.email_suggest') }}" x-data="ispaEmailSuggest({{ \Illuminate\Support\Js::from(['domains' => $suggestDomains === null ? null : array_values(array_map('strval', (array) $suggestDomains))]) }})">
+        <span class="basis-full" aria-live="polite" aria-atomic="true" data-part="suggestion" data-template="{{ __('ispa-element::element.input.email_suggest') }}" x-data="ispaEmailSuggest({{ \IspaTech\Element\Blade\Js::from(['domains' => $suggestDomains === null ? null : array_values(array_map('strval', (array) $suggestDomains))]) }})">
             <span class="block pt-1 text-xs text-ink-muted" data-part="suggestion-text" hidden><span data-part="before"></span><button type="button" class="cursor-pointer rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" data-part="apply"></button><span data-part="after"></span></span>
         </span>
     @endif

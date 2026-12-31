@@ -21,7 +21,7 @@ read by the generator alone, however complete it looks. A fact that was compared
 | Mapped to the other adapters | 53 | 46 | 47 | 46 | 47 | 53 |
 | Mapped concepts | 369 | 320 | 327 | 325 | 327 | 369 |
 | ... of them unknown | 2 | 1 | 3 | 145 | 28 | 7 |
-| ... of them unsupported | 4 | 34 | 64 | 5 | 66 | 20 |
+| ... of them unsupported | 4 | 33 | 64 | 5 | 66 | 20 |
 | With something not read in the source | 1 | 0 | 0 | 15 | 6 | 115 |
 | With a name of the contract that is unknown here | 0 | 6 | 16 | 29 | 33 | 27 |
 
@@ -32,7 +32,7 @@ Entries that were compared, of the entries that have the fact. `0 / n`: no check
 | Fact | vue | react | svelte | html | astro | blade | How |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Names of props | 111 / 111 | 65 / 65 | 63 / 63 | 0 / 15 | 62 / 62 | 110 / 110 | declarations, php, types |
-| Names of events | 63 / 63 | 35 / 39 | 23 / 30 | 22 / 22 | 22 / 22 | 38 / 51 | declarations, events |
+| Names of events | 63 / 63 | 35 / 39 | 23 / 30 | 22 / 22 | 22 / 22 | 41 / 51 | declarations, events |
 | Names of slots | 61 / 69 | 34 / 34 | 34 / 34 | none | 0 / 36 | 0 / 71 | declarations |
 | Names of methods | 118 / 118 | 0 / 65 | 0 / 63 | 0 / 24 | 0 / 24 | 0 / 115 | declarations |
 | Two-way bindings | 118 / 118 | 8 / 65 | 63 / 63 | none | none | 0 / 115 | runtime, types |
@@ -40,7 +40,7 @@ Entries that were compared, of the entries that have the fact. `0 / n`: no check
 | The example runs | 28 / 28 | 27 / 27 | 25 / 25 | 25 / 25 | 25 / 25 | 25 / 25 | tests |
 | Types of props | 111 / 111 (6 left out) | 65 / 65 (17 left out) | 62 / 62 (5 left out) | none | 62 / 62 (15 left out) | 0 / 110 | types |
 | Required props | 118 / 118 | 65 / 65 | 63 / 63 | none | 63 / 63 | 0 / 110 | types |
-| Defaults of props | 111 / 111 | 47 / 55 (51 left out) | 47 / 49 (31 left out) | none | 52 / 56 (11 left out) | 110 / 110 | code, php, render, runtime |
+| Defaults of props | 111 / 111 | 47 / 55 (51 left out) | 47 / 49 (32 left out) | none | 52 / 56 (11 left out) | 110 / 110 | code, php, render, runtime |
 | What events hand over | 22 / 63 | 37 / 39 (1 left out) | 30 / 30 | 21 / 22 (7 left out) | 21 / 22 (7 left out) | 26 / 51 (7 left out) | sent, types |
 | What slots hand over | 66 / 69 (10 left out) | 34 / 34 | 34 / 34 | none | 0 / 36 | 0 / 71 | types |
 | Exposed members | 16 / 16 | 9 / 11 | none | 23 / 23 | 0 / 24 | none | script, types |
@@ -209,7 +209,7 @@ An entry can have more than one kind. `none`: there is no example of any kind.
 | events | svelte | 47 |  | 16 |  |  |  | declarations |
 | events | html | 22 | 8 |  |  |  | 32 | events |
 | events | astro | 22 | 41 |  |  |  |  | events |
-| events | blade | 38 | 76 | 1 |  |  |  | events |
+| events | blade | 41 | 73 | 1 |  |  |  | events |
 | slots | vue | 109 | 8 | 1 |  |  |  | declarations |
 | slots | react | 65 |  |  |  |  |  | declarations |
 | slots | svelte | 63 |  |  |  |  |  | declarations |
@@ -305,15 +305,15 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | tree | 15 | 22 | 13 | 6 | 27 | 5 | 2 |
 | alert | 7 | 17 | 2 |  | 7 | 4 | 5 |
 | drawer | 8 | 13 | 3 | 4 | 12 | 3 | 5 |
-| modal | 10 | 8 | 4 | 4 | 22 | 7 | 5 |
+| modal | 10 | 9 | 4 | 4 | 22 | 6 | 5 |
 | popconfirm | 7 | 9 | 7 | 5 | 5 | 6 | 3 |
 | progress | 6 | 20 |  | 4 | 6 |  |  |
 | result | 6 | 22 | 2 |  | 5 |  | 1 |
 | skeleton | 5 | 11 |  |  | 2 | 9 | 3 |
 | spin | 5 | 18 | 2 |  | 3 |  | 2 |
 | button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
-| **Total** | 369 | 618 | 137 | 124 | 416 | 189 | 184 |
-| in react |  | 150 | 68 | 23 | 44 | 34 | 1 |
+| **Total** | 369 | 619 | 137 | 124 | 416 | 188 | 184 |
+| in react |  | 151 | 68 | 23 | 44 | 33 | 1 |
 | in svelte |  | 119 | 50 | 33 | 58 | 64 | 3 |
 | in html |  | 8 | 9 | 14 | 144 | 5 | 145 |
 | in astro |  | 121 | 7 | 27 | 78 | 66 | 28 |
@@ -327,17 +327,17 @@ Names with the fact, of all names of that kind in the adapter.
 
 | Field | vue | react | svelte | html | astro | blade |
 | --- | --- | --- | --- | --- | --- | --- |
-| Props with a type | 775 / 775 | 558 / 558 | 525 / 525 | 0 / 81 | 449 / 449 | 0 / 794 |
-| Props with a default in the source | 768 / 775 | 199 / 558 | 133 / 525 | 0 / 81 | 153 / 449 | 794 / 794 |
-| Props with a comment | 489 / 775 | 237 / 558 | 250 / 525 | 0 / 81 | 270 / 449 | 0 / 794 |
+| Props with a type | 780 / 780 | 564 / 564 | 526 / 526 | 0 / 81 | 450 / 450 | 0 / 804 |
+| Props with a default in the source | 773 / 780 | 201 / 564 | 134 / 526 | 0 / 81 | 154 / 450 | 804 / 804 |
+| Props with a comment | 492 / 780 | 242 / 564 | 251 / 526 | 0 / 81 | 271 / 450 | 0 / 804 |
 | Events with a declared signature | 45 / 188 | 107 / 107 | 48 / 48 | 0 / 45 | 0 / 45 | 0 / 92 |
 | Events with the arguments where they are raised | 143 / 188 | 0 / 107 | 0 / 48 | 45 / 45 | 45 / 45 | 92 / 92 |
-| Slots with what they hand over read | 124 / 124 | 79 / 79 | 70 / 70 | none | 74 / 74 | 117 / 117 |
+| Slots with what they hand over read | 124 / 124 | 80 / 80 | 70 / 70 | none | 74 / 74 | 117 / 117 |
 | Entries whose exposed members were read | 118 / 118 | 65 / 65 | 63 / 63 | 62 / 62 | 63 / 63 | 0 / 115 |
 | Entries that expose something | 16 / 118 | 11 / 65 | 0 / 63 | 23 / 62 | 24 / 63 | 0 / 115 |
 | Entries with a two-way binding | 49 / 118 | 8 / 65 | 30 / 63 | 0 / 62 | 0 / 63 | 18 / 115 |
 | Entries with a message to the developer | 8 / 118 | 0 / 65 | 0 / 63 | 0 / 62 | 0 / 63 | 2 / 115 |
-| Entries with a note about the adapter | 42 / 118 | 16 / 65 | 12 / 63 | 5 / 62 | 10 / 63 | 49 / 115 |
+| Entries with a note about the adapter | 43 / 118 | 18 / 65 | 12 / 63 | 5 / 62 | 10 / 63 | 49 / 115 |
 | Entries with a deprecated name | 4 / 118 | 3 / 65 | 3 / 63 | 3 / 62 | 3 / 63 | 3 / 115 |
 
 ### Not read

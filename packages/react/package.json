@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-react",
-  "version": "2026.12.27",
+  "version": "2026.12.28",
   "description": "iSPA Element for React: components with compiled CSS, no Tailwind needed on the page.",
   "license": "MIT",
   "homepage": "https://element.ispa.tech",
@@ -11,7 +11,8 @@
     "dist"
   ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./styled": "./dist/styled/index.js"
   },
   "publishConfig": {
     "access": "public",
@@ -19,6 +20,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
+      },
+      "./styled": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/styled/index.js"
       }
     }
   },
@@ -28,7 +33,7 @@
     "directory": "packages/react"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/styled.ts",
     "test": "vitest run",
     "lint": "tsc --noEmit"
   },

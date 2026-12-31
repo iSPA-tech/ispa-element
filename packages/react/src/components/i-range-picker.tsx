@@ -12,7 +12,8 @@ import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
-import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { PickerShell } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 import { TimePanel } from '../pickers/time-panel'
 import { usePickerDraft } from '../pickers/use-picker-draft'
 import type { IDatePickerTime } from './i-date-picker'
@@ -25,6 +26,8 @@ export interface IRangePickerProps extends Omit<InputHTMLAttributes<HTMLInputEle
   /** Both dates, or null. An end that the page disabled with nothing in it is null in the pair. */
   onChange?: (value: [Date, Date] | null) => void
   format?: string
+  /** Other formats that a person may type, such as `['D/M/YYYY', 'YYYYMMDD']`. The field always shows `format`. */
+  inputFormats?: readonly string[]
   picker?: Picker
   showTime?: boolean | IDatePickerTime
   allowClear?: boolean
@@ -62,7 +65,7 @@ const valid = (date: Date | null | undefined): Date | null => (date && !Number.i
 const withTime = (day: Date, from: Date | null) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), from?.getHours() ?? 0, from?.getMinutes() ?? 0, from?.getSeconds() ?? 0)
 
 export const IRangePicker = forwardRef(function IRangePicker({
-  value, onChange, format, picker = 'date', showTime = false, allowClear = true, placeholder, separator, presets = [], disabledDate, disabled = false, readOnly = false,
+  value, onChange, format, inputFormats, picker = 'date', showTime = false, allowClear = true, placeholder, separator, presets = [], disabledDate, disabled = false, readOnly = false,
   size, status, locale = 'en-US', weekStart, onOpenChange, onOk, onTextError, onFocus, onBlur, className, style, onClick, onKeyDown, ...rest
 }: IRangePickerProps, ref: Ref<HTMLInputElement>) {
   const { t } = useIspaConfig()
@@ -102,7 +105,7 @@ export const IRangePicker = forwardRef(function IRangePicker({
     errorId: `${panelId}-error`,
     value: () => committed,
     show,
-    read: (raw, end) => readPickerText(raw, { format: displayFormat, blocked, current: committed[end], locale, text: t }),
+    read: (raw, end) => readPickerText(raw, { format: displayFormat, inputFormats: picker === 'week' ? [] : inputFormats, blocked, current: committed[end], locale, text: t }),
     blocked: (date) => (blocked(date) ? t('ispa.datepicker.blocked', 'This date is not available') : ''),
     incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
     backwards: ([start, end]) => (start && end && start > end && (off(0) || off(1)) ? t('ispa.timepicker.end_before_start', 'The end is before the start') : ''),

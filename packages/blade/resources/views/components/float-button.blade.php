@@ -30,7 +30,7 @@
     $side = $position === 'start' ? 'start' : 'end';
     $grouped = filter_var($group, FILTER_VALIDATE_BOOLEAN);
     $name = $label !== '' ? $label : __('ispa-element::element.float_button.label');
-    $config = \Illuminate\Support\Js::from(['group' => $grouped, 'position' => $side]);
+    $config = \IspaTech\Element\Blade\Js::from(['group' => $grouped, 'position' => $side]);
     $button = 'group/item relative grid size-12 place-items-center rounded-full shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 @endphp
 <div {{ $attributes->class(['i-float-button group/float fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 flex flex-col-reverse items-center gap-3', $side === 'start' ? 'start-4' : 'end-4']) }} data-state="closed" x-data="ispaFloatButton({{ $config }})" x-bind:data-state="open ? 'open' : 'closed'" {{ \IspaTech\Element\Blade\Support::beside($attributes, ['x-on:keydown' => 'onKeydown($event)']) }}>

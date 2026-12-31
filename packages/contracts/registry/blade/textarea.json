@@ -24,7 +24,7 @@
  "api":{
   "names_of":"blade",
   "available":true,
-  "sources":["packages/blade/resources/views/components/textarea.blade.php"],
+  "sources":["packages/blade/resources/views/components/textarea.blade.php","packages/alpine/src/text-field.ts"],
   "event_model":"dom",
   "props":["autoSize","defaultValue","disabled","maxlength","modelValue","name","placeholder","readonly","rows","showCount","status","value"],
   "events":[],

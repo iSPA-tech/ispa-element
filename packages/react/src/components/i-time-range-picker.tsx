@@ -11,7 +11,8 @@ import { forwardRef, useEffect, useId, useRef, useState, type CSSProperties, typ
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { useField, useForwarded } from '../field'
-import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { PickerShell } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 import { TimePanel } from '../pickers/time-panel'
 import { usePickerDraft } from '../pickers/use-picker-draft'
 

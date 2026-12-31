@@ -54,7 +54,7 @@ return [
     'attention' => ['title' => 'Cần xử lý', 'open' => 'Xử lý'],
     'input' => ['clear' => 'Xóa nội dung', 'show_password' => 'Hiện mật khẩu', 'hide_password' => 'Ẩn mật khẩu', 'search' => 'Tìm kiếm', 'email_suggest' => 'Ý bạn là {email}?'],
     'input_number' => ['increase' => 'Tăng', 'decrease' => 'Giảm'],
-    'select' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ'],
+    'select' => ['empty' => 'Không có dữ liệu', 'clear' => 'Bỏ chọn', 'remove' => 'Gỡ', 'loading' => 'Đang tải…', 'error' => 'Không tải được danh sách. Nhấn Enter hoặc bấm vào đây để thử lại.', 'short' => 'Vui lòng nhập ít nhất :count ký tự'],
     'rate' => ['value' => ':value trên :count sao'],
     'form' => ['required' => 'Vui lòng nhập :label', 'invalid' => ':label chưa hợp lệ', 'error_summary' => 'Vui lòng sửa các mục sau'],
     'popconfirm' => ['ok' => 'Đồng ý', 'cancel' => 'Hủy'],

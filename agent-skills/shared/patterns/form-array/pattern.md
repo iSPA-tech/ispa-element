@@ -12,7 +12,7 @@ group: Forms
 ## Dependencies
 
 - Props: `initial` (the rows at the start) and `save(values)`, which rejects when it fails.
-- React: no form component, so the checks are in the file.
+- React: no form component, so the checks are in the file. In the releases after 2026.12.27, `useIspaForm` names a field in a row `rows.0.name` and can hold the rows and their rules.
 
 ## Behaviour
 

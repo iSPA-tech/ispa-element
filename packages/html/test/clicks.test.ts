@@ -5,6 +5,14 @@ import '../src/index.ts'
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 afterEach(() => void (document.body.innerHTML = ''))
 
+it('a pagination button with aria-disabled does nothing', () => {
+  document.body.innerHTML = '<nav class="ispa-pagination"><button type="button" aria-disabled="true">Previous</button><button type="button">Next</button></nav>'
+  const pressed = vi.fn()
+  $('nav').addEventListener('click', (event) => pressed((event.target as Element).textContent))
+  for (const button of document.querySelectorAll('button')) button.click()
+  expect(pressed.mock.calls).toEqual([['Next']])
+})
+
 describe('dismissing', () => {
   const tag = (name: string) => `<span class="ispa-tag" id="${name}">${name}<button type="button" class="ispa-tag__close" aria-label="Close"></button></span>`
 

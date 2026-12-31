@@ -5,14 +5,15 @@ en: [remote select, async select, autocomplete from api, search select, select u
 vi: [chọn từ máy chủ, tìm và chọn người dùng, chọn có tìm kiếm từ xa, tìm kiếm server, tìm kiếm phía máy chủ, chọn nhầm, kết quả tìm kiếm cũ, dữ liệu cũ]
 vue: [select]
 react: [form-item, select]
-no_blade: No Blade version was written: the Blade patterns cover full-page requests only.
+no_blade: No Blade file is needed: the select of Blade has the prop `remote` in the releases after 2026.12.27.
 group: Forms
 ---
 
 ## Dependencies
 
 - Prop: `search(term, signal)` answering `[{ value, label }]`.
-- Vue and React from 2026.12.25: `ISelect` with `show-search`, `:filter-option="false"`, `@search` and `options-for` (`showSearch`, `filterOption={false}`, `onSearch`, `optionsFor`). `IAutoComplete` of Vue takes `options-for` too. Blade, HTML, Svelte and Astro have no server search of this kind.
+- Vue and React from 2026.12.25: `ISelect` with `show-search`, `:filter-option="false"`, `@search` and `options-for` (`showSearch`, `filterOption={false}`, `onSearch`, `optionsFor`). `IAutoComplete` of Vue takes `options-for` too. HTML, Svelte and Astro have no server search of this kind.
+- Blade, in the releases after 2026.12.27: `<x-ispa::select name="student" remote="/students/search" />` asks `?q=` and takes `[{ value, label }]`; `remote-map` names other keys. The select drops old answers and shows a failure itself. It works for one value and for several, not for tags or groups.
 - React 2026.12.24 and older: `ISelect` has no `onSearch`; search in an `IInput` and show the answer in the select.
 
 ## Behaviour

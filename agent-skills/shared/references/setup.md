@@ -28,6 +28,7 @@ npm install @ispa-tech/element-react @ispa-tech/element-css
 ```
 
 - Import the styles once: `@ispa-tech/element-css/all.css`, or `tokens.css` plus the files of the components used. `show` lists the files each component needs. [4][5]
+- In the releases after 2026.12.27, components from `@ispa-tech/element-react/styled` bring their own styles with Vite and with Turbopack; import only `tokens.css` beside them. Do not use it in tests that Node.js loads itself. [5]
 - Next.js App Router: functions such as `onChange` cannot cross from a server component, so that code goes in a `'use client'` file. [4]
 - Attributes have React names (`aria-label`, not `ariaLabel`). [5]
 

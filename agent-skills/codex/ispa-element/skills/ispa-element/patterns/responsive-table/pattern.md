@@ -12,6 +12,7 @@ group: Data management
 ## Dependencies
 
 - Props: `rows` and `edit(person)`. Blade: `edit` is a function that returns the address of the page.
+- In the releases after 2026.12.27, Vue, React and Blade have this in the table: `stack` (cards in a narrow box) and `fold` on a column. Try them first; the files below are for older versions, and for a card with a layout of its own.
 - React `ITable` has no `scroll`, `fixed` or `responsive`: `ScrollTable.tsx` holds the last column with Tailwind utilities.
 - Blade: sorting is a link (`?sort=joined&order=ascend`), so the controller sorts.
 
@@ -19,6 +20,7 @@ group: Data management
 
 | Choose | When |
 |---|---|
+| `stack` on the table | People look for one record, and a card with one line for each column is enough. The markup is there once, so an `id` is too. |
 | `ScrollTable` | People compare rows, sort, or select many. Columns have to stay in line. One short action, or a menu, fits in the fixed column. |
 | `TableOrCards` | People look for one record, read it and act on it. Two to six fields. Two or three actions, or long text. |
 | Fewer columns | The left out ones are on the page of the record. In Vue and Blade a column takes `responsive` (Blade: `className` with `max-md:hidden`). |

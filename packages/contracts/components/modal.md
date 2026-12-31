@@ -65,7 +65,7 @@ the modal works.
 
 ## Behavior
 
-- The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` it is removed on close.
+- The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` (Vue, React) it is removed once the dialog has closed, so a form in it starts anew.
 - While `confirmLoading` is true the outcome is not known: close requests are ignored and Cancel and the close button
   are disabled. The page can still close the dialog itself.
 - React and Svelte: `onOk` / `onok` may return a promise, and the same holds until it settles (in Svelte also while
@@ -117,6 +117,8 @@ the modal works.
 - `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes
   the remaining height and scrolls, with the header and the footer in place.
 - `bodyStyle` is an object of CSS properties set on the body element.
+- React Native and Flutter: the promise or future of `onOk` counts as above. Cancel, the close button, the dark area and the back
+  gesture do nothing until it settles.
 
 ## Blade: a dialog that is open after a reload
 

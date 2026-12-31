@@ -17,6 +17,7 @@ export {
 } from './validate.ts'
 export { pageAfterResize, pageCount, pageRange, pageWindow, type PageSlot } from './pagination.ts'
 export { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, type PageState, type RowKey, type SortOrder } from './table.ts'
+export { tableFold, tableLabel, tableStack, tableTracks, widestFold, type FittedColumn, type TableFold, type TableStack } from './table-fit.ts'
 export {
   addDays, addMonths, addYears, awaitsOtherEnd, compareDay, dayKey, focusSoon, formatDate, isoWeek, isSameDay, monthGrid, monthNames, moveDay, movePanelFocus, parseDate, quarterOf, secondOfDay, startOfDay, weekdayNames, weekStartOf,
   type Picker,
@@ -74,6 +75,8 @@ export { eventsByDay, eventTime, monthGrid as calendarMonthGrid, shiftMonth as s
 export { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster, type EmbedProvider, type ParsedEmbed } from './embed.ts'
 export { moveItem, pointerTarget, slideOffset, sortableIdle, sortableKeys, startPointerSort, type PointerSortOptions, type SortableNote, type SortableState, type SortableStep } from './sortable-list.ts'
 export { cssColor, safeHref } from './safe.ts'
+export { routeLinks, type LinkClick } from './route-links.ts'
+export { labelText } from './label-text.ts'
 export { followTopDialog, raiseHost } from './top-dialog.ts'
 export { createAnnouncer } from './announcer.ts'
 export { bemClasses, recipeClasses, recipeStyle, recipeValue, type Recipe, type RecipeNested, type RecipePart, type RecipeState, type RecipeStyle } from './recipes/types.ts'
@@ -105,6 +108,7 @@ export { radioCardRecipe, radioGroupRecipe, radioRecipe } from './recipes/radio.
 export { formItemRecipe } from './recipes/form-item.ts'
 export { tabsRecipe, STRIP_FADE } from './recipes/tabs.ts'
 export { TABLE_HEADER, TABLE_HEADER_SORTED, TABLE_LINE, TABLE_PADDING, tableRecipe } from './recipes/table.ts'
+export { TABLE_BOX, TABLE_BOX_FOLD, TABLE_BOX_STACK, TABLE_FOLD, TABLE_FOLD_COLUMN, TABLE_INSET, TABLE_PAD, TABLE_STACK, TABLE_START } from './recipes/table-fit.ts'
 export { PAGE_BOX, PAGE_SIZE, paginationRecipe } from './recipes/pagination.ts'
 export { modalRecipe } from './recipes/modal.ts'
 export { popoverRecipe } from './recipes/popover.ts'

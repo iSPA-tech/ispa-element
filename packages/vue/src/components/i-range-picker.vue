@@ -1,6 +1,6 @@
 <!--
   What it does: Pair of fields that choose a start day and an end day from one calendar, with typing, presets and an optional time.
-  How to use it: props modelValue, valueFormat, format, picker, disabledDate, showTime, allowClear, placeholder, separator, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
+  How to use it: props modelValue, valueFormat, format, inputFormats, picker, disabledDate, showTime, allowClear, placeholder, separator, presets, disabled, size, status; slots suffixIcon; events update:modelValue, change, openChange, ok, focus, blur, textError.
   Footprint: fluid, min-width 288px by default; a width class on the root changes it, height 24px xs, 28px sm, 32px base, 36px md, 40px lg.
   Needs: date-picker.
   Docs: https://element.ispa.tech/components/range-picker
@@ -26,6 +26,7 @@ const props = defineProps({
   modelValue: { type: Array as PropType<unknown[] | null>, default: null },
   valueFormat: { type: String, default: '' },
   format: { type: String, default: '' },
+  inputFormats: { type: Array as PropType<string[]>, default: () => [] },
   picker: { type: String as PropType<Picker>, default: 'date' },
   disabledDate: { type: Function as PropType<((current: any) => boolean) | null>, default: null },
   showTime: { type: [Boolean, Object] as PropType<boolean | TimeConfig>, default: false },
@@ -67,7 +68,7 @@ const { texts, typed, problem, refused, shown, changedText, unread, chosen, ahea
   inputs,
   show,
   formatting: () => [displayFormat.value, locale.value].join(),
-  parse: (raw, i) => parse(raw, displayFormat.value, committed.value[i]),
+  parse: (raw, i) => parse(raw, displayFormat.value, committed.value[i], 'datepicker', props.picker === 'week' ? [] : props.inputFormats),
   incomplete: () => t('ispa.rangepicker.incomplete', 'Enter both dates'),
   allowClear: () => props.allowClear,
   closed,

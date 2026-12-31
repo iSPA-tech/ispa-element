@@ -13,7 +13,7 @@
     $state = in_array($state, ['idle', 'saving', 'saved', 'error'], true) ? $state : 'idle';
     $at = $savedAt instanceof \DateTimeInterface ? $savedAt->format(DATE_ATOM) : (string) $savedAt;
     $tag = $locale !== '' ? $locale : str_replace('_', '-', app()->getLocale());
-    $config = \Illuminate\Support\Js::from(['state' => $state, 'savedAt' => $at, 'locale' => $tag]);
+    $config = \IspaTech\Element\Blade\Js::from(['state' => $state, 'savedAt' => $at, 'locale' => $tag]);
     $labels = ['saved' => __('ispa-element::element.save_status.saved'), 'savedAt' => __('ispa-element::element.save_status.saved_at'), 'error' => __('ispa-element::element.save_status.error')];
     $status = match ($state) { 'saved' => $labels['saved'], 'error' => $labels['error'], default => '' };
     $hide = fn (string $s) => $state === $s ? '' : ' style="display: none"';

@@ -77,7 +77,28 @@ A page that uses Tailwind CSS 4 for its own layout and wants utilities such as `
 | `ITree` | `tree.css`, `tree-node.css` |
 | `IUsageMeter` | `usage-meter.css` |
 
-Every component also needs `tokens.css`, once per page. `all.css` has everything in one file (31 KB gzip). The props are described in the types.
+Every component also needs `tokens.css`, once per page. `all.css` has everything in one file (39 KB gzip). The props are described in the types.
+
+## Styles that follow the imports
+
+`@ispa-tech/element-react/styled` has the same exports, and each component brings its own stylesheets. The page imports `tokens.css` and no other file, and gets the styles of the components it uses:
+
+```tsx
+import '@ispa-tech/element-css/tokens.css' // once per page
+import { IButton, ITable } from '@ispa-tech/element-react/styled'
+```
+
+| Production build with Vite, gzip | `all.css` | `/styled` |
+|---|---|---|
+| One button | 35.0 kB | 3.6 kB |
+| A form: input, select, date picker, checkbox, dialog, alert | 35.0 kB | 10.2 kB |
+| The React starter, with the utilities of Tailwind | 39.6 kB | 19.0 kB |
+
+The scripts keep their size, and a page that loads later brings only the styles that are not there yet. The components are the same ones, so both entries can stand in one application.
+
+- The bundler must take CSS from packages. Vite and Next.js do. A test runner or a server that loads the package with Node.js itself does not: use the main entry there, or let the tool bundle the package (`ssr.noExternal` in Vite).
+- Next.js with Turbopack leaves unused styles out. Next.js with webpack and esbuild on its own take the styles of every component: the page looks the same, and nothing is saved.
+- The files come in without a cascade layer, as `all.css` does from a script. An application that needs utilities of Tailwind to win over the styles of a component keeps the imports in its own CSS file, `@import "@ispa-tech/element-css/button.css" layer(components);`, with the table above.
 
 ## Use
 
@@ -133,6 +154,22 @@ const { errors } = await validateValue(value, rules, { validateFirst: true })
 
 After Back the browser puts the old texts into the fields of server HTML and sends no event. A field with `value` gets the value of the page again; one with `defaultValue` keeps the text. A password manager can fill a login form before React has started: give those fields `defaultValue`, or none, and read them from the form (`new FormData(form)`), because React drops what stood in a field with `value`. React also copies `value` into the attribute of the same name, for a password too.
 
+## Links and a router
+
+A breadcrumb, a stat tile, an attention strip and a button with `href` draw a plain `<a href>`, which loads the page again in an application with a router. One handler around the screens gives those clicks to the router. A click for a new tab, a link to another site and a link that the router has handled itself stay as they are.
+
+```tsx
+import { routeLinks } from '@ispa-tech/element-react'
+import { Outlet, useNavigate } from 'react-router'
+
+export function Layout() {
+  const navigate = useNavigate()
+  return <main onClick={routeLinks(navigate)}><Outlet /></main>
+}
+```
+
+An application in a folder writes the whole address in `href` (`/tasks/projects/4`) and says `routeLinks(navigate, { base: '/tasks/' })`; the router gets `/projects/4`.
+
 ## Next.js
 
 The package works in the App Router as it is. `examples/next` in the repository is a small application.
@@ -142,6 +179,7 @@ The package works in the App Router as it is. `examples/next` in the repository 
 import '@ispa-tech/element-css/all.css'
 ```
 
+- With `tokens.css` here and `@ispa-tech/element-react/styled` in the components, the page gets only the styles it uses (with Turbopack).
 - Every component can stand in a server component, and its HTML is on the page before the script runs. A dialog that is open from the start and a drawer are drawn in the browser.
 - `ICard`, `IDivider`, `IResult`, `IStatistic` and `IBadgeCount` send no script. The others are client components: `'use client'` is in their files.
 - A function cannot go from a server component to a client component. A component with `onChange` or `render` therefore stands in a file of yours that starts with `'use client'`. So does `IspaProvider`, whose `t` is a function.

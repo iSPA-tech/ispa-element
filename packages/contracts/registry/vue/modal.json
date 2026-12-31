@@ -237,7 +237,9 @@
    {"keys":["Enter","Space"],"action":"press the focused button, including the close button"}
   ],
   "aria":{"role":"dialog","attributes":["aria-modal","aria-labelledby","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "The body is rendered the first time the modal opens and kept afterwards. With `destroyOnClose` (Vue, React) it is removed once the dialog has closed, so a form in it starts anew."
+  ]
  },
  "deprecated":[],
  "dependencies":[{"adapter":null,"needs":"button","source":"packages/contracts/components/modal.md"}]

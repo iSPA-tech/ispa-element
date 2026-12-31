@@ -122,11 +122,24 @@ Widget pickerFooter({Widget? start, Widget? end}) => SizedBox(
   ),
 );
 
-/// Quick choices above a picker.
+/// Whether [picker] has no cell to choose for the preset [date]: the same question that the calendar asks for its cells.
+bool presetBlocked(IspaPicker picker, DateTime date, bool Function(DateTime first, DateTime last) blocked) {
+  final day = startOfDay(date);
+  final (from, months) = switch (picker) {
+    IspaPicker.date || IspaPicker.week => (0, 0),
+    IspaPicker.month => (date.month, 1),
+    IspaPicker.quarter => (quarterOf(date) * 3 - 2, 3),
+    IspaPicker.year => (1, 12),
+  };
+  return months == 0 ? blocked(day, day) : blocked(DateTime(date.year, from), DateTime(date.year, from + months, 0));
+}
+
+/// Quick choices above a picker. One that is [blocked] cannot be pressed.
 class PickerPresets<T> extends StatelessWidget {
-  const PickerPresets({super.key, required this.presets, required this.onPick});
+  const PickerPresets({super.key, required this.presets, required this.blocked, required this.onPick});
 
   final List<({String label, T value})> presets;
+  final bool Function(T value) blocked;
   final ValueChanged<T> onPick;
 
   @override
@@ -143,7 +156,8 @@ class PickerPresets<T> extends StatelessWidget {
           child: Wrap(
             spacing: 8,
             children: [
-              for (final preset in presets) IButton(size: IspaSize.sm, onPressed: () => onPick(preset.value), child: Text(preset.label)),
+              for (final preset in presets)
+                IButton(size: IspaSize.sm, onPressed: blocked(preset.value) ? null : () => onPick(preset.value), child: Text(preset.label)),
             ],
           ),
         ),

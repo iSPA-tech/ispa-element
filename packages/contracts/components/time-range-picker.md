@@ -24,7 +24,7 @@ api:
   events: [update:modelValue, change, openChange, ok, focus, blur, textError]
 states: [closed, open, hover, focus, disabled, error, warning]
 keyboard:
-  - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen day or the first enabled one' }
+  - { keys: [ArrowDown], action: 'in the field: open the panel and move into it, to the chosen time or the first enabled one' }
   - { keys: [Enter], action: 'in the field: commit the typed text, or open the panel' }
   - { keys: [Escape], action: 'close the panel, drop the draft and the typed text and return to the field. In the field with the panel closed: drop typed text that is not the value' }
   - { keys: [Tab, Shift+Tab], action: 'in the field: close the panel and move on. In the panel: go to the next or previous stop (each column, OK); past the last or the first one the panel closes and the focus goes on from the field' }

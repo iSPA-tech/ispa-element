@@ -312,6 +312,22 @@ describe('the keyboard through the panel, and typed text', () => {
     expect(host.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('2024-05-06')
   })
 
+  it('takes the other formats that the page allows, and disables the posted value for a text that none has', async () => {
+    const host = await mount(single({ format: 'D MMM YYYY', inputFormats: ['D/M/YYYY'] }, '14 Dec 2026'))
+    const input = visible(host)
+    const type = async (text: string) => {
+      input.value = text
+      key(input, 'Enter')
+      await flush()
+    }
+    await type('31/12/2026')
+    expect([input.value, hidden(host)[0]!.value]).toEqual(['31 Dec 2026', '2026-12-31'])
+    await type('31/11/2026')
+    expect([input.value, hidden(host)[0]!.disabled, input.validity.customError]).toEqual(['31/11/2026', true, true])
+    await type('30/11/2026')
+    expect([hidden(host)[0]!.value, hidden(host)[0]!.disabled]).toEqual(['2026-11-30', false])
+  })
+
   it('text typed while the panel is open is read when the field is left, by Tab or by a press outside', async () => {
     for (const away of [() => press('Tab'), outside]) {
       const host = await mount(single({}, '2026-12-14'))

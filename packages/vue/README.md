@@ -72,6 +72,24 @@ app.use(IspaElement, { locale: () => 'vi-VN', t: textsOf(vi) })
 
 `textsOf` returns the English text of the component for a key the pack does not have. To change some texts, spread the pack: `textsOf({ ...vi, 'ispa.modal.ok': 'Đồng ý' })`. The rows of `i-attention-strip` are named by the application, so add `text.dashboard.attention.<key>` for each of them. The packs ship with releases after 2026.12.17.
 
+## Links and a router
+
+A breadcrumb and a tile with `href` draw a plain `<a href>`, which loads the page again in an application with Vue Router. `routeLinks` makes one click handler for the element around the screens that gives those clicks to the router:
+
+```vue
+<script setup lang="ts">
+import { routeLinks } from '@ispa-tech/element-vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const follow = routeLinks((to) => router.push(to))
+</script>
+
+<template><main @click="follow"><RouterView /></main></template>
+```
+
+With `createWebHistory('/tasks/')` say `routeLinks(…, { base: '/tasks/' })`.
+
 ## Theme
 
 `i-theme-switch` stores the visitor's choice (`light`, `dark` or `system`) and sets `data-theme` on `<html>` when it is pressed. To apply the stored theme before the first paint, call this in the app entry, before `mount`:

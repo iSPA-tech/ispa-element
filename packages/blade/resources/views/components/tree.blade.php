@@ -190,7 +190,7 @@
     }
 
     // `loadUrl` is last and always there (empty when unused), so the JSON never ends in two closing braces in a row.
-    $config = \Illuminate\Support\Js::from([
+    $config = \IspaTech\Element\Blade\Js::from([
         'fieldNames' => $names,
         ...($chains === [] ? [] : ['parentKeys' => (object) $chains]),
         'loadUrl' => filled($loadUrl) ? (string) $loadUrl : '',

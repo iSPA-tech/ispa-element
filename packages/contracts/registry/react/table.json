@@ -20,7 +20,7 @@
   "example":{"state":"verified","by":"tests"}
  },
  "checks":{
-  "defaults":{"by":"render","left":["rowKey"]},
+  "defaults":{"by":"render"},
   "event_signatures":{"by":"types"},
   "importable":{"by":"types"},
   "prop_types":{"by":"types","left":["columns","dataSource","rowKey","rowSelection"]},
@@ -33,9 +33,9 @@
   "available":true,
   "sources":["packages/react/src/components/i-table.tsx"],
   "event_model":"callback",
-  "props":["className","columns","dataSource","emptyText","loading","pagination","rowKey","rowSelection","size"],
+  "props":["caption","className","columns","dataSource","emptyText","loading","pagination","rowKey","rowSelection","size","stack"],
   "events":["onChange"],
-  "slots":["emptyText"],
+  "slots":["caption","emptyText"],
   "inherited":[],
   "bindable":[],
   "missing":{
@@ -69,20 +69,36 @@
    "rowSelection":{
     "type":"{ /** Left out, the table keeps the choice. */ selectedRowKeys?: Array<string | number>; onChange?: (keys: Array<string | number>, rows: Row[]) => void; }"
    },
-   "size":{"type":"string","fallback":["'large'"],"doc":"`large`, `middle` or `small`."}
+   "size":{"type":"string","fallback":["'large'"],"doc":"`large`, `middle` or `small`."},
+   "stack":{
+    "type":"boolean | TableStack",
+    "doc":"Below this width of its own box (576, 768 or 992px) the table shows every record as a block of labels and values. `true` is `sm`."
+   }
   },
   "events":{"onChange":{"type":"(pagination: { current: number; pageSize: number; total: number; }, filters: Record<string, never>, sorter: ITableSorter) => void"}},
-  "slots":{"emptyText":{"type":"ReactNode","fallback":["<IEmpty simple/>"]}},
+  "slots":{"caption":{"type":"ReactNode","doc":"The name of the table for a screen reader."},"emptyText":{"type":"ReactNode","fallback":["<IEmpty simple/>"]}},
   "types":{
    "IPaginationProps":"Omit<HTMLAttributes<HTMLElement>, 'onChange'> & { /** The page, from 1. Left out, the component keeps it. */ current?: number; defaultCurrent?: number; /** Items on a page. Left out, the component keeps it. */ pageSize?: number; defaultPageSize?: number; total?: number; onChange?: (page: number, pageSize: number) => void; /** The text before the pages, from the total and the first and last item number of the page. */ showTotal?: (total: number, range: [ number, number ]) => ReactNode; /** Left out, the page size list shows when there are more than 50 items. */ showSizeChanger?: boolean; pageSizeOptions?: number[]; /** What stays after a new page size: `page`, the number of the page while it exists, or `item`, the first item on screen. */ keepOnResize?: 'item' | 'page'; /** Previous, a page field and next, nothing else. */ simple?: boolean; /** One page less on each side of the current page, and jumps of three pages. */ showLessItems?: boolean; /** `base` or `xs`. */ size?: 'base' | 'xs'; disabled?: boolean; /** Pages are then links to these addresses. */ getHref?: (page: number) => string; }",
-   "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); /** The order of the column, kept by the page: a press on the header only calls `onChange` of the table. `null` is no order. One sortable column with this prop, whatever its value, makes the order of the whole table the page's. */ sortOrder?: SortOrder; /** The order at the start, when the table keeps it. The first column that has one counts. */ defaultSortOrder?: SortOrder; }",
+   "ITableColumn<Row>":"{ /** Left out, `dataIndex` names the column. */ key?: string; title?: ReactNode; /** The field of the record, or the path to it. */ dataIndex?: NamePath; render?: (value: unknown, record: Row, index: number) => ReactNode; align?: 'left' | 'center' | 'right'; width?: number | string; /** One line, cut with an ellipsis. */ ellipsis?: boolean; /** A function sorts the rows here; `true` only reports, for a server that sorts. */ sorter?: boolean | ((a: Row, b: Row) => number); /** The order of the column, kept by the page: a press on the header only calls `onChange` of the table. `null` is no order. One sortable column with this prop, whatever its value, makes the order of the whole table the page's. */ sortOrder?: SortOrder; /** The order at the start, when the table keeps it. The first column that has one counts. */ defaultSortOrder?: SortOrder; /** Below this width of the box of the table (768 or 992px) the cell leaves its column and stands under the row, with its label. */ fold?: TableFold; /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */ label?: string | false; }",
    "ITableSorter":"{ columnKey?: string; field?: NamePath; order: SortOrder; }",
    "NamePath":"NameSegment | NameSegment[]",
    "NameSegment":"string | number",
    "RowKey<T>":"string | ((record: T, index: number) => string | number)",
-   "SortOrder":"'ascend' | 'descend' | null"
+   "SortOrder":"'ascend' | 'descend' | null",
+   "TableFold":"'md' | 'lg'",
+   "TableStack":"'sm' | 'md' | 'lg'"
   },
-  "importable":{"IPaginationProps":true,"ITableColumn":true,"ITableSorter":true,"NamePath":false,"NameSegment":false,"RowKey":false,"SortOrder":false},
+  "importable":{
+   "IPaginationProps":true,
+   "ITableColumn":true,
+   "ITableSorter":true,
+   "NamePath":false,
+   "NameSegment":false,
+   "RowKey":false,
+   "SortOrder":false,
+   "TableFold":false,
+   "TableStack":false
+  },
   "uses":{"components":["checkbox","empty","pagination","spin"],"imports":["@ispa-tech/element-core"]},
   "not_read":[]
  },
@@ -206,9 +222,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
@@ -227,7 +241,7 @@
   "file":"packages/contracts/components/table.md",
   "published":"components/table.md",
   "status":"beta",
-  "sections":["Columns","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
+  "sections":["Columns","In a narrow box","Cells in Blade","Server pages in Blade","Behaviour","Expressive"],
   "summary":"A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.",
   "props":{
    "columns":{"type":"array","default":[]},
@@ -247,7 +261,9 @@
    "defaultExpandedRowKeys":{"type":"array"},
    "defaultExpandAllRows":{"type":"boolean","default":false},
    "rowExpandable":{"type":"function"},
-   "rowLabel":{"type":"string | function"}
+   "rowLabel":{"type":"string | function"},
+   "caption":{"type":"string"},
+   "stack":{"type":"boolean | string","values":["sm","md","lg"]}
   },
   "events":["change","expand","expandedRowsChange","update:expandedRowKeys"],
   "slots":["bodyCell","headerCell","emptyText","expandedRowRender"],
@@ -257,7 +273,10 @@
    {"keys":["Space"],"action":"on a row checkbox, selects the row"}
   ],
   "aria":{"role":"table","attributes":["aria-sort","aria-selected","aria-expanded","aria-label"]},
-  "adapter_notes":[]
+  "adapter_notes":[
+   "A table with many columns does not fit a phone, a drawer or the half of a split view. Two opt-in settings change it with the width of **its own box**, not of the window. They are in Vue, React and Blade, and start with the release after 2026.12.27.",
+   "The styles come from the tokens (`tokens.css`) in Vue and Blade and from `table.css` in React: update them together with the component."
+  ]
  },
  "deprecated":[],
  "dependencies":[

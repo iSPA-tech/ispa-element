@@ -22,7 +22,7 @@ export function usePickerBase(disabledDate: () => ((current: any) => boolean) | 
   })
   const blocked = (d: Date) => disabledDate()?.(forCallback(d)) === true
   /** The date that a typed text names, or why it is not taken. What the format does not show comes from the value. */
-  const parse = (raw: string, format: string, current: Date | null, kind: 'datepicker' | 'timepicker' = 'datepicker'): Date | string =>
-    readPickerText(raw, { format, kind, current, locale: locale.value, blocked, text: t })
+  const parse = (raw: string, format: string, current: Date | null, kind: 'datepicker' | 'timepicker' = 'datepicker', inputFormats?: readonly string[]): Date | string =>
+    readPickerText(raw, { format, inputFormats, kind, current, locale: locale.value, blocked, text: t })
   return { parse, config, field, locale, weekStart, t, ready, rootAttrs, inputAttrs, blocked }
 }

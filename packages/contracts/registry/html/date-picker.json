@@ -143,12 +143,24 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":[
+   "Value",
+   "Draft, commit and cancel",
+   "Panel",
+   "Other formats to type",
+   "Text that is not accepted",
+   "Focus in the panel",
+   "Blade",
+   "Panel width",
+   "Flutter",
+   "Expressive"
+  ],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
    "valueFormat":{"type":"string","default":""},
    "format":{"type":"string","default":""},
+   "inputFormats":{"type":"array","default":[]},
    "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
    "disabledDate":{"type":"function","default":null},
    "showTime":{"type":"boolean | object","default":false},
@@ -185,7 +197,7 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "In HTML, Astro and Svelte the `min` and `max` of the native input are blocked in the same way, for a typed date too, and also with `novalidate`.",
+   "In HTML, Astro and Svelte a date outside `min` and `max` of the native input is refused in the same way, a typed one too, and also with `novalidate`.",
    "**Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`."
   ]
  },

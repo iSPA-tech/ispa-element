@@ -32,7 +32,7 @@
     $listed = array_values(array_filter(['days', 'hours', 'minutes', 'seconds'], fn ($u) => in_array($u, (array) $units, true)));
     $name = $label !== '' ? $label : __('ispa-element::element.countdown.label');
     $tag = $locale !== '' ? $locale : str_replace('_', '-', app()->getLocale());
-    $config = \Illuminate\Support\Js::from(['to' => (int) $target->getPreciseTimestamp(3), 'units' => $listed, 'locale' => $tag]);
+    $config = \IspaTech\Element\Blade\Js::from(['to' => (int) $target->getPreciseTimestamp(3), 'units' => $listed, 'locale' => $tag]);
     $words = ['days' => __('ispa-element::element.countdown.days'), 'hours' => __('ispa-element::element.countdown.hours'), 'minutes' => __('ispa-element::element.countdown.minutes'), 'seconds' => __('ispa-element::element.countdown.seconds')];
     $labels = ['left' => __('ispa-element::element.countdown.left')];
 @endphp

@@ -16,7 +16,7 @@ export interface IModalProps {
   onClose?: () => void
   /** The same request, under the name of the button. */
   onCancel?: () => void
-  /** OK was pressed. While a returned promise runs, the button is busy. Closing is the app's work. */
+  /** OK was pressed. While a returned promise runs, the button is busy and a request to close is ignored. Closing is the app's work. */
   onOk?: () => void | Promise<unknown>
   /** The modal has opened or closed. */
   onAfterOpenChange?: (open: boolean) => void
@@ -42,9 +42,33 @@ export interface IModalProps {
  * Contract: packages/contracts/components/modal.md
  */
 export function IModal(props: IModalProps) {
-  const { open, onClose, onCancel, onAfterOpenChange, title } = props
+  const { open, onClose, onCancel, onOk, onAfterOpenChange, title } = props
   const { theme } = useIspaConfig()
-  const cancel = () => (onCancel?.(), onClose?.())
+  // The work of OK that runs, so that an answer that comes late does not end the wait of a later one.
+  const work = useRef<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  if (!open && busy) setBusy(false)
+  useEffect(() => {
+    if (open) return () => void (work.current = null)
+  }, [open])
+  const cancel = () => {
+    if (work.current) return
+    onCancel?.()
+    onClose?.()
+  }
+  const ok = () => {
+    if (work.current || !open) return
+    const result = onOk?.()
+    if (typeof result?.then !== 'function') return
+    work.current = result
+    setBusy(true)
+    const done = () => {
+      if (work.current !== result) return
+      work.current = null
+      setBusy(false)
+    }
+    result.then(done, done)
+  }
   const opened = useRef(false)
   const changed = useRef(onAfterOpenChange)
   useEffect(() => void (changed.current = onAfterOpenChange))
@@ -63,26 +87,17 @@ export function IModal(props: IModalProps) {
   return (
     <Panel open={open} side="center" onClose={cancel} onClosed={closed} label={typeof title === 'string' ? title : undefined}>
       <FieldContext.Provider value={null}>
-        <Card {...props} cancel={cancel} />
+        <Card {...props} busy={busy} ok={ok} cancel={cancel} />
       </FieldContext.Provider>
     </Panel>
   )
 }
 
-function Card({ open, onOk, title, footer, okText, cancelText, width = 520, closable = true, maskClosable = true, children, style, cancel }: IModalProps & { cancel: () => void }) {
+function Card({ busy, ok, title, footer, okText, cancelText, width = 520, closable = true, maskClosable = true, children, style, cancel }: IModalProps & { busy: boolean; ok: () => void; cancel: () => void }) {
   const { theme, t } = useIspaConfig()
   const insets = useInsets()
   const screen = useWindowDimensions()
-  const [busy, setBusy] = useState(false)
   const [room, setRoom] = useState(screen.height)
-  if (!open && busy) setBusy(false)
-  const ok = () => {
-    const result = onOk?.()
-    if (!result) return
-    setBusy(true)
-    const done = () => setBusy(false)
-    result.then(done, done)
-  }
 
   const header = (title || closable) && (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingStart: 20, paddingEnd: closable ? 8 : 20, paddingTop: closable ? 8 : 20 }}>
@@ -91,7 +106,7 @@ function Card({ open, onOk, title, footer, okText, cancelText, width = 520, clos
           {title}
         </Content>
       </View>
-      {closable && <IconButton icon={icons.close} label={t('ispa.modal.close', 'Close')} onPress={cancel} />}
+      {closable && <IconButton icon={icons.close} label={t('ispa.modal.close', 'Close')} disabled={busy} onPress={cancel} />}
     </View>
   )
   const body = (
@@ -106,7 +121,7 @@ function Card({ open, onOk, title, footer, okText, cancelText, width = 520, clos
         ? null
         : (footer ?? (
             <>
-              <IButton onPress={cancel}>{cancelText ?? t('ispa.modal.cancel', 'Cancel')}</IButton>
+              <IButton disabled={busy} onPress={cancel}>{cancelText ?? t('ispa.modal.cancel', 'Cancel')}</IButton>
               <IButton variant="primary" loading={busy} onPress={ok}>
                 {okText ?? t('ispa.modal.ok', 'OK')}
               </IButton>

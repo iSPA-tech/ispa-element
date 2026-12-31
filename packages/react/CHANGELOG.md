@@ -1,5 +1,27 @@
 # @ispa-tech/element-react
 
+## 2026.12.28
+
+### Patch Changes
+
+- 6647579: **Date picker, range picker** (Vue, React, Blade): `inputFormats` (`input-formats`) lists other formats that a person may type, such as `D/M/YYYY` in a field that shows `31 Dec 2026`. The field keeps showing `format`. A text that two of the formats read as two different dates is refused, not guessed. Without the prop nothing changes.
+- 166c6bc: **React form**: the hook `useIspaForm` holds the typed values of a form, runs the rules or a check of the page, shows the messages at their items, moves the focus to the first one, sends once at a time, places the errors of a server, and resets. A message stays with its row when rows move, and a late answer never lands on a newer value.
+- 5cae979: `@ispa-tech/element-react/styled` is a second entry with the same exports, where each component brings its own stylesheets. The page imports `tokens.css` once and gets the styles of the components it uses: 3.6 kB instead of 35 kB (gzip, Vite) for one button, 19 kB instead of 39.6 kB for the React starter. `all.css`, the single files and the main entry stay as they are.
+- 1d06d20: Findings from the reference applications:
+  
+  - **Alert**: `headingLevel` sets the level of the title in the outline of the page, 1 to 6. It stays 3 without it.
+  - **Select** (Vue, React, Blade): the list has the name of the field's label. It had the placeholder, such as "No coach" for the field "Coach". A test that finds the field by its label alone may now find the list as well: look for the role `combobox` with that name.
+  - **Modal** (React): `destroyOnClose` takes the content away after the dialog has closed, as in Vue.
+  - **React and Vue**: `routeLinks(navigate, { base })` makes a click handler for the element around the page. It gives plain clicks on the links that components draw from an `href` to the router of the application, so the page does not load again.
+  - **Form item**: the message under a field starts 2px lower in the web packages, and 6px lower in Blade, so the focus ring of the field does not touch it. The height of the item stays the same for a message of one line.
+- 8762b6e: **Table**: a table can fit its box. `stack` shows every record as a block of labels and values below a width of the table's own box, and `fold` on a column moves its cell under the row. Every cell is on the page once, so a resize keeps the focus, the selection and the fields of a form. `label` names a value there, and `caption` names the table. Without the new settings nothing changes. In Vue, React and Blade.
+- Updated dependencies [eaadda5]
+- Updated dependencies [6647579]
+- Updated dependencies [1d06d20]
+- Updated dependencies [8762b6e]
+  - @ispa-tech/element-css@2026.12.28
+  - @ispa-tech/element-core@2026.12.28
+
 ## 2026.12.27
 
 ### Patch Changes

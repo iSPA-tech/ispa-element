@@ -36,6 +36,36 @@ describe('readPickerText', () => {
     expect(read('1 tháng 2 2027', 'D MMMM YYYY', { locale: 'vi-VN' })).toBe('2027-02-01 00:00:00')
     expect(read('2026-W03', 'GGGG-[W]WW')).toBe('Choose it in the calendar')
   })
+  describe('with other formats to type', () => {
+    const more = { inputFormats: ['D/M/YYYY', 'D-M-YYYY', 'YYYYMMDD', 'D MMM YYYY'] }
+    const shown = 'DD MMM YYYY'
+    it('reads each of them, and the one of the field first', () => {
+      for (const raw of ['31 Dec 2026', '31/12/2026', ' 31-12-2026 ', '20261231', '31 dec 2026']) expect(read(raw, shown, more), raw).toBe('2026-12-31 00:00:00')
+      expect(read('01/02/2027', shown, more)).toBe('2027-02-01 00:00:00')
+      expect(read('29/2/2028', shown, more)).toBe('2028-02-29 00:00:00')
+      // Without the option nothing changes.
+      expect(read('31/12/2026', shown)).toBe(`Use the format ${formatDate(new Date(), shown)}`)
+    })
+    it('refuses a day that does not exist, half a text, and what no format has, and names the format of the field', () => {
+      for (const raw of ['29/2/2027', '31/4/2027', '12/31/2026', '31/12', '31/12/26', '3112', 'soon']) expect(read(raw, shown, more), raw).toBe(`Use the format ${formatDate(new Date(), shown)}`)
+    })
+    it('never guesses between two of them that read two dates', () => {
+      const both = { inputFormats: ['D/M/YYYY', 'M/D/YYYY'] }
+      expect(read('01/02/2027', DAY, both)).toBe('Use the format YYYY-MM-DD')
+      expect(read('31/12/2026', DAY, both)).toBe('2026-12-31 00:00:00')
+      expect(read('12/31/2026', DAY, both)).toBe('2026-12-31 00:00:00')
+      expect(read('02/02/2027', DAY, both)).toBe('2027-02-02 00:00:00')
+      // The field shows day first: the same writing means the same day.
+      expect(read('01/02/2027', 'DD/MM/YYYY', { inputFormats: ['MM/DD/YYYY'] })).toBe('2027-02-01 00:00:00')
+    })
+    it('keeps the time of the value for a day alone, and asks the page about the date', () => {
+      const time = 'YYYY-MM-DD HH:mm'
+      expect(read('31/12/2026', time, more)).toBe('2026-12-31 17:45:30')
+      expect(read('31/12/2026', time, { ...more, current: null })).toBe('2026-12-31 00:00:00')
+      expect(read('31/12/2026 08:05', time, { inputFormats: ['D/M/YYYY H:mm'] })).toBe('2026-12-31 08:05:00')
+      expect(read('31/12/2026', DAY, { ...more, blocked: (date) => date.getMonth() === 11 })).toBe('This date is not available')
+    })
+  })
   it('refuses a blocked date', () => expect(read('2026-12-20', DAY, { blocked: (date) => date.getDay() === 0 })).toBe('This date is not available'))
 
   it('takes a day that starts at 01:00, because the clocks change at midnight', () => {

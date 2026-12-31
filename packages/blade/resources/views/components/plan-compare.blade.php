@@ -39,7 +39,7 @@
     };
     $sticky = 'sticky left-0 z-1 bg-surface';
     $columns = count($planList) + 1;
-    $config = \Illuminate\Support\Js::from(['differencesOnly' => (bool) $differencesOnly, 'seats' => $count]);
+    $config = \IspaTech\Element\Blade\Js::from(['differencesOnly' => (bool) $differencesOnly, 'seats' => $count]);
 @endphp
 <div {{ $attributes->class('i-plan-compare grid grid-cols-[minmax(0,1fr)] gap-4 text-ink') }} x-data="ispaPlanCompare({{ $config }})" data-locale="{{ $tag }}" data-currency="{{ $currency }}">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm">

@@ -15,6 +15,8 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
   variant?: string
   /** A heading. It makes the box and the icon larger. The slot `title` takes markup. */
   title?: string
+  /** The level of the title in the outline of the page. Default 3. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
   /** Left border in the colour of the variant. */
   accent?: boolean
   /** False leaves the icon out. */
@@ -22,8 +24,9 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'title'> {
   /** End with a button that takes the alert away. It sends `ispa:dismiss`, which the page can prevent. */
   dismissible?: boolean
 }
-const { variant, title, accent = false, showIcon = true, dismissible = false, class: className, ...rest } = Astro.props
+const { variant, title, headingLevel = 3, accent = false, showIcon = true, dismissible = false, class: className, ...rest } = Astro.props
 const tone = recipeValue(alertRecipe, 'tone', variant === 'error' ? 'danger' : variant)
+const Heading = `h${headingLevel}` as const
 const rich = Boolean(title) || Astro.slots.has('title')
 const action = Astro.slots.has('action')
 const { root, parts } = bemClasses(alertRecipe, {
@@ -40,7 +43,7 @@ const { root, parts } = bemClasses(alertRecipe, {
   <div class={parts.row}>
     {showIcon && <svg class={parts.icon} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d={STATUS_ICONS[tone] ?? STATUS_ICONS.default} /></svg>}
     <div class={parts.body}>
-      {rich && <h3 class={parts.title}><slot name="title">{title}</slot></h3>}
+      {rich && <Heading class={parts.title}><slot name="title">{title}</slot></Heading>}
       <div class={parts.message}><slot /></div>
     </div>
     {action && <div class={parts.action}><slot name="action" /></div>}
