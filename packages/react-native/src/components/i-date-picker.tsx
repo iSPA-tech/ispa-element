@@ -1,8 +1,8 @@
 import { addDays, formatDate, startOfDay, type Picker } from '@ispa-tech/element-core/calendar'
-import { memo, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
+import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { icons } from '../foundation/icons'
 import { IIcon } from '../foundation/icon'
@@ -74,6 +74,7 @@ export const IDatePicker = memo(function IDatePicker({
   const sheet = useSheet(onOpenChange)
   // With a time: what OK would give. `jump` turns the calendar to the month of today.
   const [draft, setDraft] = useState<{ day: Date | null; time: Date; view: Date; jump: number }>(() => ({ day: null, time: new Date(), view: new Date(), jump: 0 }))
+  const wheels = useRef<WheelsRef>(null)
   const today = startOfDay(new Date())
   const canToday = disabledDate?.(today) !== true
 
@@ -93,7 +94,7 @@ export const IDatePicker = memo(function IDatePicker({
   }
   const confirm = () => {
     if (!draft.day) return
-    const date = atTime(draft.day, draft.time)
+    const date = atTime(draft.day, wheels.current?.settle() ?? draft.time)
     commit(date)
     onOk?.(date)
   }
@@ -144,7 +145,7 @@ export const IDatePicker = memo(function IDatePicker({
           )
         }
       >
-        <Presets presets={presets} onPick={(date) => validDate(date) && commit(date)} />
+        <Presets presets={presets} blocked={(date) => !validDate(date) || disabledDate?.(date) === true} onPick={commit} />
         <CalendarPanel
           key={`${sheet.opening}-${draft.jump}`}
           picker={picker}
@@ -159,7 +160,7 @@ export const IDatePicker = memo(function IDatePicker({
         />
         {time && (
           <View style={{ paddingTop: 8 }}>
-            <TimeWheels key={sheet.opening} {...time} rows={3} value={draft.time} onChange={(next) => setDraft((d) => ({ ...d, time: next }))} />
+            <TimeWheels key={`${sheet.opening}-${draft.jump}`} ref={wheels} {...time} rows={3} value={draft.time} onChange={(next) => setDraft((d) => ({ ...d, time: next }))} />
           </View>
         )}
       </PickerSheet>

@@ -1,8 +1,8 @@
 import { compareDay, formatDate, startOfDay, type Picker } from '@ispa-tech/element-core/calendar'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
+import { atTime, CalendarPanel, DATE_FORMATS, PickerSheet, Presets, RangeTabs, RangeText, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
@@ -85,8 +85,15 @@ export function IRangePicker({
     setValue(sorted)
     return sorted
   }
+  const wheels = useRef<WheelsRef>(null)
+  /** The draft, with what stands in the band of a column that still turns. */
+  const settled = (): Pair => {
+    const next = wheels.current?.settle()
+    return !next ? pair : active === 0 ? [next, pair[1]] : [pair[0], next]
+  }
   // A chosen day goes to the active end. A new start asks for a new end, unless the end was chosen first.
   const choose = (day: Date) => {
+    const pair = settled()
     const old = pair[active]
     const date = time && old ? atTime(day, old) : day
     let start = active === 0 ? date : pair[0]
@@ -98,17 +105,18 @@ export function IRangePicker({
     }
     setDraft({ ...draft, pair: [start, end], active: off[0] ? 1 : off[1] ? 0 : active === 0 ? 1 : 0 })
   }
-  const select = (end: End) => setDraft({ ...draft, active: end, view: pair[end] ?? draft.view, jump: draft.jump + (pair[end] ? 1 : 0) })
+  const select = (end: End) => {
+    const pair = settled()
+    setDraft({ pair, active: end, view: pair[end] ?? draft.view, jump: draft.jump + (pair[end] ? 1 : 0) })
+  }
   const changeTime = (next: Date) => setDraft((d) => ({ ...d, pair: d.active === 0 ? [next, d.pair[1]] : [d.pair[0], next] }))
   const confirm = () => {
-    if (!pair[0] || !pair[1]) return
-    const sorted = commit(pair[0], pair[1])
+    const [start, end] = settled()
+    if (!start || !end) return
+    const sorted = commit(start, end)
     onOk?.(sorted)
   }
-  const usePreset = (preset: [Date, Date]) => {
-    const [start, end] = [validDate(preset[0]), validDate(preset[1])]
-    if (start && end) commit(start, end)
-  }
+  const blocked = (preset: [Date, Date]) => preset.some((date) => !validDate(date) || disabledDate?.(date) === true)
 
   return (
     <View style={[{ alignSelf: 'stretch' }, style]}>
@@ -143,7 +151,7 @@ export function IRangePicker({
           </IButton>
         }
       >
-        {!off[0] && !off[1] && <Presets presets={presets} onPick={usePreset} />}
+        {!off[0] && !off[1] && <Presets presets={presets} blocked={blocked} onPick={([start, end]) => commit(new Date(start), new Date(end))} />}
         <RangeTabs names={names} values={[show(pair[0]), show(pair[1])]} active={active} off={off} onSelect={select} />
         <CalendarPanel
           key={`${sheet.opening}-${draft.jump}`}
@@ -159,7 +167,7 @@ export function IRangePicker({
         />
         {time && pair[active] && (
           <View style={{ paddingTop: 8 }}>
-            <TimeWheels key={sheet.opening} {...time} rows={3} value={snapTime(time, pair[active])} onChange={changeTime} />
+            <TimeWheels key={`${sheet.opening}-${active}`} ref={wheels} {...time} rows={3} value={snapTime(time, pair[active])} onChange={changeTime} />
           </View>
         )}
       </PickerSheet>

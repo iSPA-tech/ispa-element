@@ -1,5 +1,5 @@
 import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, quarterOf, weekdayNames, type Picker } from '@ispa-tech/element-core/calendar'
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { AccessibilityInfo, I18nManager, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { IButton } from '../components/i-button'
 import { useIspaConfig } from '../config'
@@ -61,14 +61,14 @@ export function PickerSheet({ open, onClose, title, start, end, children }: Pick
   )
 }
 
-/** Quick choices above a picker. */
-export function Presets<T>({ presets, onPick }: { presets: Array<{ label: string; value: T }>; onPick: (value: T) => void }) {
+/** Quick choices above a picker. One that is `blocked` cannot be pressed. */
+export function Presets<T>({ presets, blocked, onPick }: { presets: Array<{ label: string; value: T }>; blocked: (value: T) => boolean; onPick: (value: T) => void }) {
   const { t } = useIspaConfig()
   if (presets.length === 0) return null
   return (
     <View accessibilityLabel={t('ispa.datepicker.presets', 'Presets')} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, paddingBottom: 8 }}>
       {presets.map((preset) => (
-        <IButton key={preset.label} size="sm" style={{ maxWidth: '100%' }} onPress={() => onPick(preset.value)}>
+        <IButton key={preset.label} size="sm" disabled={blocked(preset.value)} style={{ maxWidth: '100%' }} onPress={() => onPick(preset.value)}>
           {preset.label}
         </IButton>
       ))}
@@ -444,15 +444,24 @@ export function snapTime(spec: TimeSpec, time: Date): Date {
   return out
 }
 
+export interface WheelsRef {
+  /** Takes what stands in the band also of a column that still turns, and gives the time; null when that changed nothing. */
+  settle: () => Date | null
+}
+
 export interface TimeWheelsProps extends TimeSpec {
+  ref?: Ref<WheelsRef>
   value: Date
   onChange: (value: Date) => void
   /** How many rows show; large text shows three. */
   rows?: number
 }
 
-/** Columns for the hour, the minute, the second and AM or PM that turn under a band. */
-export function TimeWheels({ value, onChange, rows = 5, ...spec }: TimeWheelsProps) {
+/**
+ * Columns for the hour, the minute, the second and AM or PM that turn under a band. A column reports only at rest, so ask `settle` before the
+ * time is used, and give the columns a new `key` when they go on to another time: what still turns then reports to nobody.
+ */
+export function TimeWheels({ ref, value, onChange, rows = 5, ...spec }: TimeWheelsProps) {
   const { theme, t } = useIspaConfig()
   const { fontScale } = useWindowDimensions()
   const extent = Math.round(Math.max(44, 32 * fontScale))
@@ -464,6 +473,14 @@ export function TimeWheels({ value, onChange, rows = 5, ...spec }: TimeWheelsPro
     latest.current = timeColumns(spec, latest.current).find((column) => column.name === name)!.at(i)
     onChange(latest.current)
   }
+  const wheels = useRef<Partial<Record<TimeColumn['name'], () => void>>>({})
+  useImperativeHandle(ref, () => ({
+    settle: () => {
+      const before = latest.current
+      for (const settle of Object.values(wheels.current)) settle()
+      return latest.current === before ? null : latest.current
+    },
+  }))
   const labels = {
     hour: t('ispa.timepicker.hour', 'Hour'),
     minute: t('ispa.timepicker.minute', 'Minute'),
@@ -476,7 +493,7 @@ export function TimeWheels({ value, onChange, rows = 5, ...spec }: TimeWheelsPro
       {/* A clock reads from left to right in every language. */}
       <View style={{ flexDirection: 'row', direction: 'ltr' }}>
         {timeColumns(spec, value).map((column) => (
-          <Wheel key={column.name} label={labels[column.name]} options={column.options} index={column.index} extent={extent} rows={shown} onChange={(i) => turned(column.name, i)} />
+          <Wheel key={column.name} label={labels[column.name]} options={column.options} index={column.index} extent={extent} rows={shown} settles={(settle) => void (wheels.current[column.name] = settle)} onChange={(i) => turned(column.name, i)} />
         ))}
       </View>
     </View>
@@ -489,10 +506,12 @@ interface WheelProps {
   index: number
   extent: number
   rows: number
+  /** Gets what makes the column report the row in the band now. */
+  settles: (settle: () => void) => void
   onChange: (index: number) => void
 }
 
-function Wheel({ label, options, index, extent, rows, onChange }: WheelProps) {
+function Wheel({ label, options, index, extent, rows, settles, onChange }: WheelProps) {
   const { theme, reducedMotion } = useIspaConfig()
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
   const offset = useRef(index * extent)
@@ -513,10 +532,13 @@ function Wheel({ label, options, index, extent, rows, onChange }: WheelProps) {
   /** Reports where the column came to rest. */
   const settle = () => {
     clearTimeout(timer.current)
+    // Gone from the screen: its last event is about a time that is not shown any more.
+    if (!scroll.current) return
     const now = latest.current
     const at = Math.max(0, Math.min(now.count - 1, Math.round(offset.current / now.extent)))
     if (at !== now.index) now.onChange(at)
   }
+  useEffect(() => settles(settle))
   const soon = () => {
     clearTimeout(timer.current)
     timer.current = setTimeout(settle, 120)
