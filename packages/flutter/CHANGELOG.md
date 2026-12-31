@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `IInputNumber` reads a decimal comma, the only mark on the decimal keypad of a Vietnamese phone: `12,5` is 12.5. It was dropped before, and the old value came back. With a `parser` of your own nothing changes.
+- `IPopconfirm` stays open when the future of `onConfirm` fails, as on the web, so that the person can try again. It closed before, which looked like success. It no longer stays busy for ever when another dialog lies on top as the work ends.
+- `IPopconfirm` with `danger` starts with the focus on Cancel, also after a failure: the Enter key of a keyboard does not delete.
+- `IModal` with `onOk`: while its future runs, or while `confirmLoading` is true, Cancel, the close button, the dark area and the back gesture do nothing. Before, `IModal.show` answered null (cancelled) although the work could still succeed. The page can close it with `Navigator.pop`.
+- `IDatePicker` and `IRangePicker`: a preset that `min`, `max` or `disabledDate` blocks is disabled.
+- `IDatePicker` and `IRangePicker`: a value in UTC gives an answer in UTC, with the day and the time that were shown. Before, the answer was a local date with the same clock time, which `toUtc()` moved by the offset. The text in the field is the same as before; pass `value.toLocal()` to show the time of the person.
+- Time wheels that still turn: a tap on the other end of a range no longer gets lost or turns that end, and Now is not overwritten.
+- `IEditableText` that gets another `value` while it is edited or saved ends the edit: the text is not saved to the new record, and the late answer for the old one is dropped. Give each record its own `key`.
+
 ## 2026.12.27
 
 No change since 2026.12.26.
