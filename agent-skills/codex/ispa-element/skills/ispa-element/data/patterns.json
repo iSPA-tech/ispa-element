@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.25",
+ "testedWith": "2026.12.26",
  "patterns": [
   {
    "id": "audit-history",
