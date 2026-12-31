@@ -26,7 +26,7 @@
   "available":true,
   "sources":["packages/astro/src/components/i-alert.astro"],
   "event_model":"dom",
-  "props":["accent","class","dismissible","showIcon","title","variant"],
+  "props":["accent","class","dismissible","headingLevel","showIcon","title","variant"],
   "events":["ispa:dismiss"],
   "slots":["action","default","title"],
   "inherited":[],
@@ -41,6 +41,7 @@
    "accent":{"type":"boolean","default":"false","doc":"Left border in the colour of the variant."},
    "class":{"type":"string | undefined | null"},
    "dismissible":{"type":"boolean","default":"false","doc":"End with a button that takes the alert away. It sends `ispa:dismiss`, which the page can prevent."},
+   "headingLevel":{"type":"1 | 2 | 3 | 4 | 5 | 6","default":"3","doc":"The level of the title in the outline of the page. Default 3."},
    "showIcon":{"type":"boolean","default":"true","doc":"False leaves the icon out."},
    "title":{"type":"string","doc":"A heading. It makes the box and the icon larger. The slot `title` takes markup."},
    "variant":{"type":"string","doc":"`default`, `info`, `success`, `warning`, `danger` (`error` is the same), or `none` for a class of your own."}
@@ -145,7 +146,8 @@
    "accent":{"type":"boolean","default":false},
    "message":{"type":"string","default":""},
    "description":{"type":"string","default":""},
-   "showIcon":{"type":"boolean","default":true}
+   "showIcon":{"type":"boolean","default":true},
+   "headingLevel":{"type":"number","default":3}
   },
   "events":["update:modelValue","close"],
   "slots":["default","title","action"],

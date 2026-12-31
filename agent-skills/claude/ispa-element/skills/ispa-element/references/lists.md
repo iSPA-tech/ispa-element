@@ -13,6 +13,10 @@ A working Vue example is the admin list in the library repository; the pattern h
 - Tell "no records yet" from "nothing matches the filters".
 - When a page no longer exists after a delete, go to the last page that does.
 
+## On a phone
+
+In the releases after 2026.12.27 the table of Vue, React and Blade takes `stack`: in a box narrower than 576 px each row stands as a card with the labels of its columns. A column with `fold` moves under the first one before that. Older versions: `lookup pattern responsive-table`. [7]
+
 ## Per adapter
 
 - **React:** give the table a new array when the data changes. [2]
@@ -29,3 +33,4 @@ A working Vue example is the admin list in the library repository; the pattern h
 4. packages/astro/README.md
 5. packages/svelte/README.md
 6. packages/html/README.md
+7. packages/contracts/components/table.md

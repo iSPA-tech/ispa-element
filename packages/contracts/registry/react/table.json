@@ -9,9 +9,9 @@
  "import":"import { ITable } from '@ispa-tech/element-react'",
  "use":"<ITable>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
-  "slots":{"state":"extracted"},
+  "slots":{"state":"verified","by":"declarations"},
   "methods":{"state":"extracted"},
   "models":{"state":"extracted"},
   "import":{"state":"verified","by":"package"},
@@ -19,7 +19,14 @@
   "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"defaults":{"by":"render","left":["rowKey"]},"required":{"by":"types"}},
+ "checks":{
+  "defaults":{"by":"render"},
+  "event_signatures":{"by":"types"},
+  "importable":{"by":"types"},
+  "prop_types":{"by":"types","left":["columns","dataSource","rowKey","rowSelection"]},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types"}
+ },
  "source":{"export":"ITable","file":"packages/react/src/components/i-table.tsx"},
  "api":{
   "names_of":"react",
@@ -215,9 +222,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },

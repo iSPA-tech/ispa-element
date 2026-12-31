@@ -94,7 +94,7 @@
     {
       "concept": "The content leaves the page while it is closed", "kind": "prop", "contract": "destroyOnClose",
       "adapters": {
-        "react": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
+        "react": {"status": "equivalent", "kind": "prop", "name": "destroyOnClose", "evidence": ["source: destroyOnClose?: boolean"]},
         "svelte": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},
         "html": {"status": "unknown"},
         "astro": {"status": "unsupported", "evidence": ["absent: destroyOnClose"]},

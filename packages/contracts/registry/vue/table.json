@@ -9,7 +9,7 @@
  "import":"import { ITable } from '@ispa-tech/element-vue'",
  "use":"<ITable>",
  "states":{
-  "props":{"state":"extracted"},
+  "props":{"state":"verified","by":"declarations"},
   "events":{"state":"verified","by":"declarations"},
   "slots":{"state":"extracted"},
   "methods":{"state":"verified","by":"declarations"},
@@ -19,7 +19,15 @@
   "mapping":{"state":"partial","reason":"written by hand for 11 concepts, 11 of them shown; the quotes are looked up, the reading of them is not"},
   "example":{"state":"verified","by":"tests"}
  },
- "checks":{"models":{"by":"runtime"},"required":{"by":"types"}},
+ "checks":{
+  "defaults":{"by":"runtime"},
+  "exposed":{"by":"types"},
+  "importable":{"by":"types"},
+  "models":{"by":"runtime"},
+  "prop_types":{"by":"types"},
+  "required":{"by":"types"},
+  "slot_signatures":{"by":"types","left":["bodyCell","expandedRowRender","headerCell"]}
+ },
  "source":{"export":"ITable","file":"packages/vue/src/components/i-table.vue"},
  "api":{
   "names_of":"vue",

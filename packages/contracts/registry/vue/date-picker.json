@@ -34,7 +34,7 @@
   "available":true,
   "sources":["packages/vue/src/components/i-date-picker.vue"],
   "event_model":"emit",
-  "props":["allowClear","disabled","disabledDate","format","modelValue","picker","placeholder","presets","showTime","size","status","valueFormat"],
+  "props":["allowClear","disabled","disabledDate","format","inputFormats","modelValue","picker","placeholder","presets","showTime","size","status","valueFormat"],
   "events":["blur","change","focus","ok","openChange","textError","update:modelValue"],
   "slots":["suffixIcon"],
   "inherited":[],
@@ -49,6 +49,7 @@
    "disabled":{"type":"boolean","default":"false"},
    "disabledDate":{"type":"((current: any) => boolean) | null","default":"null"},
    "format":{"type":"string","default":"''"},
+   "inputFormats":{"type":"string[]","default":"[]"},
    "modelValue":{"type":"string | number | object | null","default":"null"},
    "picker":{"type":"Picker","default":"'date'"},
    "placeholder":{"type":"string","default":"''"},
@@ -210,12 +211,24 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":[
+   "Value",
+   "Draft, commit and cancel",
+   "Panel",
+   "Other formats to type",
+   "Text that is not accepted",
+   "Focus in the panel",
+   "Blade",
+   "Panel width",
+   "Flutter",
+   "Expressive"
+  ],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
    "valueFormat":{"type":"string","default":""},
    "format":{"type":"string","default":""},
+   "inputFormats":{"type":"array","default":[]},
    "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
    "disabledDate":{"type":"function","default":null},
    "showTime":{"type":"boolean | object","default":false},
@@ -252,7 +265,8 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
-   "This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit, or a `validate()` of an `IForm` (Vue), that leaves no field first. A key that belongs to an input method (Vietnamese Telex, pinyin) reads nothing and closes nothing. What does not fit `format`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:",
+   "A field that shows `31 Dec 2026` is pleasant to read and slow to type. `inputFormats` says which other ways of writing a date the field takes, in Vue, React and Blade. It is empty by default, and then only `format` is read.",
+   "This holds in every web package. While a person types, nothing is checked. The text is read by Enter, by leaving the field, by a press outside, by **OK**, and by a submit, or a `validate()` of an `IForm` (Vue), that leaves no field first. A key that belongs to an input method (Vietnamese Telex, pinyin) reads nothing and closes nothing. What fits neither `format` nor one of the `inputFormats`, a day that does not exist (`31/02/2027`) and a day that `disabledDate` blocks are refused:",
    "**In a named item of an `IForm` (Vue)** the form asks the field. A submit gives `finishFailed` with the item and the reason in `errorFields`, in place of what its rules say about the old value, and focuses the field; `validate()` rejects in the same way. `clearValidate()` takes the message away and not the text, which is refused again at the next submit. The `submit` event of the form still comes first: send in `finish`.",
    "**In an item without a name, or in none (Vue)**, the picker stops the submit of the `IForm` itself, without `finishFailed`. `validate()` of the whole form rejects too, with `name: []` for that picker; `validate(names)` does not ask it.",
    "**In any other form, and in every form of the other packages**, the input has the reason as its custom validity, so the browser stops the submit, and `checkValidity()` and `validationMessage` tell a script. A submit that a script causes while the text is still being typed is stopped too, also with `novalidate` on the form. When that text is a new date, or a choice that **OK** has not confirmed, Vue, and Blade with `x-model`, stop the submit once and make it again, by the same button, after the page has rendered, so a hidden input has the new date. The page's own handler gets only the second one; a listener in the capture phase on the form or above it gets both, and the first one has the old value. The submit is not made again when the picker is replaced as its value changes, as with a `:key` made of the value. A button with `formnovalidate` skips this check and sends the form as it is; its `submit` event still comes, so a handler of the page can stop it. `form.submit()` in a script raises no event, and nothing can stop it. In both cases the server has to check the date."

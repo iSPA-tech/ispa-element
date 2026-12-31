@@ -154,6 +154,7 @@
    "modelValue":{"type":"array","default":null},
    "valueFormat":{"type":"string","default":""},
    "format":{"type":"string","default":""},
+   "inputFormats":{"type":"array","default":[]},
    "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
    "disabledDate":{"type":"function","default":null},
    "showTime":{"type":"boolean | object","default":false},

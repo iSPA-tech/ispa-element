@@ -39,6 +39,7 @@
    "disabled",
    "disabledDate",
    "format",
+   "inputFormats",
    "locale",
    "picker",
    "placeholder",
@@ -67,6 +68,7 @@
    "disabled":{"type":"boolean","default":"false"},
    "disabledDate":{"type":"(date: Date) => boolean"},
    "format":{"type":"string"},
+   "inputFormats":{"type":"readonly string[]","doc":"Other formats that a person may type, such as `['D/M/YYYY', 'YYYYMMDD']`. The field always shows `format`."},
    "locale":{"type":"string","default":"'en-US'"},
    "picker":{"type":"Picker","default":"'date'"},
    "placeholder":{"type":"string"},
@@ -207,9 +209,7 @@
  "unsupported_values":{},
  "setup":{
   "install":["npm install --save-exact @ispa-tech/element-react @ispa-tech/element-css"],
-  "code":[
-   "import '@ispa-tech/element-css/tokens.css' // once per page\nimport '@ispa-tech/element-css/badge.css'\nimport { IBadge } from '@ispa-tech/element-react'\n\n<IBadge variant=\"success\">Paid</IBadge>\n<IBadge variant=\"primary\" dismissible onDismiss={() => remove(name)}>{name}</IBadge>"
-  ],
+  "code":["import '@ispa-tech/element-css/tokens.css' // once per page\nimport { IButton, ITable } from '@ispa-tech/element-react/styled'"],
   "peers":{"react":">=18","react-dom":">=18"},
   "source":["packages/react/README.md"]
  },
@@ -228,12 +228,24 @@
   "file":"packages/contracts/components/date-picker.md",
   "published":"components/date-picker.md",
   "status":"beta",
-  "sections":["Value","Draft, commit and cancel","Panel","Text that is not accepted","Focus in the panel","Blade","Panel width","Flutter","Expressive"],
+  "sections":[
+   "Value",
+   "Draft, commit and cancel",
+   "Panel",
+   "Other formats to type",
+   "Text that is not accepted",
+   "Focus in the panel",
+   "Blade",
+   "Panel width",
+   "Flutter",
+   "Expressive"
+  ],
   "summary":"Field that chooses a day, week, month, quarter or year from a calendar, with typing, presets and an optional time.",
   "props":{
    "modelValue":{"type":"string | number | object","default":null},
    "valueFormat":{"type":"string","default":""},
    "format":{"type":"string","default":""},
+   "inputFormats":{"type":"array","default":[]},
    "picker":{"type":"string","default":"date","values":["date","week","month","quarter","year"]},
    "disabledDate":{"type":"function","default":null},
    "showTime":{"type":"boolean | object","default":false},
@@ -270,6 +282,7 @@
    "attributes":["aria-expanded","aria-controls","aria-haspopup","aria-invalid","aria-label","aria-selected","aria-disabled","aria-current","aria-labelledby","aria-live"]
   },
   "adapter_notes":[
+   "A field that shows `31 Dec 2026` is pleasant to read and slow to type. `inputFormats` says which other ways of writing a date the field takes, in Vue, React and Blade. It is empty by default, and then only `format` is read.",
    "**The old value is not in the form data** while HTML, Astro, Svelte, Alpine and Blade refuse a text: the native inputs lose their `name`, and the hidden inputs of Blade are disabled, until the refusal ends. A React picker with a `name` posts the text that it shows, never the old one, and a page that sends its own state does so from `onSubmit`, which does not run.",
    "**Without a form**, `textError` gives the reason when text is refused, and an empty string when that ends. Save only while it is empty. It is `onTextError` in React, `ontexterror` in Svelte, the event `ispa:text-error` of the tag in HTML and Astro, and `text-error` of the root in Alpine and Blade, both with the reason in `detail`."
   ]

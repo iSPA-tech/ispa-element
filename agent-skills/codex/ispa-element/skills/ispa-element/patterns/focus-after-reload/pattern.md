@@ -12,7 +12,7 @@ group: Navigation
 
 ## Behaviour
 
-- `<x-ispa::modal id="add" :open="$errors->any()" opener="add-button">`: on close the focus goes to the control with that id. A dialog that a press opened still returns it to what was pressed.
+- `<x-ispa::modal id="add" :open="Support::refused('add')" opener="add-button">` around a form with `form-key="add"`: on close the focus goes to the control with that id. A dialog that a press opened still returns it to what was pressed.
 - A refused form with `error-summary` takes the focus to the summary.
 
 ## Accessibility

@@ -1,7 +1,7 @@
 # Add a form
 
 1. Read [forms.md](../references/forms.md); adapters differ most here. `lookup mistakes form` lists what goes wrong.
-2. `lookup show form form-item <field components...> --compact`. React has no form component: use `react:form-item` with the project's form library or state.
+2. `lookup show form form-item <field components...> --compact`. React has no form component: use `react:form-item` with `useIspaForm` (releases after 2026.12.27), or with the project's form library or state.
 3. Choose the field by the kind of value: `lookup find "<need>"`, for example a date range, a quantity or several choices.
 4. Vue: bind `vue:form.model` and `vue:form.rules`, and give each `vue:form-item.name` the path of its value. For the shape of a rule: `lookup show form --prop rules`.
    - The value of a rule's `validator` is `unknown`.
