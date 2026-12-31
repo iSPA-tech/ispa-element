@@ -813,11 +813,19 @@
       "empty",
       "skeleton"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/record-list.blade.php"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "empty"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "login",
@@ -1406,11 +1414,19 @@
       "select",
       "spin"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/filtered-list.blade.php"
+     ],
+     "components": [
+      "button",
+      "empty",
+      "input"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "send-once",
@@ -1658,11 +1674,21 @@
       "modal",
       "textarea"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/guarded-form.blade.php"
+     ],
+     "components": [
+      "button",
+      "form",
+      "form-item",
+      "input",
+      "textarea"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
   },
   {
    "id": "upgrade",

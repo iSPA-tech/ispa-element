@@ -220,3 +220,60 @@ for (const [name, title] of [['no-access-and-error', 'You do not have access'], 
     expect(errors).toEqual([])
   })
 }
+
+test('search-filters-url', async ({ page }) => {
+  const errors = await open(page, 'search-filters-url')
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('invited')
+  await expect(page.getByRole('search')).toBeVisible()
+  await axe(page)
+  // The form is a GET: the filters end up in the address.
+  await name.fill('br')
+  await name.press('Enter')
+  await expect(page).toHaveURL(/search-filters-url\.html\?q=br&status=invited/)
+  await expect(page.getByRole('link', { name: 'Clear' })).toHaveAttribute('href', '/public-blade/search-filters-url.html')
+  expect(errors).toEqual([])
+  await open(page, 'search-filters-url-empty')
+  await expect(page.getByText('Nothing matches these filters.')).toBeVisible()
+  await axe(page)
+})
+
+test('list-states', async ({ page }) => {
+  for (const [name, text] of [['list-states', 'Person 1'], ['list-states-empty', 'No people yet.'], ['list-states-failed', 'The list did not load.']]) {
+    const errors = await open(page, name!)
+    await expect(page.getByText(text!, { exact: true })).toBeVisible()
+    await axe(page)
+    expect(errors).toEqual([])
+  }
+  await page.getByRole('link', { name: 'Retry' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(4)
+})
+
+test('unsaved-changes', async ({ page }) => {
+  const posts = await catchPosts(page, '**/profile')
+  const errors = await open(page, 'unsaved-changes')
+  const asked: string[] = []
+  page.on('dialog', (dialog) => {
+    asked.push(dialog.type())
+    void dialog.dismiss()
+  })
+  await axe(page)
+  // Unchanged: leaving asks nothing.
+  await page.reload()
+  await page.waitForTimeout(300)
+  expect(asked).toEqual([])
+  await page.getByRole('textbox', { name: 'Name' }).pressSequentially(' x')
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
+  await axe(page)
+  await page.evaluate(() => void setTimeout(() => location.assign('/public-blade/list-states.html')))
+  await expect.poll(() => asked).toEqual(['beforeunload'])
+  await expect(page).toHaveURL(/unsaved-changes/)
+  // Saving asks nothing.
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => posts.length).toBe(1)
+  expect(asked).toEqual(['beforeunload'])
+  expect(errors).toEqual([])
+  await open(page, 'unsaved-changes-refused')
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
+  await axe(page)
+})

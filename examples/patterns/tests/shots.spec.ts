@@ -105,6 +105,9 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['react / activity-list', 'react.html?pattern=activity-list', (page) => page.getByRole('button', { name: 'Show as table' }).click()],
   ['vue / file-upload', 'vue.html?pattern=file-upload', uploadOne],
   ['react / file-upload', 'react.html?pattern=file-upload', uploadOne],
+  ['blade / search-filters-url', 'public-blade/search-filters-url.html?'],
+  ['blade / list-states-failed', 'public-blade/list-states-failed.html?'],
+  ['blade / unsaved-changes', 'public-blade/unsaved-changes.html?', (page) => page.getByRole('textbox', { name: 'Name' }).pressSequentially(' x')],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],

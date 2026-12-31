@@ -80,6 +80,16 @@ $page('create-edit-dialog-refused', $dialogs, $two, errors: ['email' => ['This e
 
 $page('no-access-and-error', '<x-error-state status="403" />');
 $page('no-access-and-error-500', '<x-error-state status="500" reference="req-7f3a9c" />');
+$found = [['name' => 'Briar Sample', 'status' => 'invited'], ['name' => 'Elm Sample', 'status' => 'invited']];
+$filtered = '<x-filtered-list action="/public-blade/search-filters-url.html" :rows="$rows" :q="request()->query(\'q\', \'\')" :status="request()->query(\'status\', \'\')" />';
+$page('search-filters-url', $filtered, ['rows' => $found], url: '/public-blade/search-filters-url.html?q=a&status=invited');
+$page('search-filters-url-empty', $filtered, ['rows' => []], url: '/public-blade/search-filters-url.html?q=zz');
+$page('list-states', '<x-record-list :rows="$rows" />', ['rows' => array_slice($rows, 0, 4)]);
+$page('list-states-empty', '<x-record-list :rows="[]" />');
+$page('list-states-failed', '<x-record-list :rows="[]" :failed="true" retry="/public-blade/list-states.html" />');
+$guarded = '<x-guarded-form action="/profile" name="Ada Sample" />';
+$page('unsaved-changes', $guarded);
+$page('unsaved-changes-refused', $guarded, errors: ['name' => ['Enter a shorter name.']], old: ['name' => 'Ada Changed']);
 $menu = array_map(fn (string $label) => ['key' => strtolower($label), 'label' => $label, 'href' => '/public-blade/responsive-admin-page.html#'.strtolower($label)], ['Overview', 'People', 'Settings']);
 $page('responsive-admin-page', '<x-admin-shell :items="$menu" current="people"><x-slot:actions><x-ispa::button variant="primary">New person</x-ispa::button><x-ispa::button>Export</x-ispa::button></x-slot:actions><table class="w-full text-sm"><tbody>@foreach ($rows as $row)<tr class="border-b border-border"><td class="py-2 pe-3">{{ $row["name"] }}</td><td class="py-2 pe-3">{{ $row["status"] }}</td><td class="py-2 whitespace-nowrap">{{ $row["joined"] }}</td></tr>@endforeach</tbody></table></x-admin-shell>', ['menu' => $menu, 'rows' => $rows], frame: true);
 
