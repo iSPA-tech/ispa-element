@@ -73,8 +73,8 @@ class _IEditableTextState extends State<IEditableText> {
   late String _current = widget.value;
   _Phase _phase = _Phase.display;
 
-  /// The text of the app when the edit began.
-  late String _origin = widget.value;
+  /// The text of the app and the text on the screen when the edit began.
+  late List<String> _origin = [widget.value];
 
   /// The save that runs. An answer to an older one is dropped.
   Object? _saving;
@@ -86,8 +86,8 @@ class _IEditableTextState extends State<IEditableText> {
     if (old.value != widget.value) {
       _current = widget.value;
       // Another record: what was typed belongs to the one before, and so does the answer to its save. An app that shows the new text early,
-      // or takes it back when the save failed, still has the same one.
-      if (_phase != _Phase.display && widget.value != _origin && widget.value != _draft.text.trim()) {
+      // takes it back when the save failed, or comes only now with what was saved before, still has the same one.
+      if (_phase != _Phase.display && !_origin.contains(widget.value) && widget.value != _draft.text.trim()) {
         _phase = _Phase.display;
         _message = null;
       }
@@ -107,7 +107,7 @@ class _IEditableTextState extends State<IEditableText> {
   }
 
   void _start() {
-    _origin = widget.value;
+    _origin = [widget.value, _current];
     setState(() {
       _draft.value = TextEditingValue(
         text: _current,

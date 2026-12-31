@@ -56,11 +56,12 @@ export const IEditableText = memo(function IEditableText({
   const [draft, setDraft] = useState('')
   const [message, setMessage] = useState('')
   const [phaseState, setPhaseState] = useState<Phase>('display')
-  // The text of the app when the edit began. An app that shows the new text early, or takes it back when the save failed, still has the same record.
-  const [origin, setOrigin] = useState(source)
+  // The text of the app and the text on the screen when the edit began. An app that shows the new text early, takes it back when the save failed, or
+  // comes only now with what was saved before, still has the same record.
+  const [origin, setOrigin] = useState([source])
   if (text.source !== source) {
     setText({ source, shown: source })
-    if (phaseState !== 'display' && source !== origin && source !== draft.trim()) setPhaseState('display')
+    if (phaseState !== 'display' && !origin.includes(source) && source !== draft.trim()) setPhaseState('display')
   }
   // Events that run one after another (the return key, then the blur of the field that goes) see the phase before the next render.
   const phase = useRef<Phase>('display')
@@ -103,7 +104,7 @@ export const IEditableText = memo(function IEditableText({
   function start() {
     held.current = false
     setDraft(current)
-    setOrigin(source)
+    setOrigin([source, current])
     setMessage('')
     setPhase('editing')
   }

@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, quarterOf, weekdayNames, type Picker } from '@ispa-tech/element-core/calendar'
+import { addDays, addMonths, addYears, compareDay, dayKey, formatDate, isSameDay, monthGrid, monthNames, quarterOf, startOfDay, weekdayNames, type Picker } from '@ispa-tech/element-core/calendar'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react'
 import { AccessibilityInfo, I18nManager, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { IButton } from '../components/i-button'
@@ -65,7 +65,7 @@ export function PickerSheet({ open, onClose, title, start, end, children }: Pick
 export function presetBlocked(picker: Picker, date: Date, disabledDate?: (date: Date) => boolean) {
   if (!validDate(date)) return true
   const month = picker === 'month' ? date.getMonth() : picker === 'quarter' ? quarterOf(date) * 3 - 3 : 0
-  return disabledDate?.(picker === 'date' || picker === 'week' ? new Date(date) : new Date(date.getFullYear(), month, 1)) === true
+  return disabledDate?.(picker === 'date' || picker === 'week' ? startOfDay(date) : new Date(date.getFullYear(), month, 1)) === true
 }
 
 /** Quick choices above a picker. One that is `blocked` cannot be pressed. */

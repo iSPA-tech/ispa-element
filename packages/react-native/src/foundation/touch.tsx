@@ -33,22 +33,24 @@ export interface TouchProps extends Omit<PressableProps, 'children' | 'style' | 
  *
  * The role and the states for a screen reader are the caller's.
  */
-export function Touch({ ref, target, style, children, onPress, onFocus, onBlur, onHoverIn, onHoverOut, ...rest }: TouchProps) {
+export function Touch({ ref, target, style, children, onPress, onLongPress, onFocus, onBlur, onHoverIn, onHoverOut, ...rest }: TouchProps) {
   const { theme } = useIspaConfig()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const latest = useRef({ onPress, disabled: rest.disabled })
-  useEffect(() => void (latest.current = { onPress, disabled: rest.disabled }))
-  const press = (event: GestureResponderEvent) => {
+  const handlers = { onPress, onLongPress, disabled: rest.disabled }
+  const latest = useRef(handlers)
+  useEffect(() => void (latest.current = handlers))
+  const settled = (name: 'onPress' | 'onLongPress') => (event: GestureResponderEvent) => {
     // The handler of the next render knows the new value.
-    if (!settleField(() => !latest.current.disabled && latest.current.onPress?.(event))) onPress?.(event)
+    if (!settleField(() => !latest.current.disabled && latest.current[name]?.(event))) handlers[name]?.(event)
   }
   const least = typeof target === 'object' ? target : { width: target ?? theme.tapTarget, height: target ?? theme.tapTarget }
   return (
     <Pressable
       ref={ref}
       {...rest}
-      onPress={onPress ? press : undefined}
+      onPress={onPress ? settled('onPress') : undefined}
+      onLongPress={onLongPress ? settled('onLongPress') : undefined}
       onFocus={(event) => (setFocused(true), onFocus?.(event))}
       onBlur={(event) => (setFocused(false), onBlur?.(event))}
       onHoverIn={(event) => (setHovered(true), onHoverIn?.(event))}

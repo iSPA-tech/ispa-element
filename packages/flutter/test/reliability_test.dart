@@ -405,7 +405,51 @@ void main() {
     });
   });
 
+  group('Now', () {
+    testWidgets('leaves wheels that still answer, also when it changes nothing', (tester) async {
+      final times = <ITime?>[];
+      await pumpIspa(tester, _Held<ITime?>(null, times, (value, set) => ITimePicker(value: value, format: 'HH:mm', onChanged: set)));
+      await _tap(tester, find.byType(ITimePicker));
+      await _tap(tester, find.text('Now'));
+      await _tap(tester, find.text('Now'));
+      final hour = await _throwHour(tester);
+      await _tap(tester, find.text('OK'));
+      expect(times.single!.hour, hour);
+
+      final days = <DateTime?>[];
+      await pumpIspa(
+        tester,
+        _Held<DateTime?>(null, days, (value, set) => IDatePicker(value: value, showTime: true, timeFormat: 'HH:mm', onChanged: set)),
+        size: const Size(390, 1200),
+      );
+      await _tap(tester, find.byType(IDatePicker));
+      await _tap(tester, find.text('Now'));
+      await _tap(tester, find.text('Now'));
+      final later = await _throwHour(tester);
+      await _tap(tester, find.text('OK'));
+      expect(days.single!.hour, later);
+    });
+  });
+
   group('a preset', () {
+    testWidgets('with a time asks for its day, as the calendar does', (tester) async {
+      final now = DateTime.now();
+      final end = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final days = <DateTime?>[];
+      await pumpIspa(
+        tester,
+        IDatePicker(
+          value: null,
+          disabledDate: (date) => date.isAfter(now),
+          presets: [(label: 'End of today', value: end)],
+          onChanged: days.add,
+        ),
+      );
+      await _tap(tester, find.byType(IDatePicker));
+      await _tap(tester, find.text('End of today'));
+      expect(days, [end]);
+    });
+
     testWidgets('on a blocked day, or outside the limits, is not taken', (tester) async {
       final days = <DateTime?>[];
       await pumpIspa(
@@ -494,6 +538,16 @@ void main() {
       await _tap(tester, find.byKey(const ValueKey('2026-12-29')));
       expect(days, [DateTime.utc(2026, 12, 29, 20)]);
       expect(find.text('2026-12-29'), findsOneWidget);
+    });
+
+    // Run it with TZ=Etc/GMT+12 as well: there the day of UTC is another one for half of the day.
+    testWidgets('Today is the day of the person, the one that the calendar marks', (tester) async {
+      final days = <DateTime?>[];
+      await pumpIspa(tester, IDatePicker(value: DateTime.utc(2026, 12, 1, 20), onChanged: days.add));
+      await _tap(tester, find.byType(IDatePicker));
+      await _tap(tester, find.text('Today'));
+      final now = DateTime.now();
+      expect(days, [DateTime.utc(now.year, now.month, now.day, 20)]);
     });
 
     testWidgets('with a time, by OK and by Now', (tester) async {
@@ -618,6 +672,24 @@ void main() {
         expect(find.text('Anne'), findsOneWidget);
         expect(find.text('Refused'), fails ? findsOneWidget : findsNothing);
       }
+    });
+
+    testWidgets('goes on when the app comes late with what was saved before', (tester) async {
+      final saved = <String>[];
+      String? keep(String text) {
+        saved.add(text);
+        return null;
+      }
+
+      await pumpIspa(tester, at('Anna', keep, []));
+      await edit(tester, 'Anne');
+      await save(tester);
+      await tester.pumpAndSettle();
+      await edit(tester, 'Annex');
+      await pumpIspa(tester, at('Anne', keep, []));
+      await save(tester);
+      await tester.pumpAndSettle();
+      expect(saved, ['Anne', 'Annex']);
     });
   });
 }

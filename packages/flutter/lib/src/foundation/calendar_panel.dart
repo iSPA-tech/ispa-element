@@ -124,13 +124,14 @@ Widget pickerFooter({Widget? start, Widget? end}) => SizedBox(
 
 /// Whether [picker] has no cell to choose for the preset [date]: the same question that the calendar asks for its cells.
 bool presetBlocked(IspaPicker picker, DateTime date, bool Function(DateTime first, DateTime last) blocked) {
+  final day = startOfDay(date);
   final (from, months) = switch (picker) {
     IspaPicker.date || IspaPicker.week => (0, 0),
     IspaPicker.month => (date.month, 1),
     IspaPicker.quarter => (quarterOf(date) * 3 - 2, 3),
     IspaPicker.year => (1, 12),
   };
-  return months == 0 ? blocked(date, date) : blocked(DateTime(date.year, from), DateTime(date.year, from + months, 0));
+  return months == 0 ? blocked(day, day) : blocked(DateTime(date.year, from), DateTime(date.year, from + months, 0));
 }
 
 /// Quick choices above a picker. One that is [blocked] cannot be pressed.

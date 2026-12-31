@@ -8,8 +8,8 @@
 - `IModal` with `onOk`: while its future runs, or while `confirmLoading` is true, Cancel, the close button, the dark area and the back gesture do nothing. Before, `IModal.show` answered null (cancelled) although the work could still succeed. The page can close it with `Navigator.pop`.
 - `IDatePicker` and `IRangePicker`: a preset that `min`, `max` or `disabledDate` blocks is disabled.
 - `IDatePicker` and `IRangePicker`: a value in UTC gives an answer in UTC, with the day and the time that were shown. Before, the answer was a local date with the same clock time, which `toUtc()` moved by the offset. The text in the field is the same as before; pass `value.toLocal()` to show the time of the person.
-- Time wheels that still turn: a tap on the other end of a range no longer gets lost or turns that end, and Now is not overwritten.
-- `IEditableText` that gets another `value` while it is edited or saved ends the edit: the text is not saved to the new record, and the late answer for the old one is dropped. Give each record its own `key`.
+- `ITimePicker` and `IDatePicker`: a time wheel that still turns no longer overwrites Now.
+- `IEditableText` that gets another `value` while it is edited or saved ends the edit: the text is not saved to the new record, and the late answer for the old one is dropped. This is also so when the app gives a changed form of the saved text, such as `ANNE` for `Anne`, before the future of `onSave` ends: the field shows it, and `onChanged` is not called. Give each record its own `key`.
 
 ## 2026.12.27
 

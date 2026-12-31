@@ -89,6 +89,33 @@ describe('IInputNumber and a button beside it', () => {
     expect(change.mock.calls).toEqual([[10]])
   })
 
+  it('settles before a long press too', async () => {
+    const save = jest.fn()
+    const long = jest.fn()
+    function Long() {
+      const [value, setValue] = useState<number | null>(5)
+      return (
+        <>
+          <IInputNumber label="Seats" value={value} max={50} onChange={(next) => (save(next), setValue(next))} />
+          <IButton onLongPress={() => long(value)}>Hold</IButton>
+        </>
+      )
+    }
+    await show(<Long />)
+    await type('99')
+    await fireEvent(button('Hold'), 'longPress')
+    await tick(0)
+    expect(long.mock.calls).toEqual([[50]])
+    await type('98')
+    save.mockClear()
+    await fireEvent(button('Decrease'), 'longPress')
+    await tick(0)
+    await fireEvent(button('Decrease'), 'pressOut')
+    expect(save.mock.calls.at(-1)).toEqual([49])
+    await tick()
+    expect(save.mock.calls.at(-1)).toEqual([49])
+  })
+
   it('leaves a number alone that is still being typed', async () => {
     const save = jest.fn()
     await show(<Page save={save} min={10} first={20} />)
@@ -155,6 +182,18 @@ describe('IPopconfirm', () => {
     await tick()
     expect(screen.queryByText('Delete it?')).toBeNull()
     expect(open.mock.calls).toEqual([[true], [false]])
+    expect(confirm).toHaveBeenCalledTimes(2)
+  })
+
+  it('is not busy when the work is done and the app keeps it open', async () => {
+    const confirm = jest.fn(() => Promise.resolve())
+    await show(ask(confirm, { open: true }))
+    await tick()
+    await press('OK')
+    await tick()
+    expect(button('OK')).not.toBeBusy()
+    expect(button('Cancel')).toBeEnabled()
+    await press('OK')
     expect(confirm).toHaveBeenCalledTimes(2)
   })
 
@@ -389,6 +428,16 @@ describe('a preset on a blocked day', () => {
     expect(change).toHaveBeenCalledTimes(2)
   })
 
+  it('with a time is asked for by its day, as in the calendar', async () => {
+    const now = new Date()
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59)
+    const change = jest.fn()
+    await show(<IDatePicker label="Day" disabledDate={(date) => date > now} presets={[{ label: 'End of today', value: end }]} onChange={change} />)
+    await press('Day')
+    await press('End of today')
+    expect(change.mock.calls[0][0]).toEqual(end)
+  })
+
   it('of a month is asked for as in the calendar, by its first day', async () => {
     const change = jest.fn()
     await show(<IDatePicker label="Month" picker="month" disabledDate={(date) => date.getDate() !== 1 || date.getMonth() === 10} presets={[{ label: 'Bad', value: new Date(2026, 10, 15) }, { label: 'Good', value: day(0, 0, 15) }]} onChange={change} />)
@@ -444,6 +493,19 @@ describe('IEditableText that gets another record', () => {
     expect(screen.getByText('Bob')).toBeTruthy()
     await tick()
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it('goes on when the app comes late with what was saved before', async () => {
+    const save = jest.fn()
+    const view = await show(<IEditableText label="Name" value="Anna" onSave={save} />)
+    await press('Edit Name')
+    await fireEvent.changeText(field(), 'Anne')
+    await press('Save')
+    await press('Edit Name')
+    await fireEvent.changeText(field(), 'Annex')
+    await view.rerender(<IEditableText label="Name" value="Anne" onSave={save} />)
+    await press('Save')
+    expect(save.mock.calls).toEqual([['Anne'], ['Annex']])
   })
 
   it('keeps the edit when the app takes the new text back because the save failed', async () => {

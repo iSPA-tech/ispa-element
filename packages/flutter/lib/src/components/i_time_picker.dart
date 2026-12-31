@@ -135,21 +135,20 @@ Future<ITime?> showIspaTimePicker(BuildContext context, {ITime? value, String? t
 
 Future<ITime?> _pickTime(BuildContext context, {required String title, required ITime? value, required TimeSpec spec}) {
   // It starts at the value, or now; nothing is set before OK. The sheet still reads it while it moves out, so it is not disposed here.
-  final draft = ValueNotifier(spec.snap(value ?? ITime.of(DateTime.now())));
-  var jump = 0;
+  // `turn` goes up with Now, which ends the turn of a wheel, also when the time stays the same.
+  final draft = ValueNotifier((time: spec.snap(value ?? ITime.of(DateTime.now())), turn: 0));
   return showPickerSheet(
     context,
     title: title,
     changes: draft,
     body: (sheet) {
-      final turn = jump;
+      final (:time, :turn) = draft.value;
       return TimeWheels(
-        // Now ends the turn of a wheel.
         key: ValueKey(turn),
         spec: spec,
-        value: draft.value,
+        value: time,
         onChanged: (time) {
-          if (turn == jump) draft.value = time;
+          if (turn == draft.value.turn) draft.value = (time: time, turn: turn);
         },
       );
     },
@@ -158,15 +157,12 @@ Future<ITime?> _pickTime(BuildContext context, {required String title, required 
       return pickerFooter(
         start: IButton(
           variant: IButtonVariant.link,
-          onPressed: () {
-            jump++;
-            draft.value = spec.snap(ITime.of(DateTime.now()));
-          },
+          onPressed: () => draft.value = (time: spec.snap(ITime.of(DateTime.now())), turn: draft.value.turn + 1),
           child: Text(texts('ispa.timepicker.now', 'Now')),
         ),
         end: IButton(
           variant: IButtonVariant.primary,
-          onPressed: () => Navigator.of(sheet).pop(draft.value),
+          onPressed: () => Navigator.of(sheet).pop(draft.value.time),
           child: Text(texts('ispa.datepicker.ok', 'OK')),
         ),
       );

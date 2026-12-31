@@ -218,8 +218,8 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
   // With a time: what OK would give. The wheels start at the time of the value, or now. The sheet still reads it while it moves out, so it is
   // not disposed here; nothing else holds it.
   final start = ITime.of(value ?? DateTime.now());
-  final draft = ValueNotifier<({DateTime? day, ITime time})>((day: value, time: time?.snap(start) ?? start));
-  var jump = 0;
+  // `turn` goes up with Now, which shows its month and ends the turn of a wheel, also when the day and the time stay the same.
+  final draft = ValueNotifier<({DateTime? day, ITime time, int turn})>((day: value, time: time?.snap(start) ?? start, turn: 0));
   var view = value ?? openingDate(min, max);
   return showPickerSheet(
     context,
@@ -229,13 +229,13 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
       void commit(DateTime date) => Navigator.of(sheet).pop((date: date, confirmed: false));
 
       final day = time == null ? value : draft.value.day;
-      final turn = jump;
+      final turn = draft.value.turn;
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           PickerPresets<DateTime>(presets: presets, blocked: (date) => presetBlocked(picker, date, blocked), onPick: commit),
           CalendarPanel(
-            key: ValueKey(jump),
+            key: ValueKey(turn),
             picker: picker,
             initial: view,
             selected: day,
@@ -245,7 +245,7 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
             weekStart: weekStart,
             onPick: (picked) {
               if (time != null) {
-                draft.value = (day: picked, time: draft.value.time);
+                draft.value = (day: picked, time: draft.value.time, turn: draft.value.turn);
               } else {
                 // A day keeps the time of the current value.
                 commit(picker == IspaPicker.date && value != null ? at(picked, ITime.of(value)) : at(picked));
@@ -255,13 +255,12 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
           if (time != null) ...[
             const SizedBox(height: 8),
             TimeWheels(
-              // Now ends the turn of a wheel.
               key: ValueKey(('time', turn)),
               spec: time,
               value: draft.value.time,
               rows: 3,
               onChanged: (chosen) {
-                if (turn == jump) draft.value = (day: draft.value.day, time: chosen);
+                if (turn == draft.value.turn) draft.value = (day: draft.value.day, time: chosen, turn: turn);
               },
             ),
           ],
@@ -271,7 +270,8 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
     footer: (sheet) {
       if (picker != IspaPicker.date) return null;
       final texts = IspaTheme.textsOf(sheet);
-      final now = utc ? DateTime.now().toUtc() : DateTime.now();
+      // Now is a moment, so it is told in the zone of the value. Today is the day of the person, the one that the calendar marks.
+      final now = utc && time != null ? DateTime.now().toUtc() : DateTime.now();
       final today = startOfDay(now);
       final can = !blocked(today, today);
       if (time == null) {
@@ -292,9 +292,8 @@ Future<({DateTime date, bool confirmed})?> _pickDate(
           onPressed: !can
               ? null
               : () {
-                  jump++;
                   view = today;
-                  draft.value = (day: today, time: time.snap(ITime.of(now)));
+                  draft.value = (day: today, time: time.snap(ITime.of(now)), turn: draft.value.turn + 1);
                 },
           child: Text(texts('ispa.timepicker.now', 'Now')),
         ),

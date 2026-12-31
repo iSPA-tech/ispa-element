@@ -75,7 +75,10 @@ export function IPopconfirm({
       waiting.current = false
       return setBusy(false)
     }
-    if (turn.current === mine) setShown(false)
+    if (turn.current !== mine) return
+    waiting.current = false
+    setBusy(false)
+    setShown(false)
   }
 
   return (
