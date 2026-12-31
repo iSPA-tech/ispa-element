@@ -59,6 +59,10 @@ form.
 - Touch targets are 36px. At 320px the field and its two buttons share one line; with the text at 200% the field takes
   the whole line and the buttons stay beside it.
 
+React Native and Flutter: another `value` that arrives while the text is edited or saved is another record. The edit ends, the
+text is not saved, and the answer to the save that runs is dropped. The value that the edit began with, the text that was shown and
+the text that is typed are the same record. Give each record its own `key`.
+
 ## Expressive
 
 The spinner turns only while saving and is still under reduced motion. Nothing else moves.

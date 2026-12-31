@@ -117,6 +117,8 @@ the modal works.
 - `fullscreen` makes the panel fill the viewport: no width, top offset, margin or radius, a flex column whose body takes
   the remaining height and scrolls, with the header and the footer in place.
 - `bodyStyle` is an object of CSS properties set on the body element.
+- React Native and Flutter: the promise or future of `onOk` counts as above. Cancel, the close button, the dark area and the back
+  gesture do nothing until it settles.
 
 ## Blade: a dialog that is open after a reload
 

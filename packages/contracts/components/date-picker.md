@@ -170,6 +170,9 @@ The panel is one calendar wide (about 17rem) and is kept inside the viewport, so
 `showIspaDatePicker` opens the calendar from anything that can be pressed, such as a row of a list, and gives the
 chosen day, or null when it was closed.
 
+A value in UTC gives an answer in UTC, with the day and the time that were shown; pass `value.toLocal()` to show the time
+of the person. Today is the day of the person.
+
 ## Expressive
 
 The panel pops in from the field and takes the frosted surface under the opt-in switches; nothing changes without them.

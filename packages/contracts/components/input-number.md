@@ -66,7 +66,7 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
   hears one `submit`. A React page that does not take the number gets the submit after a second.
 - A value that the page sets while the field has the focus (a reset) replaces the typed text, unless the text already says
   that number.
-- The decimal mark is a dot.
+- The decimal mark is a dot. React Native and Flutter also read a decimal comma, the only mark on the decimal keypad of a phone in Vietnamese; a text with more than one mark is unreadable.
 
 ## What the limits do to a typed value
 
@@ -75,7 +75,7 @@ A field for one number. `v-model` holds a number, or `null` when the field is em
 | Adapter | While typing | Leaving the field, or Enter | Sent without either (`requestSubmit()` in a script) |
 |---|---|---|---|
 | Vue, React | a number out of range is not reported; the value stays the last one in range | the value becomes the nearest limit, and is reported | the same as on leaving the field |
-| React Native, Flutter | the same | the same | there is no form: the last value in range, not the text in the field |
+| React Native, Flutter | the same | the same, and also a press on a control of the package (React Native) or a tap outside the field (Flutter) before its handler runs | the last value in range, not the text in the field: leave the field first (`Keyboard.dismiss()`, `unfocus()`) and send after the next render. A number that is still being typed when its screen goes is not reported |
 | Blade with Alpine | the same for `change` and `x-model` | the text becomes the nearest limit | the text as typed |
 | Blade without JavaScript | nothing | nothing | the text as typed: `min` and `max` are only announced |
 | Svelte, Astro, HTML | nothing | nothing | a native `type="number"`: the browser refuses the submit and says why, unless the form has `novalidate` or the button `formnovalidate` |
