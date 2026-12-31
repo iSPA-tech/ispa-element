@@ -486,7 +486,7 @@ const people = [
     title: 'Confirm',
     place: 'dialog',
     controls: [
-      choice('okType', ['primary', 'danger'], { blade: { name: 'x-ispa-confirm.danger' } }),
+      choice('okType', ['primary', 'danger'], { blade: { name: 'x-ispa-confirm' } }),
       choice('type', ['confirm', 'info', 'success', 'warning', 'error'], { blade: absent() }),
       toggleOff('okCancel', { blade: absent() }),
     ],
