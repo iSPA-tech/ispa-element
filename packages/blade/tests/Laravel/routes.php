@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 use IspaTech\Element\Blade\Tests\Laravel\ReviewController;
 
 /** The routes and views of the small application, for the tests in PHP and for `index.php`. */
@@ -14,6 +15,27 @@ Route::middleware('web')->group(function (): void {
     Route::post('reviews/{id}', [ReviewController::class, 'reject'])->whereNumber('id');
 
     Route::get('listeners', fn () => view('laravel::listeners'));
+
+    // The samples of the guide `docs/forms.md`.
+    Route::get('recipes', fn () => view('laravel::recipes'));
+    Route::post('recipes/bookings', function (Request $request) {
+        $boat = $request->input('boat_id');
+        // An error under a name that no field posts, as a rule for the whole booking gives it.
+        throw_if($boat === '9', ValidationException::withMessages(['boat' => 'This boat is already booked.']));
+
+        return back()->with('status', 'Saved: '.$boat.' on '.$request->input('day').'.');
+    });
+    Route::put('lists/{id}/shared', function (Request $request) {
+        usleep(300_000);
+        abort_if($request->header('X-Refuse') === '1', 403);
+
+        return ['shared' => $request->boolean('shared')];
+    });
+    Route::post('lists/{id}/name', function () {
+        usleep(700_000);
+
+        return redirect('recipes')->with('status', 'Renamed.');
+    });
 
     // Writes down each request that arrives, one line each, and answers after a moment, as a slow server does.
     $log = fn (string $run): string => sys_get_temp_dir().'/ispa-send-once-'.preg_replace('/\W/', '', $run).'.log';

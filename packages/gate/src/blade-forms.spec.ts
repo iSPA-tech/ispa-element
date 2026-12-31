@@ -337,3 +337,113 @@ test.describe('a listener of the page under the name of one of the component', (
     expect(await log(page)).toEqual(['like', 'input abc', 'all'])
   })
 })
+
+test.describe('the samples of the guide docs/forms.md', () => {
+  const book = async (page: Page, boat: string, day = '') => {
+    await form(page, 'Booking').getByLabel('Boat').fill(boat)
+    if (day) await form(page, 'Booking').getByLabel('Day').fill(day)
+    await page.getByRole('button', { name: 'Book' }).click()
+  }
+  test.beforeEach(async ({ page }) => {
+    await page.goto(`${base}/recipes`)
+    await page.waitForFunction(() => 'Alpine' in window && document.querySelector('[x-data]') !== null)
+    await page.waitForTimeout(100)
+  })
+
+  test('the error of another name marks the control and describes it, and is gone after a good request', async ({ page }) => {
+    const boat = form(page, 'Booking').getByLabel('Boat')
+    await expect(boat).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(boat).not.toHaveAttribute('aria-describedby', /./)
+    await book(page, '9')
+    await expect(boat).toHaveAttribute('aria-invalid', 'true')
+    await expect(boat).toHaveAccessibleDescription('This boat is already booked.')
+    await expect(boat).toHaveValue('9')
+    await expect(boat).not.toBeFocused()
+    await form(page, 'Booking').getByRole('link', { name: 'Boat' }).click()
+    await expect(boat).toBeFocused()
+    await book(page, '3', '2026-12-31')
+    await expect(page.locator('.i-alert')).toContainText('Saved: 3 on 2026-12-31.')
+    await expect(boat).not.toHaveAttribute('aria-invalid', 'true')
+    await page.locator('.i-alert').getByRole('button').click()
+    await expect(page.locator('.i-alert')).toBeHidden()
+  })
+
+  test('a date that cannot be read is not sent, and says why', async ({ page }) => {
+    const posts: string[] = []
+    page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+    await book(page, '3', '2026-02-31')
+    const day = form(page, 'Booking').getByRole('combobox')
+    await expect(day).toHaveValue('2026-02-31')
+    await expect(day).toHaveAttribute('aria-invalid', 'true')
+    await page.waitForTimeout(300)
+    expect(posts).toEqual([])
+  })
+
+  test('the switch saves one request after the other, and goes back after a refusal', async ({ page }) => {
+    const toggle = page.getByRole('switch', { name: 'Shared with the team' })
+    const sent: unknown[] = []
+    let running = 0
+    let most = 0
+    let refuse = false
+    await page.route('**/lists/7/shared', async (route) => {
+      most = Math.max(most, ++running)
+      sent.push(route.request().postDataJSON().shared)
+      const answer = await route.fetch({ headers: { ...route.request().headers(), ...(refuse ? { 'X-Refuse': '1' } : {}) } })
+      running--
+      await route.fulfill({ response: answer })
+    })
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await expect.poll(() => sent).toEqual([true])
+    // Three presses while the first request is on its way: only the state they end in is sent.
+    await toggle.click()
+    await toggle.click()
+    await toggle.click()
+    await expect.poll(() => sent).toEqual([true, false])
+    await expect.poll(() => running).toBe(0)
+    expect(most).toBe(1)
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+    refuse = true
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByRole('status').filter({ hasText: 'This was not saved.' })).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+    refuse = false
+    await toggle.click()
+    await expect.poll(() => sent.length).toBe(4)
+    await expect.poll(() => running).toBe(0)
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByText('This was not saved.')).toHaveCount(0)
+  })
+
+  test('Cancel and Escape do nothing while the form of the dialog is on its way, and work before', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'Rename the list' })
+    const rename = page.getByRole('button', { name: 'Rename' })
+    await rename.click()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(dialog).toBeHidden()
+    await rename.click()
+    await dialog.getByLabel('Name').fill('Spring')
+    // In one go: the browser is on its way to the next page after it.
+    await page.evaluate(async () => {
+      const box = document.getElementById('rename') as HTMLDialogElement
+      box.querySelector<HTMLElement>('[data-part=ok]')!.click()
+      await new Promise((done) => setTimeout(done, 100))
+      const sending = document.getElementById('rename-form')!.hasAttribute('data-sending')
+      box.querySelector<HTMLElement>('[data-part=cancel]')!.click()
+      box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      sessionStorage.setItem('rename', `sending ${sending}, open ${box.open}`)
+    })
+    await expect(page.locator('.i-alert')).toContainText('Renamed.')
+    expect(await page.evaluate(() => sessionStorage.getItem('rename'))).toBe('sending true, open true')
+  })
+
+  test('the question that Laravel writes as an object has the title as text', async ({ page }) => {
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    const question = page.getByRole('alertdialog')
+    await expect(question.getByRole('heading')).toHaveText('Delete The "best" of <b>Dune</b> & Joe\'s?')
+    await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await question.getByRole('button', { name: 'Delete' }).click()
+    await expect(page.locator('.i-alert')).toContainText('Saved:')
+  })
+})
