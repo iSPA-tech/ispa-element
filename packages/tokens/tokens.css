@@ -213,6 +213,39 @@
 }
 @custom-variant depth (&:where([data-look="expressive"], [data-look="expressive"] *));
 
+/*
+ * A table that fits its box (`stack` and `fold` of the table). The box of the table is a container whose name says at which width it changes, so
+ * one class works for every size. From the first to the last: a later one wins on the same cell.
+ */
+@custom-variant table-folded {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table-fold-xl (width < 75rem) { @slot; }
+    @container ispa-table-fold-lg (width < 62rem) { @slot; }
+    @container ispa-table-fold-md (width < 48rem) { @slot; }
+  }
+}
+@custom-variant table-fold-xl {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table (width < 75rem) { @slot; }
+  }
+}
+@custom-variant table-fold-lg {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table (width < 62rem) { @slot; }
+  }
+}
+@custom-variant table-fold-md {
+  @supports (grid-template-columns: subgrid) {
+    @container ispa-table (width < 48rem) { @slot; }
+  }
+}
+@custom-variant table-stacked {
+  @container ispa-table-stack-xl (width < 75rem) { @slot; }
+  @container ispa-table-stack-lg (width < 62rem) { @slot; }
+  @container ispa-table-stack-md (width < 48rem) { @slot; }
+  @container ispa-table-stack-sm (width < 36rem) { @slot; }
+}
+
 /* Expressive motion preset: set data-motion="expressive" on <html> or any ancestor. */
 [data-motion="expressive"] {
   --transition-duration-fast: 150ms;

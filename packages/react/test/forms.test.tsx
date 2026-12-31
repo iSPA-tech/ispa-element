@@ -502,6 +502,18 @@ describe('IPagination', () => {
 })
 
 describe('ITable', () => {
+  it('draws every cell once when it fits its box, with labels and roles, and changes nothing without the props', () => {
+    const rows = [{ id: 1, name: 'Ada', city: 'London' }]
+    const columns = [{ title: 'Name', dataIndex: 'name' }, { title: 'City', dataIndex: 'city', fold: 'lg' as const }, { title: <b>x</b>, key: 'x', label: 'Extra' }, { title: 'Actions', key: 'actions', label: false as const }]
+    const { container, rerender } = render(<ITable rowKey="id" dataSource={rows} columns={columns} stack="md" caption="People" pagination={false} />)
+    expect([...container.querySelectorAll('td')].map((cell) => cell.dataset.label)).toEqual([undefined, 'City', 'Extra', undefined])
+    expect(screen.getByRole('table', { name: 'People' }).className).toContain('ispa-table__table--stack')
+    expect(container.querySelector('.ispa-table')!.className).toMatch(/folds-lg .*stacks-md/)
+    expect(container.querySelector('td:nth-child(2)')!.className).toContain('ispa-table__cell--fold-lg-label')
+    rerender(<ITable rowKey="id" dataSource={rows} columns={[{ title: 'Name', dataIndex: 'name' }]} pagination={false} />)
+    expect(container.innerHTML).not.toMatch(/role="table"|data-label|--stack|--fold|--fit/)
+  })
+
   const rows = [{ id: 1, name: 'Pear' }, { id: 2, name: 'Apple' }]
   const names = () => [...document.querySelectorAll('tbody tr')].map((tr) => tr.lastElementChild!.textContent)
 

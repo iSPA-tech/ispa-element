@@ -1,4 +1,5 @@
 import type { Recipe, RecipeStyle } from './types.ts'
+import { TABLE_BOX, TABLE_BOX_FOLD, TABLE_BOX_STACK, TABLE_FOLD, TABLE_FOLD_COLUMN, TABLE_PAD, TABLE_STACK } from './table-fit.ts'
 
 /** The colours Vue's table draws itself: a sunken header, and a sorted one a step darker. */
 export const TABLE_HEADER = 'bg-surface-sunken'
@@ -30,6 +31,11 @@ export const tableRecipe: Recipe = {
     row: { base: '' },
     cell: { base: `border-b break-words tabular-nums transition-colors duration-fast motion-reduce:transition-none ${TABLE_LINE}`, reset: 'cell' },
     empty: { base: 'text-center text-ink-faint' },
+    // Only a table that fits its box has classes on these.
+    columns: { base: '' },
+    thead: { base: '' },
+    'head-row': { base: '' },
+    tbody: { base: '' },
   },
   variants: { size: { large: size('large'), middle: size('middle'), small: size('small') } },
   defaults: { size: 'large' },
@@ -41,6 +47,26 @@ export const tableRecipe: Recipe = {
     choice: { parts: { head: 'w-[55px] text-center before:hidden', cell: 'text-center' } },
     clip: { parts: { head: 'truncate', cell: 'truncate' } },
     'sticky-head': { parts: { head: 'sticky top-0 z-[3]' } },
+    // A table that fits its box. An element takes one flag of `stack` and one of `fold`.
+    'fit-large': `${TABLE_BOX} ${TABLE_PAD.large} [--ispa-table-inset:0px]`,
+    'fit-middle': `${TABLE_BOX} ${TABLE_PAD.middle} [--ispa-table-inset:0px]`,
+    'fit-choice': '[--ispa-table-inset:55px]',
+    ...Object.fromEntries(Object.entries(TABLE_BOX_FOLD).map(([size, name]) => [`folds-${size}`, name])),
+    ...Object.fromEntries(Object.entries(TABLE_BOX_STACK).map(([size, name]) => [`stacks-${size}`, name])),
+    fold: { parts: { table: TABLE_FOLD.table, columns: TABLE_FOLD.columns, thead: TABLE_FOLD.part, tbody: TABLE_FOLD.part, 'head-row': TABLE_FOLD.part, row: TABLE_FOLD.row, head: TABLE_FOLD.head, cell: TABLE_FOLD.cell } },
+    'fold-full': { parts: { cell: TABLE_FOLD['cell-full'] } },
+    ...Object.fromEntries(
+      Object.entries(TABLE_FOLD_COLUMN).flatMap(([size, column]) => [
+        [`fold-${size}`, { parts: { head: column.head, cell: column.cell } }],
+        [`fold-${size}-label`, { parts: { head: column['head-sort'], cell: column['cell-label'] } }],
+      ]),
+    ),
+    stack: { parts: { table: TABLE_STACK.table, columns: TABLE_STACK.columns, thead: TABLE_STACK.thead, tbody: TABLE_STACK.tbody, 'head-row': TABLE_STACK['head-row'], row: TABLE_STACK.row, head: TABLE_STACK.head, cell: TABLE_STACK.cell } },
+    'stack-quiet': { parts: { thead: TABLE_STACK['thead-quiet'] } },
+    'stack-sort': { parts: { head: TABLE_STACK['head-sort'] } },
+    'stack-label': { parts: { cell: TABLE_STACK['cell-label'] } },
+    'stack-choice': { parts: { head: `${TABLE_STACK['head-choice']} table-stacked:w-[55px]`, cell: `${TABLE_STACK['cell-start']} table-stacked:start-0 table-stacked:w-[55px]` } },
+    'stack-full': { parts: { cell: TABLE_STACK['cell-full'] } },
   },
   states: [
     { part: 'row', selector: ':hover > *', styles: { '': 'bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]' } },

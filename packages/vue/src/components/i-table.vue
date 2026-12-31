@@ -1,12 +1,15 @@
 <!--
   What it does: A data table with a column API for sorting, row selection, expandable and tree rows, fixed columns, pagination.
-  How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, rowLabel; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
+  How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowClassName, customRow, locale, showHeader, expandable, expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, rowExpandable, rowLabel, caption, stack; slots bodyCell, headerCell, emptyText, expandedRowRender; events change, expand, expandedRowsChange, update:expandedRowKeys.
   Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty, 32px margins).
   Needs: checkbox, radio, empty, pagination, spin.
   Docs: https://element.ispa.tech/components/table
 -->
 <script setup lang="ts">
-import { cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, TABLE_HEADER as HEADER_BG, TABLE_HEADER_SORTED as SORTED_HEADER_BG, TABLE_LINE as LINE, TABLE_PADDING as PADDING, type SortOrder } from '@ispa-tech/element-core'
+import {
+  cellValue, nextSortOrder, pageRecords, rowKeyOf, sortRecords, TABLE_BOX, TABLE_BOX_FOLD, TABLE_BOX_STACK, TABLE_FOLD, TABLE_FOLD_COLUMN, TABLE_HEADER as HEADER_BG, TABLE_HEADER_SORTED as SORTED_HEADER_BG,
+  TABLE_INSET, TABLE_LINE as LINE, TABLE_PAD, TABLE_PADDING as PADDING, TABLE_STACK, TABLE_START, tableFold, tableLabel, tableStack, tableTracks, widestFold, type SortOrder, type TableFold, type TableStack,
+} from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, useId, useSlots, watch, type PropType, type VNode, type VNodeChild } from 'vue'
 import { applyImportant, cssLength } from '../composables/modal-dialog'
 import { useIspaConfig } from '../config'
@@ -40,7 +43,12 @@ export type TableColumn = {
   defaultSortOrder?: SortOrder
   sortDirections?: SortOrder[]
   customRender?: (info: { text: unknown; value: unknown; record: Row; index: number; column: TableColumn }) => VNodeChild
+  /** The screens the column shows on. On the others its values are nowhere; `fold` keeps them. */
   responsive?: Screen[]
+  /** Below this width of the box of the table (768, 992 or 1200px) the cell leaves its column and stands under the row, with its label. */
+  fold?: TableFold
+  /** Names the value in a stacked or folded cell. Left out, a `title` that is text; `false` gives the cell the whole line. */
+  label?: string | false
   className?: string
   class?: string
   /** Columns under this one: it becomes a header group. */
@@ -114,6 +122,10 @@ const props = defineProps({
   rowExpandable: { type: Function as PropType<(record: Row) => boolean>, default: undefined },
   /** What names a row to a screen reader, on its checkbox and expander: a field or a function. Left out, the first column's text. */
   rowLabel: { type: [String, Function] as PropType<string | ((record: Row, index: number) => unknown)>, default: undefined },
+  /** The name of the table for a screen reader. */
+  caption: { type: String, default: undefined },
+  /** Below this width of its own box (576, 768, 992 or 1200px) the table shows every record as a block of labels and values. `true` is `sm`. */
+  stack: { type: [Boolean, String] as PropType<boolean | TableStack>, default: undefined },
 })
 
 const emit = defineEmits(['change', 'expand', 'expandedRowsChange', 'update:expandedRowKeys'])
@@ -385,6 +397,42 @@ const skeletonRows = computed(() => Math.max(1, Math.min(10, pageState.value ? p
 const hasExpandColumn = computed(() => !!expandedRender.value)
 const totalColumns = computed(() => visibleColumns.value.length + (selection.value ? 1 : 0) + (hasExpandColumn.value ? 1 : 0))
 
+// ---------------------------------------------------------------- a table that fits its box
+// Only the display of the cells changes with the width, in CSS: every cell is there once, whatever the width.
+const stackAt = computed(() => tableStack(props.stack))
+/** A header group spans columns that would no longer stand side by side, so its columns do not fold. */
+const foldAt = computed(() => (headerRows.value.length > 1 ? undefined : widestFold(visibleColumns.value)))
+const fits = computed(() => !!stackAt.value || !!foldAt.value)
+const boxClass = computed(() => {
+  if (!fits.value) return ''
+  const start = hasExpandColumn.value ? (selection.value ? 'both' : 'expand') : selection.value ? 'choice' : 'none'
+  return [TABLE_BOX, TABLE_PAD[props.size] ?? TABLE_PAD.large, TABLE_INSET[start], stackAt.value ? TABLE_BOX_STACK[stackAt.value] : '', foldAt.value ? TABLE_BOX_FOLD[foldAt.value] : '']
+})
+const tracks = computed(() =>
+  foldAt.value ? tableTracks(visibleColumns.value, [...(hasExpandColumn.value ? ['48px'] : []), ...(selection.value ? [cssLength(selection.value.columnWidth ?? 32)] : [])]) : undefined,
+)
+const fit = (stack: keyof typeof TABLE_STACK, fold: keyof typeof TABLE_FOLD) => [foldAt.value ? TABLE_FOLD[fold] : '', stackAt.value ? TABLE_STACK[stack] : '']
+const foldsAt = (column: TableColumn) => (foldAt.value ? tableFold(column.fold) : undefined)
+function fitHead(column: TableColumn) {
+  const part = column.sorter ? 'head-sort' : 'head'
+  const fold = foldsAt(column)
+  return [...fit(part, 'head'), fold ? TABLE_FOLD_COLUMN[fold][part] : '']
+}
+/** The first column names the record, so it has no label unless it is given one. */
+const fitCells = computed(() =>
+  visibleColumns.value.map((column, index) => {
+    if (!fits.value) return undefined
+    const label = index === 0 && !column.label ? undefined : tableLabel(column)
+    const part = label === undefined ? 'cell' : 'cell-label'
+    const fold = foldsAt(column)
+    return { label, class: [...fit(part, 'cell'), fold ? TABLE_FOLD_COLUMN[fold][part] : ''].join(' ') }
+  }),
+)
+const fitStart = (start: keyof typeof TABLE_START) => [...fit('cell-start', 'cell'), stackAt.value ? TABLE_START[start] : '']
+/** What is no longer drawn as a table keeps its meaning only when the roles are written. */
+const role = (name: string) => (fits.value ? name : undefined)
+const quietHead = computed(() => !visibleColumns.value.some((c) => c.sorter) && !(selection.value && selection.value.type !== 'radio' && !selection.value.hideSelectAll))
+
 // Header and body colours are opaque, so sticky cells hide what scrolls under them.
 // Tree rows indent 15px a level (`indentSize`), as literal classes for the Tailwind scanner.
 const INDENT = ['w-0', 'w-[15px]', 'w-[30px]', 'w-[45px]', 'w-[60px]', 'w-[75px]', 'w-[90px]', 'w-[105px]']
@@ -442,7 +490,9 @@ function layout() {
   const table = tableEl.value
   if (!table) return
   markCut(table)
-  const x = scrollX.value
+  // Stacked or folded, the table is as wide as its box, and no column is fixed.
+  const free = getComputedStyle(table).display === 'table'
+  const x = free ? scrollX.value : undefined
   const style: Record<string, string> = {}
   // A sideways-scrolling table is never narrower than its box (`true` keeps the natural width).
   if (x === true) Object.assign(style, { width: 'auto', minWidth: '100%' })
@@ -480,7 +530,7 @@ function layout() {
     if (row.dataset.part === 'expanded-row' || row.dataset.part === 'empty-row') continue
     ;([...row.cells] as HTMLElement[]).forEach((cell, i) => {
       const offset = offsets.get(i)
-      if (offset) colStyleNames.set(cell, applyImportant(cell, offset, colStyleNames.get(cell)))
+      if (offset) colStyleNames.set(cell, applyImportant(cell, free ? offset : {}, colStyleNames.get(cell)))
     })
   }
   onScroll()
@@ -532,28 +582,31 @@ defineExpose({ selectedRowKeys: selectedKeys })
   <div ref="rootEl" class="i-table clear-both max-w-full" :data-size="size" :aria-busy="skeletonOn ? 'true' : undefined">
     <ISpin :spinning="spinning && !skeletonOn">
       <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
-        <div ref="scrollEl" class="overflow-x-auto" :class="scrollPadding" data-part="scroll" @scroll.passive="onScroll">
-          <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
-            <colgroup>
+        <div ref="scrollEl" class="overflow-x-auto" :class="[scrollPadding, boxClass]" data-part="scroll" @scroll.passive="onScroll">
+          <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start" :class="fit('table', 'table')" :style="tracks" :role="role('table')">
+            <caption v-if="caption" class="sr-only">{{ caption }}</caption>
+            <colgroup :class="fit('columns', 'columns')">
               <col v-if="hasExpandColumn" data-width="48px" />
               <col v-if="selection" :data-width="cssLength(selection.columnWidth ?? 32)" />
               <col v-for="(column, i) in visibleColumns" :key="columnKey(column, i)" :data-width="widthOf(column)" />
             </colgroup>
-            <thead v-if="showHeader" :class="scrollY !== undefined ? 'sticky top-0 z-[3]' : ''" data-part="thead">
-              <tr v-for="(cells, r) in headerRows" :key="r">
+            <thead v-if="showHeader" :class="[scrollY !== undefined ? 'sticky top-0 z-[3]' : '', fit(quietHead ? 'thead-quiet' : 'thead', 'part')]" :role="role('rowgroup')" data-part="thead">
+              <tr v-for="(cells, r) in headerRows" :key="r" :class="fit('head-row', 'part')" :role="role('row')">
                 <th
                   v-if="hasExpandColumn && r === 0"
                   :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
-                  :class="[HEADER_BG, LINE, cellPadding, 'border-b first:rounded-ss-[10px]', anyFixedLeft ? 'sticky z-[2]' : '']"
+                  :class="[HEADER_BG, LINE, cellPadding, 'border-b first:rounded-ss-[10px]', anyFixedLeft ? 'sticky z-[2]' : '', fit('head', 'head')]"
                   :data-fixed="anyFixedLeft ? 'left' : undefined"
+                  :role="role('columnheader')"
                   data-part="expand-th"
                 />
                 <th
                   v-if="selection && r === 0"
                   :rowspan="headerRows.length > 1 ? headerRows.length : undefined"
                   scope="col"
-                  :class="[HEADER_BG, LINE, selectionPadding, 'border-b text-center first:rounded-ss-[10px]', size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', anyFixedLeft || selection.fixed ? 'sticky z-[3]' : '']"
+                  :class="[HEADER_BG, LINE, selectionPadding, 'border-b text-center first:rounded-ss-[10px]', size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', anyFixedLeft || selection.fixed ? 'sticky z-[3]' : '', fit('head-choice', 'head'), stackAt ? 'table-stacked:w-8' : '']"
                   :data-fixed="anyFixedLeft || selection.fixed ? 'left' : undefined"
+                  :role="role('columnheader')"
                   data-part="selection"
                 >
                   <ICheckbox
@@ -582,7 +635,9 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     c < cells.length - 1
                       ? 'before:absolute before:end-0 before:top-1/2 before:h-[1.6em] before:w-px before:-translate-y-1/2 before:bg-border'
                       : '',
+                    fit('head', 'head'),
                   ]"
+                  :role="role('columnheader')"
                   data-part="th-group"
                 >
                   <HeaderCell :column="cell.column" :index="-1" />
@@ -605,8 +660,10 @@ defineExpose({ selectedRowKeys: selectedKeys })
                       : '',
                     cell.column.sorter ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent' : '',
                     cell.column.ellipsis ? 'truncate' : '',
+                    fitHead(cell.column),
                   ]"
                   :data-fixed="fixedSide(cell.column)"
+                  :role="role('columnheader')"
                   :aria-sort="cell.column.sorter ? ariaSort(orderOf(cell.column)) : undefined"
                   :aria-labelledby="cell.column.sorter ? titleId(cell.leaf) : undefined"
                   data-part="th"
@@ -637,16 +694,17 @@ defineExpose({ selectedRowKeys: selectedKeys })
                 </template>
               </tr>
             </thead>
-            <tbody class="tabular-nums" data-part="tbody">
+            <tbody class="tabular-nums" :class="fit('tbody', 'part')" :role="role('rowgroup')" data-part="tbody">
               <template v-if="skeletonOn">
-                <tr v-for="n in skeletonRows" :key="`skeleton-${n}`" aria-hidden="true" data-part="skeleton-row">
-                  <td v-for="c in totalColumns" :key="c" :class="[LINE, cellPadding, 'border-b']"><ISkeleton :lines="1" /></td>
+                <tr v-for="n in skeletonRows" :key="`skeleton-${n}`" aria-hidden="true" :class="fit('row', 'row')" data-part="skeleton-row">
+                  <td v-for="c in totalColumns" :key="c" :class="[LINE, cellPadding, 'border-b', fit('cell', 'cell')]"><ISkeleton :lines="1" /></td>
                 </tr>
               </template>
               <template v-else v-for="row in rows" :key="row.key">
                 <tr
-                  v-bind="rowAttrs(row.record, row.index)"
+                  v-bind="{ ...(fits ? { role: 'row' } : {}), ...rowAttrs(row.record, row.index) }"
                   :class="[
+                    fit('row', 'row'),
                     rowClass(row.record, row.index),
                     'group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100',
                     selectedSet.has(row.key)
@@ -658,7 +716,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   :aria-selected="selection ? selectedSet.has(row.key) : undefined"
                   data-part="row"
                 >
-                  <td v-if="hasExpandColumn" :class="[LINE, cellPadding, 'border-b bg-surface text-center', anyFixedLeft ? 'sticky z-[2]' : '']">
+                  <td v-if="hasExpandColumn" :class="[LINE, cellPadding, 'border-b bg-surface text-center', anyFixedLeft ? 'sticky z-[2]' : '', fitStart('expand')]" :role="role('cell')">
                     <button
                       v-if="row.level === 0 && canExpand(row.record)"
                       type="button"
@@ -674,7 +732,8 @@ defineExpose({ selectedRowKeys: selectedKeys })
                   </td>
                   <td
                     v-if="selection"
-                    :class="[LINE, selectionPadding, size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', 'border-b bg-surface text-center', anyFixedLeft || selection.fixed ? 'sticky z-[2]' : '']"
+                    :class="[LINE, selectionPadding, size === 'large' ? 'py-4' : size === 'middle' ? 'py-3' : 'py-2', 'border-b bg-surface text-center', anyFixedLeft || selection.fixed ? 'sticky z-[2]' : '', fitStart(hasExpandColumn ? 'after' : 'choice')]"
+                    :role="role('cell')"
                     data-part="selection-cell"
                   >
                     <IRadio
@@ -707,7 +766,10 @@ defineExpose({ selectedRowKeys: selectedKeys })
                       fixedSide(column) ? 'bg-surface' : orderOf(column) ? HEADER_BG : '',
                       column.numeric ? 'tabular-nums' : '',
                       column.ellipsis ? 'truncate focus:overflow-visible focus:whitespace-normal' : '',
+                      fitCells[i]?.class,
                     ]"
+                    :role="role('cell')"
+                    :data-label="fitCells[i]?.label"
                     :data-ellipsis="column.ellipsis ? '' : undefined"
                     data-part="td"
                   >
@@ -731,14 +793,14 @@ defineExpose({ selectedRowKeys: selectedKeys })
                     <BodyCell :column="column" :record="row.record" :index="row.index" />
                   </td>
                 </tr>
-                <tr v-if="hasExpandColumn && row.level === 0 && expandedKeys.includes(row.key)" data-part="expanded-row">
-                  <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]']">
+                <tr v-if="hasExpandColumn && row.level === 0 && expandedKeys.includes(row.key)" :class="fit('row', 'row')" :role="role('row')" data-part="expanded-row">
+                  <td :colspan="totalColumns" :role="role('cell')" :class="[LINE, cellPadding, 'border-b bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))]', fit('cell-full', 'cell-full')]">
                     <ExpandedRow :record="row.record" :index="row.index" :level="row.level" />
                   </td>
                 </tr>
               </template>
-              <tr v-if="!rows.length && !skeletonOn" data-part="empty-row">
-                <td :colspan="totalColumns" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint']" data-part="empty">
+              <tr v-if="!rows.length && !skeletonOn" :class="fit('row', 'row')" :role="role('row')" data-part="empty-row">
+                <td :colspan="totalColumns" :role="role('cell')" :class="[LINE, cellPadding, 'border-b text-center text-ink-faint', fit('cell-full', 'cell-full')]" data-part="empty">
                   <!-- The sideways-scroll placeholder box: the cell padding taken back, 16px of its own. -->
                   <div :class="scrollX !== undefined && scrollX !== false ? EMPTY_SCROLL_BOX[size] ?? EMPTY_SCROLL_BOX.large : ''">
                     <slot name="emptyText">

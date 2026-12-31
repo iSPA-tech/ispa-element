@@ -1,7 +1,7 @@
 {{--
   What it does: A data table with a column API - sorting, row selection, expandable and tree rows, fixed columns, pagination.
   How to use it: props columns, dataSource, rowKey, pagination, loading, size, scroll, rowSelection, rowSelectionName, emptyText, showHeader,
-  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam; slots empty (replaces the empty state).
+  expandedRowKeys, defaultExpandedRowKeys, defaultExpandAllRows, expandedRowRender, cells, sortParam, orderParam, caption, stack; slots empty (replaces the empty state).
   `@ispaCell('key')` writes the cells of a column.
   Footprint: fluid, height header and rows 39px small (8px padding), 47px middle (12px 8px), 55px large (16px); 32px selection column, 48px expand column; empty body 151px small (simple empty state, 32px margins).
   Vue twin: i-table. The server draws every state, so it works with no JavaScript; Alpine (`ispaTable`) adds select-all with its mixed state
@@ -45,6 +45,8 @@
     'cells' => [],
     'sortParam' => 'sort',
     'orderParam' => 'order',
+    'caption' => null,
+    'stack' => null,
 ])
 @php
     use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -52,6 +54,7 @@
     use Illuminate\Contracts\Pagination\Paginator;
     use IspaTech\Element\Blade\Panels;
     use IspaTech\Element\Blade\Support;
+    use IspaTech\Element\Blade\TableFit;
     use IspaTech\Element\Blade\Tables;
 
     $id = $attributes->get('id') ?: Support::id('table');
@@ -228,6 +231,33 @@
         $right > 0 ? "--i-table-fixed-right:{$right}px" : '',
     ]);
     $totalColumns = count($leaves) + ($hasSelection ? 1 : 0) + ($hasExpandColumn ? 1 : 0);
+
+    // A table that fits its box. Only the display of the cells changes with its width, in CSS: every cell is there once, whatever the width.
+    $stackAt = TableFit::stack($stack);
+    // A header group spans columns that would no longer stand side by side, so its columns do not fold.
+    $foldAt = count($headerRows) > 1 ? null : TableFit::widest($leaves);
+    $fits = $stackAt !== null || $foldAt !== null;
+    $fit = fn (string $stacked, string $folded) => [$foldAt ? TableFit::FOLD[$folded] : '', $stackAt ? TableFit::STACK[$stacked] : ''];
+    $fitColumn = function (array $column, string $part, string $folded) use ($fit, $foldAt) {
+        $fold = $foldAt && isset(TableFit::FOLD_COLUMN[$column['fold'] ?? '']) ? $column['fold'] : null;
+
+        return [...$fit($part, $folded), $fold ? TableFit::FOLD_COLUMN[$fold][$part] : ''];
+    };
+    $fitStart = fn (string $start) => [...$fit('cell-start', 'cell'), $stackAt ? TableFit::START[$start] : ''];
+    // The first column names the record, so it has no label unless it is given one.
+    $labelOf = fn (array $column, int $index) => ! $fits || ($index === 0 && empty($column['label'])) ? null : TableFit::label($column);
+    $fitClass = fn (...$parts) => $fits ? new \Illuminate\Support\HtmlString('class="'.$cls(...$parts).'"') : '';
+    // What is no longer drawn as a table keeps its meaning only when the roles are written.
+    $role = fn (string $name) => $fits ? new \Illuminate\Support\HtmlString('role="'.$name.'"') : '';
+    $quietHead = ! collect($leaves)->contains(fn ($c) => ! empty($c['sorter'])) && ! ($hasSelection && ! $radio && empty($selection['hideSelectAll']));
+    if ($fits) {
+        $inset = $hasExpandColumn ? ($hasSelection ? 'both' : 'expand') : ($hasSelection ? 'choice' : 'none');
+        array_push($scrollClass, ...array_filter([TableFit::BOX, TableFit::PAD[$size], TableFit::INSET[$inset], $stackAt ? TableFit::BOX_STACK[$stackAt] : '', $foldAt ? TableFit::BOX_FOLD[$foldAt] : '', 'overflow-x-auto']));
+        $scrollClass = array_unique($scrollClass);
+    }
+    if ($foldAt) {
+        $tableStyle[] = TableFit::tracks($leaves, [...($hasExpandColumn ? ['48px'] : []), ...($hasSelection ? [$selectionWidth] : [])]);
+    }
     $skeletonRows = max(1, min(10, $pagePart ? $pagePart['pageSize'] : 10));
     $spinning = (bool) $loading;
 
@@ -264,8 +294,9 @@
     <x-ispa::spin :spinning="$spinning" class="expressive:[&>[data-part=overlay]]:hidden expressive:[&>[data-part=content]]:opacity-100">
         <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
             <div class="{{ implode(' ', $scrollClass) }}" @if ($scrollStyle) style="{{ implode(';', $scrollStyle) }}" @endif data-part="scroll">
-                <table class="w-full border-separate border-spacing-0 text-start" @if ($tableStyle) style="{{ implode(';', $tableStyle) }}" @endif>
-                    <colgroup>
+                <table class="{{ $cls('w-full border-separate border-spacing-0 text-start', $fit('table', 'table')) }}" {{ $role('table') }} @if ($tableStyle) style="{{ implode(';', $tableStyle) }}" @endif>
+                    @if (filled($caption))<caption class="sr-only">{{ $caption }}</caption>@endif
+                    <colgroup {{ $fitClass($fit('columns', 'columns')) }}>
                         @if ($hasExpandColumn)<col style="width:48px">@endif
                         @if ($hasSelection)<col style="width:{{ $selectionWidth }}">@endif
                         @foreach ($leaves as $column)
@@ -273,14 +304,14 @@
                         @endforeach
                     </colgroup>
                     @if ($showHeader)
-                        <thead class="{{ $scrollY !== null ? 'sticky top-0 z-[3]' : '' }}" data-part="thead">
+                        <thead class="{{ $cls($scrollY !== null ? 'sticky top-0 z-[3]' : '', $fit($quietHead ? 'thead-quiet' : 'thead', 'part')) }}" {{ $role('rowgroup') }} data-part="thead">
                             @foreach ($headerRows as $r => $headerCells)
-                                <tr>
+                                <tr {{ $fitClass($fit('head-row', 'part')) }} {{ $role('row') }}>
                                     @if ($hasExpandColumn && $r === 0)
-                                        <th @if (count($headerRows) > 1) rowspan="{{ count($headerRows) }}" @endif class="{{ $cls($headerBg, $line, $padding, 'border-b first:rounded-ss-[10px]', $anyFixedLeft ? 'sticky z-[2]' : '') }}" @if ($anyFixedLeft) style="left:0px" data-fixed="left" @endif data-part="expand-th"></th>
+                                        <th @if (count($headerRows) > 1) rowspan="{{ count($headerRows) }}" @endif class="{{ $cls($headerBg, $line, $padding, 'border-b first:rounded-ss-[10px]', $anyFixedLeft ? 'sticky z-[2]' : '', $fit('head', 'head')) }}" {{ $role('columnheader') }} @if ($anyFixedLeft) style="left:0px" data-fixed="left" @endif data-part="expand-th"></th>
                                     @endif
                                     @if ($hasSelection && $r === 0)
-                                        <th scope="col" @if (count($headerRows) > 1) rowspan="{{ count($headerRows) }}" @endif class="{{ $cls($headerBg, $line, $selectionPadding, $selectionY, 'border-b text-center first:rounded-ss-[10px]', $selectionSticky ? 'sticky z-[3]' : '') }}" @if ($selectionSticky) style="left:{{ $hasExpandColumn ? 48 : 0 }}px" data-fixed="left" @endif data-part="selection">
+                                        <th scope="col" @if (count($headerRows) > 1) rowspan="{{ count($headerRows) }}" @endif class="{{ $cls($headerBg, $line, $selectionPadding, $selectionY, 'border-b text-center first:rounded-ss-[10px]', $selectionSticky ? 'sticky z-[3]' : '', $fit('head-choice', 'head'), $stackAt ? 'table-stacked:w-8' : '') }}" {{ $role('columnheader') }} @if ($selectionSticky) style="left:{{ $hasExpandColumn ? 48 : 0 }}px" data-fixed="left" @endif data-part="selection">
                                             @if (! $radio && empty($selection['hideSelectAll']))
                                                 <x-ispa::checkbox :model-value="$allChecked" :disabled="$rowKeys === []" :aria-checked="$someChecked ? 'mixed' : null" :aria-label="$t('table.select_all')" aria-controls="{{ $id }}" data-part="select-all" />
                                             @endif
@@ -293,7 +324,7 @@
                                             $divider = $c < count($headerCells) - 1;
                                         @endphp
                                         @if ($cell['leaf'] < 0)
-                                            <th scope="colgroup" colspan="{{ $cell['colSpan'] }}" class="{{ $cls($headerBg, $line, $padding, isset($column['align']) ? $align[$column['align']] ?? 'text-start' : 'text-center', $columnClass($column), 'relative border-b font-semibold break-words text-ink/88', $first, $divider ? $separator : '') }}" data-part="th-group">{!! $titleHtml($column) !!}</th>
+                                            <th scope="colgroup" colspan="{{ $cell['colSpan'] }}" class="{{ $cls($headerBg, $line, $padding, isset($column['align']) ? $align[$column['align']] ?? 'text-start' : 'text-center', $columnClass($column), 'relative border-b font-semibold break-words text-ink/88', $first, $divider ? $separator : '', $fit('head', 'head')) }}" {{ $role('columnheader') }} data-part="th-group">{!! $titleHtml($column) !!}</th>
                                         @else
                                             @php
                                                 $order = $orderOf($column, $cell['leaf']);
@@ -302,10 +333,11 @@
                                                 $ariaSort = $order === 'ascend' ? 'ascending' : ($order === 'descend' ? 'descending' : null);
                                             @endphp
                                             <th scope="col" @if ($cell['rowSpan'] > 1) rowspan="{{ $cell['rowSpan'] }}" @endif
-                                                class="{{ $cls($order ? $sortedHeaderBg : $headerBg, $line, $padding, $align[$column['align'] ?? ''] ?? 'text-start', $columnClass($column), $fixedClass($column), 'relative border-b font-semibold break-words text-ink/88', $first, $divider && ! $order ? $separator : '', $sortable ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent' : '', ! empty($column['ellipsis']) ? 'truncate' : '') }}"
+                                                class="{{ $cls($order ? $sortedHeaderBg : $headerBg, $line, $padding, $align[$column['align'] ?? ''] ?? 'text-start', $columnClass($column), $fixedClass($column), 'relative border-b font-semibold break-words text-ink/88', $first, $divider && ! $order ? $separator : '', $sortable ? 'cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-ink)_6%,var(--color-surface))] hover:before:bg-transparent' : '', ! empty($column['ellipsis']) ? 'truncate' : '', $fitColumn($column, $sortable ? 'head-sort' : 'head', 'head')) }}"
                                                 @if (isset($offsets[$cell['leaf']])) style="{{ $offsets[$cell['leaf']] }}" @endif
                                                 @if (Tables::fixedSide($column)) data-fixed="{{ Tables::fixedSide($column) }}" @endif
                                                 @if ($sortable && $ariaSort) aria-sort="{{ $ariaSort }}" @endif
+                                                {{ $role('columnheader') }}
                                                 data-part="th">
                                                 @if ($sortable)
                                                     {{-- A stretched link: the whole header is the target, and the other query params stay. --}}
@@ -326,7 +358,7 @@
                             @endforeach
                         </thead>
                     @endif
-                    <tbody data-part="tbody">
+                    <tbody {{ $fitClass($fit('tbody', 'part')) }} {{ $role('rowgroup') }} data-part="tbody">
                         @if ($spinning)
                             @for ($n = 1; $n <= $skeletonRows; $n++)
                                 <tr class="hidden expressive:table-row" aria-hidden="true" data-part="skeleton-row">
@@ -345,13 +377,14 @@
                                 $panelId = $hasExpandColumn && $row['level'] === 0 ? $id.'-expanded-'.(++$expandCounter) : null;
                             @endphp
                             <tr
-                                class="{{ $cls('group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100 hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))] has-[[data-part=row-select]:checked]:[&>td]:bg-primary-soft has-[[data-part=row-select]:checked]:hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:has-[[data-part=row-select]:checked]:[&>td]:duration-fast', $spinning ? 'expressive:hidden' : '') }}"
+                                {{ $role('row') }}
+                                class="{{ $cls($fit('row', 'row'), $fits ? 'table-folded:[&[hidden]]:hidden table-stacked:[&[hidden]]:hidden' : '', 'group/row expressive:[&>td]:transition-colors expressive:[&>td]:duration-100 hover:[&>td]:bg-[color-mix(in_srgb,var(--color-ink)_2%,var(--color-surface))] has-[[data-part=row-select]:checked]:[&>td]:bg-primary-soft has-[[data-part=row-select]:checked]:hover:[&>td]:bg-[color-mix(in_srgb,var(--color-primary)_14%,var(--color-surface))] expressive:has-[[data-part=row-select]:checked]:[&>td]:duration-fast', $spinning ? 'expressive:hidden' : '') }}"
                                 @if (! $row['visible']) hidden @endif
                                 data-row-key="{{ $key }}" data-level="{{ $row['level'] }}" @if ($row['parent'] !== null) data-parent="{{ $row['parent'] }}" @endif
                                 @if ($hasSelection) aria-selected="{{ $isChecked ? 'true' : 'false' }}" @endif
                                 data-part="row">
                                 @if ($hasExpandColumn)
-                                    <td class="{{ $cls($line, $padding, 'border-b bg-surface text-center', $anyFixedLeft ? 'sticky z-[2]' : '') }}" @if ($anyFixedLeft) style="left:0px" @endif>
+                                    <td class="{{ $cls($line, $padding, 'border-b bg-surface text-center', $anyFixedLeft ? 'sticky z-[2]' : '', $fitStart('expand')) }}" {{ $role('cell') }} @if ($anyFixedLeft) style="left:0px" @endif>
                                         @if ($row['level'] === 0)
                                             <button type="button" class="{{ $expandButton }} align-[-3px]" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-controls="{{ $panelId }}" aria-label="{{ $isOpen ? $t('table.collapse') : $t('table.expand') }}" data-part="expand">
                                                 <span class="absolute inset-x-[3px] top-[7px] h-px bg-current"></span>
@@ -361,7 +394,7 @@
                                     </td>
                                 @endif
                                 @if ($hasSelection)
-                                    <td class="{{ $cls($line, $selectionPadding, $selectionY, 'border-b bg-surface text-center', $selectionSticky ? 'sticky z-[2]' : '') }}" @if ($selectionSticky) style="left:{{ $hasExpandColumn ? 48 : 0 }}px" @endif data-part="selection-cell">
+                                    <td class="{{ $cls($line, $selectionPadding, $selectionY, 'border-b bg-surface text-center', $selectionSticky ? 'sticky z-[2]' : '', $fitStart($hasExpandColumn ? 'after' : 'choice')) }}" {{ $role('cell') }} @if ($selectionSticky) style="left:{{ $hasExpandColumn ? 48 : 0 }}px" @endif data-part="selection-cell">
                                         @if ($radio)
                                             <x-ispa::radio :name="$inputName" :value="$key" :checked="$isChecked" :aria-label="$t('table.select_row')" data-part="row-select" />
                                         @else
@@ -371,8 +404,10 @@
                                 @endif
                                 @foreach ($leaves as $i => $column)
                                     @php($order = $orderOf($column, $i))
-                                    <td class="{{ $cls($line, $padding, $align[$column['align'] ?? ''] ?? 'text-start', $columnClass($column), $fixedClass($column), 'border-b break-words transition-colors duration-fast motion-reduce:transition-none', Tables::fixedSide($column) ? 'bg-surface' : ($order ? $headerBg : ''), ! empty($column['ellipsis']) ? 'truncate' : '') }}" @if (isset($offsets[$i])) style="{{ $offsets[$i] }}" @endif data-part="td">
-                                        @if ($i === 0 && $isTree)
+                                    @php($label = $labelOf($column, $i))
+                                    @php($html = $cellHtml($column, $i, $record, $row['index']))
+                                    <td class="{{ $cls($line, $padding, $align[$column['align'] ?? ''] ?? 'text-start', $columnClass($column), $fixedClass($column), 'border-b break-words transition-colors duration-fast motion-reduce:transition-none', Tables::fixedSide($column) ? 'bg-surface' : ($order ? $headerBg : ''), ! empty($column['ellipsis']) ? 'truncate' : '', $fitColumn($column, $label === null ? 'cell' : 'cell-label', 'cell')) }}" {{ $role('cell') }} @if ($label !== null) data-label="{{ $label }}" @endif @if (isset($offsets[$i])) style="{{ $offsets[$i] }}" @endif data-part="td">{{-- Nothing around the content, so that an empty cell is `:empty`.
+                                        --}}@if ($i === 0 && $isTree)
                                             {{-- The indent and the button float and the button, so block content sits beside them. --}}
                                             <span class="float-start h-px {{ $indentClasses[min($row['level'], count($indentClasses) - 1)] }}" data-part="indent"></span>
                                             @if ($row['hasChildren'])
@@ -383,20 +418,18 @@
                                             @else
                                                 <span class="float-start me-2 mt-[2.5px] h-[17px] w-[17px]"></span>
                                             @endif
-                                        @endif
-                                        {!! $cellHtml($column, $i, $record, $row['index']) !!}
-                                    </td>
+                                        @endif{!! $html !!}</td>
                                 @endforeach
                             </tr>
                             @if ($panelId)
-                                <tr id="{{ $panelId }}" @if (! $isOpen) hidden @endif data-for="{{ $key }}" data-part="expanded-row">
-                                    <td colspan="{{ $totalColumns }}" class="{{ $cls($line, $padding, 'border-b', $headerBg) }}">{!! ($out = $expandedRowRender($record, $row['index'])) instanceof \Illuminate\Contracts\Support\Htmlable ? $out->toHtml() : e((string) $out) !!}</td>
+                                <tr id="{{ $panelId }}" @if (! $isOpen) hidden @endif data-for="{{ $key }}" {{ $fitClass($fit('row', 'row'), 'table-folded:[&[hidden]]:hidden table-stacked:[&[hidden]]:hidden') }} {{ $role('row') }} data-part="expanded-row">
+                                    <td colspan="{{ $totalColumns }}" class="{{ $cls($line, $padding, 'border-b', $headerBg, $fit('cell-full', 'cell-full')) }}" {{ $role('cell') }}>{!! ($out = $expandedRowRender($record, $row['index'])) instanceof \Illuminate\Contracts\Support\Htmlable ? $out->toHtml() : e((string) $out) !!}</td>
                                 </tr>
                             @endif
                         @endforeach
                         @if ($rows === [])
-                            <tr data-part="empty-row" @if ($spinning) class="expressive:hidden" @endif>
-                                <td colspan="{{ $totalColumns }}" class="{{ $cls($line, $padding, 'border-b text-center text-ink-faint') }}" data-part="empty">
+                            <tr data-part="empty-row" class="{{ $cls($fit('row', 'row'), $spinning ? 'expressive:hidden' : '') }}" {{ $role('row') }}>
+                                <td colspan="{{ $totalColumns }}" class="{{ $cls($line, $padding, 'border-b text-center text-ink-faint', $fit('cell-full', 'cell-full')) }}" {{ $role('cell') }} data-part="empty">
                                     {{-- The sideways-scroll placeholder box: the cell padding taken back, 16px of its own. --}}
                                     <div class="{{ $sideways ? $emptyScrollBox : '' }}">
                                         @isset($empty)
