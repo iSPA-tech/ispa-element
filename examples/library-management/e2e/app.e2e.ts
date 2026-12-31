@@ -48,6 +48,7 @@ test.describe('lending', () => {
     await expect(toast(page, 'Lent “Frankenstein” to Yara Belmonte')).toBeVisible()
     expect(await calls(page, 'lend')).toBe(1)
     // The reader stays for the next book, and the focus is on the book field.
+    await expect(page.getByTestId('summary')).toHaveText('Choose a book.')
     await expect(page.getByRole('combobox', { name: 'Book' })).toBeFocused()
     await page.getByRole('button', { name: 'Return Frankenstein from Yara Belmonte' }).click()
     await page.getByRole('button', { name: 'Return book' }).click()

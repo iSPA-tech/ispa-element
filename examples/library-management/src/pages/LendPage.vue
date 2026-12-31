@@ -117,7 +117,8 @@ const unread = reactive({ borrowed: '', due: '' })
 const summary = computed(() => {
   if ((model.readerId && !chosenReader.value) || (model.bookId && !chosenBook.value))
     return reader.failed.value || book.failed.value ? 'The reader or the book could not be loaded. Press Retry.' : 'Loading the reader and the book…'
-  if (!chosenReader.value || !chosenBook.value) return 'Choose a reader and a book.'
+  if (!chosenReader.value) return chosenBook.value ? 'Choose a reader.' : 'Choose a reader and a book.'
+  if (!chosenBook.value) return 'Choose a book.'
   if (chosenReader.value.refusal || !chosenBook.value.available) return 'This loan cannot be made.'
   // A field that holds a refused text still has its last value in the model: naming that date would mislead.
   if (unread.borrowed || unread.due) return 'Correct the date first.'
