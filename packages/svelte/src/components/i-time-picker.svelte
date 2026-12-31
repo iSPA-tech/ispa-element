@@ -13,7 +13,7 @@
   import '@ispa-tech/element-css/time-picker.css'
   import { bemClasses, pickerRecipe, timePickerRecipe, recipeValue } from '@ispa-tech/element-core'
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
   import { nativeDate, pickerTag, type PickerOptions } from '../picker.svelte.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the input. `step` is in seconds. */
@@ -37,6 +37,8 @@
   const sized = $derived(!(className || style))
   behave()
   const picker = pickerTag(() => dates.write(value), () => [size, status, format, locale, allowClear], () => ontexterror)
+
+  restored(() => picker.el, () => value, ([input]) => (value = dates.read(input!.value, value)))
 
   function take(text = '') {
     value = dates.read(text, value)

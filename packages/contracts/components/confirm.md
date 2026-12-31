@@ -75,6 +75,24 @@ button, for a message the person must acknowledge. Escape still closes it and ca
 `update(options)` changes it while it is open. A dialog raised before the host is mounted opens when the host
 appears. A second dialog raised while one is open shows on top; the first comes back when it closes.
 
+## Blade and Alpine
+
+Blade has no `confirm` tag. `@ispa-tech/element-alpine` gives the same dialog in two forms. Put `x-ispa-confirm` on a submit button or a link: the
+click asks first, Cancel stops it and OK lets it through. `.danger` makes OK red. The element must be inside an Alpine component, so add `x-data`
+when it is not: without one the click goes through and nothing is asked.
+
+```blade
+<x-ispa::button native-type="submit" x-data x-ispa-confirm.danger="'Delete this post?'">Delete</x-ispa::button>
+```
+
+In script, `$ispaConfirm` returns a promise that resolves `true` on OK and `false` on Cancel or Escape:
+
+```html
+<button type="button" x-data x-on:click="await $ispaConfirm({ title: 'Publish now?', content: 'Readers see it at once.', okText: 'Publish' }) && publish()">Publish</button>
+```
+
+The options are `title`, `content`, `okText`, `cancelText`, `danger` and `confirmText`. There is no `okType`, `onOk` or `onCancel`.
+
 ## Type to confirm
 
 ```ts
@@ -91,7 +109,7 @@ confirm({
 With `confirmText` the dialog shows a text field under the message, labelled "Type my-site to confirm" (the string
 `ispa.confirm.type-to-confirm`, with the text in bold). The focus starts in the field instead of on OK. OK stays
 disabled until the field, trimmed at both ends, equals `confirmText` trimmed at both ends; the match is exact,
-including case. Enter in the field confirms only when the text matches and does nothing before. A `confirmText` that is
+including case. How the marks of a letter are stored makes no difference. Enter in the field confirms only when the text matches and does nothing before; an Enter that ends an input method's word does nothing. A `confirmText` that is
 empty after trimming asks for nothing. Each dialog starts with an empty field. In Alpine the option is the same:
 `$ispaConfirm({ ..., confirmText })`. The `danger` variant is the expected pairing.
 

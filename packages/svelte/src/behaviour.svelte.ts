@@ -1,4 +1,5 @@
-import { onMount, untrack } from 'svelte'
+import { onRestored } from '@ispa-tech/element-core'
+import { onMount, tick, untrack } from 'svelte'
 
 /** A tag of `@ispa-tech/element-html`, as soon as its script is there. */
 export type Tag = HTMLElement & { refresh?: () => void }
@@ -8,6 +9,32 @@ export type Tag = HTMLElement & { refresh?: () => void }
  * a tag changes the markup inside it, which must not happen while Svelte still takes over the HTML of the server.
  */
 export const behave = (): void => onMount(() => void import('@ispa-tech/element-html'))
+
+/**
+ * Take over what a browser puts into the native controls in `root` when it opens the page again: it does so without an event, so `bind:` does not hear
+ * of it. `read` writes what changed in them to the value of the component, and nothing else: a value that has no option yet, or no longer, stays. The inputs
+ * that a tag draws are not among them. What the page writes to `value` is no change of the browser. What is there before Svelte starts, `bind:` reads by itself.
+ */
+export function restored(root: () => Element | undefined, value: () => unknown, read: (changed: HTMLInputElement[]) => void): void {
+  let note = () => {}
+  onMount(() => {
+    const el = root()
+    if (!el) return
+    const stop = onRestored(el, (changed) => {
+      const own = changed.filter((one) => one === el || !one.matches('[role="combobox"]')) as HTMLInputElement[]
+      if (own.length) read(own)
+    })
+    note = stop.note
+    return stop
+  })
+  let first = true
+  $effect(() => {
+    const now = value()
+    if (Array.isArray(now)) void now.length
+    if (!first) void tick().then(() => note())
+    first = false
+  })
+}
 
 /**
  * Keep a tag in step with the page. The value stands in the native control, and the tag shows what it finds there: it looks again when the page gives

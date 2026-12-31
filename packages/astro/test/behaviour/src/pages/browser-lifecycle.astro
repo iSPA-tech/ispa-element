@@ -1,0 +1,32 @@
+---
+// A page for packages/gate/src/browser-lifecycle.spec.ts: the controls of apps/docs/src/browser-lifecycle, as Astro writes them.
+import { ICheckbox, IDatePicker, IForm, IInput, IInputNumber, IRadioGroup, IRate, ISelect, ISlider, ISwitch, ITextarea } from '../../../../src/index.ts'
+import { FIRST, GENRES, SENT, SHELVES } from '../../../../../../apps/docs/src/browser-lifecycle/values.ts'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iSPA Element browser lifecycle page (Astro)</title>
+  </head>
+  <body>
+    <main data-adapter="astro">
+      <IForm action={SENT} method="post" aria-label="Book">
+        <p><button type="submit">Save</button> <button type="reset">Reset</button></p>
+        <p><IInput name="title" aria-label="Title" value={FIRST.title} /></p>
+        <p><ITextarea name="notes" aria-label="Notes" value={FIRST.notes} /></p>
+        <p><IInput name="secret" aria-label="Secret" type="password" autocomplete="current-password" /></p>
+        <p><IInputNumber name="copies" aria-label="Copies" value={FIRST.copies} /></p>
+        <p><ICheckbox name="agree">Agree</ICheckbox></p>
+        <IRadioGroup name="genre" aria-label="Genre" options={GENRES} value={FIRST.genre} />
+        <p><ISwitch name="lent" aria-label="Lent" /></p>
+        <ISlider name="score" aria-label="Score" value={FIRST.score} />
+        <IRate name="rating" aria-label="Rating" value={FIRST.rating} />
+        <ISelect name="shelf" aria-label="Shelf" options={SHELVES} value={FIRST.shelf} />
+        <br />
+        <IDatePicker name="due" aria-label="Due" format="DD/MM/YYYY" value={FIRST.due} />
+      </IForm>
+    </main>
+    <script is:inline type="module" src="/src/browser-lifecycle/plain.ts"></script>
+  </body>
+</html>

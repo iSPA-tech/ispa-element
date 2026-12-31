@@ -1,6 +1,6 @@
 {
  "note": "Generated from the front matter of patterns/*/pattern.md by scripts/patterns.mjs --write. Do not edit.",
- "testedWith": "2026.12.24",
+ "testedWith": "2026.12.25",
  "patterns": [
   {
    "id": "audit-history",
@@ -52,6 +52,30 @@
    "unavailable": {
     "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
    }
+  },
+  {
+   "id": "browser-back",
+   "title": "Form values after Back, a reload or autofill",
+   "summary": "What a browser puts back into fields, and what the page has to do.",
+   "en": [
+    "browser back",
+    "values after back",
+    "back button old values",
+    "page cache",
+    "bfcache",
+    "reload keeps values",
+    "autofill",
+    "password manager"
+   ],
+   "vi": [
+    "bấm back",
+    "quay lại trang",
+    "nút quay lại của trình duyệt",
+    "tải lại trang mất dữ liệu",
+    "tự điền mật khẩu"
+   ],
+   "adapters": {},
+   "unavailable": {}
   },
   {
    "id": "bulk-selection",
@@ -238,11 +262,46 @@
       "modal",
       "spin"
      ]
+    },
+    "blade": {
+     "files": [
+      "blade/person-dialog.blade.php"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "form",
+      "form-item",
+      "input",
+      "modal"
+     ]
     }
    },
-   "unavailable": {
-    "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
-   }
+   "unavailable": {}
+  },
+  {
+   "id": "crud-screen",
+   "title": "Management page with list, create, edit and delete",
+   "summary": "Which patterns make a whole CRUD page, and in which order.",
+   "en": [
+    "crud",
+    "crud page",
+    "management page",
+    "admin page for records",
+    "reader management page",
+    "list create edit delete",
+    "manage users page"
+   ],
+   "vi": [
+    "trang quản lý",
+    "tạo trang quản lý",
+    "quản lý độc giả",
+    "quản lý người dùng",
+    "thêm sửa xóa",
+    "trang danh sách có thêm sửa xóa"
+   ],
+   "adapters": {},
+   "unavailable": {}
   },
   {
    "id": "dashboard-statistics",
@@ -335,7 +394,7 @@
   {
    "id": "date-validation",
    "title": "Validate a date and a date range in a form",
-   "summary": "Required, not in the past, end after start, and typed text that is no date is never sent.",
+   "summary": "Required, not past, end after start; text that is no date is never sent.",
    "en": [
     "date validation",
     "date field rules",
@@ -344,7 +403,9 @@
     "no past date",
     "date picker in a form",
     "unreadable date",
-    "typed date"
+    "typed date",
+    "date picker sends the old date",
+    "old date is saved"
    ],
    "vi": [
     "kiểm tra ngày",
@@ -353,7 +414,9 @@
     "không chọn ngày quá khứ",
     "ràng buộc ngày tháng",
     "ngày không đọc được",
-    "dữ liệu cũ"
+    "dữ liệu cũ",
+    "date picker gửi ngày cũ",
+    "lưu nhầm ngày cũ"
    ],
    "adapters": {
     "vue": {
@@ -371,7 +434,7 @@
     }
    },
    "unavailable": {
-    "react": "React has no form component. After 2026.12.24 its pickers keep refused text and stop the submit themselves; check other rules in your form code.",
+    "react": "React has no form component. From 2026.12.25 its pickers keep refused text and stop the submit themselves; check other rules in your form code.",
     "blade": "No Blade version was written: check the dates with the rules of the Laravel request."
    }
   },
@@ -450,7 +513,7 @@
     }
    },
    "unavailable": {
-    "react": "`@ispa-tech/element-react` 2026.12.24 has no upload component.",
+    "react": "`@ispa-tech/element-react` 2026.12.25 has no upload component.",
     "blade": "Blade has `x-ispa::upload`, but no tested Blade pattern was written for it."
    }
   },
@@ -520,6 +583,31 @@
    "unavailable": {
     "blade": "No Blade version was written: rows that are added and moved need state in the page."
    }
+  },
+  {
+   "id": "input-methods",
+   "title": "Typing Vietnamese and other input methods",
+   "summary": "Search, Enter and values while Telex or pinyin composes a word.",
+   "en": [
+    "typing vietnamese in a select",
+    "input method",
+    "ime",
+    "telex",
+    "composition",
+    "enter confirms while typing",
+    "pinyin",
+    "android keyboard search"
+   ],
+   "vi": [
+    "gõ tiếng việt",
+    "gõ telex trong select",
+    "bộ gõ",
+    "gõ có dấu",
+    "đang gõ dở bị chọn",
+    "bàn phím điện thoại"
+   ],
+   "adapters": {},
+   "unavailable": {}
   },
   {
    "id": "list-states",
@@ -815,7 +903,7 @@
   {
    "id": "remote-select",
    "title": "Select with options from the server",
-   "summary": "Search as the person types and keep the chosen label.",
+   "summary": "Searches as you type, keeps the label.",
    "en": [
     "remote select",
     "async select",
@@ -825,6 +913,7 @@
     "server search",
     "server-side search",
     "wrong option chosen",
+    "server search must not choose the wrong option",
     "stale search results",
     "block old results",
     "options-for",
@@ -855,7 +944,6 @@
      ],
      "components": [
       "form-item",
-      "input",
       "select"
      ]
     }
@@ -978,14 +1066,16 @@
     "old input",
     "every form shows the same error",
     "form-key",
-    "error bag"
+    "error bag",
+    "laravel shows the error at the right form"
    ],
    "vi": [
     "trùng tên field",
     "nhiều form trùng field",
     "nhiều form trên một trang",
     "dữ liệu cũ",
-    "form nào cũng hiện lỗi"
+    "form nào cũng hiện lỗi",
+    "laravel hiển thị lỗi đúng form"
    ],
    "adapters": {},
    "unavailable": {}
@@ -1050,7 +1140,8 @@
     "double click submit",
     "prevent duplicate submit",
     "busy state while saving",
-    "idempotency"
+    "idempotency",
+    "form must not submit twice"
    ],
    "vi": [
     "gửi hai lần",
@@ -1065,7 +1156,7 @@
   {
    "id": "server-errors",
    "title": "Server validation errors in a form",
-   "summary": "Show the errors of a 422 answer at their fields, with the typed values kept.",
+   "summary": "Shows a 422 answer at its fields and keeps the typed values.",
    "en": [
     "server validation",
     "422 errors",
@@ -1073,14 +1164,17 @@
     "field errors from api",
     "error bag",
     "server-validation",
-    "validation error"
+    "validation error",
+    "handle a 422 validation error"
    ],
    "vi": [
     "lỗi từ máy chủ",
     "lỗi kiểm tra dữ liệu",
     "hiển thị lỗi 422",
     "lỗi theo trường",
-    "lỗi validate"
+    "lỗi validate",
+    "xử lý validation 422",
+    "lỗi 422"
    ],
    "adapters": {
     "vue": {
@@ -1242,7 +1336,7 @@
   {
    "id": "unsaved-changes",
    "title": "Guard unsaved changes on a full page",
-   "summary": "Asks before a changed page is left, with or without a router.",
+   "summary": "Asks before a changed page is left, with a router or not.",
    "en": [
     "unsaved changes on a page",
     "leave page warning",
@@ -1286,6 +1380,28 @@
    "unavailable": {
     "blade": "No Blade version was written: the Blade patterns cover full-page requests only."
    }
+  },
+  {
+   "id": "upgrade",
+   "title": "Move a project to another version of the library",
+   "summary": "One tool sets every package to one exact number; you install and test.",
+   "en": [
+    "upgrade",
+    "upgrade version",
+    "from 2026 to 2027",
+    "update the library",
+    "version mismatch",
+    "caret range does not reach the new year"
+   ],
+   "vi": [
+    "nâng cấp",
+    "nâng cấp phiên bản",
+    "từ 2026 sang 2027",
+    "cập nhật thư viện",
+    "lệch phiên bản"
+   ],
+   "adapters": {},
+   "unavailable": {}
   }
  ]
 }

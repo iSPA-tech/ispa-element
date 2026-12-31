@@ -126,6 +126,7 @@ const vi: Record<string, string> = {
   'ispa.form.string-max': '${label} không được dài quá ${max} ký tự',
   'ispa.form.string-min': '${label} phải có ít nhất ${min} ký tự',
   'ispa.form.string-range': '${label} phải có từ ${min} đến ${max} ký tự',
+  'ispa.form.unfinished': 'Vui lòng nhập xong ô này trước',
   'ispa.form.url': '${label} không phải đường dẫn hợp lệ',
   'ispa.form.whitespace': '${label} không được để trống',
   'ispa.image.error': 'Không tải được ảnh',

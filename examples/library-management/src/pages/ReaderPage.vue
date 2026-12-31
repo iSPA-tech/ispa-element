@@ -1,6 +1,6 @@
 <!-- One reader: account, books on loan and history. -->
 <script setup lang="ts">
-import { IAlert, IBreadcrumb, IButton, ICard, IDescriptions, IDescriptionsItem, IEmpty, IResult, ISkeleton, ITag, confirm, message } from '@ispa-tech/element-vue'
+import { IAlert, IBreadcrumb, IButton, ICard, IDescriptions, IDescriptionsItem, IEmpty, IResult, ISkeleton, ITag, message } from '@ispa-tech/element-vue'
 import { computed, ref, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../api'
@@ -11,6 +11,7 @@ import ReaderDialog from '../components/ReaderDialog.vue'
 import { formatDay } from '../domain/dates'
 import { LOAN_LIMIT } from '../domain/rules'
 import { useLoader } from '../use-loader'
+import { useQuestion } from '../use-question'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
@@ -26,10 +27,11 @@ function saved() {
   void reload({ quiet: true })
 }
 
+const ask = useQuestion()
 function toggleBlock() {
   const { id, name, status } = reader.value!
   const next = status === 'blocked' ? 'active' : 'blocked'
-  confirm({
+  ask({
     title: next === 'blocked' ? `Block ${name}?` : `Unblock ${name}?`,
     content: next === 'blocked' ? 'They cannot borrow or renew until you unblock the account. Books on loan can still be returned.' : 'They can borrow and renew again.',
     okText: next === 'blocked' ? 'Block account' : 'Unblock account',

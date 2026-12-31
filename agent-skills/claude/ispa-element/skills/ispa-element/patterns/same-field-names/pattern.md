@@ -1,13 +1,13 @@
 ---
 title: Several forms with the same field names
 summary: Blade: form-key keeps old input and errors in the form that was sent.
-en: [same field name, several forms on one page, form per table row, old input, every form shows the same error, form-key, error bag]
-vi: [trùng tên field, nhiều form trùng field, nhiều form trên một trang, dữ liệu cũ, form nào cũng hiện lỗi]
+en: [same field name, several forms on one page, form per table row, old input, every form shows the same error, form-key, error bag, laravel shows the error at the right form]
+vi: [trùng tên field, nhiều form trùng field, nhiều form trên một trang, dữ liệu cũ, form nào cũng hiện lỗi, laravel hiển thị lỗi đúng form]
 ---
 
 ## Dependencies
 
-- Blade, after 2026.12.24. The controller stays as it is, but it has to redirect with the input, as `$request->validate()` does.
+- Blade, from 2026.12.25. The controller stays as it is, but it has to redirect with the input, as `$request->validate()` does.
 
 ## Behaviour
 

@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/pagination
 -->
 <script setup lang="ts">
-import { PAGE_BOX as BOX, PAGE_SIZE, pageAfterResize, pageCount, pageRange, pageWindow } from '@ispa-tech/element-core'
+import { PAGE_BOX as BOX, PAGE_SIZE, pageAfterResize, pageCount, pageRange, pageWindow, isImeKey } from '@ispa-tech/element-core'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch, type PropType } from 'vue'
 import { useExpressiveMotion } from '../composables/expressive'
 import { useIspaConfig } from '../config'
@@ -183,7 +183,7 @@ const stepClass = (enabled: boolean) => [BOX, ITEM.value, enabled ? 'cursor-poin
             :disabled="disabled"
             :aria-label="t('label', 'Pagination')"
             :class="[NATIVE_CONTROL_RESET, ITEM, 'w-12 rounded-md bg-surface px-[11px] text-center text-sm text-ink inset-ring inset-ring-border-strong focus:inset-ring-primary disabled:cursor-not-allowed disabled:bg-surface-sunken']"
-            @keydown.enter="commit"
+            @keydown.enter="isImeKey($event) || commit()"
             @blur="commit"
           />
           <span>/ {{ pages }}</span>

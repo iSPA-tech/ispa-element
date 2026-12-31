@@ -5,11 +5,11 @@
  * Needs: @ispa-tech/element-css/input-number.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/input-number
  */
-import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber } from '@ispa-tech/element-core'
+import { bemClasses, inputNumberRecipe, parseNumberText, plainNumber, settledNumber, stepNumber, toNumberValue, typedNumber, isImeKey } from '@ispa-tech/element-core'
 import { useRef, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
-import { useField } from '../field'
+import { useField, useRestored } from '../field'
 import { useHeldSubmit } from '../held-submit'
 import { setsWidth } from '../pickers/picker-shell'
 
@@ -82,6 +82,11 @@ export function IInputNumber({
   }
   // A form that is submitted while the person is still in the field settles it first, so what is sent is what is shown. No text is refused here.
   const root = useRef<HTMLSpanElement>(null)
+  // A browser that opens the page again may put its own text into the field. One that the person is in already stays as it is.
+  useRestored(root, () => {
+    const input = root.current?.querySelector('input')
+    if (input && !focused && input !== document.activeElement && input.value !== text) input.value = text
+  })
   const given = useRef<{ over: typeof value } | null>(null)
   useHeldSubmit(() => [root.current?.querySelector('input') ?? null], {
     off: disabled || readOnly,
@@ -112,7 +117,7 @@ export function IInputNumber({
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+    if (event.key === 'Enter' && !isImeKey(event.nativeEvent)) {
       settle(focused)
       onPressEnter?.(event)
       return

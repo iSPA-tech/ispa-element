@@ -4,6 +4,7 @@ export { countUp, createCounter, odometerDigits, type Counter, type CounterOptio
 export { measureIndicator, moveIndicator, observeIndicator, type IndicatorBox, type IndicatorMeasure } from './indicator.ts'
 export { rovingKeys } from './roving.ts'
 export { guardBusySubmit } from './busy-submit.ts'
+export { isTouched, onRestored } from './restored.ts'
 export { createToastQueue, runToastAction, TOAST_ACTION_MIN_SECONDS, type Toast, type ToastAction, type ToastHold, type ToastInput, type ToastQueue, type ToastVariant } from './toast-queue.ts'
 export { observeReveal, type RevealOptions } from './reveal.ts'
 export { CLOSE_ICON, STATUS_ICONS } from './icons.ts'
@@ -30,7 +31,7 @@ export {
 } from './cascader.ts'
 export {
   allExpandableKeys, buildTree, checkInfo, flattenTree, toggleCheck, treeNavigate,
-  type TreeFieldNames, type TreeKey, type TreeNode, type TreeRow,
+  type TreeFieldNames, type TreeKey, type TreeNode, type TreeParents, type TreeRow, unloadedKeys,
 } from './tree.ts'
 export { ratioOf, sliderKey, snapToStep, valueAtRatio } from './slider.ts'
 export { acceptsFile, sendFile, type SendOptions, type UploadFailure, type UploadResult } from './upload.ts'
@@ -46,6 +47,7 @@ export { wrapIndex, nextZoom, swipeDirection } from './lightbox.ts'
 export { chipStripTarget, goToHeading, observeHeadings, scrollChipIntoStrip, watchStripFade } from './toc.ts'
 export { isDismissed, dismiss as dismissBanner, reset as resetBanner } from './banner-storage.ts'
 export { foldText, filterCommands, matchesHotkey } from './command-filter.ts'
+export { createComposition, isImeKey, plainText, readsSame, type Composition } from './input-method.ts'
 export { sanitizeOtp, activeCell } from './otp.ts'
 export { contrastRatio, parseHex, passesAA } from './color.ts'
 export { observeScroll, scrollToTop, type ScrollState } from './scroll.ts'

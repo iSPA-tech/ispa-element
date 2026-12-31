@@ -6,8 +6,8 @@
   Docs: https://element.ispa.tech/components/otp-input
 -->
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { activeCell, sanitizeOtp } from '@ispa-tech/element-core'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { activeCell, onRestored, sanitizeOtp } from '@ispa-tech/element-core'
 import { useIspaConfig } from '../config'
 import { useFormField } from '../form-field'
 
@@ -92,10 +92,16 @@ function onPaste(event: ClipboardEvent) {
   commit(text)
 }
 
+let stopRestored = () => {}
 onMounted(() => {
-  if (input.value) input.value.value = value.value
+  const el = input.value
+  if (el) {
+    el.value = value.value
+    stopRestored = onRestored(el, () => (el.value = value.value))
+  }
   if (props.autofocus) input.value?.focus()
 })
+onBeforeUnmount(() => stopRestored())
 watch(value, (next) => {
   if (input.value && input.value.value !== next) input.value.value = next
 })

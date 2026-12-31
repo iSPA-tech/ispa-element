@@ -14,12 +14,12 @@ read by the generator alone, however complete it looks. A fact that was compared
 | Available: found, and every name was read | 117 | 65 | 63 | 0 | 63 | 113 |
 | Found, but a name could not be read | 1 | 0 | 0 | 62 | 0 | 2 |
 | Unsupported: the adapter has none | 0 | 53 | 55 | 56 | 55 | 3 |
-| With a tested example | 25 | 27 | 25 | 25 | 25 | 25 |
+| With a tested example | 28 | 27 | 25 | 25 | 25 | 25 |
 | With a page that the browser gate opens | 104 | 61 | 58 | 58 | 0 | 102 |
-| With code in the documentation of a package | 18 | 5 | 8 | 4 | 10 | 3 |
+| With code in the documentation of a package | 19 | 5 | 8 | 4 | 10 | 5 |
 | Without any example | 14 | 2 | 3 | 2 | 38 | 13 |
 | Mapped to the other adapters | 53 | 46 | 47 | 46 | 47 | 53 |
-| Mapped concepts | 368 | 319 | 326 | 324 | 326 | 368 |
+| Mapped concepts | 369 | 320 | 327 | 325 | 327 | 369 |
 | ... of them unknown | 2 | 1 | 3 | 145 | 28 | 7 |
 | ... of them unsupported | 4 | 34 | 64 | 5 | 66 | 20 |
 | With something not read in the source | 1 | 0 | 0 | 15 | 6 | 115 |
@@ -37,7 +37,7 @@ Entries that were compared, of the entries that have the fact. `0 / n`: no check
 | Names of methods | 118 / 118 | 0 / 65 | 0 / 63 | 0 / 24 | 0 / 24 | 0 / 115 | declarations |
 | Two-way bindings | 118 / 118 | 8 / 65 | 63 / 63 | none | none | 0 / 115 | runtime, types |
 | The import | 118 / 118 | 65 / 65 | 63 / 63 | 62 / 62 | 0 / 63 | 0 / 115 | package |
-| The example runs | 25 / 25 | 27 / 27 | 25 / 25 | 25 / 25 | 25 / 25 | 25 / 25 | tests |
+| The example runs | 28 / 28 | 27 / 27 | 25 / 25 | 25 / 25 | 25 / 25 | 25 / 25 | tests |
 | Types of props | 111 / 111 (6 left out) | 65 / 65 (17 left out) | 62 / 62 (5 left out) | none | 62 / 62 (15 left out) | 0 / 110 | types |
 | Required props | 118 / 118 | 65 / 65 | 63 / 63 | none | 63 / 63 | 0 / 110 | types |
 | Defaults of props | 111 / 111 | 47 / 55 (51 left out) | 47 / 49 (31 left out) | none | 52 / 56 (11 left out) | 110 / 110 | code, php, render, runtime |
@@ -85,7 +85,7 @@ A: available, every name was read. U: found, not every name could be read. `-`: 
 | Data entry | sortable-list | A g | - | - | - | - | A g |
 | Data entry | switch | A e g | A e g | A e g | U e g | A e | A e g |
 | Data entry | textarea | A e g | A e g | A e g | U e g | A e | A e g |
-| Data entry | theme-switch | A g | A e g | - | - | - | A g |
+| Data entry | theme-switch | A e g | A e g | - | - | - | A g |
 | Data entry | time-picker | A g | A g | A g | U g | A | A g |
 | Data entry | time-range-picker | A g | A g | A g | U g | A | A g |
 | Data entry | upload | A g | - | - | - | - | A g |
@@ -145,7 +145,7 @@ A: available, every name was read. U: found, not every name could be read. `-`: 
 | Data display | tree | A g | A g | A g | U g | A | A g |
 | Feedback | alert | A g | A g | A g | U g | A | A g |
 | Feedback | attention-strip | A g | A g | A g | U g | A | A g |
-| Feedback | confirm | A g | A e g | - | - | - | - g |
+| Feedback | confirm | A e g | A e g | - | - | - | - g |
 | Feedback | drawer | A e g | A e g | A e g | U e g | A e | A e g |
 | Feedback | modal | A e g | A e g | A e g | U e g | A e | A e g |
 | Feedback | network-status | A g | - | - | - | - | A g |
@@ -157,7 +157,7 @@ A: available, every name was read. U: found, not every name could be read. `-`: 
 | Feedback | save-status | A g | - | - | - | - | A g |
 | Feedback | skeleton | A g | A g | A g | U g | A | A g |
 | Feedback | spin | A g | A g | A g | U g | A | A g |
-| Feedback | toast | A g | A e g | - | - | - | U g |
+| Feedback | toast | A e g | A e g | - | - | - | U g |
 | Feedback | usage-meter | A g | A g | A g | U g | A | A g |
 | General | add-to-calendar | A g | - | - | - | - | A g |
 | General | app-download | A g | - | - | - | - | A g |
@@ -177,7 +177,7 @@ A: available, every name was read. U: found, not every name could be read. `-`: 
 | Marketing | testimonial | A g | - | - | - | - | A g |
 | **Total** | 118 | 118 | 65 | 63 | 62 | 63 | 115 |
 |  | available | 117 | 65 | 63 | 0 | 63 | 113 |
-|  | with a tested example | 25 | 27 | 25 | 25 | 25 | 25 |
+|  | with a tested example | 28 | 27 | 25 | 25 | 25 | 25 |
 |  | with a gate page | 104 | 61 | 58 | 58 | 0 | 104 |
 
 ### Examples by kind, over the entries that exist
@@ -186,9 +186,9 @@ An entry can have more than one kind. `none`: there is no example of any kind.
 
 | Kind | vue | react | svelte | html | astro | blade |
 | --- | --- | --- | --- | --- | --- | --- |
-| tested: a test of the package runs it | 25 | 27 | 25 | 25 | 25 | 25 |
+| tested: a test of the package runs it | 28 | 27 | 25 | 25 | 25 | 25 |
 | gate: a page of the repository that the browser gate opens | 104 | 61 | 58 | 58 | 0 | 102 |
-| documentation: code that a text of a package shows | 18 | 5 | 8 | 4 | 10 | 3 |
+| documentation: code that a text of a package shows | 19 | 5 | 8 | 4 | 10 | 5 |
 | documentation only | 0 | 1 | 0 | 0 | 0 | 0 |
 | none | 14 | 2 | 3 | 2 | 38 | 13 |
 
@@ -246,7 +246,7 @@ An entry can have more than one kind. `none`: there is no example of any kind.
 | mapping | html |  |  | 46 | 16 |  |  |  |
 | mapping | astro |  |  | 47 | 16 |  |  |  |
 | mapping | blade |  |  | 53 | 62 |  |  |  |
-| example | vue | 25 |  |  | 93 |  |  | tests |
+| example | vue | 28 |  |  | 90 |  |  | tests |
 | example | react | 27 |  |  | 38 |  |  | tests |
 | example | svelte | 25 |  |  | 38 |  |  | tests |
 | example | html | 25 |  |  | 37 |  |  | tests |
@@ -302,7 +302,7 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | tag | 5 | 13 | 2 | 1 | 4 | 3 | 2 |
 | timeline | 3 | 6 | 2 | 1 | 2 | 3 | 1 |
 | tooltip | 6 | 18 | 2 | 1 | 4 | 3 | 2 |
-| tree | 14 | 18 | 13 | 6 | 26 | 5 | 2 |
+| tree | 15 | 22 | 13 | 6 | 27 | 5 | 2 |
 | alert | 7 | 17 | 2 |  | 7 | 4 | 5 |
 | drawer | 8 | 13 | 3 | 4 | 12 | 3 | 5 |
 | modal | 10 | 8 | 4 | 4 | 22 | 7 | 5 |
@@ -312,12 +312,12 @@ Cells of the five adapters beside Vue, whose names are those of the contract.
 | skeleton | 5 | 11 |  |  | 2 | 9 | 3 |
 | spin | 5 | 18 | 2 |  | 3 |  | 2 |
 | button | 9 | 12 | 7 | 8 | 5 | 9 | 4 |
-| **Total** | 368 | 614 | 137 | 124 | 415 | 189 | 184 |
-| in react |  | 149 | 68 | 23 | 44 | 34 | 1 |
-| in svelte |  | 118 | 50 | 33 | 58 | 64 | 3 |
-| in html |  | 8 | 9 | 14 | 143 | 5 | 145 |
-| in astro |  | 120 | 7 | 27 | 78 | 66 | 28 |
-| in blade |  | 219 | 3 | 27 | 92 | 20 | 7 |
+| **Total** | 369 | 618 | 137 | 124 | 416 | 189 | 184 |
+| in react |  | 150 | 68 | 23 | 44 | 34 | 1 |
+| in svelte |  | 119 | 50 | 33 | 58 | 64 | 3 |
+| in html |  | 8 | 9 | 14 | 144 | 5 | 145 |
+| in astro |  | 121 | 7 | 27 | 78 | 66 | 28 |
+| in blade |  | 220 | 3 | 27 | 92 | 20 | 7 |
 
 Without a mapping: 65 components.
 
@@ -327,9 +327,9 @@ Names with the fact, of all names of that kind in the adapter.
 
 | Field | vue | react | svelte | html | astro | blade |
 | --- | --- | --- | --- | --- | --- | --- |
-| Props with a type | 774 / 774 | 557 / 557 | 524 / 524 | 0 / 81 | 448 / 448 | 0 / 793 |
-| Props with a default in the source | 767 / 774 | 199 / 557 | 133 / 524 | 0 / 81 | 153 / 448 | 793 / 793 |
-| Props with a comment | 488 / 774 | 236 / 557 | 249 / 524 | 0 / 81 | 269 / 448 | 0 / 793 |
+| Props with a type | 775 / 775 | 558 / 558 | 525 / 525 | 0 / 81 | 449 / 449 | 0 / 794 |
+| Props with a default in the source | 768 / 775 | 199 / 558 | 133 / 525 | 0 / 81 | 153 / 449 | 794 / 794 |
+| Props with a comment | 489 / 775 | 237 / 558 | 250 / 525 | 0 / 81 | 270 / 449 | 0 / 794 |
 | Events with a declared signature | 45 / 188 | 107 / 107 | 48 / 48 | 0 / 45 | 0 / 45 | 0 / 92 |
 | Events with the arguments where they are raised | 143 / 188 | 0 / 107 | 0 / 48 | 45 / 45 | 45 / 45 | 92 / 92 |
 | Slots with what they hand over read | 124 / 124 | 79 / 79 | 70 / 70 | none | 74 / 74 | 117 / 117 |
@@ -337,7 +337,7 @@ Names with the fact, of all names of that kind in the adapter.
 | Entries that expose something | 16 / 118 | 11 / 65 | 0 / 63 | 23 / 62 | 24 / 63 | 0 / 115 |
 | Entries with a two-way binding | 49 / 118 | 8 / 65 | 30 / 63 | 0 / 62 | 0 / 63 | 18 / 115 |
 | Entries with a message to the developer | 8 / 118 | 0 / 65 | 0 / 63 | 0 / 62 | 0 / 63 | 2 / 115 |
-| Entries with a note about the adapter | 39 / 118 | 14 / 65 | 10 / 63 | 4 / 62 | 8 / 63 | 49 / 115 |
+| Entries with a note about the adapter | 42 / 118 | 16 / 65 | 12 / 63 | 5 / 62 | 10 / 63 | 49 / 115 |
 | Entries with a deprecated name | 4 / 118 | 3 / 65 | 3 / 63 | 3 / 62 | 3 / 63 | 3 / 115 |
 
 ### Not read

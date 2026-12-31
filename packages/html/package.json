@@ -1,8 +1,10 @@
 {
   "name": "@ispa-tech/element-html",
-  "version": "2026.12.25",
+  "version": "2026.12.26",
   "description": "iSPA Element for plain HTML: one stylesheet and one script, no framework and no build step.",
   "license": "MIT",
+  "homepage": "https://element.ispa.tech",
+  "bugs": "https://github.com/iSPA-tech/ispa-element/issues",
   "type": "module",
   "files": [
     "dist",

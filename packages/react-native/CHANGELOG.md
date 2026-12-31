@@ -1,5 +1,18 @@
 # @ispa-tech/element-react-native
 
+## 2026.12.26
+
+### Patch Changes
+
+- 82c2c93: The npm page of each package links to the documentation and to the issue tracker.
+- Updated dependencies [bf2dda5]
+- Updated dependencies [e373e1a]
+- Updated dependencies [e373e1a]
+- Updated dependencies [82c2c93]
+- Updated dependencies [af60899]
+- Updated dependencies [e373e1a]
+  - @ispa-tech/element-core@2026.12.26
+
 ## 2026.12.25
 
 ### Patch Changes

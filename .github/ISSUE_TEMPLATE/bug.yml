@@ -1,0 +1,49 @@
+name: Bug report
+description: A component behaves wrongly, sends wrong data, or does not install.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste passwords, tokens, or data of real people.
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter
+      options: [Vue, Laravel Blade, React, Svelte, Astro, Plain HTML, Shopify, React Native, Flutter, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: iSPA Element version
+      description: The exact number from your lockfile, not the range in package.json or composer.json.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Framework, browser and system
+      placeholder: Vue 3.5, Chrome on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: A link to a small repository or an online editor, or the shortest code that shows the fault on a new project.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you expected and what happened
+      description: Add the errors of the browser console and of the server.
+    validations:
+      required: true

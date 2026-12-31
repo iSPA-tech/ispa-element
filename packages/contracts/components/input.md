@@ -57,7 +57,13 @@ A text field for one line. `v-model` holds its text.
 - `change` and `input` carry the native event, on every keystroke: a page that
   reads `$event.target.value` keeps working.
 - While an input method composes (Vietnamese Telex, pinyin), nothing is emitted until the composition ends. The field keeps the
-  text being composed when it renders again, and an Enter that confirms the composition is not a search.
+  text being composed when it renders again, and an Enter that confirms the composition is not a search. A field that loses the focus
+  in the middle of a word emits the text as it is. In React `onChange` runs on every keystroke, as React does it, and `onPressEnter`
+  and `onSearch` leave out the Enter of the input method.
+  Limit in Vue: a submit in the middle of a composition with the focus still in the field, as by `requestSubmit()` in a script, sends the text from before it.
+- A keyboard without a composition (UniKey, the Vietnamese keyboard of macOS in some fields) corrects a word by erasing and typing: each step is
+  an event of its own. A page that searches on `input` waits a moment, or drops the answers of older texts.
+- The text is never rewritten to another Unicode form: what was pasted is what is sent.
 - `pressEnter` carries the keyboard event. With `type="search"`, Enter, the search button and the clear button
   also emit `search` with the text.
 - `defaultValue` is the starting text when no value is bound.

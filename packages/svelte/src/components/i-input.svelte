@@ -5,10 +5,10 @@
 <script lang="ts">
   import '../base.ts'
   import '@ispa-tech/element-css/input.css'
-  import { bemClasses, CLOSE_ICON, inputRecipe } from '@ispa-tech/element-core'
+  import { bemClasses, CLOSE_ICON, inputRecipe, isImeKey } from '@ispa-tech/element-core'
   import type { Snippet } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import { behave } from '../behaviour.svelte.ts'
+  import { behave, restored } from '../behaviour.svelte.ts'
   import { getTexts } from '../texts.ts'
 
   /** `class` and `style` go to the root; every other attribute goes to the input. */
@@ -48,9 +48,10 @@
     }),
   )
   const parts = $derived(look.parts)
-  const length = $derived([...String(value ?? '')].length)
+  const length = $derived([...new Intl.Segmenter().segment(String(value ?? ''))].length)
   const find = () => onsearch?.(String(value ?? ''))
   behave()
+  restored(() => input, () => value, () => (value = input!.value))
 </script>
 
 {#snippet part(content: string | Snippet)}{#if typeof content === 'string'}{content}{:else}{@render content()}{/if}{/snippet}
@@ -70,7 +71,7 @@
       bind:this={input}
       onkeydown={(event) => {
         onkeydown?.(event)
-        if (event.key === 'Enter' && !event.isComposing) find()
+        if (event.key === 'Enter' && !isImeKey(event)) find()
       }}
     />
     {#if allowClear}

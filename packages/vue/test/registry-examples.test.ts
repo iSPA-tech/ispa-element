@@ -41,6 +41,17 @@ const shows: Record<string, () => void | Promise<void>> = {
     expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Only posts that are published.')
   },
   empty: () => expect(document.body.textContent).toMatch(/No orders yet[\s\S]*Create an order/),
+  confirm: async () => {
+    document.querySelector('button')!.click()
+    await vi.waitFor(() => expect(document.querySelector('dialog')!.textContent).toContain('Delete this post?'))
+    ;[...document.querySelectorAll<HTMLButtonElement>('dialog button')].find((one) => one.textContent!.trim() === 'Delete')!.click()
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Posts: 0'))
+  },
+  toast: async () => {
+    document.querySelector('button')!.click()
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Saved'))
+  },
+  'theme-switch': () => expect(document.querySelectorAll('[role="radio"]')).toHaveLength(3),
 }
 
 afterEach(() => {
@@ -56,7 +67,8 @@ describe('the examples of the registry', () => {
   it.each(Object.entries(shows))('%s runs without a warning', async (name, check) => {
     const said = [vi.spyOn(console, 'warn'), vi.spyOn(console, 'error')]
     const wrapper = mount(examples[`./examples/${name}.vue`]!.default, { attachTo: document.body })
-    await nextTick()
+    // Vue drops an event of the millisecond in which its listener was attached.
+    await new Promise((resolve) => setTimeout(resolve, 5))
     await check()
     expect(said.flatMap((spy) => spy.mock.calls)).toEqual([])
     wrapper.unmount()

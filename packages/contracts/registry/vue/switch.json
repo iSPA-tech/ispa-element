@@ -133,7 +133,7 @@
  "aliases":[],
  "unsupported_values":{},
  "setup":{
-  "install":["npm install @ispa-tech/element-vue @ispa-tech/element-tokens"],
+  "install":["npm install --save-exact @ispa-tech/element-vue @ispa-tech/element-tokens dayjs"],
   "code":[
    "@import \"tailwindcss\";\n@import \"@ispa-tech/element-tokens\";\n@import \"@ispa-tech/element-tokens/dark-variant.css\";\n@source \"../node_modules/@ispa-tech/element-vue/dist\";"
   ],

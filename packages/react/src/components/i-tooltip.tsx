@@ -5,7 +5,7 @@
  * Needs: @ispa-tech/element-css/tooltip.css, and once per page @ispa-tech/element-css/tokens.css.
  * Docs: https://element.ispa.tech/components/tooltip
  */
-import { anchorTo, bemClasses, tooltipRecipe, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, bemClasses, tooltipRecipe, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../cx'
@@ -110,7 +110,7 @@ export function ITooltip({ children, title, placement = 'top', open, onOpenChang
   useEffect(() => {
     if (!shown) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
+      if (event.key !== 'Escape' || event.defaultPrevented || isImeKey(event)) return
       // Used up here, so a dialog around the trigger stays open: the next Escape is for the dialog.
       event.preventDefault()
       set(false)

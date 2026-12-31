@@ -23,7 +23,7 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 - Give the form item `html-for` and the control the same `id`, so that the label is tied to the field. [6]
 - Give `method="put"` (or `patch`, `delete`) on `x-ispa::form`: it writes the CSRF token and the `_method` field itself, so do not add `@csrf` or `@method` again. [9]
 - Fields post under `name` without JavaScript and refill from `old()`. [6]
-- After 2026.12.24: `send-once` stops a second submit, `form-key` keeps forms with the same field names apart, `error-bag` names the bag to read. `lookup pattern send-once`, `lookup pattern same-field-names`. [9]
+- From 2026.12.25: `send-once` stops a second submit, `form-key` keeps forms with the same field names apart, `error-bag` names the bag to read. `lookup pattern send-once`, `lookup pattern same-field-names`. [9]
 
 ## Svelte and Astro
 
@@ -31,7 +31,11 @@ Check `lookup show form`, `show form-item` and the field components first. The a
 
 ## Saving
 
-While a submit button of a Vue or React form is `loading`, the form is not sent again, also by Enter or `requestSubmit()`. In Blade, `send-once` does this after 2026.12.24. Set `loading` when the request starts and clear it when it ends. On failure keep the typed values and show the error. [2][4]
+While a submit button of a Vue or React form is `loading`, the form is not sent again, also by Enter or `requestSubmit()`. In Blade, `send-once` does this from 2026.12.25. Set `loading` when the request starts and clear it when it ends. On failure keep the typed values and show the error. [2][4]
+
+`formnovalidate` on a button skips the checks of the browser and of the pickers; `submit`, the rules of `IForm`, `loading` and `send-once` still work. `form.submit()` in a script raises no event and skips all of it: use `requestSubmit()`. The server validates every field and refuses duplicates in any case. `lookup contract form --body` has the table. [10]
+
+After Back the browser fills fields without an event. A field whose value the page holds (`v-model`, `value`, `x-model`) goes back to the page's value; the others keep what was typed. [10]
 
 ## Sources
 
@@ -44,3 +48,4 @@ While a submit button of a Vue or React form is `loading`, the form is not sent 
 7. packages/svelte/README.md
 8. packages/astro/README.md
 9. packages/blade/resources/views/components/form.blade.php (`lookup types form`)
+10. packages/contracts/components/form.md

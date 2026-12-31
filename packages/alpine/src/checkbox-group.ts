@@ -1,3 +1,4 @@
+import { onRestored } from '@ispa-tech/element-core'
 import { onFormReset } from './form-reset.ts'
 
 export type CheckboxGroupOptions = {
@@ -19,7 +20,8 @@ export function ispaCheckboxGroup(options: CheckboxGroupOptions = {}) {
   return {
     message: '',
     init(this: { $el: HTMLElement; sync: () => void }) {
-      stop = onFormReset(this.$el, () => this.sync())
+      const stops = [onFormReset(this.$el, () => this.sync()), onRestored(this.$el, () => this.sync())]
+      stop = () => stops.forEach((off) => off())
       this.$el.addEventListener('change', () => this.sync())
       this.sync()
     },

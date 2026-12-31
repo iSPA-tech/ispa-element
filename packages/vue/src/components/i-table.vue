@@ -163,6 +163,7 @@ const headerRows = computed<HeaderCellInfo[][]>(() => {
 })
 const fixedSide = (column: TableColumn) => (column.fixed === 'right' ? 'right' : column.fixed === true || column.fixed === 'left' ? 'left' : undefined)
 const anyFixedLeft = computed(() => visibleColumns.value.some((c) => fixedSide(c) === 'left'))
+const anyFixedRight = computed(() => visibleColumns.value.some((c) => fixedSide(c) === 'right'))
 const anyFixed = computed(() => visibleColumns.value.some((c) => fixedSide(c)))
 
 // ---------------------------------------------------------------- sorting
@@ -419,6 +420,7 @@ const ping = ref({ left: false, right: false })
 const widthOf = (column: TableColumn) => (column.width === undefined ? undefined : cssLength(column.width))
 let tableStyleNames: string[] = []
 let bodyStyleNames: string[] = []
+let fixedNames: string[] = []
 const colStyleNames = new WeakMap<HTMLElement, string[]>()
 
 // A cut cell can be focused or tapped, and then wraps to show its whole text.
@@ -473,6 +475,7 @@ function layout() {
     offsets.set(i, { right: `${right}px` })
     right += measure(cells[i]!, i)
   }
+  if (scrollEl.value) fixedNames = applyImportant(scrollEl.value, { ...(left ? { '--i-table-fixed-left': `${left}px` } : {}), ...(right ? { '--i-table-fixed-right': `${right}px` } : {}) }, fixedNames)
   for (const row of [...table.rows] as HTMLTableRowElement[]) {
     if (row.dataset.part === 'expanded-row' || row.dataset.part === 'empty-row') continue
     ;([...row.cells] as HTMLElement[]).forEach((cell, i) => {
@@ -504,6 +507,9 @@ const lastLeft = computed(() => {
   return last
 })
 const firstRight = computed(() => visibleColumns.value.findIndex((c) => fixedSide(c) === 'right'))
+// The browser does not know what the fixed columns cover. With the scroll padding it brings a control that gets the focus out from behind them. A control in a
+// fixed column is in sight already: without the padding the table does not move for it.
+const scrollPadding = computed(() => [anyFixedLeft.value || selection.value?.fixed ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pl-(--i-table-fixed-left)' : '', anyFixedRight.value ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pr-(--i-table-fixed-right)' : ''])
 const fixedClass = (column: TableColumn, index: number) => {
   const side = fixedSide(column)
   if (!side) return ''
@@ -526,7 +532,7 @@ defineExpose({ selectedRowKeys: selectedKeys })
   <div ref="rootEl" class="i-table clear-both max-w-full" :data-size="size" :aria-busy="skeletonOn ? 'true' : undefined">
     <ISpin :spinning="spinning && !skeletonOn">
       <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
-        <div ref="scrollEl" class="overflow-x-auto" data-part="scroll" @scroll.passive="onScroll">
+        <div ref="scrollEl" class="overflow-x-auto" :class="scrollPadding" data-part="scroll" @scroll.passive="onScroll">
           <table ref="tableEl" class="w-full border-separate border-spacing-0 text-start">
             <colgroup>
               <col v-if="hasExpandColumn" data-width="48px" />

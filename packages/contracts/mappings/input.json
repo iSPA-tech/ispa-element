@@ -25,7 +25,7 @@
       "concept": "Enter was pressed", "kind": "event", "contract": "pressEnter",
       "adapters": {
         "react": {"status": "renamed", "kind": "event", "name": "onPressEnter", "evidence": ["source: onPressEnter?.(event)"]},
-        "svelte": {"status": "different", "kind": "event", "name": "onkeydown", "evidence": ["source: if (event.key === 'Enter' && !event.isComposing) find()"], "note": "There is no event for Enter alone: look at the key in `onkeydown`."},
+        "svelte": {"status": "different", "kind": "event", "name": "onkeydown", "evidence": ["source: if (event.key === 'Enter' && !isImeKey(event)) find()"], "note": "There is no event for Enter alone: look at the key in `onkeydown`."},
         "html": {"status": "unknown"},
         "astro": {"status": "unknown"},
         "blade": {"status": "unknown"}

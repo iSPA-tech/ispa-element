@@ -40,10 +40,11 @@
     $describedby = collect([$attributes->get('aria-describedby'), $field['describedby']])->filter()->implode(' ') ?: null;
     // HTML drops a line break right after the opening tag, so a text that starts with one gets one more (in the markup below).
     $alpine = $showCount ? array_filter(['x-on:input' => 'text = $event.target.value']) : [];
-    $data = '{ text: '.\Illuminate\Support\Js::from($text).', limit: '.\Illuminate\Support\Js::from($limit).','
+    // The text that is in the field: a browser that opens the page again puts it back and sends no event.
+    $data = '{ init() { this.read(); this.$nextTick(() => this.read()) }, read() { this.text = this.$root.querySelector(\'textarea\').value }, text: \'\', limit: '.\Illuminate\Support\Js::from($limit).','
         .' count() { const n = typeof Intl.Segmenter === \'function\' ? [...new Intl.Segmenter(undefined, { granularity: \'grapheme\' }).segment(this.text)].length : [...this.text].length; return this.limit === null ? String(n) : n + \' / \' + this.limit } }';
 @endphp
-<span {{ $attributes->only(['class', 'style'])->class(['i-textarea relative block min-w-0 text-sm', $width])->merge($showCount ? ['x-data' => $data, 'x-on:reset.document' => "setTimeout(() => text = \$root.querySelector('textarea').value)"] : []) }}>
+<span {{ $attributes->only(['class', 'style'])->class(['i-textarea relative block min-w-0 text-sm', $width])->merge($showCount ? ['x-data' => $data, 'x-on:reset.document' => 'setTimeout(() => read())', 'x-on:pageshow.window' => 'setTimeout(() => read())'] : []) }}>
     <span class="block rounded-lg {{ Support::FIELD_BOX }} {{ $tone }} {{ $disabled ? Support::FIELD_DISABLED : '' }}" data-part="field" data-focus-ring>
         <textarea {{ $attributes->except(['class', 'style'])->class(['block w-full min-w-0 bg-transparent px-[11px] py-[5px] leading-[22px] text-inherit outline-none placeholder:text-ink-faint disabled:cursor-not-allowed', Support::NATIVE_CONTROL_RESET, $autoSize ? 'field-sizing-content resize-none' : 'resize-y'])->merge(array_filter([
             'id' => $id,

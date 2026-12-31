@@ -7,7 +7,7 @@ vi: [khoảng ngày đang chọn dở, chưa bấm ok đã lưu, chọn dở khi
 
 ## Dependencies
 
-- Pickers with an **OK** button: range with `show-time`, time range, date with `show-time`, time. After 2026.12.24, every web adapter.
+- Pickers with an **OK** button: range with `show-time`, time range, date with `show-time`, time. From 2026.12.25, every web adapter.
 
 ## Behaviour
 
@@ -23,4 +23,4 @@ vi: [khoảng ngày đang chọn dở, chưa bấm ok đã lưu, chọn dở khi
 ## Common mistakes
 
 - A Cancel button of the page that only closes: a press on it commits first, so write the old value back.
-- Expecting `formnovalidate` or `form.submit()` to be checked: they are not.
+- Expecting a check with `formnovalidate`: the event comes, the pickers are not asked. `form.submit()` raises no event at all. The server checks both.

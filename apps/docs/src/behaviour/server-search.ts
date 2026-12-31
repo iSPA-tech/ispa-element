@@ -1,6 +1,6 @@
 // What the pages of packages/gate/src/server-search.spec.ts share: a server that answers when the test says so.
 export type Person = { value: string; label: string }
-const NAMES = ['Anna', 'Alan', 'Abby', 'Bob', 'Bella']
+const NAMES = ['Anna', 'Alan', 'Abby', 'Bob', 'Bella', 'Đặng Thị Ngọc Hân', 'Nguyễn Minh Vương']
 /** What the server finds. A text that no name holds has an empty answer. */
 export const find = (query: string): Person[] => NAMES.filter((name) => name.toLowerCase().includes(query.trim().toLowerCase())).map((name) => ({ value: name.toLowerCase(), label: name }))
 
@@ -18,6 +18,8 @@ export interface SearchWindow {
   same: (query: string) => void
   /** The request fails: loading ends and the options stay. */
   fail: () => void
+  /** The field leaves the page. */
+  leave: () => void
 }
 export const tools = window as unknown as SearchWindow
 tools.asked = []

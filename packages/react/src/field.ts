@@ -1,6 +1,7 @@
 'use client'
 
 // What the form controls share: what a form item tells the control inside it, and a few hooks of a native control.
+import { onRestored } from '@ispa-tech/element-core'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react'
 
 export interface FieldContextValue {
@@ -96,6 +97,26 @@ export function useFormReset(el: RefObject<HTMLElement | null>, fn: () => void) 
   }, [el])
 }
 
+/**
+ * Call `put` with the native controls in `el` that a browser put its own values into when it opened the page again: when React takes the HTML of a
+ * server over (then with all of them, for it cannot be told), and until the page is shown. A page that is opened in the ordinary way has none. A control whose value the page holds writes that value back, so what is shown and sent is what the
+ * page has; a control without one is read again.
+ */
+export function useRestored(el: RefObject<HTMLElement | null>, put: (changed: Element[]) => void) {
+  const latest = useRef(put)
+  useBrowserLayoutEffect(() => void (latest.current = put))
+  useEffect(() => (el.current ? onRestored(el.current, (changed) => latest.current(changed), true) : undefined), [el])
+}
+/** The same for boxes and radios: `isChecked` says what the page holds for one, or nothing when the page does not hold it, or it is no control of this component. */
+export function useRestoredBoxes(el: RefObject<HTMLElement | null>, isChecked: (input: HTMLInputElement) => boolean | undefined) {
+  useRestored(el, (changed) => {
+    for (const input of changed as HTMLInputElement[]) {
+      const on = isChecked(input)
+      if (on !== undefined && input.checked !== on) input.checked = on
+    }
+  })
+}
+
 /** The text of a native field, for what is drawn beside it: a count or a clear button. The field itself stays the page's. */
 export function useFieldText(el: RefObject<HTMLInputElement | HTMLTextAreaElement | null>, value: unknown, defaultValue: unknown) {
   const [text, setText] = useState(() => String(value ?? defaultValue ?? ''))
@@ -103,6 +124,12 @@ export function useFieldText(el: RefObject<HTMLInputElement | HTMLTextAreaElemen
   // After every render: a form library writes the element through its ref, without an event.
   useBrowserLayoutEffect(() => void read())
   useFormReset(el, read)
+  // A person who types while React starts has the field: nothing is written to it.
+  useRestored(el, () => {
+    const own = String(value ?? '')
+    if (value !== undefined && el.current && el.current !== document.activeElement && el.current.value !== own) el.current.value = own
+    read()
+  })
   return [value === undefined ? text : String(value ?? ''), setText] as const
 }
 

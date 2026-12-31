@@ -18,6 +18,7 @@ The first submit goes to the server. The next ones are stopped until the page is
 - What is not sent does not hold the form: a field that the browser refuses, and a submit that a listener prevents.
 - Each form is held by itself.
 - Back in the browser, the form can be sent again.
+- A button with `formnovalidate`, such as "Save as draft", skips the checks of the browser and nothing else: it is sent once too.
 - When the page asks whether to leave it (`beforeunload`) and the person stays, the form can be sent again.
 - Without JavaScript the form posts as always.
 
@@ -128,6 +129,14 @@ For a cell in a file of its own, include it (`@include('requests.actions')` sees
 ```
 
 The control sees such a write only when the value changes by it. If the person has emptied `due` before, `due = ''` changes nothing, and the reset brings the first value back. So a button that clears the filters whatever they hold is no reset: `<x-ispa::button x-on:click="due = ''; state = ''">`.
+
+## Back, reload and autofill
+
+After Back, and in Firefox after a reload, the browser puts what was typed into the fields again and sends no event. A component without `x-model` takes it over: the count, the track of a slider and the mark of a chip fit the field. With `x-model` the value of the page is written back into the field.
+
+A switch, a select, a picker, a cascader, a tree and an order list post through a hidden input. They start with the value that the server gave, and show that one. To keep a choice over Back, store it on the server or in the address, as a filter does.
+
+An error that the server wrote beside a field stays there until the next request, also when the browser puts a corrected text back.
 
 ## Limits of a number that the server has to report
 

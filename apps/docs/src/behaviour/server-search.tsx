@@ -18,6 +18,8 @@ export default function ServerSearch() {
     setLoading(false)
   }
   tools.fail = () => setLoading(false)
+  const [here, setHere] = useState(true)
+  tools.leave = () => setHere(false)
   const shared = {
     'aria-label': 'Person',
     showSearch: true,
@@ -31,7 +33,7 @@ export default function ServerSearch() {
       setLoading(true)
     },
   }
-  return (
+  return here && (
     <form
       onSubmit={(event) => {
         event.preventDefault()

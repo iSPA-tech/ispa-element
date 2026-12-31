@@ -1,4 +1,4 @@
-import { anchorTo, isUnderDialog, ownPanel, type Placement } from '@ispa-tech/element-core'
+import { anchorTo, isUnderDialog, ownPanel, type Placement, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
 import { useTriggerElement } from './composables/trigger'
 
@@ -171,6 +171,7 @@ export function useFloatingPanel(options: FloatOptions) {
     set(false)
   }
   const onKey = (event: KeyboardEvent) => {
+    if (isImeKey(event)) return
     if (event.key === 'Escape') {
       // A dialog over the panel is the layer on top: the key is for it.
       if (panel && isUnderDialog(panel, event)) return

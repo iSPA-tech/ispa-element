@@ -1,6 +1,6 @@
 {
   "name": "@ispa-tech/element-astro",
-  "version": "2026.12.25",
+  "version": "2026.12.26",
   "description": "iSPA Element for Astro: components that write plain HTML, with one stylesheet and one small script.",
   "keywords": [
     "astro",
@@ -8,6 +8,8 @@
     "withastro"
   ],
   "license": "MIT",
+  "homepage": "https://element.ispa.tech",
+  "bugs": "https://github.com/iSPA-tech/ispa-element/issues",
   "type": "module",
   "files": [
     "src"

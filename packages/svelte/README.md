@@ -31,6 +31,10 @@ There is nothing else to set up. Each component brings its own stylesheet, and V
 - **Modal and drawer** also open with a button that has `commandfor="<id>"` and `command="show-modal"`. A handler of `onok` that returns `false`, or a promise that gives `false`, keeps the modal open; the button is busy until the promise is done. Until then, and while `confirmLoading` is on, Cancel, the button in the corner, Escape and the dark area do not close the dialog; `open = false` of the page does.
 - **Forms.** Every field sends its value by `name`, so a form action of SvelteKit reads it from `request.formData()`.
 
+A reset by the browser (`<button type="reset">`) empties the fields that a page binds, because Svelte writes no first values into the HTML it takes over. Put your own back in `onreset`: `<IForm onreset={() => setTimeout(() => (draft = { ...saved }))}>`.
+
+After Back the browser puts the old texts into the fields and sends no event; the bindings take them over.
+
 `IForm` checks its fields with the rules of the browser and writes the message under the field:
 
 ```svelte

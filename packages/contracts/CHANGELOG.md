@@ -1,5 +1,29 @@
 # @ispa-tech/element-contracts
 
+## 2026.12.26
+
+### Minor Changes
+
+- af60899: Tree whose children load later: `parentKeys` gives the parent of each checked key that is not loaded. The parent then shows as half checked, and clearing it takes the key away. Without it such a key stays checked, as before: in a tree of permissions, a right that the person cleared with its parent was sent again. `data-unplaced` on the tree, and `unplacedKeys` in the `check` event of Vue and React, now say that such keys are there. In `<ispa-tree>` a hidden input with `data-part="unloaded"` in an item holds such a key. Blade has the prop `parent-keys`, which takes `pluck('parent_id', 'id')`, and its `check` event has the keys that are not loaded also without a `name`.
+
+### Patch Changes
+
+- bb1caf8: Blade table: `data-source` takes a Laravel paginator. Its items are the rows; a `LengthAwarePaginator` also gives the total, the page size, the current page and the page name when `pagination` does not. A `Paginator` or `CursorPaginator` has no total, so no page numbers are drawn. Before, a paginator drew ten empty rows and no error.
+- bf2dda5: **After Back, and in Firefox after a reload, a field no longer shows one value and sends another.** A browser that opens a page again puts the old values into the fields of server HTML and sends no event for it.
+  
+  - HTML, Astro, Svelte, Blade without `x-model` and React and Vue with only `defaultValue` take the restored value over: the count, the clear button, the track of a slider, the row of a list, the chips and the mark of a strip fit the field again.
+  - Vue, React with `value` and Blade with `x-model` write the value of the page back into the field.
+  - Blade: a switch, a select, a picker and the others that post through a hidden input start with the value of the server, shown and sent.
+  - Nothing of this happens on a page that is opened in the ordinary way, nor for a control that the browser did not change: a value whose option or limit comes later stays, and controls of the page inside a group are left alone.
+  - No `input` or `change` is raised for it, so a filter that submits on change does not submit after Back.
+  - Blade: a text or a number that was typed before the scripts had started is counted and can be cleared. The text of an input, a password too, no longer stands a second time in the markup.
+- e373e1a: An Enter or Escape that only ends a word of an input method (Vietnamese Telex, pinyin) no longer acts on the page, also in Safari, which sends that key after the word has ended. Until now it could choose an option, add a tag, take a suggestion, save an edited text, confirm a dialog, search, change the page of a pagination, or close a list, a picker, a popover, a tooltip or a dialog. Astro gets this through `element-html`, Blade through `element-alpine` and its input.
+- e373e1a: While an input method composes (Vietnamese Telex, pinyin), a select, an auto-complete and a cascader no longer ask the page at each step. The text shows and filters the listed options, and `search` (`onSearch` in React) comes when the word is finished, or when the text has stayed the same for 400 ms. Each text comes once. So a phone keyboard that composes every word still brings results to a person who stops and looks. An answer to the text before that arrives in between is not taken with Enter. The value of an auto-complete still follows each step. In Vue the text of an input or a textarea is no longer lost when the person leaves the field in the middle of a word and the browser does not end the composition first (Chromium does).
+- 82c2c93: The npm page of each package links to the documentation and to the issue tracker.
+- 06439d0: The contract of the form has a table of the ways to submit (a click, Enter, `requestSubmit()`, `novalidate`, `formnovalidate`, `form.submit()`) with what each one skips. The contracts of the button, the upload, the number field and the date picker no longer treat `formnovalidate` and `form.submit()` as the same.
+- dfa244e: `validate()` of a form no longer resolves with the value before while the focused field holds text that stands for another one: a number out of its limits, a text that is no number, a colour that was not taken yet, or a tag that was not entered. It rejects with an entry for the field and leaves the text as it is typed. A submit reads such text first, as before.
+- e373e1a: A name is found and compared by its letters and not by how their marks are stored. "Đặng" finds a name that is stored with its marks apart (NFD), in the select, the auto-complete and the cascader of Vue and Blade. `confirmText` accepts the same name in the other form, `optionsFor` takes a text that the server gave back in another form, and the character count of the Svelte and Astro input and textarea counts such a letter once. The text itself is passed on as it was typed.
+
 ## 2026.12.25
 
 ### Patch Changes

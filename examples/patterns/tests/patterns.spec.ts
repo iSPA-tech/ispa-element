@@ -224,14 +224,15 @@ for (const adapter of ['vue', 'react']) {
       await expect.poll(() => calls(page, 'search')).toContainEqual('')
       await axe(page)
       const combo = page.getByRole('combobox', { name: 'Person' })
-      const field = adapter === 'vue' ? combo : page.getByRole('textbox', { name: 'Search people' })
-      if (adapter === 'vue') await combo.click()
+      await combo.click()
       // The first answer is slower than the second and is dropped.
       await delayNext(page, 'search', 900)
-      await field.fill('briar')
+      await combo.fill('briar')
       await page.waitForTimeout(400)
-      await field.fill('cedar')
-      if (adapter === 'react') await combo.click()
+      await combo.fill('cedar')
+      // The rows on screen are for the older text: Enter takes none of them.
+      await combo.press('Enter')
+      await expect(page.getByText('Nobody chosen')).toBeVisible()
       await expect(page.getByRole('option', { name: 'Cedar Sample', exact: true })).toBeVisible()
       await page.waitForTimeout(900)
       await expect(page.getByRole('option', { name: 'Briar Sample', exact: true })).toHaveCount(0)
@@ -240,15 +241,19 @@ for (const adapter of ['vue', 'react']) {
       await combo.press('ArrowDown')
       await combo.press('Enter')
       await expect(page.getByText(/^Chosen: Cedar Sample/)).toBeVisible()
-      if (adapter === 'vue') {
-        // Opening the list may search by itself: the failure is armed afterwards.
-        await combo.click()
-        await page.waitForTimeout(400)
-      }
+      // The kept choice stands after the new rows: Enter takes the row that was searched for.
+      await combo.click()
+      await combo.fill('briar')
+      await expect(page.getByRole('option', { name: 'Briar Sample', exact: true })).toBeVisible()
+      await combo.press('Enter')
+      await expect(page.getByText(/^Chosen: Briar Sample/)).toBeVisible()
+      // Opening the list may search by itself: the failure is armed afterwards.
+      await combo.click()
+      await page.waitForTimeout(400)
       await failNext(page, 'search')
-      await field.fill('zzz')
+      await combo.fill('zzz')
       await expect(page.getByText('The search failed.', { exact: false }).first()).toBeVisible()
-      await expect(page.getByText(/^Chosen: Cedar Sample/)).toBeVisible()
+      await expect(page.getByText(/^Chosen: Briar Sample/)).toBeVisible()
       await axe(page)
       expect(errors).toEqual([])
     })

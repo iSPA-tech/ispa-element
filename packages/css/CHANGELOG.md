@@ -1,5 +1,11 @@
 # @ispa-tech/element-css
 
+## 2026.12.26
+
+### Patch Changes
+
+- 82c2c93: The npm page of each package links to the documentation and to the issue tracker.
+
 ## 2026.12.25
 
 ### Patch Changes

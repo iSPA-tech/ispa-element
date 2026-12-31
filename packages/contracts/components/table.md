@@ -85,6 +85,19 @@ body draws the leaves (a leaf inside a group can sort too). A cell shows the `bo
 `@ispaCell('key') ... @endIspaCell` inside the tag is the `bodyCell` slot of one column: any Blade, drawn for every row with `$record`, `$value` and `$index`, and with the variables of the
 page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. It wins over the `cells` prop, functions by column key whose result is escaped unless it is `Htmlable`, as a view is.
 
+## Server pages in Blade
+
+`data-source` takes a Laravel paginator as it is, and its items are the rows.
+
+```blade
+<x-ispa::table row-key="id" :columns="$columns" :data-source="$posts" />
+```
+
+A `LengthAwarePaginator` (`paginate()`) also gives the total, the page size, the current page and the name of the page parameter, so `pagination` can
+be left out. A key that `pagination` does give wins, and `false` draws none. A `Paginator` or a `CursorPaginator` (`simplePaginate()`,
+`cursorPaginate()`) has no total: the table draws the rows and no page numbers, and `{{ $posts->links() }}` under it gives previous and next.
+This starts with 2026.12.26; before it, pass `$posts->items()` with `total` and `pageSize`.
+
 ## Behaviour
 
 - **Pagination.** Ten records a page unless `pagination` is `false`. With a `total` above the number of records
@@ -107,7 +120,10 @@ page. `{{ }}` escapes as everywhere. Outside the tag of a table it is an error. 
 - **Cut cells.** A cell of an `ellipsis` column that is cut can take the focus; it then wraps to show its whole text.
 - **Expansion.** The `expandedRowRender` slot adds a 48px expand column. Records with `children` are tree rows,
   indented 15px a level, with the expand button in the first column.
-- **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled.
+- **Fixed columns** are sticky; a shadow shows on the edge while the table is scrolled. A control that gets the focus is scrolled out from behind them, by
+  `scroll-padding` as wide as the fixed columns of each side, and the table stays where it is for a control in a fixed column. Without a script, Blade uses
+  the pixel widths of the columns. The sides are those of the screen, also from right to left. A page that makes cells sticky itself, as in an adapter
+  without `fixed`, sets the scroll padding itself.
 - **Empty.** `i-empty` in its simple look with 32px margins, the
   `locale.emptyText` text, or the `emptyText` slot.
 - **Loading.** While `loading` shows the spinner, the table stays in place, dimmed and `inert`: nothing in it takes a

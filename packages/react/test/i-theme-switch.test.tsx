@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { applyTheme } from '@ispa-tech/element-core'
+import * as core from '@ispa-tech/element-core'
 import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IspaProvider, IThemeSwitch } from '../src'
+import { applyTheme, IspaProvider, IThemeSwitch, readTheme } from '../src'
 
 const errors = vi.spyOn(console, 'error')
 let dark = false
@@ -96,4 +96,8 @@ describe('IThemeSwitch', () => {
     expect(screen.getByRole('radiogroup', { name: 'Giao diện' })).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'Tối' }).title).toBe('Tối')
   })
+})
+
+it('gives the two functions of the core that apply the theme at start-up', () => {
+  expect([applyTheme, readTheme]).toEqual([core.applyTheme, core.readTheme])
 })

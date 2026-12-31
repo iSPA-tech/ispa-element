@@ -6,7 +6,7 @@
   Docs: https://element.ispa.tech/components/date-picker
 -->
 <script setup lang="ts">
-import { addDays, datePickerRecipe, formatDate, pickerRecipe, recipeClasses, startOfDay, type Picker } from '@ispa-tech/element-core'
+import { addDays, datePickerRecipe, formatDate, pickerRecipe, recipeClasses, startOfDay, type Picker, isImeKey } from '@ispa-tech/element-core'
 import { computed, nextTick, ref, watch, type PropType } from 'vue'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import CalendarPanel from '../pickers/calendar-panel.vue'
@@ -190,7 +190,7 @@ function readText() {
   text.value = show(date)
 }
 function onKeydown(event: KeyboardEvent) {
-  if (off.value || event.isComposing) return
+  if (off.value || isImeKey(event)) return
   if (event.key === 'ArrowDown' && !event.altKey) {
     event.preventDefault()
     setOpen(true)

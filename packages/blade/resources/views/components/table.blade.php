@@ -14,6 +14,9 @@
   Pagination: `false` for none; left out, ten a page; an array like Vue (`pageSize`, `total`, `showSizeChanger`, `pageSizeOptions`, `showTotal`, `hideOnSinglePage`,
   `simple`, `size`, `position`, `disabled`, `showLessItems`, `current`, `param`, `sizeParam`). The page comes from the request (`?page=N`) and is cut from the data source
   when it holds every row; give `total` above the row count when the rows are already the page.
+  `data-source` may also be a Laravel paginator: its items are the rows. A `LengthAwarePaginator` (`paginate()`) gives the total, the page size, the
+  current page and the page name as well; a key in `pagination` wins over it, and `false` draws none. A `Paginator` or `CursorPaginator`
+  (`simplePaginate()`, `cursorPaginate()`) has no total, so no page numbers are drawn: put `{{ $rows->links() }}` under the table.
   Selection: `row-selection` is `true` or an array (`type` checkbox|radio, `selectedRowKeys`, `hideSelectAll`, `columnWidth`, `fixed`). Each row is a native checkbox
   named `{row-selection-name}[]` (default `selected`; a radio posts `{row-selection-name}`) whose value is the row key, so a plain form posts the checked keys.
   Cell content (the Vue `bodyCell` slot): write `@ispaCell('column-key') ... @endIspaCell` inside the tag, with any Blade in it. It is drawn for every row with
@@ -44,6 +47,9 @@
     'orderParam' => 'order',
 ])
 @php
+    use Illuminate\Contracts\Pagination\CursorPaginator;
+    use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+    use Illuminate\Contracts\Pagination\Paginator;
     use IspaTech\Element\Blade\Panels;
     use IspaTech\Element\Blade\Support;
     use IspaTech\Element\Blade\Tables;
@@ -81,6 +87,23 @@
         }
     }
     $orderOf = fn (array $column, int $index): ?string => $sortKey !== null && $sortKey === Tables::columnKey($column, $index) ? $sortOrder : null;
+    // A paginator: its items are the rows, and what it knows stands where `pagination` says nothing.
+    $paginator = $dataSource instanceof Paginator || $dataSource instanceof CursorPaginator ? $dataSource : null;
+    if ($paginator) {
+        $dataSource = $paginator->items();
+        $given = (array) ($pagination ?: []);
+        // Without a total there are no page numbers to draw.
+        if ($pagination !== false && ($paginator instanceof LengthAwarePaginator || isset($given['total']))) {
+            $pagination = $given + array_filter([
+                'total' => $paginator instanceof LengthAwarePaginator ? $paginator->total() : null,
+                'pageSize' => $paginator->perPage(),
+                'current' => $paginator instanceof Paginator ? $paginator->currentPage() : null,
+                'param' => method_exists($paginator, 'getPageName') ? $paginator->getPageName() : null,
+            ], fn ($value) => $value !== null);
+        } else {
+            $pagination = false;
+        }
+    }
     $pagination = $pagination === false ? false : (array) ($pagination ?? []);
     $pageParam = $pagination === false ? 'page' : ($pagination['param'] ?? 'page');
     $sortLink = function (array $column, int $index) use ($orderOf, $sortParam, $orderParam, $pageParam) {
@@ -99,7 +122,8 @@
         $asked = request()->integer($pagination['sizeParam'] ?? 'per_page', 0);
         // The size select writes the query: the size it offers wins over `pageSize`, which is then the first size.
         $offered = array_map('intval', (array) ($pagination['pageSizeOptions'] ?? [10, 20, 50, 100]));
-        if ($perPage <= 0 || (! empty($pagination['showSizeChanger']) && in_array($asked, $offered, true))) {
+        // A paginator has cut the rows already: the size in the query counts only when the server read it.
+        if ($perPage <= 0 || (! $paginator && ! empty($pagination['showSizeChanger']) && in_array($asked, $offered, true))) {
             $perPage = $asked;
         }
         $perPage = $perPage > 0 ? $perPage : 10;
@@ -190,6 +214,19 @@
             $right += Tables::pixels($leaves[$i]['width'] ?? null);
         }
     }
+    // The browser does not know what the fixed columns cover. With the scroll padding it brings a control that gets the focus out from behind them. A control
+    // in a fixed column is in sight already: without the padding the table does not move for it. Alpine measures the widths.
+    $anyFixedRight = collect($leaves)->contains(fn ($c) => Tables::fixedSide($c) === 'right');
+    $scrollClass = array_filter([
+        $sideways ? 'overflow-x-auto' : '',
+        $anyFixedLeft || $selectionSticky ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pl-(--i-table-fixed-left)' : '',
+        $anyFixedRight ? 'not-has-[:is(th,td).sticky:focus-within]:scroll-pr-(--i-table-fixed-right)' : '',
+    ]);
+    $scrollStyle = array_filter([
+        $scrollY !== null ? 'max-height:'.Tables::cssLength($scrollY).';overflow-y:auto' : '',
+        $left > 0 ? "--i-table-fixed-left:{$left}px" : '',
+        $right > 0 ? "--i-table-fixed-right:{$right}px" : '',
+    ]);
     $totalColumns = count($leaves) + ($hasSelection ? 1 : 0) + ($hasExpandColumn ? 1 : 0);
     $skeletonRows = max(1, min(10, $pagePart ? $pagePart['pageSize'] : 10));
     $spinning = (bool) $loading;
@@ -226,7 +263,7 @@
 <div {{ $attributes->class('i-table clear-both max-w-full')->merge(['id' => $id, 'data-size' => $size, 'x-data' => 'ispaTable', 'aria-busy' => $spinning ? 'true' : null]) }}>
     <x-ispa::spin :spinning="$spinning" class="expressive:[&>[data-part=overlay]]:hidden expressive:[&>[data-part=content]]:opacity-100">
         <div class="relative rounded-t-[10px] bg-surface text-sm/[1.5714285714285714] text-ink/88" data-part="container">
-            <div class="{{ $sideways ? 'overflow-x-auto' : '' }}" @if ($scrollY !== null) style="max-height:{{ Tables::cssLength($scrollY) }};overflow-y:auto" @endif data-part="scroll">
+            <div class="{{ implode(' ', $scrollClass) }}" @if ($scrollStyle) style="{{ implode(';', $scrollStyle) }}" @endif data-part="scroll">
                 <table class="w-full border-separate border-spacing-0 text-start" @if ($tableStyle) style="{{ implode(';', $tableStyle) }}" @endif>
                     <colgroup>
                         @if ($hasExpandColumn)<col style="width:48px">@endif

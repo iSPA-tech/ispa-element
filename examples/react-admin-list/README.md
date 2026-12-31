@@ -26,7 +26,7 @@ npm run test:browser              # starts its own dev server on port 4481
 | --- | --- | --- |
 | `@ispa-tech/element-react` | `2026.12.18` | The components |
 | `@ispa-tech/element-css` | `2026.12.18` | Their styles; an exact peer of the React package |
-| `@ispa-tech/element-tokens` | `^2026.12.18` | Design tokens for the Tailwind utilities of the layout |
+| `@ispa-tech/element-tokens` | `2026.12.18` | Design tokens for the Tailwind utilities of the layout |
 | `react`, `react-dom` | `^19` | |
 | `tailwindcss`, `@tailwindcss/vite` | `^4.3` | Layout utilities |
 | `react-router` | `^8.5` | Only for `routed/` and its tests |

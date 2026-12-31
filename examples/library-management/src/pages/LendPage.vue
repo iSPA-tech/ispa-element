@@ -58,22 +58,21 @@ const chosenReader = computed(() => (reader.data.value?.reader.id === model.read
 const chosenBook = computed(() => (book.data.value?.id === model.bookId ? book.data.value : null))
 
 /**
- * While a search runs, the rows of the previous one are not offered: Enter would choose a record the person did not
- * search for. With nothing typed, the chosen record stays among the options, so the field can show its label.
+ * With nothing typed, the chosen record is among the options: an address can name one that no search has shown yet, and
+ * the field needs its label. That rows of an older search cannot be chosen is the work of `options-for` in the fields.
  */
-function offered<T extends { id: string }>(typed: string, loading: boolean, rows: T[] | undefined, chosen: T | undefined) {
-  const found = loading ? [] : (rows ?? [])
+function withChosen<T extends { id: string }>(typed: string, found: T[] = [], chosen?: T) {
   return !typed && chosen && !found.some((row) => row.id === chosen.id) ? [chosen, ...found] : found
 }
 const readerOptions = computed(() =>
-  offered(readerText.value, readers.loading.value, readers.data.value?.rows, chosenReader.value?.reader).map((r) => ({
+  withChosen(readerText.value, readers.data.value?.rows, chosenReader.value?.reader).map((r) => ({
     value: r.id,
     label: r.name,
     description: `${r.card} · ${r.status === 'blocked' ? 'Blocked' : `${r.open} of ${LOAN_LIMIT} on loan`}`,
   })),
 )
 const bookOptions = computed(() =>
-  offered(bookText.value, books.loading.value, books.data.value?.rows, chosenBook.value ?? undefined).map((b) => ({
+  withChosen(bookText.value, books.data.value?.rows, chosenBook.value ?? undefined).map((b) => ({
     value: b.id,
     label: b.title,
     description: `${b.author} · ${b.available ? `${b.available} of ${b.copies} on the shelf` : 'no copy on the shelf'}`,
@@ -97,8 +96,19 @@ const rules = computed(() => ({
   due: [{ validator: async (_: unknown, value: unknown) => { const why = dueDateRefusal(model.borrowed, value, today()); if (why) throw new Error(why) } }],
 }))
 
+/**
+ * The value a field shows: nothing until the name of the chosen record is known, so that an address never puts an
+ * internal id in the field while the record loads, or when it did not load. The model keeps the choice.
+ */
+const shown = (id: string | undefined, options: { value: string }[]) => (options.some((option) => option.value === id) ? id : undefined)
+const lists = [readers, books, reader, book]
+const failedToLoad = computed(() => lists.some((list) => list.failed.value))
+const retry = () => lists.forEach((list) => list.failed.value && void list.reload())
+
 /** What pressing the button will do, or why it will not. */
 const summary = computed(() => {
+  if ((model.readerId && !chosenReader.value) || (model.bookId && !chosenBook.value))
+    return reader.failed.value || book.failed.value ? 'The reader or the book could not be loaded. Press Retry.' : 'Loading the reader and the book…'
   if (!chosenReader.value || !chosenBook.value) return 'Choose a reader and a book.'
   if (chosenReader.value.refusal || !chosenBook.value.available) return 'This loan cannot be made.'
   return `${chosenReader.value.reader.name} takes “${chosenBook.value.title}” until ${formatDay(model.due)}.`
@@ -175,17 +185,19 @@ async function returnedFromPanel() {
   <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <i-card>
       <div ref="root">
-        <LoadError v-if="readers.failed.value || books.failed.value" class="mb-4" message="The lists did not load." @retry="readers.reload(), books.reload()" />
+        <LoadError v-if="failedToLoad" class="mb-4" message="The lists did not load." @retry="retry" />
         <i-form ref="form" name="lend" :model="model" :rules="rules" layout="vertical" @finish="lend" @finish-failed="failed">
           <i-alert v-if="saveError" variant="danger" :message="saveError" class="mb-4" />
           <i-form-item label="Reader" name="readerId" required :help="chosenReader?.refusal ?? undefined" :validate-status="chosenReader?.refusal ? 'error' : undefined">
             <i-select
-              v-model="model.readerId"
+              :model-value="shown(model.readerId, readerOptions)"
+              @update:model-value="model.readerId = $event as string | undefined"
               show-search
               allow-clear
               :filter-option="false"
               :loading="readers.loading.value"
               :options="readerOptions"
+              :options-for="readers.answered.value"
               placeholder="Type a name or card number"
               :not-found-content="readers.loading.value ? 'Searching…' : 'No reader matches'"
               @search="readerText = $event"
@@ -194,12 +206,14 @@ async function returnedFromPanel() {
           </i-form-item>
           <i-form-item label="Book" name="bookId" required :help="bookTaken" :validate-status="bookTaken ? 'error' : undefined">
             <i-select
-              v-model="model.bookId"
+              :model-value="shown(model.bookId, bookOptions)"
+              @update:model-value="model.bookId = $event as string | undefined"
               show-search
               allow-clear
               :filter-option="false"
               :loading="books.loading.value"
               :options="bookOptions"
+              :options-for="books.answered.value"
               placeholder="Type a title, author or ISBN"
               :not-found-content="books.loading.value ? 'Searching…' : 'No book matches'"
               @search="bookText = $event"

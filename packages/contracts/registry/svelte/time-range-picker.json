@@ -79,7 +79,7 @@
    "size":{"type":"string","doc":"`xs`, `sm`, `base`, `md` or `lg`."},
    "status":{"type":"string","doc":"`error` or `warning`."},
    "style":{"type":"string | undefined | null"},
-   "value":{"type":"[ Date | null, Date | null ] | null","doc":"The start and the end."}
+   "value":{"type":"[ Date | null, Date | null ] | null","fallback":["null"],"doc":"The start and the end."}
   },
   "events":{
    "onchange":{"type":"(value: [ Date | null, Date | null ] | null) => void"},

@@ -56,6 +56,8 @@ export { IRadio, IRadioGroup, type IRadioGroupProps, type IRadioOption, type IRa
 export { IFormItem, type IFormItemProps } from './components/i-form-item'
 export { IModal, type IModalProps } from './components/i-modal'
 export { IThemeSwitch, type IThemeSwitchProps, type ThemeChoice } from './components/i-theme-switch'
+// The set-up of an application: apply the stored theme before the first render, without a dependency on the core package of its own.
+export { applyTheme, readTheme } from './theme-switch'
 export { IConfirm, type IConfirmProps } from './components/i-confirm'
 export { confirm, type ConfirmConfig, type ConfirmHandle } from './confirm'
 export { IToast, type IToastProps } from './components/i-toast'

@@ -1,3 +1,4 @@
+import { isImeKey, isTouched } from '@ispa-tech/element-core'
 import type { Magics } from './types.ts'
 
 type Value = number | string | null
@@ -67,7 +68,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
     return Number.isFinite(n) ? n : null
   }
 
-  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; repaint(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
+  type Ctx = Magics & { value: number | null; set(next: number | null): void; refresh(): void; repaint(): void; read(): void; typed(text: string): void; settle(): void; stepBy(direction: 1 | -1, factor?: number): void }
 
   return {
     value: toNumber(options.value),
@@ -86,9 +87,16 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       if (!input) return
 
       const field = input
-      const onInput = () => this.typed(field.value)
+      // The person may be faster than the scripts, and then no `focus` comes.
+      focused = document.activeElement === field
+      // Until the next key the text is ahead of the value that `x-model` brings.
+      let early = focused && isTouched(field)
+      const onInput = () => {
+        early = false
+        this.typed(field.value)
+      }
       const onKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Enter' && !event.isComposing) return this.settle()
+        if (event.key === 'Enter' && !isImeKey(event)) return this.settle()
         if (!keyboard || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
         event.preventDefault()
         this.stepBy(event.key === 'ArrowUp' ? 1 : -1, event.shiftKey ? 10 : 1)
@@ -99,7 +107,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
         focused = true
       }
       const onBlur = () => {
-        focused = false
+        focused = early = false
         this.settle()
       }
       const onClickUp = () => this.stepBy(1)
@@ -132,7 +140,7 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       // when it already says the new value (this also runs for the value typed here).
       this.$watch('value', () => {
         const typed = parse(field.value)
-        if (focused && (typed === null ? null : fix(typed)) === toNumber(this.value)) return this.refresh()
+        if (early || (focused && (typed === null ? null : fix(typed)) === toNumber(this.value))) return this.refresh()
         this.repaint()
       })
       this.refresh()
@@ -143,6 +151,17 @@ export function ispaInputNumber(options: InputNumberOptions = {}) {
       const text = plain(toNumber(this.value))
       if (input && input.value !== text) input.value = text
       this.refresh()
+    },
+
+    /** Take the number over that is in the field. The text is settled when the person leaves it, as after typing. */
+    read(this: Ctx) {
+      if (!input) return
+      const typed = parse(input.value)
+      if (input.value.trim() === '') this.value = null
+      else if (typed === null) return focused ? undefined : this.repaint()
+      else if (!focused || (typed >= min && typed <= max)) this.value = fix(clamp(typed))
+      if (focused) this.refresh()
+      else this.repaint()
     },
 
     /** Write the state to the markup: the announced value, and the buttons at the limits. */

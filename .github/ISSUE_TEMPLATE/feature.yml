@@ -1,0 +1,19 @@
+name: Feature request
+description: A screen needs something the library does not have.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are building
+      description: The screen and the task of the person who uses it.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+  - type: input
+    id: adapter
+    attributes:
+      label: Adapter and version

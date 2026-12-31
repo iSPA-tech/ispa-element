@@ -4,7 +4,7 @@ summary: Choose files, upload with progress and refuse bad ones early.
 en: [file upload, upload file, attach files, upload with progress]
 vi: [tải tệp lên, đính kèm tệp, tải ảnh lên]
 vue: [alert, button, upload]
-no_react: `@ispa-tech/element-react` 2026.12.24 has no upload component.
+no_react: `@ispa-tech/element-react` 2026.12.25 has no upload component.
 no_blade: Blade has `x-ispa::upload`, but no tested Blade pattern was written for it.
 ---
 

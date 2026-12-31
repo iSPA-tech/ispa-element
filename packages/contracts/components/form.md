@@ -81,7 +81,7 @@ Through a template ref:
   check is among them and was not checked. `finish` has no such values, so save those of `finish`.
   In Vue a date or time picker with [text that it did not accept](date-picker.md#text-that-is-not-accepted) makes it reject, because the model still holds the old value. A picker in an item without a
   name, or in none, is asked by a call without `names` only, and its entry in `errorFields` has the name `[]`. A picker that `v-if` took away is not asked: call `validate()` before a wizard changes the step.
-  In Vue a call reads the text of a date or time field first, also of the one that has the focus. It leaves the text of a number or colour field that has the focus as it is typed, and a tag that is typed in a select, and checks the value that the model holds; a submit reads those first too.
+  In Vue a call reads the text of a date or time field first, also of the one that has the focus. It leaves the text of a number or colour field that has the focus as it is typed, and a tag that is typed in a select, because the next key follows. When that text stands for another value than the one in the model (a number out of its limits, a text that is no number, a tag that was not entered), the call rejects with an entry for the field in `errorFields` and `outOfDate: false`, so a page that saves after `await validate()` cannot save the value before. The field itself shows no error, because a page can call this at each key: show the message of the entry, or let a save button submit the form, which reads the text first.
 - `resetFields(names?)` puts back the value each field had when it mounted and clears its message.
 - `clearValidate(names?)` clears the messages, in Vue also those of `setFieldErrors`.
 - `scrollToField(name)` scrolls the field into view.
@@ -263,6 +263,41 @@ When the `id` is itself a field of the form, an edit of it counts as another rec
 `getFieldErrors(names?)` gives what the fields show now, in the order of the page: `[{ name, errors, source }]`. `source` is `rule`, or `server` for an error of
 `setFieldErrors`. In a `computed` it follows the fields, so a page can build a summary of its own. A field whose rules run at this moment has no error of a rule.
 
+## Ways to submit
+
+What each way asks before the form is sent. "Native" is `required`, `type`, `min` and the like; "picker" is a date or time picker that refused its text; "rules" are those of the Vue `IForm`;
+"busy" is a submit button that is `loading`; "once" is `sendOnce` of Blade.
+
+| Way | `submit` event | Native | Picker | Rules | Busy | Once | Button in the data |
+|---|---|---|---|---|---|---|---|
+| Click on a submit button, also one outside the form with `form="<id>"` | yes | asked | asked | asked | stopped | held | its `name` and `value` |
+| Enter in a field | yes | asked | asked | asked | stopped, without an event | held | the first submit button of the form |
+| `requestSubmit()` | yes | asked | asked | asked | stopped | held | none, or the button given to it |
+| `novalidate` on the form | yes | **skipped** | asked | asked | stopped | held | as above |
+| A button with `formnovalidate` | yes | **skipped** | **skipped** | asked | stopped | held | its `name` and `value` |
+| `form.submit()` in a script | **no** | **skipped** | **skipped** | **skipped** | **not stopped** | **neither held nor counted** | none |
+
+- `formnovalidate` and `form.submit()` are not the same. The first is a real submit that leaves the checks of the browser out, for "Save as draft": handlers run, and a form cannot be sent twice with it.
+  The second goes past every listener, so nothing of this library or of the page can see it. Use `requestSubmit()` in a script.
+- An upload that is not finished behaves as a refused picker: where that is skipped, the form is sent without the file.
+- When a native check refuses, the browser raises no `submit` event, and neither does it for a picker without `novalidate`. With `novalidate`, and for a picker in a named item of the Vue `IForm`, the event comes and the submit is stopped after it. The rules of `IForm` run after the event and give `finishFailed`.
+- **The server checks everything again**, whatever the page does: each field, also those that a draft may leave empty, and the right to do it. Where a duplicate does harm it refuses the second request itself
+  (a unique index, or a key that is stored with the first request). A script, a second tab and a page without JavaScript pass by all of the above.
+
+## Values that the browser puts in
+
+A browser fills fields without a key press: a password manager, Back, and in Firefox a reload. For autofill it sends `input` and `change`, and every field takes the value. When it opens a page again it sends **no** event, so
+the components look themselves, and what is shown, sent and held is one value:
+
+- **The native control holds the value** (HTML, Astro, Svelte, Blade without `x-model`, React and Vue with only `defaultValue`): the restored value stays, and a count, a track or a chosen row is drawn for it.
+- **The page holds the value** (`v-model`, `x-model`, `value` in React): the page's value is written back into the field. To keep what was typed, the page stores its own draft.
+- A control that posts through a hidden input (switch, select, pickers and tree in Blade) starts with the value of the server again. So does a password: no browser puts it back.
+- Only a control that the browser changed is touched, and only on a page that was opened again. A page that is opened in the ordinary way stays as it is: a value whose option, node or limit comes later, or is gone, stays in the model,
+  and a field that the person is typing in while the scripts start is neither rewritten nor settled. A field that has the focus at that moment after Back keeps the text of the browser until the next key.
+- No `input`, `change` or `submit` is raised for it, so a filter that submits on change does not submit after Back. An error that the server wrote beside a field stays until the next submit.
+- A page from the back and forward cache comes back as it was left, with its values and messages.
+- Vue and a React `value` do not read what stands in a field before their script has started: an early autofill in HTML of a server is lost. Give a login form in React `defaultValue`, and let the script draw it in Vue.
+
 ## Error summary
 
 With `errorSummary`, a failed submit puts a box at the top of the form. Its heading (`ispa.form.error-summary`,
@@ -287,7 +322,7 @@ visible field of that name, else the focusable part of the element with `data-fi
 Three props that only the Blade form has. The guide `packages/blade/docs/forms.md` has a controller and a view.
 
 - `sendOnce` (default `false`): the first submit is sent and the next ones are stopped until the page is replaced, by whatever way they come (a click, Enter,
-  `requestSubmit()`); `form.submit()` raises no event and is not stopped. Nothing is disabled, so the pressed button keeps its name and value. The validation of the
+  `requestSubmit()`, a button with `formnovalidate`); `form.submit()` raises no event and is neither stopped nor counted. Nothing is disabled, so the pressed button keeps its name and value. The validation of the
   browser and a submit that a listener prevents do not hold the form, and neither does a button with `formmethod="dialog"`. A page from the back and forward cache can send
   again, and so can one that the person did not leave after all when it asked (`beforeunload`). `1` and `0` are on and off. A larger number opens the form after that many milliseconds, for an answer that leaves the page in place; an answer in a frame of the page opens it when the frame has loaded,
   one in another tab after one second. A page that sends the form itself dispatches `ispa-send-wait` with its promise as `detail`: the form is held until that settles. `ispa-send-again` opens it at

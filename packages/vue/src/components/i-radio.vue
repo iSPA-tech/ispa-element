@@ -10,6 +10,7 @@ import { radioRecipe, recipeClasses } from '@ispa-tech/element-core'
 import { NATIVE_CONTROL_RESET } from '../control-size'
 import { computed, inject, ref, useAttrs, type PropType } from 'vue'
 import { RADIO_GROUP, type ChoiceValue } from '../choice-group'
+import { useRestoredBoxes } from '../form-restored'
 
 // class and style go to the label; every other attribute goes to the native radio.
 defineOptions({ name: 'IRadio', inheritAttrs: false })
@@ -31,6 +32,7 @@ const group = inject(RADIO_GROUP, null)
 const input = ref<HTMLInputElement | null>(null)
 
 const isChecked = computed(() => (group ? group.value() === props.value : props.checked))
+useRestoredBoxes(() => isChecked.value, () => input.value)
 const isDisabled = computed(() => props.disabled || (group?.disabled() ?? false))
 const ERROR = 'not-checked:inset-ring-danger enabled:not-checked:hover:inset-ring-danger'
 

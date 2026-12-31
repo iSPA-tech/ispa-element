@@ -17,6 +17,25 @@ npx playwright install chromium   # once
 npm run test:browser              # starts its own dev server on port 4471
 ```
 
+## Deploy
+
+Nothing deploys this application, and it is not online. The build is a folder of static files (`dist/`).
+
+```sh
+npm ci
+npm run build -- --base=/library/     # leave --base out to serve from the root of a domain
+npm run preview -- --base=/library/   # http://localhost:4173/library/
+```
+
+The value of `--base` starts and ends with `/`, and the preview needs the same value as the build.
+
+- **Static files.** Put the content of `dist/` in the folder that the base path names. Nothing runs on the server.
+- **Fallback.** A deep link such as `/library/readers/r6` is no file. The server answers it with `index.html` and status 200. nginx: `location /library/ { try_files $uri $uri/ /library/index.html; }`
+- **Caching.** Files in `assets/` have a hash in their name: `Cache-Control: public, max-age=31536000, immutable`. `index.html`: `Cache-Control: no-cache`.
+- **Headers.** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'`.
+- **Search engines.** The default is to stay out: `index.html` has `noindex, nofollow`; send `X-Robots-Tag: noindex, nofollow` as well. Remove both only when the owner wants it listed.
+- **Storage.** The data is in `localStorage`, which all applications of one origin share, under the keys `library-desk` and `ispa.theme`.
+
 ## Screens
 
 | Address | What it is for |
@@ -47,7 +66,7 @@ Dates are calendar days (`YYYY-MM-DD` text). The arithmetic runs in UTC, so a ti
 
 ## Trying failures
 
-**Demo tools** at the bottom of the sidebar (in the menu on a phone) make the server slow, fail to load or fail to save, empty the library (books and loans go, readers stay) and reset the demo data, the last two after a question. `?simulate=fail-read` (or `slow`, `fail-write`) starts in a mode. Data that cannot be read, or has another version number, is replaced by the demo data and the screen says so.
+Every screen says at its foot that this is a demonstration; on a phone **Reset demo data** is beside that line. **Demo tools** at the bottom of the sidebar (in the menu on a phone) make the server slow, fail to load or fail to save, empty the library (books and loans go, readers stay) and reset the demo data, the last two after a question. `?simulate=fail-read` (or `slow`, `fail-write`) starts in a mode. Data that cannot be read, or has another version number, is replaced by the demo data and the screen says so.
 
 ## Where things are
 

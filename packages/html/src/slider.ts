@@ -1,4 +1,4 @@
-import { bemClasses, ratioOf, sliderRecipe } from '@ispa-tech/element-core'
+import { bemClasses, onRestored, ratioOf, sliderRecipe } from '@ispa-tech/element-core'
 import { draw, IspaElement } from './base.ts'
 
 /**
@@ -24,6 +24,7 @@ export class IspaSlider extends IspaElement {
       drawn[2]!.firstElementChild!.textContent = input.value
     }
     show()
+    const stopRestored = onRestored(this, show)
     const events = new AbortController()
     const { signal } = events
     input.addEventListener('input', show, { signal })
@@ -34,6 +35,7 @@ export class IspaSlider extends IspaElement {
     document.addEventListener('reset', (event) => event.target === input.form && setTimeout(show), { signal })
     return () => {
       events.abort()
+      stopRestored()
       for (const el of drawn) el.remove()
       input.classList.remove(parts.input!)
       this.classList.remove(...names)

@@ -5,7 +5,7 @@
  * Needs: from @ispa-tech/element-css: editable-text.css, and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/editable-text
  */
-import { bemClasses, editableTextRecipe, editOutcome } from '@ispa-tech/element-core'
+import { bemClasses, editableTextRecipe, editOutcome, isImeKey } from '@ispa-tech/element-core'
 import { useId, useLayoutEffect, useRef, useState, type ElementType, type HTMLAttributes, type KeyboardEvent } from 'react'
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
@@ -134,7 +134,7 @@ export function IEditableText({
   // Escape is taken only while there is an edit to cancel: otherwise the drawer or dialog around it gets the key.
   function keyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event)
-    if (event.key !== 'Escape' || phase.current !== 'editing' || readOnly || event.nativeEvent.isComposing) return
+    if (event.key !== 'Escape' || phase.current !== 'editing' || readOnly || isImeKey(event.nativeEvent)) return
     event.preventDefault()
     event.stopPropagation()
     cancel()
@@ -179,7 +179,7 @@ export function IEditableText({
               if (event.key !== 'Enter') return
               event.preventDefault()
               // Enter that confirms a character of an input method is not a save.
-              if (!event.nativeEvent.isComposing) commit()
+              if (!isImeKey(event.nativeEvent)) commit()
             }}
             onBlur={(event) => {
               // The window lost the focus, not the field: the visitor went to copy a word.

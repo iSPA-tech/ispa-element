@@ -7,6 +7,7 @@ import type { Magics } from './types.ts'
  * `aria-checked="mixed"`) when only some are checked; `aria-selected` of each row follows its box. A `[data-part="tree-expand"]`
  * button folds the rows under it (`data-parent` links a row to its parent's key) and an `[data-part="expand"]` button
  * shows the row named by its `aria-controls`. Clicks and changes are handled on the root, so rows added later work too.
+ * It measures the fixed columns, so that a control that gets the focus is scrolled clear of them.
  */
 export function ispaTable() {
   let root: HTMLElement | null = null
@@ -51,6 +52,15 @@ export function ispaTable() {
     }
   }
 
+  /** What the fixed columns cover on each side: columns are wider than they were asked to be when the table has room left. */
+  function measure() {
+    const box = all('[data-part="scroll"]')[0]
+    for (const side of ['left', 'right']) {
+      const width = all(`th[data-fixed="${side}"]`).reduce((sum, cell) => sum + cell.offsetWidth, 0)
+      if (width) box?.style.setProperty(`--i-table-fixed-${side}`, `${width}px`)
+    }
+  }
+
   function flip(button: HTMLElement) {
     const open = button.getAttribute('aria-expanded') !== 'true'
     button.setAttribute('aria-expanded', open ? 'true' : 'false')
@@ -77,7 +87,14 @@ export function ispaTable() {
       }
       root.addEventListener('click', onClick)
       root.addEventListener('change', onChange)
+      let observer: ResizeObserver | undefined
+      const table = root.querySelector('table')
+      if (table && typeof ResizeObserver !== 'undefined' && all('th[data-fixed]').length) {
+        observer = new ResizeObserver(measure)
+        observer.observe(table)
+      }
       stop = () => {
+        observer?.disconnect()
         root?.removeEventListener('click', onClick)
         root?.removeEventListener('change', onChange)
       }

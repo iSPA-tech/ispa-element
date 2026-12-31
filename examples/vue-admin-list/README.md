@@ -26,8 +26,8 @@ npm run test:browser
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| `@ispa-tech/element-vue` | `^2026.12.18` | The components |
-| `@ispa-tech/element-tokens` | `^2026.12.18` | Design tokens for Tailwind |
+| `@ispa-tech/element-vue` | `2026.12.18` | The components |
+| `@ispa-tech/element-tokens` | `2026.12.18` | Design tokens for Tailwind |
 | `vue` | `^3.5` | |
 | `tailwindcss`, `@tailwindcss/vite` | `^4.3` | Layout utilities |
 | `vite`, `@vitejs/plugin-vue`, `typescript`, `vue-tsc` | | Build |

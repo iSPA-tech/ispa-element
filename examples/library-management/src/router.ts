@@ -9,7 +9,8 @@ import ReaderPage from './pages/ReaderPage.vue'
 import ReadersPage from './pages/ReadersPage.vue'
 
 export const router = createRouter({
-  history: createWebHistory(),
+  // The folder the application is served from: `vite build --base=/library/`.
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', component: DashboardPage, meta: { title: 'Today' } },
     { path: '/lend', component: LendPage, meta: { title: 'Lend a book' } },

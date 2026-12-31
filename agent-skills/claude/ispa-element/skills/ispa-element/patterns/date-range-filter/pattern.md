@@ -22,7 +22,7 @@ no_blade: No Blade version was written: the Blade patterns cover full-page reque
 - Both inputs have names from their placeholders; the group has a label; the result count is announced.
 - Known in the 2026.12.22 popup (library, not this file): the month and year buttons have an `aria-label` without their visible text, and axe reports the contrast of a cell in Vue.
 - Typed days leave the popup open until a press outside or Tab.
-- Vue: text that is no date stays in its field with a message, and the filter keeps the last accepted range. React does the same after 2026.12.24; before, it put the old day back without a message.
+- Vue: text that is no date stays in its field with a message, and the filter keeps the last accepted range. React does the same from 2026.12.25; before, it put the old day back without a message.
 
 ## Common mistakes
 

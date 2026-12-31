@@ -1,22 +1,24 @@
 {{--
     The same records as a table on a wide screen and as a list of cards on a phone.
     <x-table-or-cards :rows="$people" :edit="fn ($person) => route('people.edit', $person)" />
+    `@ispaCell` needs the Blade package from 2026.12.25; before, the `cells` prop takes a function for each column.
 --}}
 @props(['rows', 'edit'])
 @php
     // What stands beside the name, in the table and on the card. A field that is added here is in both.
     $fields = [['title' => 'Email', 'dataIndex' => 'email'], ['title' => 'Joined', 'dataIndex' => 'joined']];
     $columns = [['title' => 'Name', 'dataIndex' => 'name'], ...$fields, ['title' => 'Status', 'key' => 'status'], ['title' => 'Edit', 'key' => 'edit', 'align' => 'right']];
-    // `Blade::render` escapes what stands in braces; the result is markup, so it is handed over as such.
-    $draw = fn (string $blade, array $data) => new \Illuminate\Support\HtmlString(\Illuminate\Support\Facades\Blade::render($blade, $data));
-    $cells = [
-        'status' => fn ($row) => $draw('<x-ispa::tag>{{ $status }}</x-ispa::tag>', ['status' => data_get($row, 'status')]),
-        'edit' => fn ($row) => $draw('<x-ispa::button :href="$href" :aria-label="$label">Edit</x-ispa::button>', ['href' => $edit($row), 'label' => 'Edit '.data_get($row, 'name')]),
-    ];
 @endphp
 <section aria-label="People" {{ $attributes }}>
     {{-- Both are in the page and `display: none` hides one from everybody, so nothing is read twice and the server need not know the width. --}}
-    <x-ispa::table class="max-md:hidden" :columns="$columns" :data-source="$rows" :cells="$cells" row-key="id" size="middle" :pagination="false" />
+    <x-ispa::table class="max-md:hidden" :columns="$columns" :data-source="$rows" row-key="id" size="middle" :pagination="false">
+        @ispaCell('status')
+            <x-ispa::tag>{{ data_get($record, 'status') }}</x-ispa::tag>
+        @endIspaCell
+        @ispaCell('edit')
+            <x-ispa::button :href="$edit($record)" :aria-label="'Edit '.data_get($record, 'name')">Edit</x-ispa::button>
+        @endIspaCell
+    </x-ispa::table>
     @if (count($rows))
         <ul role="list" class="flex flex-col gap-3 md:hidden">
             @foreach ($rows as $row)

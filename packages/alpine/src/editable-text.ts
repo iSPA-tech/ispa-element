@@ -1,4 +1,4 @@
-import { editOutcome } from '@ispa-tech/element-core'
+import { editOutcome, isImeKey } from '@ispa-tech/element-core'
 
 export type EditableTextOptions = {
   /** The text at the start (the server writes the same text in the page). */
@@ -127,13 +127,13 @@ export function ispaEditableText(options: EditableTextOptions = {}) {
     },
     // Escape is taken only while there is an edit to cancel: otherwise the drawer or dialog around it gets the key.
     escape(this: Self & { cancel: () => void }, event: KeyboardEvent) {
-      if (this.state !== 'editing') return
+      if (this.state !== 'editing' || isImeKey(event)) return
       event.stopPropagation()
       this.cancel()
     },
     // Enter that confirms a character of an input method is not a save.
     enter(this: Self & { commit: () => void }, event: KeyboardEvent) {
-      if (!event.isComposing) this.commit()
+      if (!isImeKey(event)) this.commit()
     },
     onFocusout(this: Self & { commit: (fromBlur?: boolean) => void }, event: FocusEvent) {
       // The window lost the focus, not the field: the visitor went to copy a word.

@@ -6,7 +6,7 @@
  * and once per page tokens.css.
  * Docs: https://element.ispa.tech/components/time-picker
  */
-import { bemClasses, formatDate, pickerRecipe, readPickerText, timePickerRecipe } from '@ispa-tech/element-core'
+import { bemClasses, formatDate, pickerRecipe, readPickerText, timePickerRecipe, isImeKey } from '@ispa-tech/element-core'
 import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type InputHTMLAttributes, type KeyboardEvent, type Ref } from 'react'
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
@@ -100,7 +100,7 @@ export const ITimePicker = forwardRef(function ITimePicker({
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event)
-    if (disabled || event.nativeEvent.isComposing) return
+    if (disabled || isImeKey(event.nativeEvent)) return
     if (event.key === 'ArrowDown' && !event.altKey) {
       event.preventDefault()
       setOpen(true)
