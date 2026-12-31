@@ -99,7 +99,9 @@ export function ICheckboxGroup<V extends string | number = string>({
 }: ICheckboxGroupProps<V>) {
   const { theme, t } = useIspaConfig()
   const group = useGroupField({ label, status })
-  const [chosen, setChosen] = useValue(value, defaultValue, onChange)
+  const [held, setChosen] = useValue(value, defaultValue, onChange)
+  // An API can send null, although the type has no place for it.
+  const chosen = held ?? []
   const full = max > 0 && chosen.length >= max
   const limit = t('ispa.checkbox-group.max', 'You can choose up to {max}', { max })
   // The limit is said when a press reaches it.

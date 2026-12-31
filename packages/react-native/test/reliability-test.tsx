@@ -73,6 +73,22 @@ describe('IInputNumber and a button beside it', () => {
     expect(save.mock.calls).toEqual([[10]])
   })
 
+  it('keeps the plain number for typing when a press settles a formatted field', async () => {
+    const change = jest.fn()
+    await show(
+      <>
+        <IInputNumber label="Seats" defaultValue={5} max={10} formatter={(text) => `${text} kg`} onChange={change} />
+        <IButton onPress={() => {}}>Other</IButton>
+      </>,
+    )
+    await type('99')
+    await press('Other')
+    expect(shown()).toBe('10')
+    await fireEvent(screen.getByLabelText('Seats'), 'blur')
+    expect(shown()).toBe('10 kg')
+    expect(change.mock.calls).toEqual([[10]])
+  })
+
   it('leaves a number alone that is still being typed', async () => {
     const save = jest.fn()
     await show(<Page save={save} min={10} first={20} />)
@@ -217,7 +233,7 @@ describe('IModal', () => {
       await press(name)
     }
     await fireEvent.press(screen.getByTestId('ispa-modal-mask', { includeHiddenElements: true }))
-    await act(async () => screen.getByRole('dialog').props.onAccessibilityEscape?.())
+    await act(async () => screen.getByLabelText('Rename').props.onAccessibilityEscape())
     expect(cancel).not.toHaveBeenCalled()
     await work.fail()
     expect(button('OK')).not.toBeBusy()
@@ -400,6 +416,20 @@ describe('IEditableText that gets another record', () => {
     expect(screen.getByText('Bob')).toBeTruthy()
     await tick()
     expect(save).not.toHaveBeenCalled()
+  })
+
+  it('keeps the edit when the app takes the new text back because the save failed', async () => {
+    const work = later()
+    const at = (value: string) => <IEditableText label="Name" value={value} onSave={() => work.promise} />
+    const view = await show(at('Anna'))
+    await press('Edit Name')
+    await fireEvent.changeText(field(), 'Anne')
+    await press('Save')
+    await view.rerender(at('Anne'))
+    await view.rerender(at('Anna'))
+    await work.fail()
+    expect(field()).toHaveDisplayValue('Anne')
+    expect(screen.getByRole('alert')).toBeTruthy()
   })
 
   it('goes on when the app shows the new text before the save has ended', async () => {
