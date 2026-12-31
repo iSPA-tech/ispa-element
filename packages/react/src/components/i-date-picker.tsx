@@ -11,7 +11,8 @@ import { forwardRef, useId, useState, type CSSProperties, type FocusEvent, type 
 import { useIspaConfig } from '../config'
 import { useField, useForwarded } from '../field'
 import { CalendarPanel } from '../pickers/calendar-panel'
-import { PickerShell, setsWidth } from '../pickers/picker-shell'
+import { PickerShell } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 import { TimePanel } from '../pickers/time-panel'
 import { usePickerDraft } from '../pickers/use-picker-draft'
 

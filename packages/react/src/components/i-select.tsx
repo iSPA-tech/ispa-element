@@ -12,7 +12,7 @@ import {
 import { useIspaConfig } from '../config'
 import { cx } from '../cx'
 import { FieldContext, useBrowserLayoutEffect, useField, useForwarded, useFormReset } from '../field'
-import { setsWidth } from '../pickers/picker-shell'
+import { setsWidth } from '../sets-width'
 
 export type ISelectValue = string | number
 export interface ISelectOption<V extends ISelectValue = ISelectValue> {
