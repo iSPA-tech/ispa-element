@@ -1,4 +1,4 @@
-import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText, readsSame } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, type ListboxController, isImeKey, createComposition, plainText, readsSame, labelText } from '@ispa-tech/element-core'
 import { createRemote, type RemoteItem, type RemoteOptions } from './select-remote.ts'
 import type { Magics } from './types.ts'
 
@@ -317,6 +317,9 @@ export function ispaSelect(options: SelectOptions = {}) {
     panel.hidden = false
     root.setAttribute('data-open', '')
     input?.setAttribute('aria-expanded', 'true')
+    // The list has the name of the field, not only its placeholder.
+    const label = input?.hasAttribute('aria-label') ? undefined : labelText(input)
+    if (label) panel?.setAttribute('aria-label', label)
     document.addEventListener('pointerdown', onOutside, true)
     // Start on the chosen option, so the list opens where the value is. With text typed, on the first match.
     const first = read()[0]

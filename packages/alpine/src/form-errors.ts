@@ -16,7 +16,7 @@ export type FormErrorsResult = {
 }
 
 // The look of a message that the server draws (`form-item.blade.php`), and the edge of a field in error over any other tone. See classes.ts.
-export const ERROR_MESSAGE = 'min-h-6 text-xs/4 text-danger dark:text-danger-ink'
+export const ERROR_MESSAGE = 'min-h-6 pt-1.5 text-xs/4 text-danger dark:text-danger-ink'
 export const ERROR_EDGE = 'inset-ring-danger!'
 
 /** How to take the messages of a form away, by form item. */

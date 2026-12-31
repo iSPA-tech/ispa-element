@@ -75,6 +75,8 @@ export { eventsByDay, eventTime, monthGrid as calendarMonthGrid, shiftMonth as s
 export { embedFrameSrc, mapSearchLink, parseEmbed, youtubePoster, type EmbedProvider, type ParsedEmbed } from './embed.ts'
 export { moveItem, pointerTarget, slideOffset, sortableIdle, sortableKeys, startPointerSort, type PointerSortOptions, type SortableNote, type SortableState, type SortableStep } from './sortable-list.ts'
 export { cssColor, safeHref } from './safe.ts'
+export { routeLinks, type LinkClick } from './route-links.ts'
+export { labelText } from './label-text.ts'
 export { followTopDialog, raiseHost } from './top-dialog.ts'
 export { createAnnouncer } from './announcer.ts'
 export { bemClasses, recipeClasses, recipeStyle, recipeValue, type Recipe, type RecipeNested, type RecipePart, type RecipeState, type RecipeStyle } from './recipes/types.ts'

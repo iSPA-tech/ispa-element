@@ -5,6 +5,7 @@ export { FORM, FORM_ITEM, type ErrorField, type FieldErrors, type FieldErrorsRes
 export { Form, useForm } from './use-form'
 // Types that a page writes out for a prop, an event or a method. Each comes from its one source.
 export type { FormRule, NamePath, Placement, SortOrder } from '@ispa-tech/element-core'
+export { routeLinks, type LinkClick } from '@ispa-tech/element-core'
 export type { MenuClick } from './overlays-menu'
 export type { ChoiceOption } from './choice-group'
 export type { SelectValue } from './select-options'

@@ -145,3 +145,8 @@ describe('IAlert', () => {
     w.unmount()
   })
 })
+
+it('the title is a heading of the level that the page asks for', () => {
+  const tag = (headingLevel?: number) => mount(IAlert, { props: { title: 'T', headingLevel } }).get('[data-part="title"]').element.tagName
+  expect([tag(), tag(2), tag(9)]).toEqual(['H3', 'H2', 'H3'])
+})

@@ -412,12 +412,12 @@ function focusControl(event: MouseEvent) {
         <div class="relative flex min-h-8 items-center" data-part="control-input">
           <div class="max-w-full flex-auto"><slot /></div>
         </div>
-        <div v-if="withHelp" :id="messageId" class="min-h-6 pt-1 text-xs/4" :class="helpTone" data-part="help">
+        <div v-if="withHelp" :id="messageId" class="min-h-6 pt-1.5 text-xs/4" :class="helpTone" data-part="help">
           <slot name="help">
             <div v-for="(message, i) in helpText" :key="i">{{ message }}</div>
           </slot>
         </div>
-        <div v-if="hasExtra" :id="extraId" class="min-h-6 pt-1 text-xs/4 text-ink-faint" data-part="extra"><slot name="extra">{{ extra }}</slot></div>
+        <div v-if="hasExtra" :id="extraId" class="min-h-6 pt-1.5 text-xs/4 text-ink-faint" data-part="extra"><slot name="extra">{{ extra }}</slot></div>
         <div class="sr-only" aria-live="polite" data-part="live">{{ announced }}</div>
       </div>
     </div>

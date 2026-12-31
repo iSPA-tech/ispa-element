@@ -62,7 +62,7 @@ final class Pickers
     public const PADDING = ['xs' => 'pl-2 pr-1.5', 'sm' => 'pl-2 pr-1.5', 'base' => 'pl-[11px] pr-2', 'md' => 'pl-3 pr-2', 'lg' => 'pl-3 pr-2.5'];
 
     /** The line under the field with the reason why a text or a choice was not taken. While the root has `data-noted`, the field keeps its height and the root grows. */
-    public const ERROR = 'basis-full pt-1 text-xs text-danger-ink';
+    public const ERROR = 'basis-full pt-1.5 text-xs text-danger-ink';
 
     public const ROOT = 'data-noted:h-auto data-noted:flex-wrap';
 

@@ -2,7 +2,7 @@
   The reason under the field of a picker, empty until the script refuses a text or a choice: `data-label-*` are the reasons, `data-cls-*` the classes of
   the line with and without one. `$message` is a reason that the server knows already.
   A Blade site's Tailwind reads the views and not `src`, so the classes of `Pickers` for a refused text are written here too:
-  basis-full pt-1 text-xs text-danger-ink data-noted:h-auto data-noted:flex-wrap has-[[aria-invalid=true]]:inset-ring-danger
+  basis-full pt-1.5 text-xs text-danger-ink data-noted:h-auto data-noted:flex-wrap has-[[aria-invalid=true]]:inset-ring-danger
   group-data-noted/picker:h-6 group-data-noted/picker:h-7 group-data-noted/picker:h-8 group-data-noted/picker:h-9 group-data-noted/picker:h-10
 --}}
 @php

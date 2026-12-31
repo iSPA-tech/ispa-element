@@ -133,6 +133,22 @@ const { errors } = await validateValue(value, rules, { validateFirst: true })
 
 After Back the browser puts the old texts into the fields of server HTML and sends no event. A field with `value` gets the value of the page again; one with `defaultValue` keeps the text. A password manager can fill a login form before React has started: give those fields `defaultValue`, or none, and read them from the form (`new FormData(form)`), because React drops what stood in a field with `value`. React also copies `value` into the attribute of the same name, for a password too.
 
+## Links and a router
+
+A breadcrumb, a stat tile, an attention strip and a button with `href` draw a plain `<a href>`, which loads the page again in an application with a router. One handler around the screens gives those clicks to the router. A click for a new tab, a link to another site and a link that the router has handled itself stay as they are.
+
+```tsx
+import { routeLinks } from '@ispa-tech/element-react'
+import { Outlet, useNavigate } from 'react-router'
+
+export function Layout() {
+  const navigate = useNavigate()
+  return <main onClick={routeLinks(navigate)}><Outlet /></main>
+}
+```
+
+An application in a folder writes the whole address in `href` (`/tasks/projects/4`) and says `routeLinks(navigate, { base: '/tasks/' })`; the router gets `/projects/4`.
+
 ## Next.js
 
 The package works in the App Router as it is. `examples/next` in the repository is a small application.

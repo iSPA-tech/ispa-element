@@ -66,3 +66,4 @@ export { message, useToast, type MessageAction, type MessageApi, type MessageCon
 export { ITabs, type ITabItem, type ITabsProps } from './components/i-tabs'
 export { IPagination, type IPaginationProps } from './components/i-pagination'
 export { ITable, type ITableColumn, type ITableProps, type ITableSorter } from './components/i-table'
+export { routeLinks, type LinkClick } from '@ispa-tech/element-core'

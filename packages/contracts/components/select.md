@@ -240,6 +240,8 @@ stays quick. The options then carry `aria-setsize` and `aria-posinset`.
 
 ## Keyboard and assistive technology
 
+The list is named after the field (Vue, React, Blade): its `aria-label`, else the text of its `<label>`, else the placeholder.
+
 The input is the combobox: `aria-expanded`, `aria-controls` and `aria-activedescendant` point at the list and
 its active option, and the focus never leaves the field. The input itself stays empty, so a hidden text (`value-text`) with the labels of
 all chosen options describes it (`aria-describedby`, after an id the page gives). The clear button and the tag buttons are

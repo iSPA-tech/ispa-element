@@ -1,6 +1,6 @@
 {{--
   What it does: Inline message in a status colour, with an icon, an optional title and an optional dismiss button.
-  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon; slots default, title, action. With `dismissible`,
+  How to use it: props modelValue, variant, title, dismissible, accent, message, description, showIcon, headingLevel (1 to 6, default 3); slots default, title, action. With `dismissible`,
   Alpine hides the alert (`ispaAlert`), dispatches `close`, and the state binds with `x-model` on the tag.
   Footprint: 40px high with a message only, 88px with a title and a description, no outer margin (the old admin alert).
   Vue twin: i-alert. With `modelValue` false the alert is not rendered.
@@ -15,6 +15,7 @@
     'message' => '',
     'description' => '',
     'showIcon' => true,
+    'headingLevel' => 3,
     // Deprecated 0.x names of `variant` and `dismissible`.
     'type' => null,
     'dismiss' => false,
@@ -36,6 +37,7 @@
     // `error` is the 0.x name of `danger`.
     $asked = $asked === 'error' ? 'danger' : $asked;
     $tone = isset($tones[$asked]) ? $asked : 'default';
+    $level = in_array((int) $headingLevel, range(1, 6), true) ? (int) $headingLevel : 3;
     $canDismiss = $dismissible || $dismiss;
     // `$title` is the prop (text) or the `title` slot (markup); both print through the same echo.
     // With a description or slot content, `message` is the heading; alone it is the message, in normal weight.
@@ -54,7 +56,7 @@
         @endif
         <div @class(['min-w-0', 'ml-3' => $showIcon && $hasTitle, 'ml-2' => $showIcon && ! $hasTitle])>
             @if ($hasTitle)
-                <h3 class="m-0 p-0 text-base leading-6 font-medium" data-part="title">{{ $heading }}</h3>
+                <h{{ $level }} class="m-0 p-0 text-base leading-6 font-medium" data-part="title">{{ $heading }}</h{{ $level }}>
             @endif
             <div @class(['text-sm leading-[22px]', 'mt-2' => $hasTitle]) data-part="message">@if ($slot->isNotEmpty()){{ $slot }}@else{{ filled($description) ? $description : ($hasTitle ? '' : $message) }}@endif</div>
         </div>
