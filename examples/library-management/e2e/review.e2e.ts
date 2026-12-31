@@ -14,7 +14,7 @@ async function desk(page: Page, query = 'reader=r7&book=b19') {
 
 test('M1: a typed date is read, and it is the date that is saved', async ({ page }) => {
   await desk(page)
-  await page.locator('#lend_due').fill('20/02/2027')
+  await page.locator('#lend_due').fill('20 Feb 2027')
   await page.keyboard.press('Tab')
   await confirmLoan(page).click()
   await expect(toast(page, /^Lent/)).toBeVisible()
@@ -23,7 +23,7 @@ test('M1: a typed date is read, and it is the date that is saved', async ({ page
 
 test('M1: a typed date is saved also when the button is pressed straight from the field', async ({ page }) => {
   await desk(page)
-  await page.locator('#lend_due').fill('20/02/2027')
+  await page.locator('#lend_due').fill('20 Feb 2027')
   await confirmLoan(page).click()
   await expect(toast(page, /^Lent/)).toBeVisible()
   expect((await lentTo(page, 'r7'))[0].due).toBe('2027-02-20')
@@ -31,7 +31,7 @@ test('M1: a typed date is saved also when the button is pressed straight from th
 
 test('M1: Enter in the date field takes the typed date and sends nothing yet', async ({ page }) => {
   await desk(page)
-  await page.locator('#lend_due').fill('21/02/2027')
+  await page.locator('#lend_due').fill('21 Feb 2027')
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('summary')).toContainText('until 21 Feb 2027')
   expect(await calls(page, 'lend')).toBe(0)
@@ -40,11 +40,11 @@ test('M1: Enter in the date field takes the typed date and sends nothing yet', a
 for (const field of ['due', 'borrowed']) {
   test(`M1: a ${field} date that cannot be read stops the loan`, async ({ page }) => {
     await desk(page)
-    await page.locator(`#lend_${field}`).fill('31/02/2027')
+    await page.locator(`#lend_${field}`).fill('31 Feb 2027')
     // Straight to the button, without leaving the field first. The message under the field can move the button away from under
     // that first press; nothing is saved either way, and the next press goes to the field.
     await confirmLoan(page).click()
-    await expect(page.getByText('Use the format DD/MM/YYYY')).toBeVisible()
+    await expect(page.getByText('This is not a date. Write it like 29 Dec 2026')).toBeVisible()
     await confirmLoan(page).click()
     await expect(page.locator(`#lend_${field}`)).toBeFocused()
     await expect(page.locator(`#lend_${field}`)).toHaveAttribute('aria-invalid', 'true')
@@ -72,10 +72,10 @@ test('M3: an emptied library shows the book that is added to it', async ({ page 
 test('S1: after midnight the lists and the desk use the new day', async ({ page }) => {
   await page.clock.setSystemTime(new Date(2026, 11, 29, 23, 59))
   await desk(page)
-  await expect(page.locator('#lend_borrowed')).toHaveValue('29/12/2026')
+  await expect(page.locator('#lend_borrowed')).toHaveValue('29 Dec 2026')
   await page.clock.fastForward('02:00')
-  await expect(page.locator('#lend_borrowed')).toHaveValue('30/12/2026')
-  await expect(page.locator('#lend_due')).toHaveValue('13/01/2027')
+  await expect(page.locator('#lend_borrowed')).toHaveValue('30 Dec 2026')
+  await expect(page.locator('#lend_due')).toHaveValue('13 Jan 2027')
 })
 
 test('S1: after midnight a loan due today is late, without a reload', async ({ page }) => {
@@ -94,7 +94,7 @@ test('S2: two tabs cannot lend the same last copy', async ({ page, context }) =>
   await confirmLoan(page).click()
   await expect(toast(page, /^Lent/)).toBeVisible()
   await confirmLoan(second).click()
-  await expect(second.getByText('No copy of “Songs for an Empty Theatre” is on the shelf').first()).toBeVisible()
+  await expect(second.getByText('No copy of “The Elements of Drawing” is on the shelf').first()).toBeVisible()
   expect((await stored(page)).loans.filter((l: any) => l.bookId === 'b24' && !l.returned)).toHaveLength(1)
 })
 
@@ -102,7 +102,7 @@ test('S3: on a slow server one loan is renewed once', async ({ page }) => {
   await page.goto('/loans?q=yara')
   await loaded(page)
   const renew = async () => {
-    await page.getByRole('button', { name: /^Renew Salt Roads/ }).click()
+    await page.getByRole('button', { name: /^Renew Đại Việt/ }).click()
     await page.getByRole('button', { name: 'Renew', exact: true }).click()
   }
   await delayNext(page, 'loans', 3000)
@@ -116,9 +116,9 @@ test('S3: on a slow server one loan is renewed once', async ({ page }) => {
 
 test('S4: a loan that would be late at once is refused', async ({ page }) => {
   await desk(page)
-  await page.locator('#lend_borrowed').fill('01/12/2026')
+  await page.locator('#lend_borrowed').fill('1 Dec 2026')
   await page.keyboard.press('Tab')
-  await page.locator('#lend_due').fill('10/12/2026')
+  await page.locator('#lend_due').fill('10 Dec 2026')
   await page.keyboard.press('Tab')
   await confirmLoan(page).click()
   await expect(page.locator('#lend_due')).toHaveAttribute('aria-invalid', 'true')
@@ -145,7 +145,7 @@ test('S7: a book that is being saved cannot be left as discarded', async ({ page
   await page.goto('/')
   await menu(page, 'Books').click()
   await loaded(page)
-  await page.getByRole('button', { name: 'Edit A Field Guide to Quiet Rivers' }).click()
+  await page.getByRole('button', { name: 'Edit On the Origin of Species' }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Slower Maps')
   await delayNext(page, 'saveBook', 1500)
   await page.getByRole('button', { name: 'Save book' }).click()
@@ -159,18 +159,18 @@ test('S8: a book chosen while the last loan is saved stays chosen', async ({ pag
   await desk(page)
   await delayNext(page, 'lend', 1500)
   await confirmLoan(page).click()
-  await choose(page, 'Book', 'bramble', /Bramble/)
+  await choose(page, 'Book', 'black beauty', /Black Beauty/)
   await expect(toast(page, /^Lent/)).toBeVisible()
-  await expect(page.getByTestId('summary')).toContainText('Bramble Learns to Whistle')
+  await expect(page.getByTestId('summary')).toContainText('Black Beauty')
 })
 
 test('S8: a due date chosen by hand survives a change of the borrow date', async ({ page }) => {
   await desk(page)
-  await page.locator('#lend_due').fill('20/01/2027')
+  await page.locator('#lend_due').fill('20 Jan 2027')
   await page.keyboard.press('Tab')
-  await page.locator('#lend_borrowed').fill('28/12/2026')
+  await page.locator('#lend_borrowed').fill('28 Dec 2026')
   await page.keyboard.press('Tab')
-  await expect(page.locator('#lend_due')).toHaveValue('20/01/2027')
+  await expect(page.locator('#lend_due')).toHaveValue('20 Jan 2027')
 })
 
 test('S8: the chosen reader is still there after a visit elsewhere', async ({ page }) => {
@@ -184,9 +184,9 @@ test('S8: the chosen reader is still there after a visit elsewhere', async ({ pa
 })
 
 test('S9: a book that leaves the search gives the focus to the list', async ({ page }) => {
-  await page.goto('/books?q=slow')
+  await page.goto('/books?q=roughing')
   await loaded(page)
-  await page.getByRole('button', { name: 'Edit Slow Maps' }).click()
+  await page.getByRole('button', { name: 'Edit Roughing It' }).click()
   await page.getByRole('textbox', { name: 'Title' }).fill('Quick Charts')
   await page.getByRole('button', { name: 'Save book' }).click()
   await expect(page.getByText('No matching books')).toBeVisible()
@@ -196,7 +196,7 @@ test('S9: a book that leaves the search gives the focus to the list', async ({ p
 test('S9: after a renewal the focus stays on the button', async ({ page }) => {
   await page.goto('/loans?q=yara')
   await loaded(page)
-  const button = page.getByRole('button', { name: /^Renew Salt Roads/ })
+  const button = page.getByRole('button', { name: /^Renew Đại Việt/ })
   await button.click()
   await page.getByRole('button', { name: 'Renew', exact: true }).click()
   await expect(page.getByRole('cell', { name: '23 Jan 2027' })).toBeVisible()

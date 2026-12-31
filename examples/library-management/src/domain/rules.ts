@@ -18,10 +18,14 @@ export const availableCopies = (book: Pick<Book, 'id' | 'copies'>, loans: Loan[]
 export const isOverdue = (loan: Loan, today: Day) => isOpen(loan) && loan.due < today
 export const daysOverdue = (loan: Loan, today: Day) => (isOverdue(loan, today) ? daysBetween(loan.due, today) : 0)
 
+/** How late a returned book came back, in days. */
+export const daysReturnedLate = (loan: Loan) => (loan.returned ? Math.max(0, daysBetween(loan.due, loan.returned)) : 0)
+
 export const dueDateFor = (borrowed: Day) => addDays(borrowed, LOAN_DAYS)
 
-export function deleteRefusal(bookId: string, loans: Loan[]): string | null {
-  const open = openLoansOfBook(bookId, loans).length
+export const deleteRefusal = (bookId: string, loans: Loan[]) => deleteRefusalFor(openLoansOfBook(bookId, loans).length)
+/** The same rule for a screen that knows how many copies are out. */
+export function deleteRefusalFor(open: number): string | null {
   if (!open) return null
   return `${open} ${open === 1 ? 'copy is' : 'copies are'} on loan. Take ${open === 1 ? 'it' : 'them'} back before you delete the book.`
 }
@@ -47,6 +51,9 @@ export function borrowDateRefusal(borrowed: unknown, today: Day): string | null 
   if (!isDay(borrowed)) return 'Choose the borrow date'
   return borrowed > today ? 'The borrow date cannot be in the future' : null
 }
+
+/** The first due date a loan can have: after the borrow date, and not before today. */
+export const earliestDue = (borrowed: Day, today: Day): Day => (borrowed < today ? today : addDays(borrowed, 1))
 
 export function dueDateRefusal(borrowed: unknown, due: unknown, today: Day): string | null {
   if (!isDay(due)) return 'Choose the due date'

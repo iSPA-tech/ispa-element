@@ -72,7 +72,7 @@ export const OVERLAYS: typeof SCREENS = [
     path: '/books',
     ready: async (p) => {
       await loaded(p)
-      await p.getByRole('button', { name: 'Delete Bramble Learns to Whistle' }).click()
+      await p.getByRole('button', { name: 'Delete Black Beauty' }).click()
       await expect(p.getByRole('alertdialog')).toBeVisible()
     },
   },
@@ -81,9 +81,9 @@ export const OVERLAYS: typeof SCREENS = [
     path: '/loans',
     ready: async (p) => {
       await loaded(p)
-      await p.getByRole('button', { name: /^Return An Atlas/ }).click()
+      await p.getByRole('button', { name: /^Return Comentarios/ }).click()
       await p.getByRole('button', { name: 'Return book' }).click()
-      await expect(p.getByRole('button', { name: /^Return An Atlas/ })).toHaveCount(0)
+      await expect(p.getByRole('button', { name: /^Return Comentarios/ })).toHaveCount(0)
     },
   },
   {
@@ -91,7 +91,7 @@ export const OVERLAYS: typeof SCREENS = [
     path: '/loans',
     ready: async (p) => {
       await loaded(p)
-      await p.getByRole('button', { name: /^Return An Atlas/ }).click()
+      await p.getByRole('button', { name: /^Return Comentarios/ }).click()
       await expect(p.getByRole('button', { name: 'Return book' })).toBeVisible()
     },
   },

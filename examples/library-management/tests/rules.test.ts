@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { addDays, daysBetween, isDay, setClock, today } from '../src/domain/dates'
+import { addDays, dayFromNumbers, daysBetween, formatDay, formatMoment, isDay, setClock, today } from '../src/domain/dates'
 import {
   CARD_PATTERN, nextCard, readerInputRefusals, yearRefusal,
-  availableCopies, borrowDateRefusal, copiesRefusal, daysOverdue, deleteRefusal, dueDateFor, dueDateRefusal, isOverdue,
+  availableCopies, borrowDateRefusal, copiesRefusal, daysOverdue, daysReturnedLate, deleteRefusal, dueDateFor, dueDateRefusal, earliestDue, isOverdue,
   ISBN_PATTERN, LOAN_LIMIT, MAX_RENEWALS, readerRefusal, renewed, renewRefusal, returned,
 } from '../src/domain/rules'
 import type { Loan, Reader } from '../src/domain/types'
@@ -31,6 +31,19 @@ describe('calendar days', () => {
     expect(isDay('2026-02-30')).toBe(false)
     expect(isDay('2026-2-3')).toBe(false)
     expect(isDay('2026-02-28')).toBe(true)
+  })
+})
+
+describe('dates in words and in numbers', () => {
+  it('writes a day and an instant in one form', () => {
+    expect(formatDay('2026-12-31')).toBe('31 Dec 2026')
+    expect(formatMoment(new Date(2026, 0, 5, 9, 7).toISOString())).toBe('5 Jan 2026, 09:07')
+  })
+
+  it('reads day, month and year typed as numbers, and nothing else', () => {
+    expect(dayFromNumbers('31/12/2026')).toBe('2026-12-31')
+    expect(dayFromNumbers(' 1.2.27 ')).toBe('2027-02-01')
+    for (const text of ['31/02/2027', '12/31/2026', '2026-12-31', '31/12', '31 Dec 2026', '']) expect(dayFromNumbers(text), text).toBeNull()
   })
 })
 
@@ -144,4 +157,18 @@ it('takes a year of printing up to the current one', () => {
   expect(yearRefusal(2026, '2026-03-01')).toBeNull()
   expect(yearRefusal(2027, '2026-03-01')).toBe('From 1450 to 2026')
   expect(yearRefusal(1224, '2026-03-01')).not.toBeNull()
+})
+
+it('counts how late a returned book was', () => {
+  expect(daysReturnedLate(loan({ returned: '2026-03-20' }))).toBe(5)
+  expect(daysReturnedLate(loan({ returned: '2026-03-15' }))).toBe(0)
+  expect(daysReturnedLate(loan())).toBe(0)
+})
+
+it('knows the first due date, which the rule then accepts', () => {
+  for (const borrowed of ['2026-03-10', '2026-03-09', '2026-02-01']) {
+    const first = earliestDue(borrowed, '2026-03-10')
+    expect(dueDateRefusal(borrowed, first, '2026-03-10')).toBeNull()
+    expect(dueDateRefusal(borrowed, addDays(first, -1), '2026-03-10')).not.toBeNull()
+  }
 })

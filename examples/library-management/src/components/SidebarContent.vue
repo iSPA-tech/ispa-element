@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { IButton, ISelect, confirm, message } from '@ispa-tech/element-vue'
+import { IButton, ISelect, confirm } from '@ispa-tech/element-vue'
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api } from '../api'
+import AboutLinks from './AboutLinks.vue'
 import { SIMULATE_LABELS, type SimulateMode } from '../data/api'
 import { BookIcon, LendIcon, LoansIcon, ReadersIcon, TodayIcon } from '../icons'
+import { done } from '../notify'
 import { useDemoReset } from '../use-demo-reset'
 
 const emit = defineEmits<{ navigate: []; changed: [] }>()
@@ -33,7 +35,7 @@ function empty() {
     okType: 'danger',
     onOk: () => {
       api.empty()
-      message.success('Library emptied')
+      done('Library emptied')
       emit('changed')
     },
   })
@@ -42,15 +44,15 @@ const reset = useDemoReset(() => emit('changed'))
 </script>
 
 <template>
-  <div class="flex flex-col gap-y-6">
+  <div class="flex flex-col gap-6">
     <nav aria-label="Main">
       <ul role="list" class="space-y-1">
         <li v-for="link in links" :key="link.to">
           <RouterLink
             :to="link.to"
             :aria-current="isCurrent(link.to) ? 'page' : undefined"
-            class="flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold"
-            :class="isCurrent(link.to) ? 'bg-surface-hover text-ink' : 'text-ink-muted hover:bg-surface-hover hover:text-ink'"
+            class="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium"
+            :class="isCurrent(link.to) ? 'bg-primary-soft text-primary-ink' : 'text-ink-muted hover:bg-surface-hover hover:text-ink'"
             @click="$emit('navigate')"
           >
             <component :is="link.icon" />
@@ -66,5 +68,6 @@ const reset = useDemoReset(() => emit('changed'))
       <i-button block @click="empty">Empty the library</i-button>
       <i-button block @click="reset">Reset demo data</i-button>
     </section>
+    <AboutLinks class="px-2" />
   </div>
 </template>
