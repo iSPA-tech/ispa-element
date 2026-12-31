@@ -21,7 +21,11 @@ const sample = rows && (() => (
 ))
 const Pattern = files[file] as ComponentType<any>
 
-createRoot(document.getElementById('app')!).render(
+const root = createRoot(document.getElementById('app')!)
+// For the tests of what a pattern stops when it leaves the page.
+Object.assign(window, { unmount: () => root.unmount() })
+
+root.render(
   <StrictMode>
     <div className="flex flex-col gap-4">
       {props.map((each, i) => (

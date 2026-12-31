@@ -253,6 +253,35 @@ const demos: Record<string, { vue: string; react?: string; props: () => object[]
       },
     ],
   },
+  'background-progress': {
+    vue: 'ExportJob.vue',
+    react: 'ExportJob.tsx',
+    // The job lives in storage, as on a server: it goes on while the page is closed. `?job=800` makes it take 800 ms.
+    props: () => {
+      const length = Number(new URLSearchParams(location.search).get('job') ?? 12_000)
+      const read = () => JSON.parse(localStorage.getItem('fake-job') ?? 'null') as { id: string; at: number; cancelled?: boolean } | null
+      return [
+        {
+          interval: 250,
+          start: () =>
+            sleepy('start', null, () => {
+              const job = { id: `job-${Date.now()}`, at: Date.now() }
+              localStorage.setItem('fake-job', JSON.stringify(job))
+              return { id: job.id }
+            }),
+          status: (id: string) =>
+            sleepy('status', id, () => {
+              const job = read()
+              if (job?.id !== id) return null
+              const percent = Math.min(100, Math.floor(((Date.now() - job.at) / length) * 100))
+              if (job.cancelled) return { state: 'cancelled', percent }
+              return percent < 100 ? { state: 'running', percent } : { state: 'done', percent, url: '#/people.csv' }
+            }),
+          cancel: (id: string) => sleepy('cancel', id, () => localStorage.setItem('fake-job', JSON.stringify({ ...read(), cancelled: true }))),
+        },
+      ]
+    },
+  },
   'no-access-and-error': {
     vue: 'ErrorState.vue',
     react: 'ErrorState.tsx',

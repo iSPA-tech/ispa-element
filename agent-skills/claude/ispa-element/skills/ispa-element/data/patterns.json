@@ -54,6 +54,53 @@
    }
   },
   {
+   "id": "background-progress",
+   "title": "Progress of a long operation",
+   "summary": "A server job with progress, leave and return, cancel and a result notice.",
+   "en": [
+    "background operation progress",
+    "long running job",
+    "export progress",
+    "import progress",
+    "polling status",
+    "cancel job",
+    "job queue progress bar"
+   ],
+   "vi": [
+    "tiến độ tác vụ chạy nền",
+    "tác vụ dài",
+    "xuất dữ liệu",
+    "thanh tiến trình",
+    "hỏi trạng thái định kỳ",
+    "hủy tác vụ"
+   ],
+   "adapters": {
+    "vue": {
+     "files": [
+      "vue/ExportJob.vue"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
+    },
+    "react": {
+     "files": [
+      "react/ExportJob.tsx"
+     ],
+     "components": [
+      "alert",
+      "button",
+      "progress"
+     ]
+    }
+   },
+   "unavailable": {
+    "blade": "No Blade version was written: a Blade page would poll with a script of its own or reload."
+   }
+  },
+  {
    "id": "browser-back",
    "title": "Form values after Back, a reload or autofill",
    "summary": "What a browser puts back into fields, and what the page has to do.",

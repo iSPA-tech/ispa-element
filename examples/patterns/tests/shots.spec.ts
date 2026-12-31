@@ -65,6 +65,11 @@ async function failOne(page: Page) {
   await page.getByRole('button', { name: 'Send INV-1042' }).click()
 }
 
+async function exporting(page: Page) {
+  await page.getByRole('button', { name: 'Export people' }).click()
+  await page.waitForTimeout(1500)
+}
+
 // The patterns of 2026.12: `[label, address, act]`.
 const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['vue / responsive-admin-page', 'vue.html?pattern=responsive-admin-page', people],
@@ -75,6 +80,8 @@ const v46: [string, string, ((page: Page) => Promise<unknown>)?][] = [
   ['vue / no-access', 'vue.html?pattern=no-access-and-error'],
   ['react / server-error', 'react.html?pattern=no-access-and-error&status=500'],
   ['blade / no-access-and-error-500', 'public-blade/no-access-and-error-500.html?'],
+  ['vue / background-progress', 'vue.html?pattern=background-progress&job=20000', exporting],
+  ['react / background-progress', 'react.html?pattern=background-progress&job=800', exporting],
   ['vue / responsive-admin-page (menu)', 'vue.html?pattern=responsive-admin-page', async (page) => {
     await page.getByRole('button', { name: page.viewportSize()!.width < 1024 ? 'Menu' : 'Collapse sidebar', exact: true }).click()
   }],

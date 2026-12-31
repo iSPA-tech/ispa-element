@@ -9,6 +9,7 @@
 @import "@ispa-tech/element-css/checkbox-group.css" layer(components);
 @import "@ispa-tech/element-css/drawer.css" layer(components);
 @import "@ispa-tech/element-css/editable-text.css" layer(components);
+@import "@ispa-tech/element-css/progress.css" layer(components);
 @import "@ispa-tech/element-css/radio.css" layer(components);
 @import "@ispa-tech/element-css/radio-group.css" layer(components);
 @import "@ispa-tech/element-css/stat-tile.css" layer(components);
