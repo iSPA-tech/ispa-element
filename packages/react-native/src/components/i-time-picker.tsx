@@ -1,8 +1,8 @@
 import { formatDate } from '@ispa-tech/element-core/calendar'
-import { memo, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 import { useIspaConfig } from '../config'
-import { atTime, PickerSheet, snapTime, TimeWheels, useSheet, validDate } from '../foundation/calendar-panel'
+import { atTime, PickerSheet, snapTime, TimeWheels, useSheet, validDate, type WheelsRef } from '../foundation/calendar-panel'
 import { PickerField, useField, useValue } from '../foundation/field'
 import { IIcon } from '../foundation/icon'
 import { icons } from '../foundation/icons'
@@ -54,6 +54,9 @@ export const ITimePicker = memo(function ITimePicker({
   const sheet = useSheet(onOpenChange)
   const spec = { format, use12Hours, hourStep, minuteStep, secondStep }
   const [draft, setDraft] = useState(() => new Date())
+  const wheels = useRef<WheelsRef>(null)
+  // Now ends the turn of a column.
+  const [jump, setJump] = useState(0)
   const name = placeholder || t('ispa.timepicker.placeholder', 'Select time')
   const text = current ? formatDate(current, format, locale) : name
 
@@ -64,9 +67,10 @@ export const ITimePicker = memo(function ITimePicker({
     sheet.show()
   }
   const confirm = () => {
+    const time = wheels.current?.settle() ?? draft
     sheet.close()
-    setValue(draft)
-    onOk?.(draft)
+    setValue(time)
+    onOk?.(time)
   }
 
   return (
@@ -92,7 +96,7 @@ export const ITimePicker = memo(function ITimePicker({
         title={field.label ?? name}
         start={
           // The day of the value stays.
-          <IButton variant="link" onPress={() => setDraft((from) => snapTime(spec, atTime(from, new Date())))}>
+          <IButton variant="link" onPress={() => (setJump(jump + 1), setDraft((from) => snapTime(spec, atTime(from, new Date()))))}>
             {t('ispa.timepicker.now', 'Now')}
           </IButton>
         }
@@ -102,7 +106,7 @@ export const ITimePicker = memo(function ITimePicker({
           </IButton>
         }
       >
-        <TimeWheels key={sheet.opening} {...spec} value={draft} onChange={setDraft} />
+        <TimeWheels key={`${sheet.opening}-${jump}`} ref={wheels} {...spec} value={draft} onChange={setDraft} />
       </PickerSheet>
     </View>
   )

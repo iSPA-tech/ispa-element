@@ -8,6 +8,7 @@ import { icons } from '../foundation/icons'
 import { SIZES, type IspaSize, type IspaStatus } from '../foundation/size'
 import { Content } from '../foundation/text'
 import { Touch } from '../foundation/touch'
+import { holdField } from '../foundation/unsettled'
 import { textStyle } from '../theme/theme'
 import type { InputRef } from './i-input'
 
@@ -17,7 +18,7 @@ export interface IInputNumberProps extends Omit<TextInputProps, 'ref' | 'onChang
   /** Null is an empty field. */
   value?: number | null
   defaultValue?: number | null
-  /** Every text that is a number in range is reported at once; the rest is settled when the field is left. */
+  /** Every text that is a number in range is reported at once; the rest is settled when the field is left, or when a control of the package is pressed. */
   onChange?: (value: number | null) => void
   min?: number
   max?: number
@@ -86,11 +87,34 @@ export const IInputNumber = memo(function IInputNumber({
     if (next !== current) onChange?.(next)
   }
   /** Leaving the field, or the return key: clamp and round. An unreadable text goes back. */
-  function settle(stays: boolean) {
+  function settle(stays: boolean, draft = stays && !formatter) {
     const next = settledNumber(text, current, limits, read)
-    update(next, { focused: stays, draft: stays && !formatter ? plain(next) : null })
+    update(next, { focused: stays, draft: draft ? editing(next) : null })
+    setSettled((n) => n + 1)
     return next
   }
+  const [settled, setSettled] = useState(0)
+  // The presses that settled the text. They go on when the app has rendered with the number.
+  const presses = useRef<Array<() => void>>([])
+  const goOn = () => presses.current.splice(0).forEach((press) => queueMicrotask(press))
+  useEffect(() => {
+    goOn()
+    if (!settled || value === undefined) return
+    // An app may keep its value or give another one: after a settled text the field shows what the app says.
+    const kept = toNumberValue(value)
+    setField((now) => (now.current === kept ? now : { ...now, current: kept, draft: now.focused ? editing(kept) : null }))
+    // Only after a text was settled (not for a new `value`, which is taken above).
+  }, [settled])
+  const ask = useRef<(press: () => void) => boolean>(() => false)
+  useEffect(() => {
+    ask.current = (press) => {
+      if (!presses.current.length && (!editable || settle(true, true) === current)) return false
+      presses.current.push(press)
+      return true
+    }
+  })
+  useEffect(() => (focused ? holdField((press) => ask.current(press)) : undefined), [focused])
+  useEffect(() => goOn, [])
   const atLimit = (direction: 1 | -1) => current !== null && (direction === 1 ? current >= max : current <= min)
 
   const repeat = useRef<ReturnType<typeof setInterval>>(undefined)

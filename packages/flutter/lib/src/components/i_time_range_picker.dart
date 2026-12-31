@@ -144,12 +144,17 @@ class _ITimeRangePickerState extends State<ITimeRangePicker> {
               values: (start == null ? null : _text(sheet, start), end == null ? null : _text(sheet, end)),
               active: active,
               enabled: (!widget.disabledStart, !widget.disabledEnd),
-              onTap: (to) => draft.value = (start: start, end: end, active: to),
+              onTap: (to) => draft.value = (start: draft.value.start, end: draft.value.end, active: to),
             ),
             TimeWheels(
               spec: spec,
               value: spec.snap(shown()),
-              onChanged: (time) => draft.value = (start: active == 0 ? time : start, end: active == 1 ? time : end, active: active),
+              // Each end has wheels of its own, so that one that still turns does not turn the other end.
+              key: ValueKey(active),
+              onChanged: (time) {
+                final now = draft.value;
+                draft.value = (start: active == 0 ? time : now.start, end: active == 1 ? time : now.end, active: now.active);
+              },
             ),
           ],
         );

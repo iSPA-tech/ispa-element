@@ -65,7 +65,7 @@ class IRangePicker extends StatefulWidget {
     this.onOk,
   });
 
-  /// Local dates. With [showTime] their times count too.
+  /// Local dates. With [showTime] their times count too. Dates in UTC show their UTC day and time, and the answer is in UTC then.
   final IDateRange? value;
 
   /// Null disables the field. The start it gives is never after the end.
@@ -141,7 +141,10 @@ class _IRangePickerState extends State<IRangePicker> {
 
   bool _blocked(DateTime first, DateTime last) => periodBlocked(first, last, widget.min, widget.max, widget.disabledDate);
 
-  static DateTime _at(DateTime day, ITime time) => DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
+  // A value in UTC stays in UTC: what the app gets has the day and the time that the person saw.
+  DateTime _at(DateTime day, [ITime time = const ITime(0, 0)]) => (widget.value?.start.isUtc ?? false)
+      ? DateTime.utc(day.year, day.month, day.day, time.hour, time.minute, time.second)
+      : DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
 
   static IDateRange _sorted(DateTime a, DateTime b) => a.isAfter(b) ? IDateRange(b, a) : IDateRange(a, b);
 
@@ -163,7 +166,7 @@ class _IRangePickerState extends State<IRangePicker> {
   _Draft _choose(_Draft draft, DateTime day) {
     final end = draft.active;
     final old = end == 0 ? draft.start : draft.end;
-    final date = _time && old != null ? _at(day, ITime.of(old)) : day;
+    final date = _time && old != null ? _at(day, ITime.of(old)) : _at(day);
     var start = end == 0 ? date : draft.start;
     var finish = end == 1 ? date : (draft.start == null || widget.disabledEnd ? draft.end : null);
     if (start != null && finish != null && compareDay(start, finish) > 0) {
@@ -201,7 +204,11 @@ class _IRangePickerState extends State<IRangePicker> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!widget.disabledStart && !widget.disabledEnd)
-              PickerPresets<IDateRange>(presets: widget.presets, onPick: (range) => commit(sheet, range)),
+              PickerPresets<IDateRange>(
+                presets: widget.presets,
+                blocked: (range) => [range.start, range.end].any((date) => presetBlocked(widget.picker, date, _blocked)),
+                onPick: (range) => commit(sheet, range),
+              ),
             RangeTabs(
               names: _names(sheet),
               values: (start == null ? null : _text(sheet, start), end == null ? null : _text(sheet, end)),
@@ -213,7 +220,7 @@ class _IRangePickerState extends State<IRangePicker> {
                   view = date;
                   jump++;
                 }
-                draft.value = (start: start, end: end, active: to);
+                draft.value = (start: draft.value.start, end: draft.value.end, active: to);
               },
             ),
             CalendarPanel(
@@ -230,14 +237,19 @@ class _IRangePickerState extends State<IRangePicker> {
             if (_time && current != null) ...[
               const SizedBox(height: 8),
               TimeWheels(
+                // Each end has wheels of its own, so that one that still turns does not turn the other end.
+                key: ValueKey(('time', active)),
                 spec: _spec,
                 value: shownTime,
                 rows: 3,
-                onChanged: (time) => draft.value = (
-                  start: active == 0 ? _at(current, time) : start,
-                  end: active == 1 ? _at(current, time) : end,
-                  active: active,
-                ),
+                onChanged: (time) {
+                  final now = draft.value;
+                  draft.value = (
+                    start: active == 0 ? _at(now.start ?? current, time) : now.start,
+                    end: active == 1 ? _at(now.end ?? current, time) : now.end,
+                    active: now.active,
+                  );
+                },
               ),
             ],
           ],
