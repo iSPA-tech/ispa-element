@@ -155,7 +155,7 @@
     {"file":"packages/blade/resources/views/components/stat-tile.blade.php","text":"'tone' => 'default'"},
     {
      "file":"packages/blade/resources/views/components/stat-tile.blade.php",
-     "text":"['warning' => 'bg-warning', 'danger' => 'bg-danger'][$tone] ?? 'bg-primary'"
+     "text":"['warning' => 'bg-warning-mark', 'danger' => 'bg-danger-mark'][$tone] ?? 'bg-primary-mark'"
     }
    ]
   },
