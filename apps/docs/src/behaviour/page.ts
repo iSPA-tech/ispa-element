@@ -219,6 +219,19 @@ const pages: Record<string, () => Promise<unknown>> = {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./typed-tags.vue')])
     createApp(page.default).mount(target)
   },
+  // For packages/gate/src/select-many.spec.ts: a select with several values in every size.
+  async 'vue-select-many'() {
+    const [{ createApp }, page] = await Promise.all([import('vue'), import('./select-many.vue')])
+    createApp(page.default).mount(target)
+  },
+  async 'react-select-many'() {
+    const [{ createElement }, { createRoot }, page] = await Promise.all([import('react'), import('react-dom/client'), import('./select-many.tsx')])
+    createRoot(target).render(createElement(page.default))
+  },
+  async 'html-select-many'() {
+    await import('@ispa-tech/element-html')
+    ;(await import('./select-many-html.ts')).default(target)
+  },
   // For packages/gate/src/escape-order.spec.ts: panels, and a dialog that opens over them.
   async 'vue-escape-order'() {
     const [{ createApp }, page] = await Promise.all([import('vue'), import('./escape-order.vue')])
