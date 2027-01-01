@@ -92,10 +92,17 @@
     // Literal class names so the Tailwind scanner finds them.
     $minHeight = ['xs' => 'min-h-6', 'sm' => 'min-h-7', 'base' => 'min-h-8', 'md' => 'min-h-9', 'lg' => 'min-h-10'][$size];
     $padding = ['xs' => 'pl-2 pr-1.5', 'sm' => 'pl-2 pr-1.5', 'base' => 'pl-[11px] pr-2', 'md' => 'pl-3 pr-2', 'lg' => 'pl-3 pr-2.5'][$size];
+    // Several values: the arrow is out of the flow, so that it does not wrap with the tags, and the field keeps room for it. As in the recipe of the core.
+    if ($several) {
+        $padding = ['xs' => 'ps-2 pe-7', 'sm' => 'ps-2 pe-7', 'base' => 'ps-[11px] pe-7', 'md' => 'ps-3 pe-7', 'lg' => 'ps-3 pe-7'][$size];
+    }
+    $arrowPlace = $several ? 'absolute inset-y-0 end-2 my-auto' : '';
+    $tagSize = ['xs' => 'h-4.5 text-xs', 'sm' => 'h-5.5 text-xs', 'base' => 'h-6 text-xs', 'md' => 'h-7 text-xs', 'lg' => 'h-8 text-sm'][$size];
+    $tagLine = ['xs' => 'min-h-4.5', 'sm' => 'min-h-5.5', 'base' => 'min-h-6', 'md' => 'min-h-7', 'lg' => 'min-h-8'][$size];
     $rootClass = 'i-select group/select relative inline-flex min-w-0 align-middle in-[.ant-form-item]:w-full in-[.i-form-item]:w-full '
         .($several ? $minHeight : Support::CONTROL_HEIGHT[$size]).' '.Support::FIELD_TEXT[$size].' '.$widthDefault;
     $selectorClass = 'flex min-w-0 flex-1 items-center gap-1 '.Support::FIELD_BOX.' '.Support::FIELD_RADIUS[$size].' '.$padding.' '.$tone.' '
-        .($disabled ? Support::FIELD_DISABLED : 'cursor-pointer').($several ? ' flex-wrap py-[3px]' : '');
+        .($disabled ? Support::FIELD_DISABLED : 'cursor-pointer').($several ? ' relative flex-wrap py-[3px]' : '');
     $arrow = '<svg class="size-3.5 transition-transform duration-fast motion-reduce:transition-none" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-part="arrow"><path d="M5 8l5 5 5-5" /></svg>';
 @endphp
 @if (! $combo)
@@ -162,7 +169,7 @@
         $labelOf = fn (string $item) => $known[$item]['label'] ?? $item;
         $hasValue = $chosen !== [];
         $stagger = 'expressive:animate-fade-in expressive:[animation-duration:120ms] expressive:[animation-delay:calc(var(--i)*15ms)]';
-        $tagClass = 'inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink';
+        $tagClass = 'inline-flex max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-ink '.$tagSize;
         $removeLabel = __('ispa-element::element.select.remove');
         $rich = collect($entries)->contains(fn ($e) => ($e['description'] ?? '') !== '' || ($e['avatar'] ?? null) !== null) || ($remote !== null && isset($remoteMap['description']));
         $rowBase = 'flex '.($rich ? 'h-12' : 'h-8').' cursor-pointer items-center gap-2 rounded-md px-3';
@@ -224,7 +231,7 @@
                 </span>
                 <template data-part="tag-template">{!! $tagHtml('', '') !!}</template>
             @endif
-            <span class="relative flex min-w-0 flex-1 items-center {{ $several ? 'min-w-10' : '' }}">
+            <span class="relative flex flex-1 items-center {{ $several && $searchable ? 'min-w-10' : 'min-w-0' }} {{ $several ? $tagLine : '' }}">
                 @if (! $several)
                     <span class="pointer-events-none absolute inset-0 flex items-center truncate{{ $searchable ? ' group-data-open/select:text-ink-faint' : '' }}" data-part="value" @if (! $hasValue) hidden @endif><span class="truncate">@if ($firstEntry !== null){!! $firstEntry['html'] ?? e($firstEntry['label']) !!}@endif</span></span>
                 @endif
@@ -253,7 +260,7 @@
                 />
                 <span id="{{ $listId }}-value" hidden data-part="value-text">{{ implode(', ', array_map($labelOf, $chosen)) }}</span>
             </span>
-            <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
+            <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint {{ $arrowPlace }}" data-part="suffix">
                 @if ($loading)
                     <span class="size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" data-part="loading"></span>
                 @else

@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { GLASS, OPTION_STAGGER, PANEL_POP, STAGGER_LIMIT } from '../expressive-classes'
 import { floatTarget } from '../overlays-float'
-import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_PADDING as PADDING, isImeKey, createComposition, plainText, readsSame, labelText } from '@ispa-tech/element-core'
+import { anchorTo, createListbox, isOldAnswer, sameValues, SELECT_MANY_PADDING, SELECT_PADDING, SELECT_TAG, SELECT_TAG_LINE, isImeKey, createComposition, plainText, readsSame, labelText } from '@ispa-tech/element-core'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useAttrs, useId, useSlots, watch, type FunctionalComponent, type PropType, type VNode } from 'vue'
 import { useIspaConfig } from '../config'
 import { CONTROL_HEIGHT, controlSize, FIELD_BOX, FIELD_DISABLED, FIELD_RADIUS, FIELD_TEXT, FIELD_TONE, fieldWidth, NATIVE_CONTROL_RESET } from '../control-size'
@@ -562,14 +562,14 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
   >
     <span
       class="flex min-w-0 flex-1 items-center gap-1"
-      :class="[FIELD_BOX, FIELD_RADIUS[size], PADDING[size], tone, off ? FIELD_DISABLED : 'cursor-pointer', multiple ? 'flex-wrap py-[3px]' : null]"
+      :class="[FIELD_BOX, FIELD_RADIUS[size], multiple ? ['relative flex-wrap py-[3px]', SELECT_MANY_PADDING[size]] : SELECT_PADDING[size], tone, off ? FIELD_DISABLED : 'cursor-pointer']"
       data-part="selector"
       data-focus-ring
       :aria-disabled="off ? 'true' : undefined"
       @mousedown="onSelectorDown"
     >
       <template v-if="multiple">
-        <span v-for="entry in shownTags" :key="String(entry.value)" class="inline-flex h-6 max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-xs text-ink" data-part="tag">
+        <span v-for="entry in shownTags" :key="String(entry.value)" class="inline-flex max-w-full items-center gap-1 rounded-sm bg-surface-sunken pl-2 pr-1 text-ink" :class="SELECT_TAG[size]" data-part="tag">
           <slot name="tagRender" v-bind="{ label: entry.label, value: entry.value, closable: !off, option: entry.raw, onClose: () => remove(entry) }">
             <template v-if="entryAvatar(entry) !== null">
               <img v-if="entryAvatar(entry)" :src="entryAvatar(entry)!" alt="" class="-ml-1 size-4 shrink-0 rounded-full object-cover" loading="lazy" data-part="tag-avatar" />
@@ -590,10 +590,11 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
             </button>
           </slot>
         </span>
-        <span v-if="restCount > 0" class="inline-flex h-6 items-center rounded-sm bg-surface-sunken px-2 text-xs text-ink" data-part="tag-rest">+ {{ restCount }}</span>
+        <span v-if="restCount > 0" class="inline-flex items-center rounded-sm bg-surface-sunken px-2 text-ink" :class="SELECT_TAG[size]" data-part="tag-rest">+ {{ restCount }}</span>
       </template>
 
-      <span class="relative flex min-w-0 flex-1 items-center" :class="multiple ? 'min-w-10' : null">
+      <!-- Only a field that takes text needs room for it beside the tags. -->
+      <span class="relative flex flex-1 items-center" :class="[multiple && searchable ? 'min-w-10' : 'min-w-0', multiple ? SELECT_TAG_LINE[size] : null]">
         <!-- The chosen label and the placeholder sit under the input, and give way to typed text. -->
         <span v-if="!multiple && hasValue && search === ''" class="pointer-events-none absolute inset-0 flex items-center truncate" :class="isOpen && searchable ? 'text-ink-faint' : null" data-part="value">
           <span class="truncate"><OptionContent :entry="selected[0]!" /></span>
@@ -631,7 +632,8 @@ defineExpose({ focus: () => input.value?.focus(), blur: () => input.value?.blur(
         <span :id="`${id}-value`" hidden data-part="value-text">{{ selected.map((entry) => entry.label).join(', ') }}</span>
       </span>
 
-      <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" data-part="suffix">
+      <!-- Beside several values it is out of the flow, so that it does not wrap with the tags. -->
+      <span class="flex size-4 shrink-0 items-center justify-center text-ink-faint" :class="multiple ? 'absolute inset-y-0 end-2 my-auto' : null" data-part="suffix">
         <span v-if="loading" class="size-3 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" data-part="loading" />
         <!--
           Not a tab stop, and shown in place of the arrow while the pointer is over the field, or always on a screen

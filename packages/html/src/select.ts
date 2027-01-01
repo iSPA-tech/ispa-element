@@ -38,7 +38,10 @@ export class IspaSelect extends IspaElement {
     const list = draw(`<div class="${parts.list}" role="listbox" popover="manual"${many ? ' aria-multiselectable="true"' : ''}></div>`)
     const clear = draw<HTMLButtonElement>(`<button type="button" tabindex="-1" class="${parts.clear}" aria-label="${escapeText(this.getAttribute('clear-label') || textOf(this, 'ispa.select.clear', 'Clear'))}">${CLOSE}</button>`)
     const suffix = this.querySelector('.ispa-select__suffix')
-    if (many) field.classList.add('ispa-select__field--many')
+    if (many) {
+      field.classList.add('ispa-select__field--many')
+      suffix?.classList.add('ispa-select__suffix--many')
+    }
     field.insertBefore(control, native.nextSibling)
     suffix?.prepend(clear)
     this.append(list)
@@ -235,6 +238,7 @@ export class IspaSelect extends IspaElement {
       stopRestored()
       for (const el of [control, clear, list, ...field.querySelectorAll(':scope > .ispa-select__tag')]) el.remove()
       field.classList.remove('ispa-select__field--many')
+      suffix?.classList.remove('ispa-select__suffix--many')
       this.removeAttribute('data-clearable')
       uncover()
       this.#redraw = () => {}
