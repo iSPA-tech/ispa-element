@@ -168,10 +168,12 @@ describe('IRangePicker', () => {
 
   it('commits a range with a time only with OK', () => {
     const onOk = vi.fn()
+    // Without a value the calendar opens on the month of today.
+    const month = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
     mount({ showTime: true, onOk }, null)
     fireEvent.click(start())
-    fireEvent.click(cell('2026-12-02'))
-    fireEvent.click(cell('2026-12-04'))
+    fireEvent.click(cell(`${month}-02`))
+    fireEvent.click(cell(`${month}-04`))
     expect(changes).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'OK' }))
     expect(onOk).toHaveBeenCalledTimes(1)

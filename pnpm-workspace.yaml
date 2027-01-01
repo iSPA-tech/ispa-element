@@ -5,9 +5,12 @@ packages:
 overrides:
   # Dependabot 2026-12-18 (CVE-2026-144291, CVE-2026-137196, CVE-2026-140006, CVE-2026-118764): the fixes ship only in
   # new majors. The one caller (js-beautify, through @vue/test-utils) uses globSync and Minimatch, unchanged there.
-  glob: ^14.0.6
-  # Dependabot 54, 2026-12-30: 11.0.25 is the first minimatch without the slow mergeRows.
-  minimatch: ^11.0.25
+  # Dependabot 57 and 60, 2026-12-31: 15.0.14 is the first glob without the two notices of December.
+  glob: ^15.0.14
+  # Dependabot 54, 2026-12-30: 11.0.25 is the first minimatch without the slow mergeRows. glob 15.0.20 asks for 11.0.31.
+  minimatch: ^11.0.31
+  # Dependabot 58, 2026-12-31 (GHSA-25qv-j4h4-x525): crafted frames block the event loop. Only tests and development servers load ws.
+  ws@8: ^8.23.4
   # Dependabot 45 to 53, 2026-12-25 (css-what below 8.1.0, domutils up to 4.0.2): svgo 4.1.0, which comes with astro, still asks for css-select 6
   # and css-what 7. css-select 7 brings the fixed domutils. Take the two lines out when svgo asks for these versions itself.
   svgo>css-select: ^7.0.0

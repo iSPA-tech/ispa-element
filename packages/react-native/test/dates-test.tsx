@@ -94,13 +94,17 @@ describe('IRangePicker', () => {
 
   it('leaves a disabled end where it is and takes a preset otherwise', async () => {
     const change = jest.fn()
-    const view = await show(<IRangePicker label="Sale" disabled={[true, false]} value={[new Date(2026, 11, 7), null]} onChange={change} />)
+    // The empty end opens on the month of today.
+    const day = (date: number) => new Date(new Date().getFullYear(), new Date().getMonth(), date)
+    // The name of today goes on with ", Today".
+    const named = (date: number) => new RegExp(`^${day(date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`)
+    const view = await show(<IRangePicker label="Sale" disabled={[true, false]} value={[day(7), null]} onChange={change} />)
     await press('Sale')
-    await press('Tuesday, December 1, 2026')
+    await press(named(1))
     expect(screen.getByRole('button', { name: 'OK' })).toBeDisabled()
-    await press('Wednesday, December 9, 2026')
+    await press(named(9))
     await press('OK')
-    expect(change).toHaveBeenLastCalledWith([new Date(2026, 11, 7), new Date(2026, 11, 9)])
+    expect(change).toHaveBeenLastCalledWith([day(7), day(9)])
     await view.rerender(<IRangePicker label="Sale" presets={[{ label: 'Holidays', value: [new Date(2027, 0, 3), new Date(2026, 11, 24)] }]} onChange={change} />)
     await press('Sale')
     await press('Holidays')
